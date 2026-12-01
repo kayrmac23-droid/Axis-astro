@@ -16,6 +16,16 @@ Rules for the language and interpretive logic of AXIS reading output.
 
 **Source of truth.** These rules summarise what the product actually ships: `SHARED_RULES`, `SHADOW_RULES` and the system prompts in `src/lib/prompts.ts`, measured offline by the quality gate in `src/lib/reading-quality-gate.ts` (`npm run eval -- --gate`, `npm run rescore`). The gate is not on the live path: production caches the first pass, vetoed only by the deterministic truncation and doctrine scans, so where this skill says the gate "enforces" a rule, read "scores it in an eval". If this skill and the repo disagree, **the repo wins** — read the current prompt text before changing or judging output, and update this skill to match. This skill lives in the repo at `.claude/skills/axis-output-quality/`: change it in the same PR as any prompt change it describes, so the two are reviewed together. (An earlier version of this skill drifted from the prompts and told readers to do things the product had deliberately banned.)
 
+## What v10.64 changed
+
+From the prompt review (`docs/PROMPT-REVIEW-2026-11-29.md`); unmeasured. Details are in `docs/PIPELINE-HISTORY.md` (2026-12-01).
+- **The prompts state the hierarchy ban without the scan's words.** No prompt text names "the real self", "the mask", "essence", "underneath", "core", "base", "engine" or "foundation". The ban is stated as a form: one frame placed inside, below, behind or above the other as its source, container, hidden motive or defence. `prompt-self-consistency.test.ts` runs the doctrine scans over every prompt surface.
+- **A situation is required where the SCENE line says the evidence names a trigger** (PRIORITY 2). Elsewhere, the section names the part of life the placement governs and when it runs.
+- **"What you believe about yourself" needs a contradicting placement.** It is the Barnum move unless another placement pulls against this one, with both named.
+- **The Sun closes on the ONE live pattern**, like every other close (VALENCE FOLLOWS EVIDENCE). A close may land on a capacity the evidence shows elsewhere; a real difficulty is still never turned into one.
+- **The chart context is facts.** Rules for using it live only in `prompts.ts`. The node data is written in direction-of-growth terms, with no soul or karma language.
+- **Dispositor membership and counts are computed** (the CHART SHAPE block). Copy them; don't count.
+
 ## What v10.57 changed (read this first; it supersedes older sections below where they disagree)
 
 The Opus 5.5 voice rewrite (Kay, 17–18 Nov 2026). The target is a master astrologer giving a reading: the whole chart taken into account, placements acting on each other, real and accurate, intelligent without sounding like a professor. The full record, with measurements, is in `docs/PIPELINE-HISTORY.md` (2026-11-18).
