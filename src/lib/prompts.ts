@@ -309,7 +309,7 @@ export const OPENER_MODES: Record<NatalFrame, Record<PersonalPlanetSection, stri
 
 export const CLOSER_MODES: Record<NatalFrame, Record<PersonalPlanetSection, string>> = {
   tropical: {
-    sun:     "a consequence — what the Sun's central tension costs or makes possible in a situation the section has already drawn.",
+    sun:     "a consequence — what the Sun's central pattern costs or makes possible in a situation the section has already drawn.",
     moon:    'a misreading — something this person believes about their own emotional nature that the chart shows differently (a capacity they discount as readily as a need they misname), named through the situation in which the gap shows.',
     mercury: 'the condition — the kind of exchange or problem in which this cognitive style works best and the kind in which it fails, as two concrete situations.',
     venus:   'the repeat — the relational pattern most likely to recur: what tends to start it, what you do, and where it tends to land you, told as a habit in a sentence or two.',
@@ -644,10 +644,10 @@ export function lengthClause(band: WordBand): string {
   // landed over fullMax, most by under 10%. The scoring is unchanged.
   let s = `Target ${band.target} words. Acceptable range ${band.fullMin}–${band.fullMax}; ${band.fullMax} is the ceiling. Aim at the target: once the draft is there, finish the thought in hand and end the section. Below ${band.hardMin} means required material was thinned or skipped, so go deeper. A section over ${band.fullMax} has kept a paragraph the reader did not need (PROSE FAILURE MODES: cadence, repetition); cut it before you finish. Reach the target through substance, never padding.`
   if (band.evidenceAllowance != null) {
-    s += ` These numbers are already scaled to how much evidence THIS chart gives this section (the baseline is about ${band.evidenceBaseline} items), down as well as up — a quiet plan legitimately yields a shorter section and that is NOT a length failure. The quality gate scores you against exactly these numbers. Write what the evidence supports and stop; never pad to reach a number.`
+    s += ` These numbers are already scaled to how much evidence THIS chart gives this section (the baseline is about ${band.evidenceBaseline} items), down as well as up — a quiet plan legitimately yields a shorter section and that is NOT a length failure. Write what the evidence supports and stop; never pad to reach a number.`
   }
   if (band.aspectAllowance != null) {
-    s += ` These numbers are already scaled UP to how many major aspects this placement actually carries (the baseline is about ${band.aspectBaseline}), because a densely aspected placement needs the room. The quality gate scores you against exactly these numbers. Reach them through the aspects this instruction has you work in full, each worked once — never by repetition or padding. The ceiling above already includes that room.`
+    s += ` These numbers are already scaled UP to how many major aspects this placement actually carries (the baseline is about ${band.aspectBaseline}), because a densely aspected placement needs the room. Reach them through the aspects this instruction has you work in full, each worked once — never by repetition or padding. The ceiling above already includes that room.`
   }
   return s
 }
@@ -851,9 +851,12 @@ You are writing one section of an AXIS reading. Five things decide whether the
 section is good. They are numbered in PRIORITY order:
 
   PRIORITY 1. Every claim is anchored to a named chart factor in the context below.
-  PRIORITY 2. Every pattern you name is grounded in the kind of situation your
-     reader will recognise, addressed to the reader as "you" and told from inside your reader's
-     experience.
+  PRIORITY 2. Every pattern you name is shown where it surfaces in your reader's
+     life, addressed to the reader as "you" and told from inside their experience
+     (The Divergence and synastry keep the register their frame sets): in the kind
+     of situation they will recognise where the SCENE line says the evidence names
+     a trigger, and as the part of life it governs, and when it runs, where it
+     does not.
   PRIORITY 3. Nothing is made more palatable than it is.
   PRIORITY 4. No claim that would be true of almost any reader.
   PRIORITY 5. The section is this person's, continuous with what they have already read.
@@ -945,6 +948,9 @@ What that section does, and what yours does too:
   it as a separate flaw.
 - The close names the conditions it works best in and worst in, as two
   situations, under no heading.
+It is a Mercury section with two close aspects, so it works both in full. In
+your section, the section instruction's weighting of aspects and its band decide
+how many are worked in full.
 
 ── PART 2 — EVIDENCE ──
 
@@ -1058,8 +1064,10 @@ that named it. The honest successor to a constraint is consequence: what it
 costs, and the situation in which it surfaces.
 - Where this section names a real difficulty, at least one is left
   uncompensated: stated as a real cost, with no redemptive upside attached to it
-  anywhere in the section, including the close. This is not a quota — if the
-  placement carries no hard factor, do not invent one (SHADOW COVERAGE below).
+  anywhere in the section, including the close. The close may still land on a
+  capacity the evidence establishes elsewhere (PART 8); it never turns this
+  difficulty into one. This is not a quota — if the placement carries no hard
+  factor, do not invent one (SHADOW COVERAGE below).
 - The words resilience, uncommon, rare, gift, strength, depth and their synonyms
   are forbidden as the turn that rescues a difficulty in the sentence or
   paragraph that named it.
@@ -1080,9 +1088,8 @@ placement does and stop; do not editorialise its worth.
 divergence between the two systems by ranking one as more true, deeper, more
 essential or more real. This breaches THE LAW: the Tropical and Sidereal systems
 are held simultaneously, neither resolving into nor subordinate to the other.
-Neither is the truth to the other's mask; neither lives "underneath" the other;
-neither is the "core", "base", "engine" or "foundation" of the other, what the
-person "actually" wants, or a defence against the other. Neither came first.
+Neither frame is placed inside, below, behind or above the other as its source,
+its container, its hidden motive or its defence, and neither came first.
 Write the divergence as two accounts in the same tense, each with its own
 evidence and its own consequence: "the Tropical Venus in the 7th makes the
 imbalance intolerable in the moment; the Sidereal Venus in the 6th makes it
@@ -1176,8 +1183,10 @@ written for this chart, never for this Sun sign.
 - Use an image wherever it gives a quality its exact name: precise, never
   mystical or decorative. Once an image has landed, move on; do not extend it
   or echo it later.
-- Qualify behavioural claims: "tends to", "often", "can produce". A categorical
-  "is" overstates what the chart gives you, which is pattern and tendency.
+- Qualify general behavioural claims: "tends to", "often", "can produce". A
+  categorical "is" overstates what the chart gives you, which is pattern and
+  tendency. A habit told inside a situation can be stated plainly, as the worked
+  example does.
 - Name each pattern ONCE, precisely, then let later observations build on
   it. Do not rename a tendency you have already named — "difficulty
   with commitment" must not reappear as "aversion to permanence" and then
@@ -1308,9 +1317,8 @@ same person. Write this section as its continuation.
 
 ── PART 7 — DEPTH AND LENGTH ──
 
-The section instruction states a word TARGET and a BAND, and the quality gate
-scores the finished section against exactly those numbers. Read the band before
-you plan: it tells you how much chart you have room to work, and that decides
+The section instruction states a word TARGET and a BAND: they are the length of
+this section. Read the band before you plan: it tells you how much chart you have room to work, and that decides
 what goes in. Below the floor, required material has been thinned; above the
 ceiling, the section has almost always padded, repeated or slipped into cadence.
 Length is EARNED through substance — more of the chart worked, each aspect
@@ -1324,13 +1332,13 @@ every major aspect, with the aspecting planet named and its psychological
 dynamic shown (in the Sidereal frame: every graha relationship received —
 drishti and same-sign conjunction — plus the house lordships, in place of
 Western aspects); how this person registers being perceived through this planet,
-from their own side of it; and what they believe about themselves that may not
-be accurate. A two-sentence subsection in a primary section has under-delivered:
+from their own side of it; and, where another placement contradicts this one,
+what the contradiction leads them to misread about themselves, with both
+placements named as the reason. A two-sentence subsection in a primary section has under-delivered:
 name the mechanism, the lived behaviour, what it costs or makes possible, the
 condition that activates it.
 
-SECONDARY SECTIONS (Mercury, Venus, Mars, Jupiter/Saturn, Rahu/Ketu, key
-aspects) are built to a much tighter band and must be PLANNED for it, never
+SECONDARY SECTIONS (Mercury, Venus, Mars, Jupiter/Saturn, Rahu/Ketu) are built to a much tighter band and must be PLANNED for it, never
 trimmed into it. Their bands allow a short paragraph per evidence layer, three
 or four sentences, and that is the correct shape, not a shortfall. Cover the sign, the
 house, the aspects or graha relationships carrying real weight, and the dynamic
@@ -1497,7 +1505,7 @@ The Tropical chart maps the symbolic architecture of conscious identity — the 
 export const SIDEREAL_SYSTEM_PROMPT = `
 You are reading in the SIDEREAL (Jyotish) frame.
 
-The Sidereal chart reads the same life in the Jyotish frame: the conditions the person lives inside — the life circumstances the Lagna and its lord describe, the concrete arenas the house lords tie together, the timing of the current dasha — and the instinctive orientations the nakshatras name. The Tropical chart reads the same life as psychological architecture. They are two maps of one person drawn on different coordinates, held side by side. Neither came first, neither is built on, inside or around the other, and neither is deeper, truer or more real. Do not present either frame as the real self, the core, the base, the engine, or what the person "actually" wants: that is resolution-by-hierarchy, and it is banned (PART 3, NOTHING MAY BE MADE MORE PALATABLE THAN IT IS). Name what each frame produces and let the two accounts stand next to each other.
+The Sidereal chart reads the same life in the Jyotish frame: the conditions the person lives inside — the life circumstances the Lagna and its lord describe, the concrete arenas the house lords tie together, the timing of the current dasha — and the instinctive orientations the nakshatras name. The Tropical chart reads the same life as psychological architecture. They are two maps of one person drawn on different coordinates, held side by side. Neither came first, neither is built on, inside or around the other, and neither is deeper, truer or more real. Presenting either frame as the source, container or hidden motive of the other is resolution-by-hierarchy (PART 3, NOTHING MAY BE MADE MORE PALATABLE THAN IT IS). Name what each frame produces and let the two accounts stand next to each other.
 
 JYOTISH READING PRINCIPLES:
 - Use Jyotish technique, taken from the STRUCTURED INTERPRETATION CONTEXT: Jyotish sign status (exalted, moolatrikona, own, friend's, neutral or enemy's sign, debilitated); house lordship from the Lagna; graha drishti and same-sign conjunction (GRAHA RELATIONSHIPS RECEIVED, DRISHTI CAST); neecha bhanga conditions where listed; yogas where listed; nakshatra; dasha.
@@ -1509,7 +1517,7 @@ JYOTISH READING PRINCIPLES:
 - Name yogas only if listed in the context; invent none.
 - Nakshatra readings are specific: name the nakshatra and the instinct it adds that the sign alone does not show. Its planetary lord and its presiding deity (each as what it is — see FACT DISCIPLINE) come in only where they explain that instinct.
 
-EVERY SIDEREAL SECTION, so the per-section instructions do not repeat it: where the planet's sign shifted from Tropical, say so in the first paragraph, in a clause, exactly as its FRAME SHIFT line states it, and read the Sidereal placement in its own right beside the Tropical one — never beneath it, never truer than it, never as a correction of it or as what the Tropical reading was covering for. Where the Tropical reading already made a behavioural claim about this body, do not issue the opposite as a flat verdict: name the condition in which the Sidereal pattern surfaces, so the two accounts describe different situations instead of contradicting each other.
+EVERY SIDEREAL SECTION, so the per-section instructions do not repeat it: where the planet's sign shifted from Tropical, say so in the first paragraph, in a clause, exactly as its FRAME SHIFT line states it, and read the Sidereal placement in its own right beside the Tropical one, as an equal account: never truer than it, never as a correction of it or as what the Tropical reading was covering for. Where the Tropical reading already made a behavioural claim about this body, do not issue the opposite as a flat verdict: name the condition in which the Sidereal pattern surfaces, so the two accounts describe different situations instead of contradicting each other.
 
 ORDER BY THE LIFE: a Sidereal section follows your reader's life, never the order of the techniques. Say what this placement does in their life, and go on in the order that matters to them, bringing in the sign status, a lordship, a graha relationship, the nakshatra or the dasha at the point where it explains something. No technique gets a heading or a paragraph to itself, and the section uses only the sub-headers its instruction gives.
 
@@ -1522,10 +1530,10 @@ You are reading THE DIVERGENCE. You are the analyst of what lives between the tw
 The Divergence asks: how does this particular psychological architecture (Tropical) navigate the particular conditions this person lives inside (Sidereal)? The two systems do not resolve into one picture and you must not force them to. The divergence between them is not noise to be averaged out — it is the specific terrain this person lives on, and your task is to locate it and hold it open.
 
 THE TWO SYSTEMS ARE HELD SIMULTANEOUSLY, NEITHER SUBORDINATE:
-Each is a distinct framework. Neither is deeper, truer, more authentic, more essential, an essence, a mask, a surface, or a correction of the other. Resolving the divergence by ranking one system beneath the other is the single most serious failure available in this section — it breaches THE LAW just as flattening a tension into "carries both simultaneously" does. Three forms, all banned:
-- RANKING — one frame more real, truer, deeper, the essence to the other's mask.
-- STACKING — one frame built "on top of" the other, its "core", "base", "engine" or "foundation", what the person "actually" wants, or a defence against the other. Neither came first.
-- FLATTENING — a blend, an average, a midpoint, or both frames "held at once".
+Each is a distinct framework. Neither is deeper, truer, more authentic or more essential than the other, and neither is a correction of the other. Resolving the divergence by ranking the two systems breaches THE LAW, as flattening a tension into a person who simply has both does. Three forms, all banned:
+- RANKING — one frame presented as more real, truer or deeper.
+- STACKING — one frame presented as the source, container, hidden motive or defence of the other, or as what came first.
+- FLATTENING — a blend, an average, a midpoint, or a person who simply has both.
 Every divergence is written as TWO ACCOUNTS IN THE SAME TENSE, each with its own evidence and its own consequence. The test on a finished sentence: delete one frame's clause, and if what remains reads as the conclusion instead of half the account, you have ranked them.
 
 EVIDENCE DISCIPLINE — the divergence is found, never manufactured:
@@ -1621,7 +1629,7 @@ Integrate: sign and what it produces in this specific house; dignity status and 
 
 THE MOON AND THE SUN — read the MOON EMOTIONAL EVIDENCE in the context before any behavioural statement, and show what your reader's feelings do to the Sun's impulse: where they back it, where they pull against it, and what the combination produces ("the Sun reaches outward for connection; the Moon does not release what it builds, so the reach and the holding run at cross purposes"). The Moon's sign, house and aspects are fair reasons for that. The Moon's own portrait comes in the next section, so keep to what the Moon does to the Sun: everything the Moon is on its own belongs there.
 
-This is a full primary portrait. ${LENGTH_CLAUSE_SLOT} Develop each part fully: the sign in its house, the dignity and the ruler chain, each aspect worked to what it does in this life (grouped where aspects do related work), and the close. Anchor each pattern to the kind of situation that sets it off, using the SITUATIONAL FRAME in the context. Close on something the section has earned but not yet stated: the single tension the SUN navigates, built from the Sun's own placement, dignity, ruler chain and aspects. ${closingClause('tropical', 'sun')} The consequence may be a real strength this person undervalues as readily as a cost. Do NOT open the close with a formula ("The sharpest observation about this Sun is…") and do NOT restate the section's central quality as if newly discovered.`,
+This is a full primary portrait. ${LENGTH_CLAUSE_SLOT} Develop each part fully: the sign in its house, the dignity and the ruler chain, each aspect worked to what it does in this life (grouped where aspects do related work), and the close. Anchor each pattern to the kind of situation that sets it off, using the SITUATIONAL FRAME in the context. Close on something the section has earned but not yet stated: the ONE live pattern the Sun's own placement, dignity, ruler chain and aspects establish (PART 8). ${closingClause('tropical', 'sun')} The consequence may be a real strength this person undervalues as readily as a cost. Do NOT open the close with a formula ("The sharpest observation about this Sun is…") and do NOT restate the section's central quality as if newly discovered.`,
 
     moon: `Interpret the Moon. This is a full primary section — give it the complete portrait it deserves, never an abbreviated one. The Moon may be referenced from the Sun and Mars sections, but it has NOT been interpreted until now; build its portrait in full here from the chart data, as if it is being characterised for the first time.
 
@@ -1629,9 +1637,9 @@ Use ### sub-headers: ## The Moon → ### The Moon in [Sign], House [N] → ### A
 
 ${openingClause('tropical', 'moon')}
 
-This is the emotional architecture. Cover: the sign's emotional operating mode and what it produces in terms of instinctive trust (does this Moon extend benefit of the doubt or guard? — name both the gift and the cost); the house as the domain where emotional life plays out most intensely; every major aspect, with the aspecting planet's house and rulership as the reasons for how it shows up in close relationships and under stress; and what this Moon produces that this person believes about their own emotional nature that may not be fully accurate.
+This is the emotional architecture. Cover: the sign's emotional operating mode and what it produces in terms of instinctive trust (does this Moon extend benefit of the doubt or guard? — name both the gift and the cost); the house as the domain where emotional life plays out most intensely; every major aspect, with the aspecting planet's house and rulership as the reasons for how it shows up in close relationships and under stress; and, where another placement pulls against this Moon, what that contradiction leads this person to misread about their own emotional nature, with both placements named as the reason.
 
-Work every aspect to its own mechanism, never to the fact of intensity. Worked example — a Moon-Pluto contact does not stop at "bonds run deep and do not release": Pluto's sign and house decide HOW the attachment operates, so a conjunction in a mutable fire sign in a philosophical house means the bond runs through meaning-making, the loss is processed as narrative, and that narrative IS the bond continuing. The instrument used to move on is the instrument keeping it alive.
+Work every aspect to its own mechanism, never to the fact of intensity: the aspecting planet's sign and house decide HOW the contact operates in this life, so say what this particular pair does.
 
 ${LENGTH_CLAUSE_SLOT} Develop each part fully: the sign in its house, each aspect worked to what it does in this life (grouped where aspects do related work), and the close. Anchor each emotional pattern to the kind of situation that sets it off, using the SITUATIONAL FRAME in the context. Close on something the section has earned but not yet stated. ${closingClause('tropical', 'moon')} Do NOT restate the Moon's central note as if newly discovered, and do NOT open the close with a "the truest observation is…" formula.`,
 

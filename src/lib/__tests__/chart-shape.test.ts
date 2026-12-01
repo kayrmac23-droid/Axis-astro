@@ -34,9 +34,24 @@ describe('the chart shape block — computed whole-chart facts', () => {
   it('names where every chain of sign rulers ends', () => {
     // Moon → Jupiter → Venus → Mercury → Sun; Mars disposes only itself.
     expect(block).toMatch(/no single final dispositor/)
-    expect(block).toMatch(/Sun \(own sign\) ← Sun, Moon, Mercury, Venus, Jupiter, Saturn/)
-    expect(block).toMatch(/Mars \(own sign\) ← Mars/)
+    // v10.64: the end planet is not counted among its own followers, and the
+    // planets it rules directly are kept apart from those that trace back to
+    // it. A live opening on this chart said the Sun "rules six" and named five.
+    expect(block).toMatch(/Sun \(own sign\): rules directly \(in its sign\): Mercury; trace back to it through another ruler: Moon, Venus, Jupiter, Saturn \(5 planets besides Sun\)/)
+    expect(block).toMatch(/Mars \(own sign\): no other planet traces back to it/)
     expect(dispositorChain(kay.tropical, 'Moon').chain).toEqual(['Moon', 'Jupiter', 'Venus', 'Mercury', 'Sun'])
+  })
+
+  it('names one loop once, whichever planet a chain entered it from (v10.64)', () => {
+    // Chicago 1987: Mars in Libra and Venus in Scorpio, a mutual reception that
+    // every chain runs into. It used to be listed as two loops.
+    const chicago = calculateDualChart({
+      year: 1987, month: 11, day: 2, hour: 6, minute: 15,
+      latitude: 41.8781, longitude: -87.6298, timezone: -6, tzName: 'America/Chicago',
+    })
+    const shape = formatChartShapeBlock(chicago.tropical, true)
+    expect(shape).toMatch(/DISPOSITORS: every planet's chain of rulers runs into one loop Venus ↔ Mars\./)
+    expect(shape).not.toMatch(/loop Mars ↔ Venus/)
   })
 
   it('lists dignities, angularity, element and modality balance', () => {

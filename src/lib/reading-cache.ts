@@ -142,7 +142,14 @@ import type { BirthData } from '@/lib/astro-calc'
 // synthesis ladder; the flattening ban holds where the pattern is a tension.
 // v10.63: Sidereal closes land on one pattern from the reader's life with the
 // technique as its reason; Lagna and Rahu/Ketu gain a close instruction.
-export const READING_PROMPT_VERSION = 'v10.63'
+// v10.64: the risks from docs/PROMPT-REVIEW-2026-11-29.md. Frame prompts stop
+// naming the doctrine scan's tokens; the Moon instruction's worked example
+// (the reference chart) is gone; the self-misreading clauses need a
+// contradicting placement; the context block carries facts, not instructions
+// or soul/karma copy; dispositor membership and loops are computed in code;
+// PRIORITY 2, PART 3(a), the Sun close and PART 7 no longer contradict the
+// rest. Context format changed, so every row regenerates.
+export const READING_PROMPT_VERSION = 'v10.64'
 
 // Synastry-only revision, folded into the synastry key alone. A change that
 // touches ONLY the synastry prompt or synastry context should invalidate

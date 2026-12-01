@@ -9,7 +9,11 @@ describe('Divergence prompt and evaluator alignment', () => {
   it('keeps the AXIS thesis: the divergence is terrain, held open, never ranked', () => {
     expect(SYNTHESIS_SYSTEM_PROMPT).toContain('the specific terrain this person lives on')
     expect(SYNTHESIS_SYSTEM_PROMPT).toContain('NEITHER SUBORDINATE')
-    expect(SYNTHESIS_SYSTEM_PROMPT).toMatch(/Neither is deeper, truer, more authentic, more essential, an essence, a mask, a surface/)
+    expect(SYNTHESIS_SYSTEM_PROMPT).toMatch(/Neither is deeper, truer, more authentic or more essential than the other/)
+    // v10.64: the frame prompt states the ban without naming the scan's own
+    // tokens ("essence", "mask"), which primed the doctrine-scan hits that
+    // synthesis/diverge shipped in both production readings on record.
+    expect(SYNTHESIS_SYSTEM_PROMPT).not.toMatch(/\bmask\b|\bessence\b/i)
     // Regression: PR #189 reframed the closing as a methodology comparison.
     expect(instructions).not.toMatch(/when using one framework rather than the other changes the question/i)
     expect(instructions).not.toMatch(/limited interpretive significance/i)
