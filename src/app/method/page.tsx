@@ -106,7 +106,7 @@ export default function MethodPage() {
             <span className={styles.chip}>WHOLE SIGN HOUSES</span>
             <span className={styles.chip}>LAHIRI AYANAMSA</span>
             <span className={styles.chip}>VSOP87 / ELP2000</span>
-            <span className={styles.chip}>JPL HORIZONS PLUTO</span>
+            <span className={styles.chip}>PLUTO ≈ JPL DE440</span>
             <span className={styles.chip}>TRUE NODE</span>
           </div>
         </div>
