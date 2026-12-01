@@ -15,12 +15,12 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.137.0",
-    "@upstash/redis": "^1.40.0",
+    "@upstash/redis": "^1.41.1",
     "@vercel/analytics": "^2.0.1",
-    "@vercel/speed-insights": "^2.0.0",
-    "astronomia": "^4.2.0",
-    "next": "^16.4.3",
-    "posthog-js": "^1.441.2",
+    "@vercel/speed-insights": "^2.1.1",
+    "astronomia": "^4.3.0",
+    "next": "^16.4.6",
+    "posthog-js": "^1.455.4",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "tz-lookup": "^6.1.25"
