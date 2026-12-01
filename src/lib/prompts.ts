@@ -342,8 +342,14 @@ function openingClause(frame: NatalFrame, planet: PersonalPlanetSection): string
   return `OPENING MODE — this section, and only this section, opens on ${OPENER_MODES[frame][planet]} The first sentence is about your reader's life, and the chart quantity it is built from is named as the reason, in that sentence or the next. The other personal-planet sections each open a different way; do not borrow their shape.${shift}`
 }
 
+// The Sidereal closer modes are each keyed to a technique, so on their own they
+// invite a close that recites it (v10.63). This sentence makes the technique
+// the reason inside a close about the reader's life.
+const SIDEREAL_CLOSE_LANDING = ' In this frame the close lands on one pattern from your reader\'s life that the section has already established and shows what living it is like; the chart quantity above is the reason inside a sentence about that pattern. Bring back no technique the section has already walked, and introduce none.'
+
 function closingClause(frame: NatalFrame, planet: PersonalPlanetSection): string {
-  return `CLOSING MODE — the section's final paragraph closes on ${CLOSER_MODES[frame][planet]} Write it in full, fully loaded sentences; never end on a single aphoristic line or a struck fragment after a dash. The other personal-planet sections each close a different way.`
+  const landing = frame === 'sidereal' ? SIDEREAL_CLOSE_LANDING : ''
+  return `CLOSING MODE — the section's final paragraph closes on ${CLOSER_MODES[frame][planet]}${landing} Write it in full, fully loaded sentences; never end on a single aphoristic line or a struck fragment after a dash. The other personal-planet sections each close a different way.`
 }
 
 // The existential opener every personal-planet section converged on. Matched
@@ -1587,7 +1593,7 @@ export const SYNTHESIS_DESCRIPTORS_HEADINGS = {
 // Sidereal secondaries no longer all close on the same mechanism.
 const SIDEREAL_EVIDENCE_TAIL = `the houses this planet rules from the Lagna and what it carries into the house it occupies (HOUSE LORDSHIP); the graha relationships it receives — drishti and same-sign conjunction — and the drishti it casts. Do not re-describe the Tropical aspects.`
 const SIDEREAL_EVIDENCE_CLAUSE = `Draw on the Jyotish evidence in the context as the reasons for what you say about your reader's life: ${SIDEREAL_EVIDENCE_TAIL} Bring each in where it explains something; none of them is a topic of its own.`
-const SIDEREAL_CLOSE = `Close the section with a short paragraph under no heading that says in plain words what this placement's sign, lordship and drishti add up to in your reader's life, and where they will recognise it. Full sentences; never a single aphoristic line.`
+const SIDEREAL_CLOSE = `Close the section with a short paragraph under no heading that lands on one pattern from your reader's life that the section has already established and shows what living it is like, with the sign status, lordship or drishti behind it named as the reason inside a sentence. Re-list nothing, and introduce no technique the section has not used. Full sentences; never a single aphoristic line.`
 
 export const SECTION_INSTRUCTIONS: Record<string, Record<string, string>> = {
   tropical: {
@@ -1701,7 +1707,7 @@ The Lagna describes the body and the life circumstances. Cover: the Lagna sign (
 
 If a Pancha Mahapurusha or other significant yoga is listed in the STRUCTURED INTERPRETATION CONTEXT, name it and interpret its meaning at the size the context gives it. Reference the active dasha period where it speaks to the current chapter of life circumstances, honouring any TRANSITION note.
 
-${LENGTH_CLAUSE_SLOT}`,
+${SIDEREAL_CLOSE} ${LENGTH_CLAUSE_SLOT}`,
 
     sun: `Interpret the Sun in the Sidereal chart.
 
@@ -1769,7 +1775,7 @@ Start with: ## Rahu and Ketu → ### Rahu in [Sign], House [N] → ### Ketu in [
 
 The nodal axis describes a direction of growth: what the person is moving toward (Rahu's sign and house) and what they are releasing over-dependence on (Ketu's sign and house). Cover: the signs and houses of both nodes; the Nakshatras for each — lord, deity and the quality they add; the planets conjunct each node and the drishti each node's house receives (GRAHA RELATIONSHIPS RECEIVED); what this axis means as a life direction, specifically for this chart. Do not name Western aspects to the nodes. No claims about what "the soul has mastered" that the chart cannot support — anchor Ketu's competence to its sign, house and nakshatra.
 
-${LENGTH_CLAUSE_SLOT}`,
+${SIDEREAL_CLOSE} ${LENGTH_CLAUSE_SLOT}`,
   },
 
   synthesis: {
