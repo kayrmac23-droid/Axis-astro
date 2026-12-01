@@ -9,8 +9,9 @@ import { calculateDualChart, type BirthData } from '@/lib/astro-calc'
 import {
   SECTION_INSTRUCTIONS, renderSectionInstruction, TENSE_CLAUSE, UNKNOWN_TIME_CLAUSE,
   TROPICAL_SYSTEM_PROMPT, SIDEREAL_SYSTEM_PROMPT, SYNTHESIS_SYSTEM_PROMPT, SYNASTRY_SYSTEM_PROMPT,
-  BANNED_META_PHRASINGS, OPENER_MODES, CLOSER_MODES,
+  BANNED_META_PHRASINGS, OPENER_MODES, CLOSER_MODES, SHARED_RULES, detectContextualHierarchy,
 } from '@/lib/prompts'
+import { detectBannedPhrasings } from '@/lib/reading-quality-gate'
 import { detectAntithesisTic } from '@/lib/reading-rule-scan'
 import { sceneClause } from '@/lib/scene-expectation'
 import { buildSectionRequest } from '@/lib/reading-request'
@@ -61,6 +62,31 @@ describe('the frame prompts', () => {
   })
 })
 
+// v10.64. scripts/verify-thesis.sh excludes prompts.ts, so nothing stopped the
+// Sidereal frame (cached ahead of 8 sections) from carrying "the real self", a
+// literal BANNED_HIERARCHY_PHRASINGS entry, or the Divergence frame from naming
+// "essence" and "mask". A prompt that names the doctrine scan's tokens primes
+// the model toward the hits that cost a regeneration.
+describe('the prompt carries none of the doctrine scan\'s tokens', () => {
+  const surfaces: [string, string][] = [
+    ['SHARED_RULES', SHARED_RULES],
+    ...Object.entries(FRAMES),
+    ...SECTIONS.map(([s, p]) => [`${s}/${p}`, renderSectionInstruction(s, p)!] as [string, string]),
+  ]
+
+  it.each(surfaces)('%s: no banned phrasing', (_name, text) => {
+    expect(detectBannedPhrasings(text)).toEqual([])
+  })
+
+  it.each(surfaces)('%s: no contextual hierarchy hit', (_name, text) => {
+    expect(detectContextualHierarchy(text)).toEqual([])
+  })
+
+  it.each(surfaces)('%s: does not name the mask', (_name, text) => {
+    expect(text).not.toMatch(/\bthe mask\b|\bthe real self\b/i)
+  })
+})
+
 describe('opening and closing modes', () => {
   // A mode phrased toward the future invites the prediction PART 4 bans; both
   // Mars closers said "the next time" and sidereal/mars shipped a prediction.
@@ -97,5 +123,30 @@ describe('unknown birth time', () => {
     const known   = buildSectionRequest(calculateDualChart(base), 'tropical', 'mercury', [])
     expect(unknown.userContent).toContain(UNKNOWN_TIME_CLAUSE)
     expect(known.userContent).not.toContain(UNKNOWN_TIME_CLAUSE)
+  })
+})
+
+// v10.64. The context block is model input too, but it is built in
+// interpretation-engine.ts, outside READING_PROMPT_VERSION's usual reach and
+// outside every check above. It had grown its own instructions ("give these
+// the SAME precision…", "name the tension…", a second copy of FACT
+// DISCIPLINE's orb rule) and node copy in the soul/karma register the Rahu/Ketu
+// instructions ban. It carries facts and labels; the rules live in prompts.ts.
+describe('the chart context carries facts, not instructions', () => {
+  const charts: BirthData[] = [
+    { year: 1987, month: 11, day: 2, hour: 6, minute: 15, latitude: 41.8781, longitude: -87.6298, timezone: -6, tzName: 'America/Chicago' },
+    { year: 1999, month: 7, day: 23, hour: 23, minute: 45, latitude: -38.07, longitude: 145.0, timezone: 10, tzName: 'Australia/Melbourne' },
+  ]
+  const natal = SECTIONS.filter(([s]) => s !== 'synastry')
+
+  it.each(natal)('%s/%s: no embedded instruction, no soul or karma register', (section, p) => {
+    for (const birth of charts) {
+      const { userContent } = buildSectionRequest(calculateDualChart(birth), section as 'tropical' | 'sidereal' | 'synthesis', p, [])
+      const context = userContent.split('\n\n---\n\n')[0]
+      expect(context).not.toMatch(/ORB WEIGHT:/)
+      expect(context).not.toMatch(/SAME precision|name the tension|Render this with/)
+      expect(context).not.toMatch(/\bsoul\b|\bkarmic\b|past-life/i)
+      expect(detectBannedPhrasings(context)).toEqual([])
+    }
   })
 })

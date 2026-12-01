@@ -82,14 +82,14 @@ const PLANET_CORE: Record<string, {
     shadow: 'obsession, control, destructive rage, psychological manipulation'
   },
   Rahu: {
-    coreFunction: 'desire, obsession, karmic hunger, the direction of soul evolution, ambition',
-    drives: 'karmic hunger for the sign/house qualities — what the soul is moving toward in this life',
+    coreFunction: 'desire, obsession, appetite for the unfamiliar, the direction of growth, ambition',
+    drives: 'hunger for the sign/house qualities — the territory this person is reaching into and learning, often awkwardly at first',
     gift: 'appetite that drives growth into unfamiliar territory; the nerve to want openly and to reach beyond what was inherited',
     shadow: 'insatiable craving, illusion, overreach, inflation in pursuit of the new'
   },
   Ketu: {
-    coreFunction: 'release, detachment, past-life mastery, liberation, dissolution of ego',
-    drives: 'karmic release — moving away from the sign/house qualities that have been over-developed',
+    coreFunction: 'release, detachment, inherited competence, letting go, loosening of ego',
+    drives: 'release — moving away from the sign/house qualities that have been over-developed and leaned on by default',
     gift: 'competence so practised it needs no proving; the capacity to let go cleanly and to see what is not needed',
     shadow: 'disconnection, inability to fully engage, self-undoing through detachment'
   }
@@ -1020,7 +1020,7 @@ function buildStrengths(planet: PlanetPosition, aspects: Aspect[]): string[] {
   if (!pData) return strengths
 
   if (pData.gift) {
-    strengths.push(`${planet.name}'s constructive capacity: ${pData.gift}. Render this with the same specificity as any difficulty; state what it does, not what it is worth`)
+    strengths.push(`${planet.name}'s constructive capacity: ${pData.gift}`)
   }
 
   const dignity = computeDignity(planet.name, planet.sign)
@@ -1039,8 +1039,8 @@ function buildStrengths(planet: PlanetPosition, aspects: Aspect[]): string[] {
       // otherwise"): attached to every trine and sextile, it became a clause
       // the model pasted onto each one, which is recital, not interpretation.
       const flavour = a.aspectName === 'Trine'
-        ? 'the two functions coordinate without friction — say what that coordination concretely produces in this chart'
-        : 'the two functions cooperate — say what that cooperation concretely produces in this chart, and in what kind of situation'
+        ? 'the two functions coordinate without friction'
+        : 'the two functions cooperate'
       strengths.push(`${planet.name} ${a.aspectName.toLowerCase()} ${other} (orb ${a.orb}°, ${orbTier(a.orb)}): ${flavour}; ${planet.name}'s function and ${other}'s (${otherArena}) reinforce one another`)
     })
 
@@ -1069,7 +1069,7 @@ function buildSituationalFrame(planet: PlanetPosition, aspects: Aspect[]): strin
   const sData = SIGN_DATA[planet.sign]
 
   if (hData) {
-    lines.push(`Arena (when/where this surfaces): House ${planet.house} — ${hData.domain}. This is the area of life where ${planet.name}'s pattern actually plays out and becomes visible; situate the behaviour here, not in the abstract.`)
+    lines.push(`Arena (when/where this surfaces): House ${planet.house} — ${hData.domain}.`)
   }
   if (sData) {
     lines.push(`Mode when activated: ${planet.sign} (${sData.keywords.join(', ')}) — the manner this energy takes once a situation sets it off.`)
@@ -1258,11 +1258,15 @@ function formatMoonEvidenceBlock(moon: PlanetPosition, chart: ChartData, focalPl
     evidence.complicatingFactors.forEach(e => lines.push(`  ~ ${e}`))
   }
 
+  // v10.64: facts only. The rule for using this (name both sides, show what the
+  // combination produces) lives in the section instruction and PART 2/PART 6;
+  // the old copy here ordered "name the tension" from the data block, pushing
+  // closes toward a tension after VALENCE FOLLOWS EVIDENCE removed that.
   const netNote = evidence.netBalance === 'attachment-dominated'
-    ? `Attachment indicators dominate. Name ${focalPlanetName}'s impulse AND the Moon's capacity (or inability) to follow through — both, not one or the other alone.`
+    ? `attachment indicators dominate: the Moon tends to hold on where ${focalPlanetName}'s impulse moves.`
     : evidence.netBalance === 'detachment-dominated'
-      ? `Detachment indicators dominate. The Moon may reinforce or enable ${focalPlanetName}'s independence or capacity to exit. Still name both sides.`
-      : `Mixed evidence. Do not declare attachment or detachment dominant — name the tension between ${focalPlanetName}'s drive and the Moon's contradictory pull.`
+      ? `detachment indicators dominate: the Moon tends to support ${focalPlanetName}'s independence or capacity to exit.`
+      : `mixed: the Moon's indicators pull both ways against ${focalPlanetName}'s drive.`
 
   lines.push('')
   lines.push(`Evidence balance: ${netNote}`)
@@ -1340,7 +1344,6 @@ function formatPlanetBlock(planet: PlanetPosition, chart: ChartData, system: 'tr
     if (aspects.some(a => workedHomes.has(a.planet1 === planet.name ? a.planet2 : a.planet1))) {
       lines.push(`ALREADY READ: the section named worked that aspect in full and the reader has just read it. Do not work it again from the start, do not give it a sub-heading, and do not retell its moment. Build on it from ${planet.name}'s side: what that contact does to ${planet.name} in particular, and what the two placements produce together that the reader hasn't been told yet, in as much as that needs and no more.`)
     }
-    lines.push('ORB WEIGHT: tight ≤2°, close ≤4°, moderate ≤6°, wide >6°. A wide aspect is mentioned once, briefly, inside a sentence about something else: it never carries "real force" and never anchors a theme the reading returns to. Never tell the reader how much space an aspect is being given.')
     lines.push('')
   }
 
@@ -1353,13 +1356,15 @@ function formatPlanetBlock(planet: PlanetPosition, chart: ChartData, system: 'tr
 
   const strengths = buildStrengths(planet, aspects)
   if (strengths.length > 0) {
-    lines.push('STRENGTHS / CAPACITIES (this person at their most alive here — give these the SAME precision and airtime as the tensions below; these are not affirmations, they are real strengths. CROSS-REFERENCE each against the rest of the chart before stating it clean — the dispositor chain, the aspects above, and the TENSIONS below may amplify, qualify, or undercut a strength; name it WITH that cross-reference, never in isolation):')
+    // v10.64: headers are labels. How to use this material is PART 3's
+    // WHOLE-PERSON PORTRAIT and PART 1, stated once in the versioned prompt.
+    lines.push('STRENGTHS / CAPACITIES:')
     strengths.forEach(s => lines.push(`• ${s}`))
     lines.push('')
   }
 
   if (conflicts.length > 0) {
-    lines.push('TENSIONS / CONTRADICTIONS (where the difficulty lives — one colour in the portrait, not the whole of it; pair each with the situation in which it surfaces):')
+    lines.push('TENSIONS / CONTRADICTIONS:')
     conflicts.forEach(c => lines.push(`• ${c}`))
     lines.push('')
   }
@@ -1824,6 +1829,21 @@ export function dispositorChain(chart: ChartData, start: string): DispositorChai
   return { chain, end: 'loop', loop: [] }
 }
 
+/**
+ * One name per loop, whichever planet a chain entered it from. Rotated (never
+ * sorted, so a three-planet loop keeps its direction) to start at the planet
+ * earliest in TRADITIONAL_SEVEN. Without it, a Mars–Venus mutual reception
+ * reached from Mars and from Venus became two "loops" and the block reported
+ * no single end when every chain ran into the same one.
+ */
+function canonicalLoop(loop: string[]): string[] {
+  if (loop.length === 0) return loop
+  const rank = (n: string) => { const i = (TRADITIONAL_SEVEN as readonly string[]).indexOf(n); return i < 0 ? 99 : i }
+  let start = 0
+  loop.forEach((n, i) => { if (rank(n) < rank(loop[start])) start = i })
+  return [...loop.slice(start), ...loop.slice(0, start)]
+}
+
 export function formatChartShapeBlock(chart: ChartData, timeKnown: boolean): string {
   const lines: string[] = []
   const find = (n: string) => chart.planets.find(p => p.name === n)
@@ -1852,16 +1872,32 @@ export function formatChartShapeBlock(chart: ChartData, timeKnown: boolean): str
   for (const name of TRADITIONAL_SEVEN) {
     if (!find(name)) continue
     const c = dispositorChain(chart, name)
-    const key = c.end === 'domicile' ? c.chain[c.chain.length - 1] : `loop ${(c.loop ?? []).join(' ↔ ')}`
+    const key = c.end === 'domicile' ? c.chain[c.chain.length - 1] : `loop ${canonicalLoop(c.loop ?? []).join(' ↔ ')}`
     ends.set(key, [...(ends.get(key) ?? []), name])
+  }
+  // v10.64: membership is computed here so the prose copies a count instead of
+  // making one. A live opening section on the reference chart said the Sun
+  // "rules six of your planets" and named five: the list it was given
+  // ("Sun (own sign) ← Sun, Moon, Mercury, Venus, Jupiter, Saturn") counted the
+  // Sun itself, and nothing separated the planet the Sun rules directly from
+  // those that only trace back to it (v10.58).
+  const membership = (end: string): string => {
+    const others  = (ends.get(end) ?? []).filter(n => n !== end)
+    if (others.length === 0) return 'no other planet traces back to it'
+    const direct  = others.filter(n => { const p = find(n); return p && SIGN_RULERS_TRADITIONAL[p.sign] === end })
+    const through = others.filter(n => !direct.includes(n))
+    const parts: string[] = []
+    if (direct.length > 0)  parts.push(`rules directly (in its sign): ${direct.join(', ')}`)
+    if (through.length > 0) parts.push(`trace back to it through another ruler: ${through.join(', ')}`)
+    return `${parts.join('; ')} (${others.length} planet${others.length === 1 ? '' : 's'} besides ${end})`
   }
   if (ends.size === 1) {
     const [only] = Array.from(ends.keys())
     lines.push(only.startsWith('loop')
       ? `DISPOSITORS: every planet's chain of rulers runs into one ${only}.`
-      : `FINAL DISPOSITOR: ${where(only)}. Every planet's chain of sign rulers ends here.`)
+      : `FINAL DISPOSITOR: ${where(only)}. Every planet's chain of sign rulers ends here; ${membership(only)}.`)
   } else {
-    lines.push(`DISPOSITORS: no single final dispositor. Chains end at: ${Array.from(ends.entries()).map(([k, v]) => `${k.startsWith('loop') ? k : `${k} (own sign)`} ← ${v.join(', ')}`).join(' · ')}.`)
+    lines.push(`DISPOSITORS: no single final dispositor. Chains end at: ${Array.from(ends.entries()).map(([k, v]) => k.startsWith('loop') ? `${k} ← ${v.join(', ')}` : `${k} (own sign): ${membership(k)}`).join(' · ')}.`)
   }
 
   // Mutual receptions by sign.
@@ -2089,13 +2125,13 @@ export function buildInterpretationContext(
       }
       if (ketuSData) {
         lines.push('')
-        lines.push(`KETU IN ${ketu.sign.toUpperCase()}: the qualities of ${ketu.sign} (${ketuSData.keywords.join(', ')}) represent what the soul has mastered and now needs to release attachment to; the soul is moving toward Rahu's sign/house`)
+        lines.push(`KETU IN ${ketu.sign.toUpperCase()}: the qualities of ${ketu.sign} (${ketuSData.keywords.join(', ')}) are the competence this person leans on by default and is releasing over-dependence on, as they move toward Rahu's sign/house`)
       }
       if (ketuCore) {
         lines.push('')
-        lines.push('STRENGTHS / CAPACITIES (cross-reference each against the rest of the chart before stating it clean):')
+        lines.push('STRENGTHS / CAPACITIES:')
         lines.push(`• Ketu's structural strength — ${ketuCore.gift}`)
-        lines.push('TENSIONS / CONTRADICTIONS (one colour in the portrait, not the whole of it):')
+        lines.push('TENSIONS / CONTRADICTIONS:')
         lines.push(`• Ketu's structural shadow — ${ketuCore.shadow}`)
       }
       lines.push('')
