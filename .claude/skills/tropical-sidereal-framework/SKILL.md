@@ -14,7 +14,7 @@ description: >
 
 How to interpret astrology for Kay and for AXIS using both systems simultaneously.
 
-**Source of truth.** For anything touching AXIS, the rules that ship are in `src/lib/prompts.ts` (`SHARED_RULES`, the Sidereal and Divergence system prompts), enforced by `src/lib/reading-quality-gate.ts`. If this skill and the repo disagree, **the repo wins**; update this skill to match. This skill lives in the repo at `.claude/skills/tropical-sidereal-framework/`: change it in the same PR as any prompt change it describes, so the two are reviewed together. The language rules (self-frame, shadow coverage, no rescue moves) live in the `axis-output-quality` skill and apply here too.
+**Source of truth.** For anything touching AXIS, the rules that ship are in `src/lib/prompts.ts` (`SHARED_RULES`, the Sidereal and Divergence system prompts), scored offline by `src/lib/reading-quality-gate.ts` (a measuring tool, not on the live path). If this skill and the repo disagree, **the repo wins**; update this skill to match. This skill lives in the repo at `.claude/skills/tropical-sidereal-framework/`: change it in the same PR as any prompt change it describes, so the two are reviewed together. The language rules (self-frame, shadow coverage, no rescue moves) live in the `axis-output-quality` skill and apply here too.
 
 ## The Law: Two Maps, Held Side by Side
 

@@ -1,6 +1,6 @@
 # Pluto Ephemeris Benchmark
 
-Comparison of the local Meeus Ch. 37 fallback against JPL Horizons — the authoritative source used by AXIS for all chart calculations when the API is reachable.
+Comparison of the local Meeus Ch. 37 Pluto calculation against JPL Horizons. AXIS uses the local calculation for births in 1885–2099 and JPL Horizons (DE440/DE441) outside that span, falling back to the local calculation if Horizons is unreachable.
 
 ---
 
@@ -44,11 +44,11 @@ The JPL column is populated by running the benchmark script from a machine with 
 
 ## Accuracy characterisation
 
-**The current fallback agrees with DE440 to under 0.03 arcminutes across 1930–2025.**
+**The current local calculation agrees with DE440 to under 0.03 arcminutes across 1930–2025.**
 
 The pre-fix error was not a limit of the Meeus polynomial. `astronomia/pluto.heliocentric()` returns Pluto referred to the ecliptic and equinox of **J2000**, but Earth was taken from `position()`, which is referred to the equinox **of date**. Subtracting vectors in two different frames leaves the accumulated general precession (~50.3″ per year) in the result — which is exactly the "steady linear drift" the earlier version of this file attributed to the polynomial: +57′ in 1930, ~0 at J2000, −21′ in 2025. Doing the subtraction in J2000 (Earth from `position2000()`) and precessing only the resulting direction to the date removes it; adding light-time and annual aberration brings the remaining residual under a second of arc.
 
-Consequence: the JPL Horizons call is no longer needed for accuracy. It is still made, and still preferred when it answers, but a Horizons outage now costs nothing measurable.
+Consequence: inside 1885–2099 the JPL Horizons call buys nothing, so AXIS no longer makes it (`plutoNeedsJpl` in `astro-calc.ts`). Outside that span the Meeus series degrades (20′ off in 1850, 5′ off in 2110, measured against Horizons), so Horizons is still the source there, and a Horizons outage costs accuracy only for those births.
 
 ---
 
@@ -76,4 +76,4 @@ Result: < 0.03 arcmin vs DE440 on every benchmark date.
 node scripts/benchmark-pluto.mjs
 ```
 
-The script uses the same code path as the production fallback in `src/lib/astro-calc.ts`. Alternatively, `scripts/fetch-horizons.py` populates only the JPL column when the Meeus values are already known — useful for regenerating the table without a full Node toolchain.
+The script uses the same code path as the production Pluto calculation in `src/lib/astro-calc.ts`. Alternatively, `scripts/fetch-horizons.py` populates only the JPL column when the Meeus values are already known — useful for regenerating the table without a full Node toolchain.
