@@ -140,7 +140,9 @@ import type { BirthData } from '@/lib/astro-calc'
 // v10.61: tropical Key Aspects deleted (DOCTRINE: LENGTH (1)). Every later section's prior digest changes, so Sidereal and Divergence sections regenerate; outer–outer aspects are no longer read anywhere.
 // v10.62: PART 5 #4 names the single live pattern, matching PART 8 and the gate's
 // synthesis ladder; the flattening ban holds where the pattern is a tension.
-export const READING_PROMPT_VERSION = 'v10.62'
+// v10.63: Sidereal closes land on one pattern from the reader's life with the
+// technique as its reason; Lagna and Rahu/Ketu gain a close instruction.
+export const READING_PROMPT_VERSION = 'v10.63'
 
 // Synastry-only revision, folded into the synastry key alone. A change that
 // touches ONLY the synastry prompt or synastry context should invalidate
