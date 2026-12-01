@@ -212,7 +212,7 @@ One fact, one home.
 | `AGENTS.md` | Nothing — a pointer stub to this file | Codex and other `AGENTS.md`-reading agents |
 | `DOCTRINE.md` | Product law. Binding sections end at its *SUPERSEDED / NON-BINDING DRAFTS* appendix; only Kay ratifies law | Every agent and human; `scripts/verify-state.sh` |
 | `README.md` | What AXIS is, methodology, accuracy, design tokens, setup | GitHub visitors and new contributors |
-| `AUDIT.md`, `BENCHMARK.md` | Dated snapshots | History |
+| `AUDIT.md`, `BENCHMARK.md`, `docs/PROMPT-REVIEW-*.md` | Dated snapshots | History |
 | `DESIGN.md` | Design direction | Design work |
 
 `AGENTS.md` is a stub, not a symlink or a generated copy: a Windows checkout turns a symlink into a text file, and a copy drifts. The `nextjs-agent-rules` block stays **only** in this file; keep its markers out of `AGENTS.md` or `next dev` will write the block there instead.

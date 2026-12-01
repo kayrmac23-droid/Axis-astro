@@ -120,7 +120,7 @@ Per-file architecture, every core lib and component, the reading pipeline and th
 
 ```
 src/
-├── app/            — pages: / (main app), /method, /guides, /sample, /synastry; globals.css holds the design tokens
+├── app/            — pages: / (main app), /method, /guides, /sample, /synastry, /privacy; globals.css holds the design tokens
 │   └── api/        — calculate · synastry · geocode · timezone · reading (streaming Claude endpoint)
 ├── components/     — the dossier (DossierHeader, FrameControl, FrameShiftWheel, ReadoutRail, ReadingPanel), BirthForm, synastry panels, site chrome, landing/
 └── lib/            — calculation engine, interpretation engine, prompts, quality gate, cache, reading thread
@@ -143,7 +143,7 @@ Four reading types, each composed of sequential per-planet streaming requests to
 
 The first pass is what the reader sees. Once it has streamed, the deterministic scans decide what the cache keeps for 30 days: clean text is cached as served; a hard or doctrine finding earns one regeneration written for the cache only; truncated, refused or still-unclean text is never cached. The LLM **quality gate** (`lib/reading-quality-gate.ts`) is an **offline measuring tool** — `npm run eval -- --gate` and `npm run rescore` — and makes no calls on the live path. Details are in [`CLAUDE.md`](CLAUDE.md) under *The reading pipeline*.
 
-1. **Tropical** — psychological interior, sign positions and psychological meaning. Sections: Sun, Moon, Ascendant, Mercury, Venus, Mars, Jupiter/Saturn, Rahu/Ketu.
+1. **Tropical** — psychological interior, sign positions and psychological meaning. Sections: The Shape of Your Chart (the whole chart read as one system, before any single placement), Sun, Moon, Ascendant, Mercury, Venus, Mars, Jupiter/Saturn, Rahu/Ketu.
 2. **Sidereal** — incarnational patterning, karmic emphases, nakshatras. Sections: Lagna, Sun, Moon, Mercury, Venus, Mars, Jupiter/Saturn, Rahu/Ketu.
 3. **The Divergence** (legacy internal reading-type identifier: `synthesis`, kept for cache-key stability) — Where the Chart Is Least Negotiable, Where They Part, The Central Tension, Living the Divergence. Its context block is a single deterministic SHARED DIVERGENCE PLAN (`buildDivergencePlan`) used unchanged by all four sections: every body in both frames with degree, dignity, retrogradation, sidereal nakshatra and sign-ruler condition; concordances in two grades (full, and same-sign with a house shift); divergences ranked by interpretive weight of the body and structural size of the shift; the aspects that link them; dasha timing and sidereal yogas; and explicit reliability limits when birth time is unknown. The reading names where the systems agree and where they pull apart, names the divergences it did not walk as still unresolved, and never averages the two charts into one answer.
 4. **Synastry** — inter-chart compatibility reading for two people. `synastry-calc.ts` computes inter-aspects (orb-limited, 5 major aspects) and a midpoint composite chart from both natal charts. For the composite-focused sections (`composite_chart`, `central_dynamic`), an elite chart block for the composite — dignity labels, chart ruler, and direction — is appended to the prompt context alongside the position table. The `/api/synastry` route handles calculation; `SynastryReadingPanel` streams the interpretation.
@@ -159,7 +159,7 @@ The first pass is what the reader sees. Once it has streamed, the deterministic 
 | `UPSTASH_REDIS_REST_TOKEN` | Recommended. Upstash Redis REST token (paired with the URL above). |
 | `KV_REST_API_URL` / `KV_REST_API_TOKEN` | Alternative to the two above — the names Vercel injects when an Upstash store is connected through the Vercel marketplace. Either pair works. |
 
-Operational switches for the reading pipeline (`AXIS_READINGS_ENABLED`, `AXIS_GATE_ENABLED`, `AXIS_READING_RATE_LIMIT_MAX`, …) are described in [`CLAUDE.md`](CLAUDE.md).
+Operational switches for the reading pipeline are described in [`CLAUDE.md`](CLAUDE.md) under *Environment*: `AXIS_READINGS_ENABLED` (kill switch), `AXIS_PAYWALL_ENABLED`, `AXIS_PREFLIGHT_ENABLED`, the rate limits (`AXIS_READING_RATE_LIMIT_MAX`, `AXIS_READING_DAILY_PER_IP`, `AXIS_READING_DAILY_PER_CHART`) and the global spend caps (`AXIS_DAILY_READING_CALL_CAP`, `AXIS_DAILY_SPEND_CEILING_USD`). Analytics (`NEXT_PUBLIC_POSTHOG_KEY` / `_HOST`) is optional and a no-op when absent.
 
 ---
 
@@ -178,7 +178,7 @@ ANTHROPIC_API_KEY=your_key_here
 
 ```bash
 npm run dev        # development server at http://localhost:5000
-npm test           # run test suite (vitest)
+npm test           # run test suite (vitest, no API calls)
 npm run lint       # ESLint
 npm run build      # production build
 ```
@@ -204,7 +204,8 @@ This section describes what is hardened now and what requires distributed infras
 - `/api/reading` validates section and planetSection against explicit allow-lists before processing
 - `/api/reading` recomputes chart positions server-side from validated birth data rather than trusting client-supplied positions, preventing cache poisoning via forged planet data
 - `/api/reading` enforces a 16 KB payload size limit
-- `/api/reading` applies a Redis-backed per-IP rate limiter (20 req / 60s fixed window via Upstash, with an atomic Lua INCR+EXPIRE; in-memory fallback when Redis env vars are absent)
+- `/api/reading` applies a Redis-backed per-IP rate limiter (20 req / 60s fixed window via Upstash, with an atomic Lua INCR+EXPIRE; in-memory fallback when Redis env vars are absent), then per-chart and per-IP **daily** quotas for uncached requests (40 / 120 by default) and a global daily budget (a model-call cap, plus an optional dollar ceiling). A cache hit costs nothing and bypasses every limit. IPv6 clients are bucketed by /64. `AXIS_READINGS_ENABLED=false` switches all reading generation off
+- The paywall cut (`AXIS_PAYWALL_ENABLED`, off by default) is enforced server-side before the cache is consulted, so a cached paid section cannot be served to an unpaid reader
 - `/api/calculate` and `/api/synastry` enforce a 16 KB payload size limit with explicit JSON parse guard (reject oversized or malformed bodies before any processing)
 - `/api/calculate` applies a Redis-backed per-IP rate limiter (30 req / 60s); `/api/synastry` applies 20 req / 60s
 - `/api/geocode` enforces a 200-character query length limit, a Redis-backed per-IP rate limiter (30 req / 60s) and a single app-wide 1 request/second gate to Nominatim; results are cached in Redis for 30 days and field-whitelisted rather than forwarding raw Nominatim output. The birth form reaches Nominatim only on Enter or its SEARCH button — never per keystroke, which Nominatim's policy forbids. Suggestions while typing come from Photon (`mode=suggest`, 90 req / 60s per IP, debounced, cached and field-whitelisted the same way)
@@ -227,7 +228,7 @@ This section describes what is hardened now and what requires distributed infras
 
 ## Known limitations and accuracy notes
 
-- **Pluto** uses JPL Horizons DE440 (< 1 arcsecond) when available. If the Horizons API is unreachable at chart calculation time, the engine falls back to the local Meeus Ch.37 calculation (full 43-term table via `astronomia/pluto`, computed in the J2000 frame and precessed to date; < 0.03 arcmin vs DE440 across 1930–2025) and the chart header names the source. Until November 2026 the fallback mixed a J2000 Pluto with an of-date Earth and drifted ~50″/yr from 2000 (up to ~1° for early-1900s births). See [BENCHMARK.md](BENCHMARK.md).
+- **Pluto** is computed locally with Meeus Ch. 37 (full 43-term table via `astronomia/pluto`, computed in the J2000 frame and precessed to date; < 0.03 arcmin vs DE440 across 1930–2025) for births in 1885–2099. Outside that span the series degrades, so AXIS asks JPL Horizons (DE440/DE441, < 1 arcsecond) and falls back to Meeus, marked APPROXIMATE, if the API is unreachable. The chart header names the source. Until November 2026 the local calculation mixed a J2000 Pluto with an of-date Earth and drifted ~50″/yr from 2000 (up to ~1° for early-1900s births). See [BENCHMARK.md](BENCHMARK.md).
 - **Rahu/Ketu** use the **true lunar node** — the Meeus mean node plus all five periodic correction terms (an earlier version omitted the 0.08° fifth term). The node oscillates ±1.5° around the mean with a ~173-day period; the position given is the instantaneous osculating node.
 - **Lahiri ayanamsa** is computed via a linear precession formula. Difference from the full polynomial calculation is < 0.01° for dates 1900–2100.
 - **Birth time** accuracy directly affects Ascendant, MC, house placements, Moon degree, and dasha timing. AXIS flags this explicitly in the UI when time is unknown.
@@ -242,4 +243,4 @@ This section describes what is hardened now and what requires distributed infras
 - [ ] Swiss Ephemeris for Pluto (requires dedicated compute layer outside Vercel)
 - [ ] Monetisation gate — the cut and its server-side enforcement exist behind `AXIS_PAYWALL_ENABLED` (off; `src/lib/paywall.ts`). Checkout, durable storage, re-access, deletion and export are not built
 - [ ] Dasha timeline view — visualise active Jyotish planetary periods
-- [ ] Save / share reading — persistent URL for generated readings
+- [ ] Save / share reading — persistent URL for generated readings. Today the last chart is kept in the browser for 30 days and SAVE DOSSIER · PDF prints the dossier; there is no server-side saved reading or share link
