@@ -12,6 +12,7 @@
 import type { DualChartData } from './astro-calc'
 import { buildDivergencePlan } from './interpretation-engine'
 import { SYNTHESIS_DESCRIPTORS_HEADINGS } from './prompts'
+import { uncertainBodies } from './sign-range'
 
 /** The notice, or null when at least one body holds its sign (the model writes the section). */
 export function emptyConcordanceNotice(dual: DualChartData): string | null {
@@ -25,10 +26,14 @@ export function emptyConcordanceNotice(dual: DualChartData): string | null {
     return s && plan.candidates.some(c => c.subject === t.name) && s.house === t.house
   })
 
+  const uncertain = Array.from(uncertainBodies(dual))
   const paras = [
     `## ${SYNTHESIS_DESCRIPTORS_HEADINGS.agree}`,
-    `None of the bodies compared here (the seven visible planets and the lunar nodes) keeps its sign between the two frames. The ayanamsa carries each of them back into the sign before it${ascMoved ? ', and the Ascendant with them' : ''}. With no sign held in both, there is nothing here to read twice, and this part of The Divergence is left unwritten rather than filled.`,
+    `None of the bodies compared here (the seven visible planets and the lunar nodes${uncertain.length ? `, less ${uncertain.join(' and ')}` : ''}) keeps its sign between the two frames. The ayanamsa carries each of them back into the sign before it${ascMoved ? ', and the Ascendant with them' : ''}. With no sign held in both, there is nothing here to read twice, and this part of The Divergence is left unwritten rather than filled.`,
   ]
+  if (uncertain.length) {
+    paras.push(`Without a birth time, ${uncertain.join(' and ')} ${uncertain.length > 1 ? 'change' : 'changes'} sign during the birth day, so ${uncertain.length > 1 ? 'they are' : 'it is'} left out: neither sign can be named as this person's.`)
+  }
   if (houseMatches) {
     paras.push('Where a house number is the same in both charts, it is the same because the Ascendant moved back a sign along with the body. That is arithmetic, and it carries no meaning.')
   }

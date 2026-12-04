@@ -118,7 +118,10 @@ describe('eval harness ↔ /api/reading parity', () => {
 
   it('an unknown-time reading matches too, with the angle sections answered deterministically', async () => {
     await readWholeReading(UNKNOWN)
-    expect(streamCalls).toHaveLength(19)
+    // 18 since audit 2026-12: this chart's Moon changes sign during the birth
+    // day in both frames, so it is not compared, and no other body holds its
+    // sign; the Concordance is the deterministic notice.
+    expect(streamCalls).toHaveLength(18)
   })
 
   it('a chart where no body holds its sign answers the Concordance deterministically', async () => {

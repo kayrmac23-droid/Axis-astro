@@ -1030,8 +1030,9 @@ timing are UNRELIABLE for this person. This governs every section, not only the
 angles, and the dedicated Ascendant/Lagna section is not written at all in this
 case, so this rule is where the whole constraint lives.
 - Do not state a house placement as a fact. Either omit the house and read the
-  placement from sign, dignity, aspects and nakshatra — all accurate without a
-  birth time — or mark the house reading as conditional in the sentence that
+  placement from sign, dignity, aspects and nakshatra — accurate without a
+  birth time, except for a body listed under SIGN UNCERTAIN, whose sign you
+  never state as one — or mark the house reading as conditional in the sentence that
   makes it ("if the birth time is close, this Venus falls in the 10th, which
   would put…").
 - Never build a scene, a theme or a close on a house placement under this
@@ -1933,7 +1934,7 @@ ${LENGTH_CLAUSE_SLOT}`,
 // lordship"). This clause is appended only for those charts. Synastry states
 // its own unknown-time rule in its frame prompt; The Divergence works from the
 // plan, which already excludes houses.
-export const UNKNOWN_TIME_CLAUSE = `BIRTH TIME UNKNOWN: this chart has no reliable houses, house lordships, Lagna or dasha timing (PART 2, WHEN THE BIRTH TIME IS UNKNOWN), and the context omits them. Wherever the instruction above names one of them, leave that element out. Head a placement "### [Planet] in [Sign]", with no house in the sub-header. Where the OPENING MODE or CLOSING MODE is built on a house, a lordship or the dasha, build it on the sign status or dignity, the nakshatra where the context gives one, or an aspect or graha relationship the context lists.`
+export const UNKNOWN_TIME_CLAUSE = `BIRTH TIME UNKNOWN: this chart has no reliable houses, house lordships, Lagna or dasha timing (PART 2, WHEN THE BIRTH TIME IS UNKNOWN), and the context omits them. Wherever the instruction above names one of them, leave that element out. Head a placement "### [Planet] in [Sign]", with no house in the sub-header; for a planet the context lists under SIGN UNCERTAIN, "### [Planet] in [Sign] or [Sign]". Where the OPENING MODE or CLOSING MODE is built on a house, a lordship or the dasha, build it on the sign status or dignity, the nakshatra where the context gives one, or an aspect or graha relationship the context lists.`
 
 // ── Per-request section instruction ──────────────────────────────────────────
 // The ONLY supported way to read a section instruction. SECTION_INSTRUCTIONS

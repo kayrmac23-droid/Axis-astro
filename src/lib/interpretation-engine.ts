@@ -12,6 +12,7 @@
 import { ChartData, DualChartData, PlanetPosition } from './astro-calc'
 import { birthToUtcMs } from './tz'
 import { fmtDeg } from './format-degree'
+import { uncertainSigns, formatSignUncertainBlock } from './sign-range'
 import { GRAHAS, OUTER_PLANETS, NATURAL_RELATIONS, VEDIC_EXALTATION, VEDIC_DEBILITATION, MOOLATRIKONA, jyotishStatusShort } from './jyotish-status'
 
 // ── PLANET KNOWLEDGE ─────────────────────────────────────────────────────────
@@ -1582,6 +1583,18 @@ export function buildDivergencePlan(chartData: DualChartData): DivergencePlan {
     const t = chartData.tropical.planets.find(p => p.name === name)
     const s = chartData.sidereal.planets.find(p => p.name === name)
     if (!t || !s) continue
+    // Without a birth time a body that changes sign during the day has no
+    // single sign in that frame, so neither a concordance nor a divergence can
+    // be claimed for it (audit 2026-12, P0-3). It is named as a limitation.
+    const uncertain = uncertainSigns(chartData).filter(u => u.name === name)
+    if (uncertain.length) {
+      const ranges = uncertain.map(u => `${u.frame === 'tropical' ? 'Tropical' : 'Sidereal'} ${u.signs[0]} or ${u.signs[1]} (crossing about ${u.crossesAt} local time)`).join('; ')
+      evidence.push({
+        id: `U-${name.toUpperCase()}`, kind: 'limitation', role: 'complicating', planets: [name],
+        summary: `SIGN UNCERTAIN: with no birth time, ${name} is ${ranges}. It is not compared: claim neither a held sign nor a divergence for it, and state neither sign as the person's.`,
+      })
+      continue
+    }
     const signChanged  = t.sign !== s.sign
     const houseChanged = !unknown && t.house !== s.house
     const td = frameDignityLabel('tropical', name, t.sign, t.degree)
@@ -2077,16 +2090,19 @@ export function buildInterpretationContext(
       `  • Ascendant / Lagna (could be any sign within ±6 hours of noon)\n` +
       `  • All house placements (follow from an uncertain Ascendant)\n` +
       `  • Midheaven / MC\n` +
-      `  • Moon position (Moon moves ~0.5°/hour; position may be off by several degrees)\n` +
+      `  • Moon position (Moon moves ~0.5°/hour, so its degree may be off by up to ~6.5°, and on some dates its sign changes during the day: see SIGN UNCERTAIN below where it is listed)\n` +
       `  • Vimshottari Dasha timing (depends on exact Moon nakshatra position)\n` +
       `Where birth time is unknown, focus interpretation on the planetary sign positions, ` +
-      `dignities, and sign-based aspects — which are accurate — rather than house placements ` +
+      `dignities, and sign-based aspects — which hold for the whole day, except for any body listed under SIGN UNCERTAIN — rather than house placements ` +
       `or Ascendant-derived conclusions. Say that the birth time is unknown ONCE, where it first ` +
       `bears on the reading; if the reading so far has already said it, do not say it again ` +
       `(see WHEN THE BIRTH TIME IS UNKNOWN in the rules).\n`
     : ''
 
-  const header  = `\n${divider}\nSTRUCTURED INTERPRETATION CONTEXT\n(First-principles reasoning scaffold — use these facts as the foundation for every interpretive claim)\n${divider}\n${birthTimeCaveat}`
+  const signRange = birthTimeUnknown
+    ? formatSignUncertainBlock(chartData, section === 'synthesis' ? ['tropical', 'sidereal'] : [section])
+    : ''
+  const header  = `\n${divider}\nSTRUCTURED INTERPRETATION CONTEXT\n(First-principles reasoning scaffold — use these facts as the foundation for every interpretive claim)\n${divider}\n${birthTimeCaveat}${signRange}`
 
   if (section === 'synthesis') {
     return header + formatSynthesisBlock(chartData)

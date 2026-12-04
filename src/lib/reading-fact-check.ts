@@ -38,7 +38,7 @@
 export type FactSeverity = 'hard' | 'soft'
 
 export interface FactFinding {
-  /** Stable id: 'unstated-degree' | 'unsupported-closeness'. */
+  /** Stable id: 'unstated-degree' | 'unsupported-closeness' | 'exemplar-bleed' | 'uncertain-sign-asserted'. */
   check:    string
   severity: FactSeverity
   /** The offending figure or phrase. */
@@ -322,7 +322,38 @@ export function checkNumericFacts(text: string, chartContext: string): FactFindi
   // than left as a separate call so every existing caller — the eval harness,
   // the gate — picks it up without a wiring change.
   out.push(...checkExemplarBleed(text, chartContext))
+  out.push(...checkUncertainSignAsserted(text, chartContext))
 
+  return out
+}
+
+// ── Unknown birth time: a sign the day does not fix (audit 2026-12, P0-3) ────
+// The context lists, under SIGN UNCERTAIN, each body that changes sign between
+// 00:00 and 23:59 on the birth date (lib/sign-range.ts). A sentence or heading
+// that places the body in one of its two signs, without the other and without
+// a condition ("if", "before", "after", "either", "depending"), states as the
+// person's a sign the data cannot give. `hard`.
+const UNCERTAIN_LINE_RE = /•\s*(\w+) \((?:Tropical|Sidereal)\): (\w+) or (\w+) —/g
+const HEDGE_RE = /\b(?:if|before|after|either|depending|whichever|uncertain|unknown|or)\b/i
+
+export function checkUncertainSignAsserted(text: string, chartContext: string): FactFinding[] {
+  const out: FactFinding[] = []
+  if (!text || !chartContext.includes('SIGN UNCERTAIN')) return out
+  const units = text.split('\n').flatMap(line => sentences(line))
+  const seen = new Set<string>()
+  for (const [, body, a, b] of Array.from(chartContext.matchAll(UNCERTAIN_LINE_RE))) {
+    for (const [sign, other] of [[a, b], [b, a]]) {
+      const gap = PLACEMENT_PROXIMITY_CHARS
+      const forward = new RegExp(`\\b${body}\\b[^.]{0,${gap}}\\b${sign}\\b`, 'i')
+      const reverse = new RegExp(`\\b${sign}\\b[^.]{0,${gap}}\\b${body}\\b`, 'i')
+      const otherRe = new RegExp(`\\b${other}\\b`, 'i')
+      for (const u of units) {
+        if (seen.has(u) || !(forward.test(u) || reverse.test(u)) || otherRe.test(u) || HEDGE_RE.test(u)) continue
+        seen.add(u)
+        out.push({ check: 'uncertain-sign-asserted', severity: 'hard', match: `${body} in ${sign}`, context: u.trim() })
+      }
+    }
+  }
   return out
 }
 
