@@ -1321,7 +1321,9 @@ function formatPlanetBlock(planet: PlanetPosition, chart: ChartData, system: 'tr
   lines.push(`CORE FUNCTION OF ${planet.name.toUpperCase()}: ${pData ? `${pData.coreFunction} | ${pData.drives}` : ''}`)
   lines.push('')
 
-  lines.push(`SIGN (${planet.sign}): ${sData ? `${sData.element} ${sData.modality} | Ruler: ${sData.ruler} | Core need: ${sData.coreNeed} | Keywords: ${sData.keywords.join(', ')}` : ''}`)
+  // Sidereal: the Jyotish sign lord, never a modern co-ruler ("Mars/Pluto"):
+  // Uranus, Neptune and Pluto are not grahas (DOCTRINE locked decision 4).
+  lines.push(`SIGN (${planet.sign}): ${sData ? `${sData.element} ${sData.modality} | ${vedic ? `Sign lord: ${SIGN_RULERS_VEDIC[planet.sign]}` : `Ruler: ${sData.ruler}`} | Core need: ${sData.coreNeed} | Keywords: ${sData.keywords.join(', ')}` : ''}`)
   lines.push('')
 
   // Tropical only. The Sidereal condition is the JYOTISH SIGN STATUS line.
