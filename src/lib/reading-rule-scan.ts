@@ -57,6 +57,8 @@
 //              rather than asserted as failures.
 // `soft`     — a measured property that is a breach only in aggregate (e.g. one
 //              over-long paragraph is a slip; six is a pattern).
+import { scanFrameRules } from './reading-frame-scan'
+
 export type RuleSeverity = 'hard' | 'doctrine' | 'soft'
 
 export interface RuleFinding {
@@ -623,6 +625,9 @@ export function scanSectionRules(text: string, opts: RuleScanOptions = {}): Rule
         hit.line)
     }
   }
+
+  // Frame-technique checks from the 2026-12 audit (reading-frame-scan.ts).
+  out.push(...scanFrameRules(text, opts.frame))
 
   return out.sort((a, b) => a.line - b.line)
 }

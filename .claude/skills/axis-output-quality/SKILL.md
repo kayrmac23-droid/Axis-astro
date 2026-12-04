@@ -16,6 +16,17 @@ Rules for the language and interpretive logic of AXIS reading output.
 
 **Source of truth.** These rules summarise what the product actually ships: `SHARED_RULES`, `SHADOW_RULES` and the system prompts in `src/lib/prompts.ts`, measured offline by the quality gate in `src/lib/reading-quality-gate.ts` (`npm run eval -- --gate`, `npm run rescore`). The gate is not on the live path: production caches the first pass, vetoed only by the deterministic truncation and doctrine scans, so where this skill says the gate "enforces" a rule, read "scores it in an eval". If this skill and the repo disagree, **the repo wins** — read the current prompt text before changing or judging output, and update this skill to match. This skill lives in the repo at `.claude/skills/axis-output-quality/`: change it in the same PR as any prompt change it describes, so the two are reviewed together. (An earlier version of this skill drifted from the prompts and told readers to do things the product had deliberately banned.)
 
+## What v10.65 changed (prompt audit 2026-12)
+
+From `docs/audits/2026-12-prompt-audit.md`; unmeasured by the evaluator. Details are in `docs/PIPELINE-HISTORY.md` (2026-12-04). Each rule below has a deterministic check (`lib/reading-frame-scan.ts`, `lib/reading-fact-check.ts`, `BANNED_RESCUE_PHRASINGS`).
+- **One technique per frame.** The Sidereal frame gets Jyotish sign status only (own sign, moolatrikona, exalted, friend's, neutral, enemy's, debilitated), never domicile, detriment, fall or peregrine. No degree aspects or orbs, and Uranus, Neptune and Pluto are not grahas. In The Divergence a Tropical aspect is Tropical evidence and a drishti or same-sign conjunction is Sidereal evidence; a relationship is never claimed for both frames.
+- **A matching house number is arithmetic.** Under Whole Sign a body keeps its house number exactly when it and the Ascendant both move or both stay. It is never "the same arena", and never part of agreement. Only a changed house is divergence content.
+- **The Concordance is "One Sign, Two Readings".** Each held sign is read twice, once per frame in its own technique; agreement adds no certainty. "Least negotiable", "fixed ground" and "constant across both" are gone. With no held sign the section is a fixed notice and no model call is made.
+- **No claim about what the person notices, values or discounts** in their own capacity ("you undervalue", "you barely count it as"). The Closing presupposes no arrangement and no payoff, and must agree with the central tension about what the person notices or controls.
+- **The dasha is named as the period in effect**, with its dates, never as what it is bringing, loosening or sharpening.
+- **Unknown birth time:** a body that changes sign during the birth day (the Moon on ~44% of dates) is listed as SIGN UNCERTAIN; name both signs, never one.
+- **Counts name their population** ("of the seven traditional planets and the Ascendant"), never "your placements".
+
 ## What v10.64 changed
 
 From the prompt review (`docs/PROMPT-REVIEW-2026-11-29.md`); unmeasured. Details are in `docs/PIPELINE-HISTORY.md` (2026-12-01).
@@ -145,7 +156,7 @@ Write from inside the native looking out. Other people's perception may appear o
 
 A compression pass, and one new instrument. **The prompt surface came down 15% (127,348 → 108,811 chars, ≈ −4,750 tokens) with no rule deleted.** What came out was the prompt's own *rationale* — the sentences explaining to the model why a rule exists, which are addressed to engineers and spend attention at generation time — plus duplicated statements of one rule, plus the appendix's restatements of standard technique. Resolution-by-hierarchy, for instance, had been stated in PART 3, in the Sidereal frame prompt, in the Divergence frame prompt and in six section instructions; it is now stated once per frame. The Sidereal frame prompt absorbed the per-section boilerplate (open on the FRAME SHIFT line, read the Sidereal placement beside the Tropical one and never beneath it, close under no heading), so the seven Sidereal section instructions no longer repeat it.
 
-**Two things got longer, deliberately.** The Divergence frame prompt now enumerates the three banned forms by name — RANKING, STACKING, FLATTENING — and adds an operational test on the finished sentence: *delete one frame's clause, and if what remains reads as the conclusion instead of half the account, you have ranked them.* The Sidereal frame prompt's coverage list ("spend the words on the shifted sign, the sign status, the lordships, the drishti…"), which this file records as the likely cause of the sidereal scene collapse, now says explicitly that the Jyotish evidence is the MATERIAL for the section's required moment and never a substitute for it: the sign status is the condition the pattern runs inside, the lordships are the arenas it surfaces in, the drishti is what triggers it, the dasha is when. A section that lists the evidence and draws no moment has failed PART 1 whatever it covered.
+**Two things got longer, deliberately.** The Divergence frame prompt now enumerates the three banned forms by name — RANKING, STACKING, FLATTENING — and adds an operational test on the finished sentence: *delete one frame's clause, and if what remains reads as the conclusion instead of half the account, you have ranked them.* The Sidereal frame prompt's coverage list ("spend the words on the shifted sign, the sign status, the lordships, the drishti…"), which this file records as the likely cause of the sidereal scene collapse, now says explicitly that the Jyotish evidence is the MATERIAL for the section's required moment and never a substitute for it: the sign status is the condition the pattern runs inside, the lordships are the arenas it surfaces in, the drishti is what triggers it, and the dasha is the period in effect, named as context only (audit 2026-12: never what the period is bringing or changing). A section that lists the evidence and draws no moment has failed PART 1 whatever it covered.
 
 **The evaluator is now a judge and not a second interpreter.** Four of its nine criteria had been re-teaching the doctrine they score, with their own worked examples; the recurring failures are defined once in a PARADIGM FAULTS block and each criterion points at the one it owns. Every banned-phrase list still lives in the gate and still stays out of the generation prompt.
 
@@ -155,7 +166,7 @@ A compression pass, and one new instrument. **The prompt surface came down 15% (
 
 AXIS holds both systems simultaneously: two maps of one person drawn on different coordinates.
 - **Tropical** reads the life as psychological architecture: how the person is built internally.
-- **Sidereal**, read with Jyotish technique, reads the conditions the person lives inside: the circumstances the Lagna and its lord describe, the arenas the house lords tie together, the timing of the current dasha, and the orientations the nakshatras name.
+- **Sidereal**, read with Jyotish technique only, reads the conditions the person lives inside: the circumstances the Lagna and its lord describe, the arenas the house lords tie together, the dasha period in effect (as context), and the orientations the nakshatras name.
 
 The divergence is something the native **navigates**, not merely observes, and it does not close. Never resolve it. Three forms are banned:
 - **Ranking.** One system is deeper, truer, more real, the essence or the mask, or lives "underneath" the other.
@@ -164,7 +175,7 @@ The divergence is something the native **navigates**, not merely observes, and i
 
 Name what each system produces and hold the two side by side.
 
-**Dual-system facts.** Sign, degree-within-sign, dignity, nakshatra, the chart ruler / Lagna lord and the house all change between systems — under Whole Sign the house renumbers whenever the Ascendant changes sign, which is most charts. The sign ruler is never a separate point of disagreement: it changes only because the sign changed. Never import one system's chart ruler into the other, and never claim a placement is "the same in both" unless the data shows it.
+**Dual-system facts.** Sign, degree-within-sign, dignity, nakshatra, the chart ruler / Lagna lord and the house all change between systems — under Whole Sign the house renumbers whenever the Ascendant changes sign, which is most charts. The sign ruler is never a separate point of disagreement: it changes only because the sign changed. Never import one system's chart ruler into the other, and never claim a placement is "the same in both" unless the data shows it. A house number that matches is arithmetic and is never read as the same arena.
 
 ## Kay's Chart (Reference for Calibration)
 

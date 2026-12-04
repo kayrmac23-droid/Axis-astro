@@ -101,19 +101,19 @@ export default function PreviewLanding({ onSubmit, loading, error, onRetry }: Pr
           <div className={styles.twoMapsCopy}>
             <div className={styles.kicker}>{'// THE TWO MAPS'}</div>
             <h2 className={styles.secH}>Two layers of one life. Not inner versus outer.</h2>
-            <p className={styles.secLede}>Where both systems point at the same theme the insight is load-bearing. Where they part, AXIS names the divergence exactly and lets it stand.</p>
+            <p className={styles.secLede}>Where a planet holds its sign in both, each frame reads it in its own terms. Where they part, AXIS names the divergence exactly and lets it stand.</p>
           </div>
           <div className={styles.twoMaps}>
             <div className={styles.mapCol}>
               <div className={styles.mapTitle}>TROPICAL</div>
               <div className={styles.mapAnchor}>ANCHOR · EQUINOX</div>
-              <p className={styles.mapBody}>The symbolic architecture of conscious identity: ego structure, relational patterns, cognitive style, the shape of the defences.</p>
+              <p className={styles.mapBody}>Read with psychological astrology: ego structure, relational patterns, cognitive style, the shape of the defences.</p>
             </div>
             <div className={styles.neq}>≠</div>
             <div className={`${styles.mapCol} ${styles.mapColRight}`}>
               <div className={styles.mapTitle}>SIDEREAL</div>
               <div className={styles.mapAnchor}>ANCHOR · FIXED STARS</div>
-              <p className={styles.mapBody}>Incarnational patterning: the body, circumstances and inherited tendencies a person arrived with. Not fate — the specific terrain.</p>
+              <p className={styles.mapBody}>Read with Jyotish: sign status, house lordship, graha drishti, the nakshatras, and the dasha period in effect.</p>
             </div>
           </div>
         </div>

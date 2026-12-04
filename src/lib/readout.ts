@@ -7,6 +7,7 @@
 // distinct data. It never reconciles Tropical and Sidereal into one value.
 import { DualChartData } from './astro-calc'
 import { ZODIAC_SIGNS } from './zodiac-constants'
+import { jyotishStatusShort, OUTER_PLANETS } from './jyotish-status'
 
 export const VS = '︎'
 // Zodiac sign glyphs, VS-15 flat (index 0 = Aries).
@@ -41,6 +42,9 @@ export function dignityOf(planet: string, sign: string): string {
   if (d.fall === sign) return 'fall'
   return ''
 }
+
+const SIDEREAL_MARKS = new Set(['exalted', 'moolatrikona', 'own sign', 'debilitated'])
+const siderealMark = (status: string) => (SIDEREAL_MARKS.has(status) ? status : '')
 
 export const norm = (x: number) => ((x % 360) + 360) % 360
 
@@ -124,7 +128,12 @@ export function buildReadoutRows(data: DualChartData): ReadoutRow[] {
       tSign, sSign, flip: tSign !== sSign,
       tHouse: t && timeKnown ? t.house : null, sHouse: s && timeKnown ? s.house : null,
       retro: tp.retrograde,
-      tDignity: t ? dignityOf(name, t.sign) : '', sDignity: s ? dignityOf(name, s.sign) : '',
+      // Each frame in its own scheme: Western dignity for Tropical, Jyotish
+      // sign status for Sidereal (never the Western table under SIDEREAL).
+      tDignity: t ? dignityOf(name, t.sign) : '',
+      // Like the Tropical column, only a marked condition is shown (exalted,
+      // moolatrikona, own sign, debilitated); friend's/neutral/enemy's sign stay blank.
+      sDignity: s && !OUTER_PLANETS.has(name) ? siderealMark(jyotishStatusShort(name, s.sign, s.degree)) : '',
       nakshatra: s?.nakshatra ?? '', nakPada: s?.nakshatraPada ?? null,
       isAngle: false,
     })

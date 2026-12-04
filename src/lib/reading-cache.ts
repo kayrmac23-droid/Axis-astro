@@ -149,7 +149,14 @@ import type { BirthData } from '@/lib/astro-calc'
 // or soul/karma copy; dispositor membership and loops are computed in code;
 // PRIORITY 2, PART 3(a), the Sun close and PART 7 no longer contradict the
 // rest. Context format changed, so every row regenerates.
-export const READING_PROMPT_VERSION = 'v10.64'
+// v10.65: prompt audit 2026-12 (docs/audits/2026-12-prompt-audit.md). One
+// technique per frame (Jyotish status, no outer grahas or degree aspects in the
+// Sidereal frame); a matching house number is arithmetic; the Concordance is
+// "One Sign, Two Readings" (deterministic notice when no sign is held); no
+// rescue sources or presupposed Closing arrangement; the dasha as context;
+// unknown-time SIGN UNCERTAIN; counts name their population. Context and
+// prompt text changed, so every row regenerates.
+export const READING_PROMPT_VERSION = 'v10.65'
 
 // Synastry-only revision, folded into the synastry key alone. A change that
 // touches ONLY the synastry prompt or synastry context should invalidate
