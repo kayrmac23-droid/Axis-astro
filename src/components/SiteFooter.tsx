@@ -4,14 +4,16 @@ import { dms } from '@/lib/readout'
 import styles from './SiteFooter.module.css'
 
 export default function SiteFooter() {
-  // Derived, not typed: the offset widens ~50″ a year.
+  // Derived, not typed: the offset widens ~50″ a year. Labelled TODAY because
+  // a saved dossier also carries the chart's own offset for its birth year
+  // (audit 2026-12, P2-2: two unlabelled values on one page).
   const now = new Date()
   const delta = dms(lahiriAyanamsaForDate(now.getFullYear(), now.getMonth() + 1, now.getDate()))
   return (
     <footer className={styles.footer}>
       <div className={styles.inner}>
         <div className={styles.col}>
-          Δ {delta} · LAHIRI<br />
+          Δ {delta} · LAHIRI TODAY<br />
           WIDENING 50.2564″ / YR<br />
           ZERO POINT · c. 285 CE
         </div>
