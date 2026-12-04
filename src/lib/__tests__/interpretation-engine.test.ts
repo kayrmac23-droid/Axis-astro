@@ -194,7 +194,9 @@ describe('shared Divergence evidence plan', () => {
       buildInterpretationContext(chart, 'synthesis', section))
     expect(new Set(contexts).size).toBe(1)
     expect(plan.evidence.some(e => e.kind === 'aspect' && /orb \d/.test(e.summary))).toBe(true)
-    expect(contexts[0]).toContain('Angular relationship is unchanged across frameworks')
+    // Audit 2026-12 (P1-2): each relationship belongs to one frame's technique.
+    expect(contexts[0]).toContain('Tropical evidence only')
+    expect(contexts[0]).not.toContain('Angular relationship is unchanged across frameworks')
     expect(contexts[0]).toContain('Tropical')
     expect(contexts[0]).toContain('Sidereal')
   })
@@ -217,8 +219,11 @@ describe('shared Divergence evidence plan', () => {
     }
     expect(total).toBeGreaterThan(50)
     // Concordance is a property of real charts, not a rarity. Before the fix
-    // this was 48/64.
-    expect(empty).toBe(0)
+    // this was 48/64. Since the outer planets left the plan (audit 2026-12,
+    // P1-1: they are not grahas, so they cannot diverge between the frames) a
+    // few charts genuinely have no held sign; those get the deterministic
+    // empty notice, not a model call.
+    expect(empty / total).toBeLessThan(0.12)
   })
 
   it('grades concordance: a same-sign body whose house moves is both concordant and divergent', async () => {

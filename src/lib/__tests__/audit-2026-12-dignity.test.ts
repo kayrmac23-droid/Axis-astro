@@ -38,7 +38,7 @@ describe('Divergence plan states each frame in its own vocabulary', () => {
     expect(plan).toMatch(/Sidereal Moon: Scorpio [^;]*\[debilitated\]/)
   })
   it('never writes a Western term on a Sidereal placement', () => {
-    for (const m of plan.matchAll(/Sidereal \w+: [^;]*?\[([^\]]+)\]/g)) expect(m[1]).not.toMatch(WESTERN)
+    for (const m of Array.from(plan.matchAll(/Sidereal \w+: [^;]*?\[([^\]]+)\]/g))) expect(m[1]).not.toMatch(WESTERN)
   })
   it('ranks a condition change by comparable tier, naming both frames', () => {
     const mars = buildDivergencePlan(chart).candidates.find(c => c.subject === 'Mars')!
@@ -89,5 +89,39 @@ describe('scan: western-dignity-in-sidereal', () => {
     expect(find('Tropically Mars is in its own sign, its domicile, so they move first.', 'synthesis')).toEqual([])
     expect(find('You meet the fall of a plan with a shrug.', 'sidereal')).toEqual([])
     expect(find('The Sun is in its detriment here, so you test your light.', 'tropical')).toEqual([])
+  })
+})
+
+describe('scan: Jyotish technique only (D)', () => {
+  const find = (t: string, frame: string, rule: string) => scanSectionRules(t, { frame }).filter(f => f.rule === rule)
+  it('outer-graha: flags Uranus/Neptune/Pluto in the Sidereal account', () => {
+    expect(find('Pluto sits in your 4th, so you guard the house.', 'sidereal', 'outer-graha').map(x => x.severity)).toEqual(['hard'])
+    expect(find('Sidereally the Moon is in Scorpio. Neptune dissolves the edges.', 'synthesis', 'outer-graha').map(x => x.severity)).toEqual(['doctrine'])
+  })
+  it('outer-graha: false-positive controls', () => {
+    expect(find('Tropically Pluto squares the Sun, so they push.', 'synthesis', 'outer-graha')).toEqual([])
+    expect(find('You have a Plutonian streak, and you know it.', 'sidereal', 'outer-graha')).toEqual([])
+    expect(find('Pluto sits in your 4th, so you guard the house.', 'tropical', 'outer-graha')).toEqual([])
+  })
+  it('western-aspect-in-sidereal: flags degree aspects (hard) and graha-to-graha squares (doctrine)', () => {
+    expect(find('Venus sextiles Saturn, and you keep promises.', 'sidereal', 'western-aspect-in-sidereal').map(x => x.severity)).toEqual(['hard'])
+    expect(find('The Moon meets Mars at a 3° orb, so you flare fast.', 'sidereal', 'western-aspect-in-sidereal').map(x => x.severity)).toEqual(['hard'])
+    expect(find('Your Moon squares Saturn, so you brace.', 'sidereal', 'western-aspect-in-sidereal').map(x => x.severity)).toEqual(['doctrine'])
+  })
+  it('western-aspect-in-sidereal: false-positive controls', () => {
+    expect(find('You square up to it, the way Mars in the 10th would.', 'sidereal', 'western-aspect-in-sidereal')).toEqual([])
+    expect(find('You meet opposition from family, and Saturn casts its 7th-sign drishti on the Moon.', 'sidereal', 'western-aspect-in-sidereal')).toEqual([])
+    expect(find('Jupiter rules the trine houses, so you learn by teaching.', 'sidereal', 'western-aspect-in-sidereal')).toEqual([])
+    expect(find('The Sun and Mercury sit 4° apart in Cancer, so you think aloud.', 'sidereal', 'western-aspect-in-sidereal')).toEqual([])
+    expect(find('Venus sextiles Saturn, and you keep promises.', 'tropical', 'western-aspect-in-sidereal')).toEqual([])
+  })
+  it('cross-frame-aspect: flags one relationship claimed for both frames', () => {
+    expect(find('The Moon–Saturn square survives the ayanamsa, so it holds.', 'synthesis', 'cross-frame-aspect').map(x => x.severity)).toEqual(['hard'])
+    expect(find('In both frames the conjunction of Sun and Mercury stays.', 'synthesis', 'cross-frame-aspect').map(x => x.severity)).toEqual(['hard'])
+  })
+  it('cross-frame-aspect: false-positive controls', () => {
+    expect(find('In both frames the Sun keeps its house, which is arithmetic. Tropically it squares Saturn and the reading turns on that.', 'synthesis', 'cross-frame-aspect')).toEqual([])
+    expect(find('Tropically the Moon squares Saturn. Sidereally Saturn casts its 10th-sign drishti on the Moon.', 'synthesis', 'cross-frame-aspect')).toEqual([])
+    expect(find('The square survives the ayanamsa.', 'sidereal', 'cross-frame-aspect')).toEqual([])
   })
 })

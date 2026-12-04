@@ -61,6 +61,27 @@ const clip = (s: string) => (s.length > 160 ? s.slice(0, 157) + '…' : s)
 // fall" count; "peregrine", "detriment" and "domicile" have no ordinary use.
 const WESTERN_DIGNITY_RE = /\b(?:in (?:its )?(?:detriment|fall)|peregrine|domicile|in western terms)\b/gi
 
+// ── D: Jyotish technique only in the Sidereal account ───────────────────────
+// Uranus, Neptune and Pluto are not grahas. "Plutonian" does not match \bPluto\b.
+const OUTER_GRAHA_RE = /\b(?:Uranus|Neptune|Pluto)\b/g
+// Degree aspects. Sextile, quincunx and an orb have no Jyotish reading, so they
+// are explicit. Trine, square and opposition also name Jyotish ideas (trikona
+// houses, the 7th-sign drishti, "opposite signs") and ordinary English
+// ("squares up", "opposition from family"), so they count only as a verb or
+// noun joined to a graha, and only at `doctrine`.
+// Degree separation inside one sign ("4° apart") is left alone: Jyotish reads
+// it too (combustion, graha yuddha).
+const DEGREE_ASPECT_RE = /\b(?:sextiles?|sextiled|quincunx|inconjunct|semi-?sextile|sesqui-?quadrate|orb of|orbs? (?:of|under|within))\b|\b(?:within|inside) (?:an? )?\d+(?:\.\d+)?°(?= orb| of exact)|\b\d+(?:\.\d+)?° (?:orb|from exact)\b/gi
+const GRAHA = '(?:Sun|Moon|Mercury|Venus|Mars|Jupiter|Saturn|Rahu|Ketu|Lagna lord)'
+const GRAHA_ASPECT_RE = new RegExp(
+  `\\b${GRAHA}(?:['’]s)?\\b[^.;]{0,30}?\\b(?:squares?|squaring|trines?|trining|opposes|opposing|in (?:a )?(?:square|trine|opposition) (?:to|with))\\b(?! up\\b)[^.;]{0,30}?\\b${GRAHA}\\b`,
+  'g',
+)
+// A relationship claimed for both frames: one fact counted twice.
+const BOTH_FRAMES = '(?:in both (?:frames|charts|systems|readings|accounts|zodiacs)|across both (?:frames|charts|systems|zodiacs)|in each (?:frame|chart|system)|survives? the (?:ayanamsa|ayanamsha|shift)|unchanged across (?:the )?(?:frames|systems|zodiacs|ayanamsa))'
+const RELATION = '(?:aspects?|square|trine|sextile|opposition|conjunction|conjunct|drishti|squares|trines|opposes)'
+const CROSS_FRAME_TIGHT = new RegExp(`\\b${RELATION}\\b[^.;]{0,50}?${BOTH_FRAMES}|${BOTH_FRAMES}[^.;]{0,50}?\\b${RELATION}\\b`, 'gi')
+
 export function scanFrameRules(text: string, frame: Frame): RuleFinding[] {
   const out: RuleFinding[] = []
   const push = (rule: string, severity: RuleSeverity, match: string, line: number) =>
@@ -71,6 +92,16 @@ export function scanFrameRules(text: string, frame: Frame): RuleFinding[] {
     if (s.frame === 'sidereal') {
       for (const m of s.text.match(WESTERN_DIGNITY_RE) ?? [])
         push('western-dignity-in-sidereal', s.inferred ? 'doctrine' : 'hard', `"${m}" — in: ${s.text}`, s.line)
+      for (const m of s.text.match(OUTER_GRAHA_RE) ?? [])
+        push('outer-graha', s.inferred ? 'doctrine' : 'hard', `"${m}" — in: ${s.text}`, s.line)
+      for (const m of s.text.match(DEGREE_ASPECT_RE) ?? [])
+        push('western-aspect-in-sidereal', s.inferred ? 'doctrine' : 'hard', `"${m}" — in: ${s.text}`, s.line)
+      for (const m of s.text.match(GRAHA_ASPECT_RE) ?? [])
+        push('western-aspect-in-sidereal', 'doctrine', `"${m}" — in: ${s.text}`, s.line)
+    }
+    if (frame === 'synthesis') {
+      for (const m of s.text.match(CROSS_FRAME_TIGHT) ?? [])
+        push('cross-frame-aspect', 'hard', `"${m}" — in: ${s.text}`, s.line)
     }
   }
   return out

@@ -581,7 +581,7 @@ function houseFromLagna(chart: ChartData, house: number): string {
 
 // Houses this planet's drishti falls on, in the order the counts are named.
 export function drishtiHouses(planetName: string, house: number): Array<{ count: number; house: number }> {
-  if (planetName === 'Rahu' || planetName === 'Ketu') return []
+  if (!(GRAHAS as readonly string[]).includes(planetName)) return []
   const counts = [7, ...(SPECIAL_DRISHTI[planetName] ?? [])].sort((a, b) => a - b)
   return counts.map(count => ({ count, house: ((house - 1 + count - 1) % 12) + 1 }))
 }
@@ -669,7 +669,9 @@ export function neechaBhangaConditions(chart: ChartData, planet: PlanetPosition,
 // The Jyotish evidence block for one sidereal body.
 function formatJyotishPlanetBlock(planet: PlanetPosition, chart: ChartData, timeKnown = true): string[] {
   const lines: string[] = []
-  const others = chart.planets.filter(p => p.name !== planet.name)
+  // Grahas and nodes only: Uranus, Neptune and Pluto cast no drishti and are
+  // no one's conjunction or tenant in this frame (audit 2026-12, P1-1).
+  const others = chart.planets.filter(p => p.name !== planet.name && !OUTER_PLANETS.has(p.name))
 
   lines.push(`JYOTISH SIGN STATUS: ${jyotishSignStatus(planet)}`)
   // House lordship is counted from the Lagna; with no birth time the Lagna is a
@@ -705,7 +707,7 @@ function formatJyotishPlanetBlock(planet: PlanetPosition, chart: ChartData, time
   if (cast.length > 0) {
     lines.push(`DRISHTI CAST BY ${planet.name.toUpperCase()}:`)
     for (const d of cast) {
-      const tenants = chart.planets.filter(p => p.house === d.house && p.name !== planet.name).map(p => p.name)
+      const tenants = chart.planets.filter(p => p.house === d.house && p.name !== planet.name && !OUTER_PLANETS.has(p.name)).map(p => p.name)
       lines.push(`  · ${ordinal(d.count)} from itself → H${d.house} (${houseFromLagna(chart, d.house)})${tenants.length > 0 ? `: ${tenants.join(', ')}` : ': no tenants'}`)
     }
     lines.push('')
@@ -721,7 +723,7 @@ function formatJyotishLagnaBlock(chart: ChartData): string[] {
   const lines: string[] = []
   lines.push(GRAHA_RELATIONS_HEADER)
   const received: string[] = []
-  for (const o of chart.planets) {
+  for (const o of chart.planets.filter(p => !OUTER_PLANETS.has(p.name))) {
     if (o.house === 1) received.push(`• ${o.name} occupies the Lagna — ${o.sign} ${fmtDeg(o.degree)}`)
     for (const d of drishtiHouses(o.name, o.house)) {
       if (d.house === 1) received.push(`• The Lagna receives the ${ordinal(d.count)}-house drishti of ${o.name} (from ${o.sign}, H${o.house})`)
@@ -1490,6 +1492,8 @@ export interface DivergenceEvidence {
   role: 'supporting' | 'complicating' | 'context'
   planets: string[]
   summary: string
+  /** For a relationship: the one frame whose technique produced it. */
+  frame?: 'tropical' | 'sidereal'
 }
 
 export interface DivergenceCandidate {
@@ -1524,14 +1528,16 @@ const DIVERGENCE_BODY_WEIGHT: Record<string, number> = {
   Jupiter: 2, Saturn: 2, Uranus: 2, Neptune: 2, Pluto: 2,
 }
 
-// Bodies walked by the plan. The outers and the nodes are included because the
-// synthesis sections no longer receive the full chart blocks: if a body is not
-// in the plan, the model has no placement for it at all and cannot say anything
-// about it without inventing one.
+// Bodies walked by the plan. The nodes are included because the synthesis
+// sections no longer receive the full chart blocks: if a body is not in the
+// plan, the model has no placement for it at all and cannot say anything about
+// it without inventing one.
 const DIVERGENCE_BODIES = [
   'Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn',
-  'Uranus', 'Neptune', 'Pluto', 'Rahu', 'Ketu',
+  'Rahu', 'Ketu',
 ]
+// Uranus, Neptune and Pluto are not in the plan: a body the Sidereal frame does
+// not read cannot diverge between the frames (audit 2026-12, P1-1).
 
 // A divergence is load-bearing when the shift changes the INTERPRETATION — a
 // sign or house crossing, or a change of dignity — never by degree gap alone.
@@ -1689,17 +1695,35 @@ export function buildDivergencePlan(chartData: DualChartData): DivergencePlan {
     }
   }
 
-  // A common ayanamsa preserves planet-to-planet angular separation. List each
-  // computed relationship once, while making clear that its sign/house/ruler
-  // interpretation may change between frameworks.
+  // Relationships, each in its own frame's technique (audit 2026-12, P1-2).
+  // Tropical: Western degree aspects. Sidereal: whole-sign drishti and
+  // same-sign conjunction between grahas and nodes. Neither is carried into the
+  // other account, and none is a fact "in both": the same angular separation is
+  // read by different technique in each frame, or not at all.
   for (const a of tropicalAspects.filter(a =>
     candidates.some(c => a.planet1 === c.subject || a.planet2 === c.subject) &&
     !(unknown && (a.planet1 === 'Moon' || a.planet2 === 'Moon'))
   )) {
-    const sid = siderealAspects.find(x => x.planet1 === a.planet1 && x.planet2 === a.planet2 && x.aspectName === a.aspectName)
     const eid = `A-${a.planet1.toUpperCase()}-${a.planet2.toUpperCase()}-${a.aspectName.toUpperCase()}`
-    evidence.push({ id: eid, kind: 'aspect', role: ['tense', 'polarizing'].includes(a.quality) ? 'complicating' : 'supporting', planets: [a.planet1, a.planet2], summary: `${a.planet1} ${a.glyph} ${a.planet2}, orb ${a.orb}° (${a.applying ? 'applying' : 'separating'}). ${sid ? 'Angular relationship is unchanged across frameworks; interpret it through each system’s signs, houses (when reliable), dignity and rulers rather than counting it twice.' : 'No matching Sidereal aspect was computed; do not infer one.'}` })
+    evidence.push({ id: eid, kind: 'aspect', frame: 'tropical', role: ['tense', 'polarizing'].includes(a.quality) ? 'complicating' : 'supporting', planets: [a.planet1, a.planet2], summary: `Tropical aspect: ${a.planet1} ${a.glyph} ${a.planet2}, orb ${a.orb}° (${a.applying ? 'applying' : 'separating'}). Tropical evidence only — part of the Tropical account; the Sidereal account does not use degree aspects.` })
     for (const c of candidates) if (c.subject === a.planet1 || c.subject === a.planet2) c.evidenceIds.push(eid)
+  }
+  const sBodies = chartData.sidereal.planets.filter(p => DIVERGENCE_BODIES.includes(p.name))
+  for (const a of sBodies) for (const b of sBodies) {
+    if (a.name >= b.name) continue
+    if ((a.name === 'Rahu' && b.name === 'Ketu') || (a.name === 'Ketu' && b.name === 'Rahu')) continue
+    if (!candidates.some(c => c.subject === a.name || c.subject === b.name)) continue
+    const rel: string[] = []
+    if (a.sign === b.sign) rel.push(`${a.name} and ${b.name} share ${a.sign} (same-sign conjunction)`)
+    const span = (from: PlanetPosition, to: PlanetPosition) => ((to.signIndex - from.signIndex + 12) % 12) + 1
+    for (const [o, t] of [[a, b], [b, a]] as const) {
+      const count = span(o, t)
+      if (drishtiHouses(o.name, 1).some(d => d.count === count)) rel.push(`${o.name} casts its ${ordinal(count)}-sign drishti onto ${t.name} (${o.sign} → ${t.sign})`)
+    }
+    if (rel.length === 0) continue
+    const eid = `J-${a.name.toUpperCase()}-${b.name.toUpperCase()}`
+    evidence.push({ id: eid, kind: 'aspect', frame: 'sidereal', role: 'context', planets: [a.name, b.name], summary: `Sidereal relationship: ${rel.join('; ')}. Sidereal evidence only — part of the Sidereal account.` })
+    for (const c of candidates) if (c.subject === a.name || c.subject === b.name) c.evidenceIds.push(eid)
   }
 
   // Karmic timing context. Restored: it was in the synthesis block before the
@@ -1735,12 +1759,14 @@ export function buildDivergencePlan(chartData: DualChartData): DivergencePlan {
   // subjects — not a re-list of the candidates themselves, which is what made
   // the same two placements the subject of three consecutive sections.
   const subjects = new Set(selected.map(c => c.subject))
-  const links = evidence.filter(e =>
-    e.kind === 'aspect' && e.planets.filter(p => subjects.has(p)).length === 2
-  ).map(e => e.id)
-  const tensionEvidence = links.length > 0
-    ? links.slice(0, 4)
-    : evidence.filter(e => e.kind === 'aspect' && e.planets.some(p => subjects.has(p))).slice(0, 2).map(e => e.id)
+  // Each frame's own links, up to two from each, so the tension is never
+  // anchored on one frame's technique alone.
+  const linksIn = (frame: 'tropical' | 'sidereal') => {
+    const both = evidence.filter(e => e.kind === 'aspect' && e.frame === frame && e.planets.filter(p => subjects.has(p)).length === 2)
+    const one  = evidence.filter(e => e.kind === 'aspect' && e.frame === frame && e.planets.some(p => subjects.has(p)))
+    return (both.length > 0 ? both : one.slice(0, 1)).slice(0, 2).map(e => e.id)
+  }
+  const tensionEvidence = [...linksIn('tropical'), ...linksIn('sidereal')]
 
   return {
     candidates,
@@ -2156,7 +2182,9 @@ export function buildInterpretationContext(
     const jup = chart.planets.find(p => p.name === 'Jupiter')
     const sat = chart.planets.find(p => p.name === 'Saturn')
     if (jup && sat) {
-      const jupSatAspects = computeAspects([jup, sat])
+      // Tropical only: the Sidereal relationship is drishti/conjunction, in the
+      // Jyotish blocks above (audit 2026-12, P1-2).
+      const jupSatAspects = section === 'tropical' ? computeAspects([jup, sat]) : []
       if (jupSatAspects.length > 0) {
         lines.push('JUPITER–SATURN DIRECT RELATIONSHIP:')
         jupSatAspects.forEach(a => {
