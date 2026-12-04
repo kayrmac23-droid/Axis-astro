@@ -81,11 +81,12 @@ describe('orb weight and motion', () => {
 })
 
 describe('Sidereal frame — Jyotish evidence instead of re-walked Western aspects', () => {
-  it('states the Venus shift as backward with the house unchanged', () => {
+  it('states the Venus shift as backward, and the matching house number as arithmetic', () => {
     const ctx = buildInterpretationContext(chart, 'sidereal', 'venus')
     expect(ctx).toContain("FRAME SHIFT: Tropical Virgo 4°21' H6 → Sidereal Leo")
     expect(ctx).toContain('never "forward"')
-    expect(ctx).toContain('House is unchanged (H6 in both frames)')
+    expect(ctx).toContain('House number matches (H6) only because the Ascendant also moved back a sign: arithmetic, not a finding')
+    expect(ctx).not.toContain('say so once')
   })
 
   it('gives no Western aspect list to any Sidereal section', () => {

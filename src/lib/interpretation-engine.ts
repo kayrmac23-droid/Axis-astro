@@ -1406,15 +1406,18 @@ function formatNakshatraLines(name: string, pada: number | undefined, nData: { r
 
 // States the Sidereal shift as a fact instead of leaving the model to infer its
 // direction (it wrote "shifted forward a sign" for a move that, under any
-// ayanamsa, is always backward) or whether the house moved.
+// ayanamsa, is always backward) or whether the house moved. A matching house
+// number is arithmetic (Whole Sign: the body and the Ascendant both kept their
+// sign, or both moved back one) and is labelled so, never offered as content
+// (DOCTRINE locked decision 2; audit 2026-12, P1-2).
 function formatSignShiftLine(planet: PlanetPosition, tropical: ChartData): string[] {
   const t = tropical.planets.find(p => p.name === planet.name)
   if (!t) return []
   if (t.sign === planet.sign) {
-    return [`FRAME SHIFT: same sign in both frames (${planet.sign}); Tropical H${t.house} → Sidereal H${planet.house}${t.house === planet.house ? ' (house unchanged)' : ''}.`, '']
+    return [`FRAME SHIFT: same sign in both frames (${planet.sign}); Tropical H${t.house} → Sidereal H${planet.house}${t.house === planet.house ? ' (the same number by arithmetic: the Ascendant also kept its sign; not a finding, give it no meaning)' : ''}.`, '']
   }
   return [
-    `FRAME SHIFT: Tropical ${t.sign} ${fmtDeg(t.degree)} H${t.house} → Sidereal ${planet.sign} ${fmtDeg(planet.degree)} H${planet.house}. The ayanamsa moves every position BACKWARD, so this is a move back one sign (${t.sign} → the sign before it, ${planet.sign}) — never "forward". House ${t.house === planet.house ? `is unchanged (H${planet.house} in both frames) — say so once, plainly` : `changes, H${t.house} → H${planet.house}`}.`,
+    `FRAME SHIFT: Tropical ${t.sign} ${fmtDeg(t.degree)} H${t.house} → Sidereal ${planet.sign} ${fmtDeg(planet.degree)} H${planet.house}. The ayanamsa moves every position BACKWARD, so this is a move back one sign (${t.sign} → the sign before it, ${planet.sign}) — never "forward". House ${t.house === planet.house ? `number matches (H${planet.house}) only because the Ascendant also moved back a sign: arithmetic, not a finding; give it no meaning` : `changes, H${t.house} → H${planet.house}`}.`,
     '',
   ]
 }
@@ -1604,7 +1607,7 @@ export function buildDivergencePlan(chartData: DualChartData): DivergencePlan {
         id: eid, kind: 'concordance', role: 'supporting', planets: [name],
         summary: houseChanged
           ? `${placement} SAME-SIGN CONCORDANCE: ${name} holds ${t.sign} [${td}] in both frameworks — the character of this ${name} is fixed across both, and only the life domain moves (H${t.house} → H${s.house}). Concordance is consistency across frameworks, not independent proof of a psychological claim.`
-          : `${placement} FULL CONCORDANCE: sign, dignity${unknown ? '' : ' and house'} all hold across both frameworks. Concordance is consistency across frameworks, not independent proof of a psychological claim.`,
+          : `${placement} FULL CONCORDANCE: the sign holds across both frameworks${unknown ? '' : `; the matching house number (H${s.house}) is arithmetic — the Ascendant kept its sign too — and is not part of the concordance`}. Concordance is consistency across frameworks, not independent proof of a psychological claim.`,
       })
       // A same-sign body whose house moves is concordant in character and
       // divergent in domain. Both facts are true; neither cancels the other.
@@ -2232,7 +2235,7 @@ export function buildInterpretationContext(
         if (signShift || houseShift) {
           lines.push(`${pName}: Tropical ${tropP.sign} H${tropP.house} vs. Sidereal ${sidP.sign} H${sidP.house}${signShift ? ` — sign shifts (${tropP.sign} → ${sidP.sign})` : ''}`)
         } else {
-          lines.push(`${pName}: same sign and house in both systems (${tropP.sign} H${tropP.house}) — sign and house hold across both frameworks`)
+          lines.push(`${pName}: same sign in both systems (${tropP.sign}); the house number matches (H${tropP.house}) by arithmetic, not as a finding`)
         }
       }
     })

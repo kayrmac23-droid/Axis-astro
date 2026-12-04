@@ -125,3 +125,19 @@ describe('scan: Jyotish technique only (D)', () => {
     expect(find('The square survives the ayanamsa.', 'sidereal', 'cross-frame-aspect')).toEqual([])
   })
 })
+
+describe('scan: house-match-interpreted (E)', () => {
+  const find = (t: string, frame: string) => scanSectionRules(t, { frame }).filter(f => f.rule === 'house-match-interpreted')
+  it('flags a matching house given weight (hard) and a bare mention (doctrine)', () => {
+    expect(find('Sidereally your Moon keeps its house, so this part of you is the anchor.', 'sidereal').map(x => x.severity)).toEqual(['hard'])
+    expect(find('Mars stays in the 10th house in both frames, a stable point in the chart.', 'synthesis').map(x => x.severity)).toEqual(['hard'])
+    expect(find('In both charts her Sun stays in the same house.', 'synthesis').map(x => x.severity)).toEqual(['doctrine'])
+    expect(find('Your Venus keeps its house across the frames, and you feel that.', 'tropical').map(x => x.severity)).toEqual(['doctrine'])
+  })
+  it('false-positive controls', () => {
+    expect(find('Venus and Mars share the same house, so you love and fight in one room.', 'tropical')).toEqual([])
+    expect(find('In both frames Mars keeps its house, which is arithmetic, so it says nothing.', 'synthesis')).toEqual([])
+    expect(find('You keep the house tidy because Saturn sits on your 4th.', 'sidereal')).toEqual([])
+    expect(find('Sidereally the Moon moves from the 4th house to the 3rd.', 'synthesis')).toEqual([])
+  })
+})
