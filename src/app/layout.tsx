@@ -32,7 +32,7 @@ const courierPrime = Courier_Prime({
 
 export const metadata: Metadata = {
   title: 'AXIS — Precision Dual-System Astrology',
-  description: 'Tropical reveals the self you made. Sidereal reveals the self you were handed. That divergence is AXIS.',
+  description: 'Two zodiacs, two accounts of one person, each read in its own technique. AXIS holds the divergence open and never merges them.',
 }
 
 export const viewport: Viewport = {

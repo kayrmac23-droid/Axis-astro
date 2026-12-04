@@ -39,8 +39,8 @@ export default function MethodPage() {
               <span className={styles.mapTitle}>TROPICAL</span>
               <span className={styles.readTag}>01 · READ FIRST</span>
             </div>
-            <div className={styles.mapAnchor}>ANCHOR · EQUINOX · THE SELF YOU RECOGNISE</div>
-            <p className={styles.mapBody}>Personality, patterning, immediate identity. The symbolic architecture of the self you already live inside: ego structure, relational habits, cognitive style, the shape of the defences.</p>
+            <div className={styles.mapAnchor}>ANCHOR · EQUINOX · PSYCHOLOGICAL ASTROLOGY</div>
+            <p className={styles.mapBody}>Personality, patterning, identity, read psychologically: ego structure, relational habits, cognitive style, the shape of the defences.</p>
           </div>
           <div className={styles.neq}>≠</div>
           <div className={`${styles.mapCol} ${styles.mapColRight}`}>
@@ -48,8 +48,8 @@ export default function MethodPage() {
               <span className={styles.mapTitle}>SIDEREAL</span>
               <span className={styles.readTag}>02 · READ SECOND</span>
             </div>
-            <div className={styles.mapAnchor}>ANCHOR · FIXED STARS · THE SELF YOU WERE HANDED</div>
-            <p className={styles.mapBody}>A recalibrated sky, older terrain. The body, circumstances and inherited tendencies a person arrived with — a second lens that often moves the centre of gravity by a whole sign.</p>
+            <div className={styles.mapAnchor}>ANCHOR · FIXED STARS · JYOTISH</div>
+            <p className={styles.mapBody}>A recalibrated sky, read with Jyotish technique only: sign status, house lordship, graha drishti, the nakshatras, and the dasha period in effect. A second account that often moves a placement by a whole sign.</p>
           </div>
         </div>
 

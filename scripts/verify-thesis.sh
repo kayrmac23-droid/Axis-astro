@@ -165,6 +165,28 @@ check "storage-no-blanket-promise" \
   'blanket no-storage promise in rendered copy (DOCTRINE.md: IDENTITY & STORAGE TIERS)'
 
 # ---------------------------------------------------------------------------
+# HAND-AUTHORED COPY — FRAME RANKING AND FIXITY (audit 2026-12, P1-6)
+#
+# Copy that casts one frame as the given, deeper or soul layer of the other
+# ("the self you know" / "the self you were handed"), or makes agreement
+# between the frames into certainty ("least negotiable", "fixed ground").
+# "load-bearing" is ordinary engineering prose in comments, so it matches only
+# beside insight/truth/concordance language.
+# ---------------------------------------------------------------------------
+header "HAND-AUTHORED COPY — FRAME RANKING AND FIXITY"
+
+check "fixity-least-negotiable" 'least negotiable'          'agreement as certainty "least negotiable"'
+check "fixity-fixed-ground"     'fixed ground'              'agreement as certainty "fixed ground"'
+check "fixity-load-bearing-truth" 'load-bearing (truth|insight|part)|insight is load-bearing' 'agreement as certainty "load-bearing truth/insight"'
+check "rank-you-were-handed"    'you were handed'           'frame ranking "you were handed"'
+check "rank-the-self-you-know"  'the self you know'         'frame ranking "the self you know"'
+check "rank-soul-level"         'soul-level'                'frame ranking "soul-level"'
+check "rank-beneath-strategy"   'beneath strategy'          'frame ranking "beneath strategy"'
+check "rank-karmic-trajectory"  'karmic trajectory'         'frame ranking "karmic trajectory"'
+check "rank-incarnational"      'incarnational'             'frame ranking "incarnational"'
+check "rank-psychological-interior" 'psychological interior' 'frame ranking "psychological interior"'
+
+# ---------------------------------------------------------------------------
 # RESIDUAL KNOWN LEAK (INFO — never affects exit code)
 #
 # The sidereal system prompt (prompts.ts, ~line 423) reads "…deep instinctive

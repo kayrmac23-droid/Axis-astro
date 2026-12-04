@@ -1696,11 +1696,11 @@ export function buildDivergencePlan(chartData: DualChartData): DivergencePlan {
       if (angle.tSign === angle.sSign) {
         evidence.push({
           id: angle.id.replace('D-', 'C-'), kind: 'concordance', role: 'supporting', planets: [],
-          summary: `${angle.subject} holds ${angle.tSign} ${fmtDeg(angle.tDeg)} across both frameworks (${tData?.element} ${tData?.modality}, core need: ${tData?.coreNeed}). Concordance is consistency across frameworks, not independent proof.`,
+          summary: `${angle.subject} holds ${angle.tSign} ${fmtDeg(angle.tDeg)} across both frameworks (${tData?.element} ${tData?.modality}, core need: ${tData?.coreNeed}) — SIGN HELD: one sign, read twice. Each frame reads it in its own terms; agreement adds no certainty.`,
         })
       } else {
         const elementNote = tData?.element === sData?.element
-          ? `Both signs share the ${tData?.element} element — the register is continuous across the shift.`
+          ? `Both signs are ${tData?.element} signs.`
           : `Element shifts ${tData?.element} → ${sData?.element}.`
         evidence.push({
           id: angle.id, kind: 'difference', role: 'context', planets: [],

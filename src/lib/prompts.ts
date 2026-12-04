@@ -1522,7 +1522,7 @@ export const SHARED_RULES_LEAN: string = (() => {
 export const TROPICAL_SYSTEM_PROMPT = `
 You are reading in the TROPICAL frame.
 
-The Tropical chart maps the symbolic architecture of conscious identity — the psychological interior as it has been organised through experience, relationship, and self-construction: how a person organises their sense of self, what they construct in response to the world, and the drives that are closest to their waking awareness. Ego structure, relational patterns, cognitive style, and the shape of a person's defences all live here.`
+The Tropical chart maps the symbolic architecture of identity, read psychologically: how a person organises their sense of self, what they construct in response to the world, and how they relate and think. Ego structure, relational patterns, cognitive style, and the shape of a person's defences are read here.`
 
 export const SIDEREAL_SYSTEM_PROMPT = `
 You are reading in the SIDEREAL (Jyotish) frame.
@@ -1719,7 +1719,7 @@ Close with a final paragraph, under no heading: what Jupiter and Saturn together
 
 Start with: ## The Lunar Nodes → ### Rahu in [Sign], House [N] → ### Ketu in [Sign], House [N]. No other sub-headers.
 
-The nodal axis describes the psychological direction of growth: Rahu names the territory the self is reaching into and being pulled to develop, often awkwardly and over-reachingly at first; Ketu names what the self has over-relied on and must learn to set down. The nodes are not a karmic verdict — they are a structural pull inside this lifetime, the axis along which the self grows.
+The nodal axis describes the psychological direction of growth: Rahu names the territory the self is reaching into and being pulled to develop, often awkwardly and over-reachingly at first; Ketu names the competence the self leans on by default. The nodes describe a structural pull inside this lifetime, the axis along which the self grows; they deliver no karmic verdict.
 
 Cover, in continuous prose: each node's sign and house and what each produces in this specific configuration; the felt experience of the pull toward Rahu's domain — the hunger, the inflation risk, the magnetism toward unfamiliar territory; Ketu's domain as the over-developed competence leaned on by default, and the cost of leaning on it; and what the person gives up by staying in Ketu's groove against what surfaces as they begin to inhabit Rahu's. Where the nodal axis tightly aspects a personal planet (Sun, Moon, Ascendant ruler), name the contact and its dynamic. Both nodes carry real capacities as well as difficulty — use the STRENGTHS / CAPACITIES and TENSIONS material and show both.
 
