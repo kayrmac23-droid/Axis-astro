@@ -195,3 +195,27 @@ describe('scan: dasha-forecast (G)', () => {
     expect(find('Rahu\'s sub-period brings a change, you think.', 'tropical')).toEqual([])
   })
 })
+
+describe('fact check: count-claim (I, P0-4)', () => {
+  it('flags the reference reading\'s count and checks numbers against the named tally', async () => {
+    const { checkCountClaims } = await import('@/lib/reading-fact-check')
+    const ctx = buildInterpretationContext(chart, 'tropical', 'overview')
+    const fixed = Number(ctx.match(/MODALITIES, of the seven traditional planets and the Ascendant \(8; [^)]*\): .*Fixed (\d+)/)?.[1])
+    expect(fixed).toBe(5)
+    const sev = (t: string) => checkCountClaims(t, ctx).map(f => f.severity)
+    // P0-4 verbatim: the number is right for the 8 points, false for "placements".
+    expect(sev('Five of your placements are in fixed signs and none of the personal planets is in an air sign, so you hold on.')).toEqual(['hard'])
+    expect(sev('Six planets sit in fixed signs, so you hold on.')).toEqual(['hard'])
+    expect(sev('Five planets sit in fixed signs, so you hold on.')).toEqual(['soft'])
+    expect(sev('Five of the seven traditional planets and the Ascendant sit in fixed signs, so you hold on.')).toEqual([])
+  })
+  it('false-positive controls', async () => {
+    const { checkCountClaims } = await import('@/lib/reading-fact-check')
+    const ctx = buildInterpretationContext(chart, 'tropical', 'overview')
+    expect(checkCountClaims('Two of your planets sit in Leo, and you shine.', ctx)).toEqual([])
+    expect(checkCountClaims('Your Moon is in a fixed sign, so you hold on.', ctx)).toEqual([])
+    expect(checkCountClaims('Two personal planets sit in fire, and you move fast.', ctx)).toEqual([])
+    // No tally in the context (a planet section): the check is off.
+    expect(checkCountClaims('Six planets sit in fixed signs, so you hold on.', buildInterpretationContext(chart, 'tropical', 'sun'))).toEqual([])
+  })
+})

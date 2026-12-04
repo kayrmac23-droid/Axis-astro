@@ -2002,8 +2002,12 @@ export function formatChartShapeBlock(chart: ChartData, timeKnown: boolean): str
   const elements   = tally('element', ['Fire', 'Earth', 'Air', 'Water'])
   const modalities = tally('modality', ['Cardinal', 'Fixed', 'Mutable'])
   const fmtTally = (t: { name: string; who: string[] }[]) => t.map(e => `${e.name} ${e.who.length}${e.who.length ? ` (${e.who.join(', ')})` : ''}`).join(' · ')
-  lines.push(`ELEMENTS, of ${counted.length}: ${fmtTally(elements)}.`)
-  lines.push(`MODALITIES, of ${counted.length}: ${fmtTally(modalities)}.`)
+  // The population is named on the line (audit 2026-12, P0-4): "five of your
+  // placements" was true of these 8 points and false of the 12 bodies.
+  const population = `the seven traditional planets${timeKnown ? ' and the Ascendant' : ''} (${counted.length}; the outer planets and the nodes are not counted)`
+  lines.push(`ELEMENTS, of ${population}: ${fmtTally(elements)}.`)
+  lines.push(`MODALITIES, of ${population}: ${fmtTally(modalities)}.`)
+  lines.push(`A count from these lines names its population in the same sentence ("of the seven traditional planets${timeKnown ? ' and the Ascendant' : ''}"), never "your placements".`)
   const missing = elements.filter(e => e.who.length === 0).map(e => e.name)
   const crowded = [...elements, ...modalities].filter(e => e.who.length >= 4).map(e => e.name)
   if (missing.length) lines.push(`MISSING ELEMENT: ${missing.join(', ')}.`)

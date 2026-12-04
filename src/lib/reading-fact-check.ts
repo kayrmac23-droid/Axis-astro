@@ -38,7 +38,7 @@
 export type FactSeverity = 'hard' | 'soft'
 
 export interface FactFinding {
-  /** Stable id: 'unstated-degree' | 'unsupported-closeness' | 'exemplar-bleed' | 'uncertain-sign-asserted'. */
+  /** Stable id: 'unstated-degree' | 'unsupported-closeness' | 'exemplar-bleed' | 'uncertain-sign-asserted' | 'count-claim'. */
   check:    string
   severity: FactSeverity
   /** The offending figure or phrase. */
@@ -323,7 +323,46 @@ export function checkNumericFacts(text: string, chartContext: string): FactFindi
   // the gate — picks it up without a wiring change.
   out.push(...checkExemplarBleed(text, chartContext))
   out.push(...checkUncertainSignAsserted(text, chartContext))
+  out.push(...checkCountClaims(text, chartContext))
 
+  return out
+}
+
+// ── Counts (audit 2026-12, P0-4) ─────────────────────────────────────────────
+// The CHART SHAPE block tallies elements and modalities over a named population
+// (the seven traditional planets, plus the Ascendant when the time is known). A
+// prose count of an element or modality is checked against that tally: a wrong
+// number is `hard`; a right number over an unnamed, vaguer population ("five of
+// your placements", which reads as every body) is `hard` too, since it is false
+// of the population the reader hears. "planets" with no population named is
+// `soft`. Counts of "personal planets" use a population the tally does not
+// carry and are left alone. Only runs where the context carries the tally.
+const NUM_WORDS: Record<string, number> = { no: 0, none: 0, zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 }
+const TALLY_LINE_RE = /^(?:ELEMENTS|MODALITIES), of [^:]*: (.*)\.$/gm
+const COUNT_CLAIM_RE = /\b(no|none|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2})\b (?:of (?:your|the|their|her|his|this chart['’]s) )?((?:personal |traditional |visible )?(?:placements|planets|bodies|points))\b[^.]{0,50}?\b(fire|earth|air|water|cardinal|fixed|mutable)\b/gi
+const POPULATION_NAMED_RE = /\b(?:traditional|seven planets|the seven|and the Ascendant)\b/i
+
+export function checkCountClaims(text: string, chartContext: string): FactFinding[] {
+  const out: FactFinding[] = []
+  const tally = new Map<string, number>()
+  for (const [, body] of Array.from(chartContext.matchAll(TALLY_LINE_RE)))
+    for (const [, name, n] of Array.from(body.matchAll(/(\w+) (\d+)/g))) tally.set(name.toLowerCase(), Number(n))
+  if (!tally.size) return out
+  for (const sentence of sentences(proseOnly(text))) {
+    for (const m of Array.from(sentence.matchAll(COUNT_CLAIM_RE))) {
+      const [raw, num, noun, quality] = m
+      // "of the seven traditional planets" names the population, not a count.
+      if (/personal/i.test(noun) || /\bof the\s*$/i.test(sentence.slice(0, m.index))) continue
+      const claimed = NUM_WORDS[num.toLowerCase()] ?? Number(num)
+      const actual = tally.get(quality.toLowerCase())
+      if (actual === undefined || Number.isNaN(claimed)) continue
+      const named = POPULATION_NAMED_RE.test(sentence)
+      const severity: FactSeverity | null = claimed !== actual ? 'hard'
+        : named ? null
+        : /placements|bodies|points/i.test(noun) ? 'hard' : 'soft'
+      if (severity) out.push({ check: 'count-claim', severity, match: `${raw} (tally: ${actual})`, context: sentence.trim() })
+    }
+  }
   return out
 }
 
