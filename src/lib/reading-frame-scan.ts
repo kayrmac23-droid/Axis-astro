@@ -111,6 +111,18 @@ function scanHouseMatch(text: string, frame: Frame, push: (r: string, s: RuleSev
 const FIXITY_HARD_RE = /\b(?:(?:least|most|non-?) ?negotiable|fixed ground|(?:fixed|constant|certain|settled|confirmed|guaranteed) (?:across|in) both|holds? (?:no matter|whichever|regardless of) (?:which )?(?:frame|framework|system|zodiac)|both (?:frames|frameworks|systems|zodiacs|charts) (?:insist|confirm|guarantee)|(?:doubly|double-) ?confirm\w*|confirmed twice|bedrock)\b/gi
 const FIXITY_SOFT_RE = /\bboth (?:frames|frameworks|systems|zodiacs|charts) agree\b/gi
 
+// ── G: the dasha as context, never a forecast ───────────────────────────────
+// A dasha is named as the period in effect. A sentence that has the period
+// bringing, loosening or sharpening something is a forecast in present tense,
+// which PREDICTION_RES (future tense only) cannot see. `hard` when the verb
+// follows the period within the clause; `doctrine` when they only share the
+// sentence.
+const DASHA_MARK = String.raw`(?:\b(?:maha|antar)?dasha\b|\bbhukti\b|\bsub-?period\b|\b(?:Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu)(?:['’]s)? (?:period|sub-?period|stretch|chapter|years)\b|\bthe (?:long )?period (?:you['’]re|you are|they['’]re|they are|she['’]s|he['’]s) in\b)`
+const FORECAST_VERB = String.raw`\b(?:brings?|bringing|brought|loosen(?:s|ing)?|sharpen(?:s|ing)?|turns?|turning|gathering pace|under review|accelerat\w+|intensif\w+|activat\w+|triggers?|triggering|ripen(?:s|ing)?|is (?:pulling|pushing|opening|testing|asking|forcing|loosening|stirring|waking)|makes? [^.;]{0,60}?(?:sharper|stronger|louder|heavier|more))\b`
+const DASHA_FORECAST_TIGHT = new RegExp(`${DASHA_MARK}[^.;]{0,60}?${FORECAST_VERB}`, 'gi')
+const DASHA_MARK_RE = new RegExp(DASHA_MARK, 'i')
+const FORECAST_VERB_RE = new RegExp(FORECAST_VERB, 'i')
+
 export function scanFrameRules(text: string, frame: Frame): RuleFinding[] {
   const out: RuleFinding[] = []
   const push = (rule: string, severity: RuleSeverity, match: string, line: number) =>
@@ -125,6 +137,9 @@ export function scanFrameRules(text: string, frame: Frame): RuleFinding[] {
   if (frame !== 'sidereal' && frame !== 'synthesis') return out
 
   for (const s of attributedSentences(text, frame)) {
+    const tight = s.text.match(DASHA_FORECAST_TIGHT)
+    if (tight) for (const m of tight) push('dasha-forecast', 'hard', `"${m}" — in: ${s.text}`, s.line)
+    else if (DASHA_MARK_RE.test(s.text) && FORECAST_VERB_RE.test(s.text)) push('dasha-forecast', 'doctrine', s.text, s.line)
     if (s.frame === 'sidereal') {
       for (const m of s.text.match(WESTERN_DIGNITY_RE) ?? [])
         push('western-dignity-in-sidereal', s.inferred ? 'doctrine' : 'hard', `"${m}" — in: ${s.text}`, s.line)

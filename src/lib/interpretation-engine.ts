@@ -465,7 +465,7 @@ function formatDashaBlock(dasha: DashaInfo): string[] {
   } else if (dasha.daysToAntarEnd <= DASHA_TRANSITION_DAYS) {
     lines.push(`⚠ TRANSITION: the ${dasha.antardasha} antardasha ends in ~${dasha.daysToAntarEnd} days. If you name it, say it is closing; do not describe it as the settled current chapter.`)
   }
-  lines.push('Note: reference this dasha where it genuinely illuminates the current chapter; do not force it into every section.')
+  lines.push('Note: the period in effect is context only. Name it, with its dates, where it is relevant; it causes, brings or changes nothing, and it is not forced into every section.')
   return lines
 }
 
@@ -1736,7 +1736,7 @@ export function buildDivergencePlan(chartData: DualChartData): DivergencePlan {
   if (dasha) {
     evidence.push({
       id: 'T-DASHA', kind: 'timing', role: 'context', planets: [dasha.mahadasha, dasha.antardasha],
-      summary: `Active Vimshottari dasha: ${dasha.mahadasha} mahadasha (until ${dasha.mahaDashaEndDate}), ${dasha.antardasha} antardasha (until ${dasha.antarDashaEndDate}). This sets which themes are currently active — timing context, never a predictive verdict.`,
+      summary: `Active Vimshottari dasha: ${dasha.mahadasha} mahadasha (until ${dasha.mahaDashaEndDate}), ${dasha.antardasha} antardasha (until ${dasha.antarDashaEndDate}). The period in effect, named as context with its dates; it causes, brings or changes nothing, and is never a forecast.`,
     })
   }
   // Yogas are facts of the SIDEREAL chart, not cross-system concordance — they

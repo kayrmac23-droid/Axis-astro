@@ -177,3 +177,21 @@ describe('rescue family, extended (F, P1-5)', () => {
     for (const p of BANNED_RESCUE_PHRASINGS) expect(SHARED_RULES.toLowerCase()).not.toContain(p)
   })
 })
+
+describe('scan: dasha-forecast (G)', () => {
+  const find = (t: string, frame: string) => scanSectionRules(t, { frame }).filter(f => f.rule === 'dasha-forecast')
+  it('flags the reference reading\'s present-tense forecasts', () => {
+    for (const t of [
+      "You're in a long Ketu period that runs until 2030, and it already brings forward a loosening of attachments.",
+      "The Ketu period running until 2030 is loosening the faiths you've held longest.",
+      "Rahu's sub-period from September 2026 makes that restlessness inside shared commitments sharper now, and you feel it.",
+      "From September 2026 until October 2027 Rahu's stretch inside it turns the freed energy towards your fifth house.",
+    ]) expect(find(t, 'sidereal').map(x => x.severity), t).toEqual(['hard'])
+  })
+  it('false-positive controls', () => {
+    expect(find("You're in the Ketu mahadasha until 2030, with the Rahu sub-period running from September 2026.", 'sidereal')).toEqual([])
+    expect(find('Mars in your 10th turns anger into work, and you rarely rest.', 'sidereal')).toEqual([])
+    expect(find('Your Moon sits in Ashwini, ruled by Ketu, the planet whose period you are in until 2030.', 'sidereal')).toEqual([])
+    expect(find('Rahu\'s sub-period brings a change, you think.', 'tropical')).toEqual([])
+  })
+})
