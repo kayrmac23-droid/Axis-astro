@@ -226,13 +226,14 @@ describe('shared Divergence evidence plan', () => {
     expect(empty / total).toBeLessThan(0.12)
   })
 
-  it('grades concordance: a same-sign body whose house moves is both concordant and divergent', async () => {
+  it('a held sign whose house moves is concordant and divergent, with no fixity claim (audit 2026-12, B)', async () => {
     const { buildDivergencePlan } = await import('../interpretation-engine')
     const text = buildInterpretationContext(calculateDualChart(MODERN_BIRTH), 'synthesis', 'agree')
-    expect(text).toContain('SAME-SIGN CONCORDANCE')
-    expect(text).toMatch(/the character of this \w+ is fixed across both, and only the life domain moves/)
+    expect(text).toContain('SIGN HELD')
+    expect(text).toMatch(/one sign, read twice: Tropically \[[^\]]+\], Sidereally \[[^\]]+\]/)
+    expect(text).not.toMatch(/fixed across both|least negotiable|quality is unchanged/i)
     const plan = buildDivergencePlan(calculateDualChart(MODERN_BIRTH))
-    const sameSign = plan.evidence.filter(e => e.kind === 'concordance' && e.summary.includes('SAME-SIGN'))
+    const sameSign = plan.evidence.filter(e => e.kind === 'concordance' && e.summary.includes('The house changes'))
     expect(sameSign.length).toBeGreaterThan(0)
     // Its house shift is still surfaced as a difference — both facts are true.
     for (const c of sameSign) {

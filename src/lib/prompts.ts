@@ -1593,7 +1593,7 @@ Second person plural — "between you", "what you create together", "where you m
 // checked against ONE list: PR #189 changed all four headings and every
 // descriptor box silently stopped rendering, because nothing tied them together.
 export const SYNTHESIS_DESCRIPTORS_HEADINGS = {
-  agree:   'Where the Chart Is Least Negotiable',
+  agree:   'One Sign, Two Readings',
   diverge: 'Where They Part',
   tension: 'The Central Tension',
   closing: 'Living the Divergence',
@@ -1794,13 +1794,13 @@ ${SIDEREAL_CLOSE} ${LENGTH_CLAUSE_SLOT}`,
   synthesis: {
     agree: `Write the CONCORDANCE section of The Divergence reading.
 
-Start with: ## Where the Chart Is Least Negotiable
+Start with: ## One Sign, Two Readings
 
-Work the evidence allocated to agree in the SHARED DIVERGENCE PLAN — the concordances, which come in two grades. A FULL CONCORDANCE holds the sign; its house number also matches, which is arithmetic and not a finding. A SAME-SIGN CONCORDANCE holds the sign and its dignity while the house moves: the character of that placement is fixed across both frameworks and only the life domain shifts — say exactly that, and name both domains. Both grades are load-bearing; neither is a lesser finding.
+Work the evidence allocated to agree in the SHARED DIVERGENCE PLAN: each SIGN HELD entry is a body that sits in the same sign in both frames. Read that sign twice, side by side, each frame in its own technique: the Tropical condition, dispositor and aspects for the Tropical reading; the Jyotish sign status, nakshatra lord and deity, and drishti for the Sidereal reading. Where the house changes, name both domains. A matching house number is arithmetic and gets no meaning.
 
-These are the points where the chart is least negotiable: the facts that hold no matter which framework is used, because both frameworks insist on them at once. Frame them as the narrow, fixed ground, never as a resolution the rest of the reading builds toward. Concordance is consistency across two frameworks; it is not independent proof, and it does not license a stronger psychological claim than a single placement would.
+A held sign is a shared starting point, and the two readings of it may land close together or far apart. Say which, from the evidence, and leave each reading standing in its own terms. Agreement between the frames adds no certainty, confirms nothing about the person, and settles nothing in the rest of the reading. Write with the measured confidence a single placement earns.
 
-Write with certainty and weight. Name the specific planets, signs and houses from both systems, with a degree only where the point depends on one. If few concordances are listed, say so plainly and briefly instead of manufacturing agreement: a short accurate section is correct, and padding it is the worse failure. Where none is listed, say that no placement holds across both frameworks and stop: offer no theory of why. The ayanamsa moves every position by the same amount, so how near a body sits to a sign boundary explains nothing here, and two adjacent signs always differ in element, so that is not a finding either. Do not preview the divergence analysis.
+Name the planets, signs and houses from both frames, with a degree only where the point depends on one. If one body is listed, write about that one body and stop: a short accurate section is correct, and padding it is the worse failure. The ayanamsa moves every position by the same amount, so how near a body sits to a sign boundary explains nothing here, and two adjacent signs always differ in element, so that is not a finding either. Do not preview the divergence analysis.
 
 ${LENGTH_CLAUSE_SLOT}`,
 

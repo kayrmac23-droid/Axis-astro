@@ -127,7 +127,8 @@ export function getSynthesisKey(heading: string): string | null {
   const h = heading.toLowerCase()
   if (h.includes('living the') || h.includes('comparison changes')) return 'closing'
   if (h.includes('tension') || h.includes('differences relate')) return 'tension'
-  if (h.includes('agree') || h.includes('negotiable') || h.includes('common ground') || h.includes('concordance')) return 'agree'
+  // 'negotiable' stays for sections cached under the retired heading.
+  if (h.includes('one sign') || h.includes('agree') || h.includes('negotiable') || h.includes('common ground') || h.includes('concordance')) return 'agree'
   if (h.includes('where they part') || h.includes('frameworks differ') || h.includes('diverge')) return 'diverge'
   return null
 }

@@ -141,3 +141,19 @@ describe('scan: house-match-interpreted (E)', () => {
     expect(find('Sidereally the Moon moves from the 4th house to the 3rd.', 'synthesis')).toEqual([])
   })
 })
+
+describe('scan: global-fixity-claim (B)', () => {
+  const find = (t: string, frame: string) => scanSectionRules(t, { frame }).filter(f => f.rule === 'global-fixity-claim')
+  it('flags agreement made into certainty', () => {
+    // Headings are skipped; the sentence is caught.
+    expect(find('## Where the Chart Is Least Negotiable\n\nHer Venus is the least negotiable part of her, and you can see it.', 'synthesis').map(x => x.severity)).toEqual(['hard'])
+    expect(find('This is fixed ground for her, and you would feel it.', 'synthesis').map(x => x.severity)).toEqual(['hard'])
+    expect(find('Both frameworks confirm it, so she can rely on it.', 'synthesis').map(x => x.severity)).toEqual(['hard'])
+    expect(find('Both charts agree on Leo, and you meet it twice.', 'synthesis').map(x => x.severity)).toEqual(['doctrine'])
+  })
+  it('false-positive controls', () => {
+    expect(find('Taurus is a fixed sign, and you hold your ground.', 'tropical')).toEqual([])
+    expect(find('Her Moon sits in Leo in both frames, read twice, and the readings land far apart.', 'synthesis')).toEqual([])
+    expect(find('You negotiate hard because Mars sits in Libra.', 'sidereal')).toEqual([])
+  })
+})

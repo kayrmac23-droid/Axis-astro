@@ -145,9 +145,9 @@ export const SYNASTRY_DESCRIPTORS = {
 
 export const SYNTHESIS_DESCRIPTORS = {
   agree: {
-    title: 'Where the Systems Agree',
-    keywords: 'structural convergence · load-bearing truths',
-    description: `Concordance — where both charts point to the same psychological theme — is the least negotiable part of a person's character. It comes in two grades: a placement that holds its sign, dignity and house across both frameworks, and one that holds its sign and dignity while the life domain moves. Both are fixed ground; in the second, the quality is constant and only the arena changes.`
+    title: 'One Sign, Two Readings',
+    keywords: 'a sign held in both frames · each read in its own terms',
+    description: `Where a planet sits in the same sign in both zodiacs, each frame reads that sign with its own technique, side by side. The two readings may land close together or far apart. A shared sign is a shared starting point; it adds no certainty, and a house number that matches is arithmetic. Where no sign is held, this part says so and stops.`
   },
   diverge: {
     title: 'Where They Part',

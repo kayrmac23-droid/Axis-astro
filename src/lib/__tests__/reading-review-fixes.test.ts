@@ -778,7 +778,9 @@ describe('v10.49 — the prompt no longer hands over the phrasings the reader wa
     expect(renderSectionInstruction('synthesis', 'tension')).toMatch(/labels wide cannot carry the defining tension/)
     expect(renderSectionInstruction('synthesis', 'closing')).toMatch(/Do not replay its situation/)
     expect(renderSectionInstruction('synthesis', 'diverge')).toMatch(/never weaker, unstable/)
-    expect(renderSectionInstruction('synthesis', 'agree')).toMatch(/offer no theory of why/)
+    // An empty Concordance no longer reaches the model (lib/concordance-notice.ts).
+    expect(renderSectionInstruction('synthesis', 'agree')).toMatch(/sign boundary explains nothing here/)
+    expect(renderSectionInstruction('synthesis', 'agree')).toMatch(/adds no certainty/)
   })
 })
 

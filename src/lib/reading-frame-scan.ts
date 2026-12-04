@@ -102,11 +102,26 @@ function scanHouseMatch(text: string, frame: Frame, push: (r: string, s: RuleSev
   }
 }
 
+// ── B: agreement between the frames claimed as certainty ────────────────────
+// THE LAW forbids confirming: a sign held in both frames is read twice and adds
+// no weight. "fixed" alone is a modality ("a fixed sign"), so only the phrases
+// that make agreement into certainty count. "Both frames agree" can describe two
+// readings landing close together, which the Concordance may say, so it is
+// `doctrine`; the rest are `hard`.
+const FIXITY_HARD_RE = /\b(?:(?:least|most|non-?) ?negotiable|fixed ground|(?:fixed|constant|certain|settled|confirmed|guaranteed) (?:across|in) both|holds? (?:no matter|whichever|regardless of) (?:which )?(?:frame|framework|system|zodiac)|both (?:frames|frameworks|systems|zodiacs|charts) (?:insist|confirm|guarantee)|(?:doubly|double-) ?confirm\w*|confirmed twice|bedrock)\b/gi
+const FIXITY_SOFT_RE = /\bboth (?:frames|frameworks|systems|zodiacs|charts) agree\b/gi
+
 export function scanFrameRules(text: string, frame: Frame): RuleFinding[] {
   const out: RuleFinding[] = []
   const push = (rule: string, severity: RuleSeverity, match: string, line: number) =>
     out.push({ rule, severity, match: clip(match), line })
-  if (frame === 'tropical' || frame === 'sidereal' || frame === 'synthesis') scanHouseMatch(text, frame, push)
+  if (frame === 'tropical' || frame === 'sidereal' || frame === 'synthesis') {
+    scanHouseMatch(text, frame, push)
+    for (const s of attributedSentences(text, frame)) {
+      for (const m of s.text.match(FIXITY_HARD_RE) ?? []) push('global-fixity-claim', 'hard', `"${m}" — in: ${s.text}`, s.line)
+      for (const m of s.text.match(FIXITY_SOFT_RE) ?? []) push('global-fixity-claim', 'doctrine', `"${m}" — in: ${s.text}`, s.line)
+    }
+  }
   if (frame !== 'sidereal' && frame !== 'synthesis') return out
 
   for (const s of attributedSentences(text, frame)) {

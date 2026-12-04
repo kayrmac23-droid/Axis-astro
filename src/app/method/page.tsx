@@ -67,7 +67,7 @@ export default function MethodPage() {
           <dl className={styles.defList}>
             <div className={styles.defRow}>
               <dt className={styles.defTermCopper}>CONCORDANCE</dt>
-              <dd className={styles.defDesc}>Where both charts point at the same theme. The least negotiable part of the person — load-bearing.</dd>
+              <dd className={styles.defDesc}>A planet in the same sign in both zodiacs, read once by each frame in its own terms. A shared sign adds no certainty; where none is held, the section says so and stops.</dd>
             </div>
             <div className={styles.defRow}>
               <dt className={styles.defTermViolet}><span className={styles.dot} />WHERE THEY PART</dt>

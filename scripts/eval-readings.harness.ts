@@ -49,6 +49,7 @@ import { MODEL } from '@/lib/reading-model-config'
 import { getAnthropicKey, isAnthropicKeyConfigured } from '@/lib/env'
 import { logUsage, type ModelCallKind } from '@/lib/usage-log'
 import { unknownTimeAngleNotice } from '@/lib/unknown-time-notice'
+import { emptyConcordanceNotice } from '@/lib/concordance-notice'
 import { buildSectionRequest, type NatalFrame } from './eval-readings.request'
 
 // ── Usage capture ─────────────────────────────────────────────────────────────
@@ -423,6 +424,17 @@ async function readChart(ctx: RunCtx, spec: ChartSpec): Promise<SectionRecord[]>
         Object.assign(rec, { kind: 'deterministic', words: countWords(notice), usd: 0 })
         records.push(rec)
         say(`[${spec.id}] ${label.padEnd(26)} deterministic unknown-time notice`)
+        continue
+      }
+
+      // No body holds its sign: the route returns the deterministic Concordance notice.
+      const concordanceNotice = section === 'synthesis' && planetSection === 'agree' ? emptyConcordanceNotice(dual) : null
+      if (concordanceNotice) {
+        thread.set(label, concordanceNotice)
+        writeFileSync(`${fileStem}.md`, concordanceNotice)
+        Object.assign(rec, { kind: 'deterministic', words: countWords(concordanceNotice), usd: 0 })
+        records.push(rec)
+        say(`[${spec.id}] ${label.padEnd(26)} deterministic empty-Concordance notice`)
         continue
       }
 

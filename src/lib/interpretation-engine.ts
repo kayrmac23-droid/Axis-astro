@@ -1606,9 +1606,9 @@ export function buildDivergencePlan(chartData: DualChartData): DivergencePlan {
       const eid = `C-${key}`
       evidence.push({
         id: eid, kind: 'concordance', role: 'supporting', planets: [name],
-        summary: houseChanged
-          ? `${placement} SAME-SIGN CONCORDANCE: ${name} holds ${t.sign} [${td}] in both frameworks — the character of this ${name} is fixed across both, and only the life domain moves (H${t.house} → H${s.house}). Concordance is consistency across frameworks, not independent proof of a psychological claim.`
-          : `${placement} FULL CONCORDANCE: the sign holds across both frameworks${unknown ? '' : `; the matching house number (H${s.house}) is arithmetic — the Ascendant kept its sign too — and is not part of the concordance`}. Concordance is consistency across frameworks, not independent proof of a psychological claim.`,
+        summary: `${placement} SIGN HELD: ${name} sits in ${t.sign} in both frames — one sign, read twice: Tropically [${td}], Sidereally [${sd}].${unknown ? '' : houseChanged
+            ? ` The house changes, H${t.house} → H${s.house}.`
+            : ` The matching house number (H${s.house}) is arithmetic — the Ascendant kept its sign too — and carries no meaning.`} Each frame reads it in its own terms; agreement adds no certainty.`,
       })
       // A same-sign body whose house moves is concordant in character and
       // divergent in domain. Both facts are true; neither cancels the other.
@@ -1618,7 +1618,7 @@ export function buildDivergencePlan(chartData: DualChartData): DivergencePlan {
         const sDom = HOUSE_DATA[s.house]?.domain ?? `H${s.house}`
         evidence.push({
           id: hid, kind: 'difference', role: 'context', planets: [name],
-          summary: `${name} keeps ${t.sign} but the life domain moves: H${t.house} (${tDom}) → H${s.house} (${sDom}). The quality is unchanged; the arena it plays out in is not.`,
+          summary: `${name} keeps ${t.sign}; its house changes, H${t.house} (${tDom}) → H${s.house} (${sDom}).`,
         })
         candidates.push({
           id: hid, subject: name, score: 2 + weight, structural: 2,
@@ -1795,7 +1795,7 @@ function formatSynthesisBlock(chartData: DualChartData): string {
   lines.push('')
   lines.push('RANKED DIVERGENCES (ranked by interpretive weight of the body and structural size of the shift — NOT by degree gap):')
   if (!plan.candidates.length) {
-    lines.push('  None. The two frameworks do not part on any body in this chart. Say so plainly; do not manufacture a divergence.')
+    lines.push('  None. Every compared body keeps its sign, house number and condition in both frames; they differ in degree only. Say so plainly; do not manufacture a divergence.')
   }
   plan.candidates.forEach((c, i) => lines.push(`  ${i + 1}. [${c.id}] ${c.subject} — ${c.reasons.join('; ')}. Evidence: ${c.evidenceIds.join(', ')}`))
   lines.push('')
@@ -1804,7 +1804,7 @@ function formatSynthesisBlock(chartData: DualChartData): string {
   lines.push('')
   lines.push('SECTION ALLOCATION (one plan, four different jobs — each section works its own allocation):')
   const jobs: Record<string, string> = {
-    agree:   'what holds across both frameworks',
+    agree:   'each held sign, read once in each frame',
     diverge: 'where the two frameworks part, in depth',
     tension: 'how the leading divergences relate to each other',
     closing: 'how this person lives inside the divergence',
