@@ -1549,7 +1549,6 @@ export function buildDivergencePlan(chartData: DualChartData): DivergencePlan {
   const candidates: DivergenceCandidate[] = []
   const unknown = chartData.birthData.birthTimeUnknown === true
   const tropicalAspects = computeAspects(chartData.tropical.planets)
-  const siderealAspects = computeAspects(chartData.sidereal.planets)
   const chartRulers = unknown ? [] : [
     SIGN_RULERS_TRADITIONAL[chartData.tropical.ascendantSign],
     SIGN_RULERS_VEDIC[chartData.sidereal.ascendantSign],
