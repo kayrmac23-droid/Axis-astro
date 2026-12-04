@@ -259,3 +259,13 @@ New instances are added below, dated, in the same columns. Rows above are not ed
 | ID | Class | File | Line | Quoted text |
 |---|---|---|---|---|
 | P2-2 | J | src/components/FrameControl.tsx | 53 | `Δ <span ref={deltaRef}>{delta}</span> · LAHIRI OFFSET`. Found while compiling this log. The saved dossier prints a **third** Lahiri value: Δ 0°00′ in the Tropical frame, beside 23°51′ in the header and 24°14′ in the footer. Also listed in §3 and §5. |
+
+### 2026-12-04 (found during Phase 2; line numbers are at `main` as audited)
+
+| ID | Class | File | Line | Quoted text |
+|---|---|---|---|---|
+| P1-1 | D | src/lib/interpretation-engine.ts | 1324 | ``SIGN (${planet.sign}): … Ruler: ${sData.ruler}`` gives "Ruler: Mars/Pluto" in the Sidereal Moon context. Found by the adversarial fixture. Fixed in `6a4c947`. |
+| P1-2 / P1-3 / P1-4 / P0-1 | D / E / G / C | fixtures/rater-bench/10–20 | — | The frozen rater bench holds 34 instances the new checks flag, all read and true: "in detriment", "domicile", "peregrine" and "in fall" in Sidereal sections; Pluto, Uranus and Neptune as grahas; "the house unchanged at twelfth"; "constant across both"; "the Mercury antardasha … bringing". §1.2 of the report said the bench held none; that was wrong. |
+| P0-4 | I | src/lib/interpretation-engine.ts | 1951 | `MODALITIES, of ${counted.length}` — confirmed on the reference chart: Fixed 5 of 8 points, the number the reading gave as "five of your placements". |
+| P1-5 | F | src/lib/prompts.ts | 313 | `CLOSER_MODES.tropical.moon` lost its comma when the rescue parenthetical was removed ("differently named through"); caught in review, fixed in `e87a4c7`. |
+| P1-4 | G | src/lib/prompts.ts | 332 | Rewriting `CLOSER_MODES.sidereal.sun` to "lordship" collided with Venus's lead term; `reading-quality-gate.test.ts` requires distinct leads. It is now "the dispositor". |
