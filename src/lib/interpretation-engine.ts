@@ -1393,13 +1393,14 @@ function formatPlanetBlock(planet: PlanetPosition, chart: ChartData, system: 'tr
   return lines.join('\n')
 }
 
-function formatNakshatraLines(name: string, pada: number | undefined, nData: { ruler: string; deity: string; theme: string; psychologicalQuality: string }): string[] {
+function formatNakshatraLines(name: string, pada: number | undefined, nData: { ruler: string; deity: string; theme: string }): string[] {
+  // Lord and deity only (DOCTRINE locked decision 4); the table's psychological
+  // gloss is a Western reading of a Jyotish point and is not sent (audit P2-4).
   return [
     `NAKSHATRA CONTEXT — ${name.toUpperCase()} (Pada ${pada}):`,
     `Planetary lord (its Vimshottari ruler): ${nData.ruler} | Presiding deity: ${nData.deity}`,
     `Name these as what they are: "${name}, ruled by ${nData.ruler}" and "presided over by ${nData.deity.split(' (')[0]}". A deity is never the nakshatra's ruler.`,
     `Theme: ${nData.theme}`,
-    `Psychological quality: ${nData.psychologicalQuality}`,
     '',
   ]
 }
