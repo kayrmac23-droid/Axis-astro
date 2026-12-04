@@ -157,3 +157,23 @@ describe('scan: global-fixity-claim (B)', () => {
     expect(find('You negotiate hard because Mars sits in Libra.', 'sidereal')).toEqual([])
   })
 })
+
+describe('rescue family, extended (F, P1-5)', () => {
+  it('catches the reference reading\'s rescue lines', async () => {
+    const { detectBannedPhrasings } = await import('@/lib/reading-quality-gate')
+    expect(detectBannedPhrasings('The capacity you undervalue sits in the same place.')).toContain('you undervalue')
+    expect(detectBannedPhrasings('Because it comes so easily you barely count it as a skill.')).toContain('barely count it as')
+    expect(detectBannedPhrasings('You also tend to discount what you give in those same conversations.')).toContain('discount what you give')
+    expect(detectBannedPhrasings('What the arrangement gives them is that they seldom mistake a mood for a decision.')).toContain('what the arrangement gives')
+  })
+  it('false-positive controls', async () => {
+    const { detectBannedPhrasings } = await import('@/lib/reading-quality-gate')
+    expect(detectBannedPhrasings('You count every cost before you commit, because Saturn sits on your Moon.')).toEqual([])
+    expect(detectBannedPhrasings('The arrangement of the houses puts Mars in your 10th.')).toEqual([])
+    expect(detectBannedPhrasings('You give a discount to no one, Mars in Capricorn.')).toEqual([])
+  })
+  it('the generation prompt carries none of them (CLAUDE.md prompt rule 3)', async () => {
+    const { SHARED_RULES, BANNED_RESCUE_PHRASINGS } = await import('@/lib/prompts')
+    for (const p of BANNED_RESCUE_PHRASINGS) expect(SHARED_RULES.toLowerCase()).not.toContain(p)
+  })
+})

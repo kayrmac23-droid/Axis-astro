@@ -311,9 +311,9 @@ const NAKSHATRA_DATA: Record<string, {
 
 const ASPECT_DEFS = [
   { name: 'Conjunction', angle: 0,   orb: 8, glyph: '☌', nature: 'merger — the two planets operate as a single intensified unit; their energies amplify each other, for better or worse; the combined effect is harder to modulate than either alone', quality: 'intensifying' },
-  { name: 'Sextile',     angle: 60,  orb: 6, glyph: '⚹', nature: 'cooperation — the planets can work in concert, and because the ease creates no friction it tends to go unnoticed', quality: 'cooperative' },
+  { name: 'Sextile',     angle: 60,  orb: 6, glyph: '⚹', nature: 'cooperation — the planets can work in concert when a situation calls on both', quality: 'cooperative' },
   { name: 'Square',      angle: 90,  orb: 8, glyph: '□', nature: 'productive friction — the planets pull in incompatible directions; this conflict returns again and again without clean resolution; the most generative difficult aspect', quality: 'tense' },
-  { name: 'Trine',       angle: 120, orb: 8, glyph: '△', nature: 'natural flow — the planets work together easily; the coordination is easy enough that it is rarely examined, and therefore rarely developed past its default level', quality: 'flowing' },
+  { name: 'Trine',       angle: 120, orb: 8, glyph: '△', nature: 'natural flow — the planets work together easily, each supplying what the other\'s function needs', quality: 'flowing' },
   { name: 'Opposition',  angle: 180, orb: 8, glyph: '☍', nature: 'polarization — the person tends to identify with one pole and project the other onto partners or adversaries; what feels external is often an unintegrated internal tension', quality: 'polarizing' }
 ]
 
@@ -821,7 +821,7 @@ function computeDignity(planetName: string, signName: string): { status: string;
     return { status: 'DETRIMENT', description: `${planetName} in detriment — in the sign opposite its domicile; the natural function is frustrated, redirected, or expressed in complicated ways; must work against the grain of the sign to assert itself` }
   }
   if (d.fall === signName) {
-    return { status: 'FALL', description: `${planetName} in fall — opposite exaltation; at its most challenged; must work hardest for results others achieve more naturally, and often at real cost. State the difficulty as a difficulty; do NOT rescue it into depth, resilience, or rarity in the same breath (see UNCOMPENSATED CONSTRAINT)` }
+    return { status: 'FALL', description: `${planetName} in fall — opposite exaltation; at its most challenged; must work hardest for results others achieve more naturally, and often at real cost. State the difficulty as a difficulty; do NOT rescue it into depth, resilience, or rarity in the same breath (PART 3, NOTHING MAY BE MADE MORE PALATABLE THAN IT IS)` }
   }
   return { status: 'peregrine', description: 'no special dignity or debility — neutral placement' }
 }
@@ -967,7 +967,7 @@ function buildConflicts(planet: PlanetPosition, aspects: Aspect[], _allPlanets: 
     conflicts.push(`${planet.name} is in DETRIMENT in ${planet.sign}: its core drive (${pData.drives}) runs against the grain of ${planet.sign}'s need (${sData.coreNeed}). Direct expression is complicated; the energy is present but frustrated or redirected`)
   }
   if (dignity.status === 'FALL') {
-    conflicts.push(`${planet.name} is in FALL in ${planet.sign}: the deepest dignity challenge — both the planet's function and the sign's character resist easy alignment; this placement requires significant effort and often carries a real, standing cost. Name that cost and the situation in which it surfaces; do NOT convert it into depth or resilience in the sentence that raises it (see UNCOMPENSATED CONSTRAINT)`)
+    conflicts.push(`${planet.name} is in FALL in ${planet.sign}: the deepest dignity challenge — both the planet's function and the sign's character resist easy alignment; this placement requires significant effort and often carries a real, standing cost. Name that cost and the situation in which it surfaces; do NOT convert it into depth or resilience in the sentence that raises it (PART 3, NOTHING MAY BE MADE MORE PALATABLE THAN IT IS)`)
   }
 
   aspects

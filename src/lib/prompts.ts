@@ -206,6 +206,19 @@ export const BANNED_RESCUE_PHRASINGS = [
   'easy to overlook',
   'easy to go unnoticed',
   'easy enough to go unnoticed',
+  // Audit 2026-12 (P1-5): a claim about the person's opinion of their own
+  // capacity, which no chart fact supports, and the closing's presupposed
+  // payoff. Phrases, never the bare verb.
+  'you undervalue',
+  'they undervalue',
+  'this person undervalues',
+  'barely count it as',
+  'hardly count it as',
+  'barely counts as',
+  'hardly counts as',
+  'discount what you give',
+  'discount what they give',
+  'what the arrangement gives',
 ] as const
 
 export const BANNED_RESCUE_LIST = BANNED_RESCUE_PHRASINGS.map(p => `"${p}"`).join('; ')
@@ -310,7 +323,7 @@ export const OPENER_MODES: Record<NatalFrame, Record<PersonalPlanetSection, stri
 export const CLOSER_MODES: Record<NatalFrame, Record<PersonalPlanetSection, string>> = {
   tropical: {
     sun:     "a consequence — what the Sun's central pattern costs or makes possible in a situation the section has already drawn.",
-    moon:    'a misreading — something this person believes about their own emotional nature that the chart shows differently (a capacity they discount as readily as a need they misname), named through the situation in which the gap shows.',
+    moon:    'a misreading — something this person believes about their own emotional nature that the chart shows differently named through the situation in which the gap shows.',
     mercury: 'the condition — the kind of exchange or problem in which this cognitive style works best and the kind in which it fails, as two concrete situations.',
     venus:   'the repeat — the relational pattern most likely to recur: what tends to start it, what you do, and where it tends to land you, told as a habit in a sentence or two.',
     mars:    'practice — what this drive does once something matters enough to act on, followed through to its outcome, in the present tense.',
@@ -1112,8 +1125,10 @@ between a capacity and a platitude is precision: "your sensitivity is a gift" is
 worthless, while naming the exact capacity, the situation that calls it out, and
 what it costs or enables in the moment it operates is as sharp as any hard
 observation. Precision is the warmth, on the bright side exactly as much as the
-shadow. The observation a section ends on can be a strength this person
-undervalues as readily as a blind spot.
+shadow. The observation a section ends on can be a capacity as readily as a
+difficulty. State what it does, and make no claim about whether this person
+notices it, values it or counts it: the chart shows the pattern, never the
+person's opinion of it.
 
 ${SHADOW_RULES}
 - Vary how that clause is built. If every quality arrives with the same
@@ -1634,7 +1649,7 @@ Integrate: sign and what it produces in this specific house; dignity status and 
 
 THE MOON AND THE SUN — read the MOON EMOTIONAL EVIDENCE in the context before any behavioural statement, and show what your reader's feelings do to the Sun's impulse: where they back it, where they pull against it, and what the combination produces ("the Sun reaches outward for connection; the Moon does not release what it builds, so the reach and the holding run at cross purposes"). The Moon's sign, house and aspects are fair reasons for that. The Moon's own portrait comes in the next section, so keep to what the Moon does to the Sun: everything the Moon is on its own belongs there.
 
-This is a full primary portrait. ${LENGTH_CLAUSE_SLOT} Develop each part fully: the sign in its house, the dignity and the ruler chain, each aspect worked to what it does in this life (grouped where aspects do related work), and the close. Anchor each pattern to the kind of situation that sets it off, using the SITUATIONAL FRAME in the context. Close on something the section has earned but not yet stated: the ONE live pattern the Sun's own placement, dignity, ruler chain and aspects establish (PART 8). ${closingClause('tropical', 'sun')} The consequence may be a real strength this person undervalues as readily as a cost. Do NOT open the close with a formula ("The sharpest observation about this Sun is…") and do NOT restate the section's central quality as if newly discovered.`,
+This is a full primary portrait. ${LENGTH_CLAUSE_SLOT} Develop each part fully: the sign in its house, the dignity and the ruler chain, each aspect worked to what it does in this life (grouped where aspects do related work), and the close. Anchor each pattern to the kind of situation that sets it off, using the SITUATIONAL FRAME in the context. Close on something the section has earned but not yet stated: the ONE live pattern the Sun's own placement, dignity, ruler chain and aspects establish (PART 8). ${closingClause('tropical', 'sun')} The consequence may be a capacity as readily as a cost; state what it does, and leave out whether this person notices or values it. Do NOT open the close with a formula ("The sharpest observation about this Sun is…") and do NOT restate the section's central quality as if newly discovered.`,
 
     moon: `Interpret the Moon. This is a full primary section — give it the complete portrait it deserves, never an abbreviated one. The Moon may be referenced from the Sun and Mars sections, but it has NOT been interpreted until now; build its portrait in full here from the chart data, as if it is being characterised for the first time.
 
@@ -1838,13 +1853,13 @@ ${LENGTH_CLAUSE_SLOT}`,
 
 Start with: ## Living the Divergence
 
-Two or three short paragraphs that read as one continuous movement (keep each short enough to read on a phone, PART 4; do not write one long block): how does this person live inside the divergence between their Tropical psychological architecture and the Sidereal conditions they live inside, a divergence that does not close? Do not describe the two systems resolving into a single picture. Describe how the person carries it: how the two accounts pull against each other in daily life, what that ongoing negotiation costs and what it makes possible, each only where the evidence shows it, and what they have built to live with a tension that will not resolve.
+Two or three short paragraphs that read as one continuous movement (keep each short enough to read on a phone, PART 4; do not write one long block): how does this person live inside the divergence between their Tropical psychological architecture and the Sidereal conditions they live inside, a divergence that does not close? Do not describe the two systems resolving into a single picture. Describe how the two accounts pull against each other in daily life, what that costs and what it makes possible, each only where the evidence shows it. Presuppose no arrangement, settlement or coping system the person has built around it, and no payoff for carrying it: the evidence shows two accounts of one person, never how well that person manages them.
 
 This is a description of how the divergence is INHABITED, not a chain that dissolves it, and not a re-walk of the placements. The allocated evidence is the divergence whose life you are describing: reach for it, do not re-describe it.
 
-The reader has just read the central tension. Do not replay its situation, its image or its closing line here: where that section showed one moment of collision, this one shows the standing arrangement the person has made around it, in a different setting, and ends somewhere that section did not.
+The reader has just read the central tension. Do not replay its situation, its image or its closing line here: show the same divergence in a different setting, and end somewhere that section did not. What this section says the person notices, chooses or controls must agree with what the central tension said about it.
 
-The final sentence is precise and unsoftened — something true, stated at the size the chart supports. Unsoftened does not mean ending on a cost: where the evidence shows the arrangement working, say so plainly. Where this person's divergence is narrow, the closing is correspondingly quiet, and that is the accurate ending; do not manufacture devastation the chart has not earned, and do not resolve, soften, or prescribe. Name what is, not what might be done about it. End here.
+The final sentence is precise and unsoftened — something true, stated at the size the chart supports. It can rest on a cost, a capacity, or simply how the divergence shows, whichever the evidence carries. Where this person's divergence is narrow, the closing is correspondingly quiet, and that is the accurate ending; do not manufacture devastation the chart has not earned, and do not resolve, soften, or prescribe. Name what is, not what might be done about it. End here.
 
 ${LENGTH_CLAUSE_SLOT}`,
   },

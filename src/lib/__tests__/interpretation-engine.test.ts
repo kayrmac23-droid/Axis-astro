@@ -177,11 +177,9 @@ describe('interpretation context — does not model the banned rescue register',
     expect(ctx).not.toContain('a genuine talent')
     expect(ctx).not.toContain('a real strength of the chart')
     expect(ctx).not.toContain('naturally, reliably strong')
-    // NOT asserted: a bare "goes unnoticed". prompts.ts deliberately leaves that
-    // off BANNED_RESCUE_PHRASINGS — the Sextile's "tends to go unnoticed because
-    // it creates no friction" is a mechanism, not a value-assertion, and survives
-    // the deletion test. Only the "easy to/easy enough to go unnoticed" framing
-    // is banned, and that is covered by the ban-list parity tests above.
+    // The aspect nature strings state what the aspect does, never whether the
+    // person notices it (audit 2026-12, P1-5: they seeded "you barely count it").
+    expect(ctx).not.toMatch(/go unnoticed|rarely examined/)
   })
 })
 
