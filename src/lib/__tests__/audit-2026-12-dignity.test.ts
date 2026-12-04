@@ -1,0 +1,93 @@
+// Audit 2026-12, class C + D (P0-1, P1-8): one dignity scheme per frame.
+import { describe, it, expect } from 'vitest'
+import { calculateDualChart } from '@/lib/astro-calc'
+import { buildInterpretationContext, formatEliteChartBlock, buildDivergencePlan, jyotishStatusShort, conditionTier } from '@/lib/interpretation-engine'
+import { buildReadoutRows } from '@/lib/readout'
+import { scanSectionRules } from '@/lib/reading-rule-scan'
+
+// The reference chart: every body and both angles change sign.
+const KAY = { year: 1999, month: 7, day: 23, hour: 23, minute: 45, latitude: -37.70, longitude: 145.10, timezone: 10, tzName: 'Australia/Melbourne' }
+const chart = calculateDualChart(KAY)
+const WESTERN = /\b(?:DETRIMENT|FALL|peregrine|DOMICILE|EXALTATION|Domicile|Detriment|Peregrine)\b/
+
+describe('Sidereal context carries Jyotish sign status only', () => {
+  for (const body of ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter_saturn']) {
+    it(`sidereal/${body} has no Western dignity term`, () => {
+      const ctx = `${formatEliteChartBlock(chart.sidereal, 'sidereal')}\n${buildInterpretationContext(chart, 'sidereal', body)}`
+      const hit = ctx.split('\n').find(l => WESTERN.test(l) && !/^FRAME SHIFT|Tropical/.test(l))
+      expect(hit).toBeUndefined()
+    })
+  }
+  it('states the Sidereal Sun as a friend\'s sign and its ruler as debilitated', () => {
+    const ctx = buildInterpretationContext(chart, 'sidereal', 'sun')
+    expect(ctx).toMatch(/JYOTISH SIGN STATUS: friend's sign/)
+    expect(ctx).toMatch(/Moon in Scorpio H9 \(R\)? ?\[debilitated\]|Moon in Scorpio H9 \[debilitated\]/)
+    expect(ctx).not.toMatch(/^DIGNITY:/m)
+  })
+  it('keeps the Western DIGNITY line in the Tropical frame', () => {
+    expect(buildInterpretationContext(chart, 'tropical', 'sun')).toMatch(/^DIGNITY: DOMICILE/m)
+  })
+})
+
+describe('Divergence plan states each frame in its own vocabulary', () => {
+  const plan = buildInterpretationContext(chart, 'synthesis', 'diverge')
+  it('labels the Sidereal Sun, Venus and Mars with Jyotish status', () => {
+    expect(plan).toMatch(/Sidereal Sun: Cancer [^;]*\[friend's sign\]/)
+    expect(plan).toMatch(/Sidereal Venus: Leo [^;]*\[enemy's sign\]/)
+    expect(plan).toMatch(/Sidereal Mars: Libra [^;]*\[neutral sign\]/)
+    expect(plan).toMatch(/Sidereal Moon: Scorpio [^;]*\[debilitated\]/)
+  })
+  it('never writes a Western term on a Sidereal placement', () => {
+    for (const m of plan.matchAll(/Sidereal \w+: [^;]*?\[([^\]]+)\]/g)) expect(m[1]).not.toMatch(WESTERN)
+  })
+  it('ranks a condition change by comparable tier, naming both frames', () => {
+    const mars = buildDivergencePlan(chart).candidates.find(c => c.subject === 'Mars')!
+    expect(mars.reasons.join(' ')).toMatch(/condition changes \(Tropical DOMICILE → Sidereal neutral sign\)/)
+  })
+})
+
+describe('jyotishStatusShort / conditionTier', () => {
+  it('reads the Jyotish table', () => {
+    expect(jyotishStatusShort('Moon', 'Scorpio')).toBe('debilitated')
+    expect(jyotishStatusShort('Sun', 'Leo', 10)).toBe('moolatrikona')
+    expect(jyotishStatusShort('Sun', 'Leo', 25)).toBe('own sign')
+    expect(jyotishStatusShort('Mars', 'Libra')).toBe('neutral sign')
+    expect(jyotishStatusShort('Pluto', 'Scorpio')).toBe('not a graha')
+  })
+  it('puts both schemes on one tier scale', () => {
+    expect(conditionTier('DOMICILE')).toBe('strong')
+    expect(conditionTier('own sign')).toBe('strong')
+    expect(conditionTier('debilitated')).toBe('weak')
+    expect(conditionTier("friend's sign")).toBe('neutral')
+    expect(conditionTier('not a graha')).toBe('unscored')
+  })
+})
+
+describe('Readout Sidereal column', () => {
+  const rows = buildReadoutRows(chart)
+  const s = (n: string) => rows.find(r => r.name === n)!.sDignity
+  it('shows Jyotish status, never the Western table', () => {
+    expect(s('MOON')).toBe('debilitated')
+    expect(s('MARS')).toBe('')        // neutral sign: unmarked, not "detriment"
+    expect(s('SATURN')).toBe('debilitated')
+    expect(s('PLUTO')).toBe('')
+  })
+})
+
+describe('scan: western-dignity-in-sidereal', () => {
+  const find = (t: string, frame: string) => scanSectionRules(t, { frame }).filter(f => f.rule === 'western-dignity-in-sidereal')
+  it('flags the reference reading\'s Sidereal Mars line (hard)', () => {
+    const f = find("You act on your own terms. In Western terms it's detriment, though, and that is what you feel.", 'sidereal')
+    expect(f.map(x => x.severity)).toEqual(['hard'])
+  })
+  it('flags an explicitly Sidereal Divergence sentence (hard) and a carried one (doctrine)', () => {
+    const f = find('In the Sidereal chart Mars falls to Libra, in detriment. Its ruler is Venus, peregrine in Leo.', 'synthesis')
+    expect(f.map(x => x.severity)).toEqual(['hard', 'doctrine'])
+  })
+  it('false-positive controls', () => {
+    expect(find('Mercury falls in Pushya, and you think in long loops.', 'sidereal')).toEqual([])
+    expect(find('Tropically Mars is in its own sign, its domicile, so they move first.', 'synthesis')).toEqual([])
+    expect(find('You meet the fall of a plan with a shrug.', 'sidereal')).toEqual([])
+    expect(find('The Sun is in its detriment here, so you test your light.', 'tropical')).toEqual([])
+  })
+})

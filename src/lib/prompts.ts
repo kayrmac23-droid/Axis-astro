@@ -979,9 +979,11 @@ readers and are banned:
   to "intensifying" or "tightening", since it may never perfect.
 - Nakshatras. The planetary lord is what a nakshatra is "ruled by"; the deity
   "presides".
-- Terminology. Domicile, exaltation, detriment, fall, peregrine; in the Sidereal
-  frame own sign, moolatrikona, exalted, debilitated, friend's, neutral,
-  enemy's. Never coin a form ("detrited").
+- Terminology. Tropical: domicile, exaltation, detriment, fall, peregrine.
+  Sidereal: own sign, moolatrikona, exalted, debilitated, friend's, neutral,
+  enemy's. Each frame's terms describe that frame's placements only: a
+  Sidereal placement takes its Jyotish status, never a Tropical term. Never
+  coin a form ("detrited").
 - Dasha. Name the period exactly as given. Where the context marks a TRANSITION,
   say the sub-period has just begun or is closing; never present it as settled.
 
@@ -1033,8 +1035,10 @@ placement against what modifies it, which carries most of the work:
   what it rules are the reasons an aspect does what it does in this life: give
   them inside the sentence that says what it does, never as a preamble before
   it. An unaspected planet behaves differently from a heavily aspected one.
-- Dignity shapes emphasis. Domicile or exaltation speaks louder — show how. Fall
-  or detriment is compromised — say how, specifically, never as a footnote.
+- Dignity shapes emphasis, in each frame's own scheme. A strong condition
+  (domicile or exaltation; own sign, moolatrikona or exalted) speaks louder —
+  show how. A weak one (fall or detriment; debilitated) is compromised — say
+  how, specifically, never as a footnote.
 - Follow the ruler chain: the dispositor's condition modifies what the planet
   can actually deliver.
 - Interpret sign through house, always, before any behavioural conclusion. The

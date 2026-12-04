@@ -12,6 +12,7 @@
 import { ChartData, DualChartData, PlanetPosition } from './astro-calc'
 import { birthToUtcMs } from './tz'
 import { fmtDeg } from './format-degree'
+import { GRAHAS, OUTER_PLANETS, NATURAL_RELATIONS, VEDIC_EXALTATION, VEDIC_DEBILITATION, MOOLATRIKONA, jyotishStatusShort } from './jyotish-status'
 
 // ── PLANET KNOWLEDGE ─────────────────────────────────────────────────────────
 
@@ -563,34 +564,8 @@ export function detectMajorYogas(chart: ChartData): string[] {
 // (the same angles in both zodiacs), so feeding them to the Sidereal sections
 // only produced a second telling of the Tropical aspects.
 
-const GRAHAS = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'] as const
-
-// Naisargika maitri — Parashara's natural friendships.
-const NATURAL_RELATIONS: Record<string, { friends: string[]; enemies: string[] }> = {
-  Sun:     { friends: ['Moon', 'Mars', 'Jupiter'],  enemies: ['Venus', 'Saturn'] },
-  Moon:    { friends: ['Sun', 'Mercury'],           enemies: [] },
-  Mars:    { friends: ['Sun', 'Moon', 'Jupiter'],   enemies: ['Mercury'] },
-  Mercury: { friends: ['Sun', 'Venus'],             enemies: ['Moon'] },
-  Jupiter: { friends: ['Sun', 'Moon', 'Mars'],      enemies: ['Mercury', 'Venus'] },
-  Venus:   { friends: ['Mercury', 'Saturn'],        enemies: ['Sun', 'Moon'] },
-  Saturn:  { friends: ['Mercury', 'Venus'],         enemies: ['Sun', 'Moon', 'Mars'] },
-}
-
-const VEDIC_EXALTATION: Record<string, string> = {
-  Sun: 'Aries', Moon: 'Taurus', Mars: 'Capricorn', Mercury: 'Virgo',
-  Jupiter: 'Cancer', Venus: 'Pisces', Saturn: 'Libra',
-}
-const VEDIC_DEBILITATION: Record<string, string> = {
-  Sun: 'Libra', Moon: 'Scorpio', Mars: 'Cancer', Mercury: 'Pisces',
-  Jupiter: 'Capricorn', Venus: 'Virgo', Saturn: 'Aries',
-}
-// Moolatrikona sign and degree range within it.
-const MOOLATRIKONA: Record<string, { sign: string; from: number; to: number }> = {
-  Sun: { sign: 'Leo', from: 0, to: 20 },        Moon: { sign: 'Taurus', from: 4, to: 30 },
-  Mars: { sign: 'Aries', from: 0, to: 12 },     Mercury: { sign: 'Virgo', from: 16, to: 20 },
-  Jupiter: { sign: 'Sagittarius', from: 0, to: 10 }, Venus: { sign: 'Libra', from: 0, to: 15 },
-  Saturn: { sign: 'Aquarius', from: 0, to: 20 },
-}
+// GRAHAS, OUTER_PLANETS, NATURAL_RELATIONS, VEDIC_EXALTATION/DEBILITATION and
+// MOOLATRIKONA live in ./jyotish-status (client-safe), shared with readout.ts.
 
 // Special drishti, counted inclusively from the planet's own house (the 7th
 // is universal). The nodes are given none: classical sources disagree on
@@ -628,6 +603,26 @@ export function jyotishSignStatus(planet: PlanetPosition): string {
   if (rel.friends.includes(lord)) return `friend's sign — ${planet.sign} is ruled by ${lord}, a natural friend of ${name}`
   if (rel.enemies.includes(lord)) return `enemy's sign — ${planet.sign} is ruled by ${lord}, a natural enemy of ${name}`
   return `neutral sign — ${planet.sign} is ruled by ${lord}, neutral to ${name}`
+}
+
+export { jyotishStatusShort }
+
+/** The dignity label a frame uses for its own placements. */
+export function frameDignityLabel(frame: 'tropical' | 'sidereal', name: string, sign: string, degree = 15): string {
+  return frame === 'sidereal' ? jyotishStatusShort(name, sign, degree) : computeDignity(name, sign).status
+}
+
+/**
+ * A coarse condition tier that is comparable ACROSS the two schemes, so the
+ * Divergence plan can rank a change in a body's condition without putting a
+ * Western term on a Sidereal placement. Each frame's label is still reported
+ * in that frame's own vocabulary.
+ */
+export function conditionTier(label: string): 'strong' | 'neutral' | 'weak' | 'unscored' {
+  if (/^(DOMICILE|EXALTATION|exalted|moolatrikona|own sign)/.test(label)) return 'strong'
+  if (/^(DETRIMENT|FALL|debilitated)/.test(label)) return 'weak'
+  if (/^(peregrine|friend's sign|enemy's sign|neutral sign)$/.test(label)) return 'neutral'
+  return 'unscored'
 }
 
 // Houses this planet rules from the Lagna.
@@ -953,17 +948,19 @@ function getDispositor(planet: PlanetPosition, allPlanets: PlanetPosition[], ved
   const rulerPlanet = allPlanets.find(p => p.name === rulerName)
   if (!rulerPlanet) return `${planet.name} in ${planet.sign} → ruler is ${rulerName} (not separately placed in chart)`
 
-  const rulerDignity = computeDignity(rulerName, rulerPlanet.sign)
-  return `${planet.name} in ${planet.sign} → ruled by ${rulerName} → ${rulerName} in ${rulerPlanet.sign} H${rulerPlanet.house}${rulerPlanet.retrograde ? ' (R)' : ''} [${rulerDignity.status}] — the sign of ${planet.name} is governed by a planet placed in ${rulerPlanet.sign} H${rulerPlanet.house}; whatever ${rulerName} does modifies what ${planet.name} can deliver`
+  const rulerStatus = frameDignityLabel(vedic ? 'sidereal' : 'tropical', rulerName, rulerPlanet.sign, rulerPlanet.degree)
+  return `${planet.name} in ${planet.sign} → ruled by ${rulerName} → ${rulerName} in ${rulerPlanet.sign} H${rulerPlanet.house}${rulerPlanet.retrograde ? ' (R)' : ''} [${rulerStatus}] — the sign of ${planet.name} is governed by a planet placed in ${rulerPlanet.sign} H${rulerPlanet.house}; whatever ${rulerName} does modifies what ${planet.name} can deliver`
 }
 
-function buildConflicts(planet: PlanetPosition, aspects: Aspect[], _allPlanets: PlanetPosition[]): string[] {
+function buildConflicts(planet: PlanetPosition, aspects: Aspect[], _allPlanets: PlanetPosition[], vedic = false): string[] {
   const conflicts: string[] = []
   const pData = PLANET_CORE[planet.name]
   const sData = SIGN_DATA[planet.sign]
   if (!pData || !sData) return conflicts
 
-  const dignity = computeDignity(planet.name, planet.sign)
+  // Western dignity is Tropical-only; the Sidereal condition is the JYOTISH
+  // SIGN STATUS line (formatJyotishPlanetBlock).
+  const dignity = vedic ? { status: '', description: '' } : computeDignity(planet.name, planet.sign)
   if (dignity.status === 'DETRIMENT') {
     conflicts.push(`${planet.name} is in DETRIMENT in ${planet.sign}: its core drive (${pData.drives}) runs against the grain of ${planet.sign}'s need (${sData.coreNeed}). Direct expression is complicated; the energy is present but frustrated or redirected`)
   }
@@ -1014,7 +1011,7 @@ function buildConflicts(planet: PlanetPosition, aspects: Aspect[], _allPlanets: 
 // them the same airtime and specificity as the difficulties.
 const BENEFICS = new Set(['Venus', 'Jupiter'])
 
-function buildStrengths(planet: PlanetPosition, aspects: Aspect[]): string[] {
+function buildStrengths(planet: PlanetPosition, aspects: Aspect[], vedic = false): string[] {
   const strengths: string[] = []
   const pData = PLANET_CORE[planet.name]
   if (!pData) return strengths
@@ -1023,7 +1020,7 @@ function buildStrengths(planet: PlanetPosition, aspects: Aspect[]): string[] {
     strengths.push(`${planet.name}'s constructive capacity: ${pData.gift}`)
   }
 
-  const dignity = computeDignity(planet.name, planet.sign)
+  const dignity = vedic ? { status: '' } : computeDignity(planet.name, planet.sign)
   if (['DOMICILE', 'EXALTATION', 'DOMICILE + EXALTATION'].includes(dignity.status)) {
     strengths.push(`${planet.name} is dignified (${dignity.status}) in ${planet.sign}: the function meets little internal resistance and needs no compensating effort to express`)
   }
@@ -1116,8 +1113,11 @@ export function formatEliteChartBlock(chart: ChartData, system: 'tropical' | 'si
   lines.push('')
 
   // All planetary positions
+  // The Sidereal block lists grahas and nodes only: Uranus, Neptune and Pluto
+  // are not grahas (audit 2026-12, P1-1), and its labels are Jyotish status.
   for (const p of chart.planets) {
-    const dig  = dignityLabel(p.name, p.sign)
+    if (vedic && OUTER_PLANETS.has(p.name)) continue
+    const dig  = vedic ? jyotishStatusShort(p.name, p.sign, p.degree) : dignityLabel(p.name, p.sign)
     const dir  = p.retrograde ? 'retrograde ℞' : 'direct'
     let line   = `${p.name}: ${p.sign} ${fmtDeg(p.degree)} · House ${p.house} · ${dig} · ${dir}`
     if (isNearStation(p)) line += ' · near station (barely moving)'
@@ -1133,7 +1133,7 @@ export function formatEliteChartBlock(chart: ChartData, system: 'tropical' | 'si
   const rulerName = rulers[chart.ascendantSign]
   const rulerP    = chart.planets.find(p => p.name === rulerName)
   if (rulerP) {
-    const rulerDig = dignityLabel(rulerName, rulerP.sign)
+    const rulerDig = vedic ? jyotishStatusShort(rulerName, rulerP.sign, rulerP.degree) : dignityLabel(rulerName, rulerP.sign)
     lines.push(`${vedic ? 'LAGNA LORD' : 'CHART RULER'}: Ascendant ${chart.ascendantSign} · Ruler: ${rulerName} · ${rulerName} in House ${rulerP.house}, ${rulerP.sign}, ${rulerDig}`)
   }
 
@@ -1152,9 +1152,9 @@ interface MoonEvidenceResult {
   netBalance: 'attachment-dominated' | 'detachment-dominated' | 'balanced'
 }
 
-function computeMoonEvidence(moon: PlanetPosition, allAspects: Aspect[]): MoonEvidenceResult {
+function computeMoonEvidence(moon: PlanetPosition, allAspects: Aspect[], vedic = false): MoonEvidenceResult {
   const moonSignData  = SIGN_DATA[moon.sign]
-  const moonDig       = computeDignity('Moon', moon.sign)
+  const moonDig       = vedic ? { status: '' } : computeDignity('Moon', moon.sign)
   const moonAspects   = allAspects.filter(a => a.planet1 === 'Moon' || a.planet2 === 'Moon')
 
   const attachmentIndicators: string[] = []
@@ -1191,7 +1191,13 @@ function computeMoonEvidence(moon: PlanetPosition, allAspects: Aspect[]): MoonEv
     detachmentIndicators.push(`Moon in H3 (daily mind: emotional needs channelled through communication and variety; less intense fixity in personal bonds)`)
   }
 
-  // Dignity-based evidence
+  // Dignity-based evidence, in the frame's own scheme
+  const moonJ = vedic ? jyotishStatusShort('Moon', moon.sign, moon.degree) : ''
+  if (moonJ === 'exalted' || moonJ === 'moolatrikona') {
+    attachmentIndicators.push(`Moon ${moonJ} in ${moon.sign}: emotional nature at its most settled and receptive; stable, grounded attachment patterns`)
+  } else if (moonJ === 'debilitated') {
+    complicatingFactors.push(`Moon debilitated (neecha) in ${moon.sign}: emotional functioning under significant pressure; neither attachment nor detachment operates cleanly or predictably`)
+  }
   if (moonDig.status === 'EXALTATION') {
     attachmentIndicators.push(`Moon in exaltation (${moon.sign}): emotional nature at its most settled and receptive; stable, grounded attachment patterns`)
   } else if (moonDig.status === 'FALL') {
@@ -1237,8 +1243,9 @@ function formatMoonEvidenceBlock(moon: PlanetPosition, chart: ChartData, focalPl
   // The Sidereal frame takes no Western aspects (see formatPlanetBlock): its
   // Moon evidence is sign, house and dignity only.
   const allAspects  = withAspects ? computeAspects(chart.planets) : []
-  const evidence    = computeMoonEvidence(moon, allAspects)
-  const moonDig     = computeDignity('Moon', moon.sign)
+  const vedic       = !withAspects
+  const evidence    = computeMoonEvidence(moon, allAspects, vedic)
+  const moonDig     = { status: vedic ? jyotishStatusShort('Moon', moon.sign, moon.degree) : computeDignity('Moon', moon.sign).status }
   const lines: string[] = []
 
   lines.push(`MOON EMOTIONAL EVIDENCE (cross-reference before making behavioural claims about ${focalPlanetName}):`)
@@ -1288,7 +1295,7 @@ function formatPlanetBlock(planet: PlanetPosition, chart: ChartData, system: 'tr
   // aspects ("square Mars still…, square Jupiter still…").
   const aspects  = vedic ? [] : computeAspects(chart.planets, [planet.name])
   const dispositorChain = getDispositor(planet, chart.planets, vedic)
-  const conflicts = buildConflicts(planet, aspects, chart.planets)
+  const conflicts = buildConflicts(planet, aspects, chart.planets, vedic)
 
   const lines: string[] = []
   lines.push(`── ${planet.name.toUpperCase()} ──────────────────────────────`)
@@ -1314,8 +1321,11 @@ function formatPlanetBlock(planet: PlanetPosition, chart: ChartData, system: 'tr
   lines.push(`SIGN (${planet.sign}): ${sData ? `${sData.element} ${sData.modality} | Ruler: ${sData.ruler} | Core need: ${sData.coreNeed} | Keywords: ${sData.keywords.join(', ')}` : ''}`)
   lines.push('')
 
-  lines.push(`DIGNITY: ${dignity.status} — ${dignity.description}`)
-  lines.push('')
+  // Tropical only. The Sidereal condition is the JYOTISH SIGN STATUS line.
+  if (!vedic) {
+    lines.push(`DIGNITY: ${dignity.status} — ${dignity.description}`)
+    lines.push('')
+  }
 
   lines.push(`HOUSE H${planet.house}: ${hData ? hData.domain : ''}`)
   lines.push('')
@@ -1354,7 +1364,7 @@ function formatPlanetBlock(planet: PlanetPosition, chart: ChartData, system: 'tr
     lines.push('')
   }
 
-  const strengths = buildStrengths(planet, aspects)
+  const strengths = buildStrengths(planet, aspects, vedic)
   if (strengths.length > 0) {
     // v10.64: headers are labels. How to use this material is PART 3's
     // WHOLE-PERSON PORTRAIT and PART 1, stated once in the versioned prompt.
@@ -1414,7 +1424,7 @@ function formatAscendantBlock(chart: ChartData, section: 'tropical' | 'sidereal'
   const sData     = SIGN_DATA[signName]
   const rulerName = rulers[signName]
   const rulerPlanet = chart.planets.find(p => p.name === rulerName)
-  const firstHousePlanets = chart.planets.filter(p => p.house === 1)
+  const firstHousePlanets = chart.planets.filter(p => p.house === 1 && !(vedic && OUTER_PLANETS.has(p.name)))
 
   const lines: string[] = []
   lines.push(`── ${vedic ? 'LAGNA' : 'ASCENDANT'} ──────────────────────────────`)
@@ -1429,11 +1439,11 @@ function formatAscendantBlock(chart: ChartData, section: 'tropical' | 'sidereal'
 
   lines.push(`${vedic ? 'LAGNA LORD' : 'CHART RULER'}: ${rulerName}`)
   if (rulerPlanet) {
-    const rulerDig   = computeDignity(rulerName, rulerPlanet.sign)
+    const rulerDig   = vedic ? { status: jyotishStatusShort(rulerName, rulerPlanet.sign, rulerPlanet.degree), description: '' } : computeDignity(rulerName, rulerPlanet.sign)
     const rulerHData = HOUSE_DATA[rulerPlanet.house]
     lines.push(`${rulerName} is placed in ${rulerPlanet.sign} H${rulerPlanet.house}${rulerPlanet.retrograde ? ' (R)' : ''} [${rulerDig.status}] — that is, in the ${ordinal(rulerPlanet.house)} house counted from the ${vedic ? 'Lagna' : 'Ascendant'} as the 1st. Use this house number as given; never restate it as a distance ("N houses away").`)
     if (vedic) lines.push(`Lagna lord's Jyotish sign status: ${jyotishSignStatus(rulerPlanet)}`)
-    lines.push(`Ruler dignity: ${rulerDig.description}`)
+    if (!vedic) lines.push(`Ruler dignity: ${rulerDig.description}`)
     if (rulerHData) lines.push(`Ruler operates in: ${rulerHData.domain}`)
   }
   lines.push('')
@@ -1441,7 +1451,7 @@ function formatAscendantBlock(chart: ChartData, section: 'tropical' | 'sidereal'
   if (firstHousePlanets.length > 0) {
     lines.push('PLANETS IN THE 1ST HOUSE:')
     firstHousePlanets.forEach(p => {
-      const dig   = computeDignity(p.name, p.sign)
+      const dig   = { status: frameDignityLabel(section, p.name, p.sign, p.degree) }
       const pData = PLANET_CORE[p.name]
       lines.push(`• ${p.name} in ${p.sign} [${dig.status}]: ${pData?.coreFunction || ''}`)
     })
@@ -1544,15 +1554,15 @@ export function buildDivergencePlan(chartData: DualChartData): DivergencePlan {
   // without the degree no position claim (or the one-frame boundary note) can be
   // checked at all, and without the nakshatra the sidereal half loses its Jyotish grain.
   const describe = (name: string, t: PlanetPosition, s: PlanetPosition): string => {
-    const td = computeDignity(name, t.sign).status
-    const sd = computeDignity(name, s.sign).status
+    const td = frameDignityLabel('tropical', name, t.sign, t.degree)
+    const sd = frameDignityLabel('sidereal', name, s.sign, s.degree)
     const tRuler = SIGN_RULERS_TRADITIONAL[t.sign]
     const sRuler = SIGN_RULERS_VEDIC[s.sign]
     const tDisp = chartData.tropical.planets.find(p => p.name === tRuler)
     const sDisp = chartData.sidereal.planets.find(p => p.name === sRuler)
     const house = (p: PlanetPosition) => unknown ? '' : ` H${p.house}`
     const disp = (rulerName: string, p: PlanetPosition | undefined, vedic: boolean) =>
-      p ? `${rulerName} in ${p.sign}${house(p)} [${computeDignity(rulerName, p.sign).status}]${p.retrograde ? ' ℞' : ''}${vedic && p.nakshatra ? ` · ${p.nakshatra}` : ''}`
+      p ? `${rulerName} in ${p.sign}${house(p)} [${frameDignityLabel(vedic ? 'sidereal' : 'tropical', rulerName, p.sign, p.degree)}]${p.retrograde ? ' ℞' : ''}${vedic && p.nakshatra ? ` · ${p.nakshatra}` : ''}`
         : `${rulerName} (not separately placed)`
     return `Tropical ${name}: ${t.sign} ${fmtDeg(t.degree)}${house(t)} [${td}]${t.retrograde ? ' ℞' : ''}, sign ruler ${disp(tRuler, tDisp, false)}; ` +
            `Sidereal ${name}: ${s.sign} ${fmtDeg(s.degree)}${house(s)} [${sd}]${s.retrograde ? ' ℞' : ''}` +
@@ -1565,8 +1575,8 @@ export function buildDivergencePlan(chartData: DualChartData): DivergencePlan {
     if (!t || !s) continue
     const signChanged  = t.sign !== s.sign
     const houseChanged = !unknown && t.house !== s.house
-    const td = computeDignity(name, t.sign).status
-    const sd = computeDignity(name, s.sign).status
+    const td = frameDignityLabel('tropical', name, t.sign, t.degree)
+    const sd = frameDignityLabel('sidereal', name, s.sign, s.degree)
     // DOCTRINE.md retains one boundary observation, and only as divergence
     // content: a body boundary-ambiguous in one frame but settled in the other.
     const tNearBoundary = cuspNeighbour(t.sign, t.degree) !== null
@@ -1583,7 +1593,7 @@ export function buildDivergencePlan(chartData: DualChartData): DivergencePlan {
     // every chart whose Ascendant shifts, i.e. most of them. Requiring the house
     // to match as well made concordance structurally unreachable and emptied the
     // section on ~75% of charts.
-    if (!signChanged && td === sd) {
+    if (!signChanged) {
       const eid = `C-${key}`
       evidence.push({
         id: eid, kind: 'concordance', role: 'supporting', planets: [name],
@@ -1614,7 +1624,10 @@ export function buildDivergencePlan(chartData: DualChartData): DivergencePlan {
     let structural = 0
     if (signChanged)  { structural += 4; reasons.push(`sign changes (${t.sign} → ${s.sign})`) }
     if (houseChanged) { structural += 2; reasons.push(`house changes (H${t.house} → H${s.house})`) }
-    if (td !== sd)    { structural += 3; reasons.push(`dignity changes (${td} → ${sd})`) }
+    // Condition is compared by tier, so neither frame's term is forced onto the
+    // other: the Tropical label is Western, the Sidereal label is Jyotish.
+    const conditionChanged = conditionTier(td) !== conditionTier(sd) && conditionTier(td) !== 'unscored' && conditionTier(sd) !== 'unscored'
+    if (conditionChanged) { structural += 3; reasons.push(`condition changes (Tropical ${td} → Sidereal ${sd})`) }
 
     // The sign ruler is NOT system-specific: SIGN_RULERS_VEDIC is a copy of
     // SIGN_RULERS_TRADITIONAL. A changed ruler is a CONSEQUENCE of the changed
@@ -1626,10 +1639,10 @@ export function buildDivergencePlan(chartData: DualChartData): DivergencePlan {
     if (tRuler !== sRuler) {
       const tDisp = chartData.tropical.planets.find(p => p.name === tRuler)
       const sDisp = chartData.sidereal.planets.find(p => p.name === sRuler)
-      const tDispDig = tDisp ? computeDignity(tRuler, tDisp.sign).status : null
-      const sDispDig = sDisp ? computeDignity(sRuler, sDisp.sign).status : null
+      const tDispDig = tDisp ? frameDignityLabel('tropical', tRuler, tDisp.sign, tDisp.degree) : null
+      const sDispDig = sDisp ? frameDignityLabel('sidereal', sRuler, sDisp.sign, sDisp.degree) : null
       reasons.push(`sign ruler follows the sign (${tRuler} → ${sRuler})`)
-      if (tDispDig && sDispDig && tDispDig !== sDispDig) {
+      if (tDispDig && sDispDig && conditionTier(tDispDig) !== conditionTier(sDispDig)) {
         structural += 2
         reasons.push(`dispositor condition differs (${tRuler} [${tDispDig}] / ${sRuler} [${sDispDig}])`)
       }
@@ -1643,7 +1656,7 @@ export function buildDivergencePlan(chartData: DualChartData): DivergencePlan {
 
     evidence.push({
       id: `D-${key}`, kind: 'difference', role: 'context', planets: [name],
-      summary: `${placement} Changes: ${[signChanged && 'sign', houseChanged && 'house', td !== sd && 'dignity'].filter(Boolean).join(', ') || 'degree only'}.${boundaryNote ? ` Boundary-ambiguous in one frame only: ${boundaryNote}.` : ''} This is a divergence to be held open, not proof of conflict, suffering, or a coping history.`,
+      summary: `${placement} Changes: ${[signChanged && 'sign', houseChanged && 'house', conditionChanged && 'condition'].filter(Boolean).join(', ') || 'degree only'}.${boundaryNote ? ` Boundary-ambiguous in one frame only: ${boundaryNote}.` : ''} This is a divergence to be held open, not proof of conflict, suffering, or a coping history.`,
     })
     candidates.push({ id: `D-${key}`, subject: name, score: structural + weight, structural, reasons, evidenceIds: [`D-${key}`] })
   }
