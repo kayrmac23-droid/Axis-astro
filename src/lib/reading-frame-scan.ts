@@ -80,26 +80,31 @@ const GRAHA_ASPECT_RE = new RegExp(
 // A relationship claimed for both frames: one fact counted twice.
 const BOTH_FRAMES = '(?:in both (?:frames|charts|systems|readings|accounts|zodiacs)|across both (?:frames|charts|systems|zodiacs)|in each (?:frame|chart|system)|survives? the (?:ayanamsa|ayanamsha|shift)|unchanged across (?:the )?(?:frames|systems|zodiacs|ayanamsa))'
 const RELATION = '(?:aspects?|square|trine|sextile|opposition|conjunction|conjunct|drishti|squares|trines|opposes)'
-const CROSS_FRAME_TIGHT = new RegExp(`\\b${RELATION}\\b[^.;]{0,50}?${BOTH_FRAMES}|${BOTH_FRAMES}[^.;]{0,50}?\\b${RELATION}\\b`, 'gi')
+const CROSS_FRAME_TIGHT = new RegExp(`\\b${RELATION}\\b[^.;]{0,70}?${BOTH_FRAMES}|${BOTH_FRAMES}[^.;]{0,70}?\\b${RELATION}\\b`, 'gi')
 
 // ── E: a matching house number is arithmetic ────────────────────────────────
 // Under Whole Sign houses a body keeps its house number iff it and the
 // Ascendant both change sign or both stay, so a match is never content. The
 // sentence must say the house stayed AND name the cross-frame comparison (two
 // planets "in the same house" is ordinary chart prose). A sentence that calls
-// the match arithmetic is the required wording and is left alone. `hard` only
-// when the sentence also gives the match weight.
-const HOUSE_STAYS_RE = /\b(?:(?:keeps?|kept|holds?|held|retains?|stays? in|stayed in|remains? in) (?:its|the same|your|the|their) (?:\d{1,2}(?:st|nd|rd|th) |own )?house|(?:same|identical|unchanged) house|house (?:is |stays |remains |number )?(?:unchanged|the same|holds|stays put|doesn['’]t move|does not move|didn['’]t move|did not move|matches))\b/i
-const CROSS_FRAME_MARK = /\b(?:both (?:frames|charts|systems|zodiacs|readings|accounts)|either (?:frame|chart|system|zodiac)|each (?:frame|chart|system)|across (?:the |both )?(?:frames|systems|zodiacs|charts)|sidereal(?:ly)?|tropical(?:ly)?|ayanamsa|frame shift)\b/i
+// the match arithmetic is the required wording and is left alone. `hard` when
+// the sentence, or the next one in its paragraph, gives the match weight.
+const ORD = String.raw`(?:\d{1,2}(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)`
+const HOUSE_STAYS_RE = new RegExp(String.raw`\b(?:(?:keeps?|kept|holds?|held|retains?|stays? in|stayed in|remains? in) (?:its|the same|your|the|their) (?:${ORD} |own )?houses?|(?:same|identical|unchanged) (?:${ORD} )?houses?|house (?:is |stays |remains |number )?(?:unchanged|the same|holds|stays put|doesn['’]t move|does not move|didn['’]t move|did not move|matches)|(?:in|from|to) (?:the|your) ${ORD} house in both)\b`, 'i')
+const CROSS_FRAME_MARK = /\b(?:in both\b|both (?:frames|charts|systems|zodiacs|readings|accounts)|either (?:frame|chart|system|zodiac)|each (?:frame|chart|system)|across (?:the |both )?(?:frames|systems|zodiacs|charts)|sidereal(?:ly)?|tropical(?:ly)?|ayanamsa|frame shift|as before)/i
 const HOUSE_MATCH_LABELLED = /\b(?:arithmetic|by construction|whole sign)\b/i
-const HOUSE_MATCH_WEIGHT = /\b(?:anchor\w*|stab\w*|constant|fixed|certain\w*|confirm\w*|reinforc\w*|agree\w*|non-?negotiable|negotiable|settled|steady|bedrock|ground\w*|weight\w*|double[sd]?|twice|firm\w*|unwavering|consisten\w*|secure|solid|holds? true)\b/i
+// Weight: in the sentence itself or the one after it in the same paragraph,
+// where the reference reading put it ("…in both charts. So the same arena…").
+const HOUSE_MATCH_WEIGHT = /\b(?:anchor\w*|stab\w*|constant|fixed|certain\w*|confirm\w*|reinforc\w*|agree\w*|non-?negotiable|negotiable|settled|steady|bedrock|ground\w*|weight\w*|double[sd]?|twice|firm\w*|unwavering|consisten\w*|secure|solid|holds? true|same (?:arena|domain|area|part of life)|is the same|holds steady|lit here|read here)\b/i
 
 function scanHouseMatch(text: string, frame: Frame, push: (r: string, s: RuleSeverity, m: string, l: number) => void) {
-  for (const s of attributedSentences(text, frame)) {
+  const ss = attributedSentences(text, frame)
+  ss.forEach((s, i) => {
     const m = s.text.match(HOUSE_STAYS_RE)
-    if (!m || !CROSS_FRAME_MARK.test(s.text) || HOUSE_MATCH_LABELLED.test(s.text)) continue
-    push('house-match-interpreted', HOUSE_MATCH_WEIGHT.test(s.text) ? 'hard' : 'doctrine', `"${m[0]}" — in: ${s.text}`, s.line)
-  }
+    if (!m || !CROSS_FRAME_MARK.test(s.text) || HOUSE_MATCH_LABELLED.test(s.text)) return
+    const next = ss[i + 1] && ss[i + 1].line === s.line ? ss[i + 1].text : ''
+    push('house-match-interpreted', HOUSE_MATCH_WEIGHT.test(s.text) || HOUSE_MATCH_WEIGHT.test(next) ? 'hard' : 'doctrine', `"${m[0]}" — in: ${s.text}`, s.line)
+  })
 }
 
 // ── B: agreement between the frames claimed as certainty ────────────────────

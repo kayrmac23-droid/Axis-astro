@@ -219,3 +219,27 @@ describe('fact check: count-claim (I, P0-4)', () => {
     expect(checkCountClaims('Six planets sit in fixed signs, so you hold on.', buildInterpretationContext(chart, 'tropical', 'sun'))).toEqual([])
   })
 })
+
+describe('scan: house-match-interpreted on the reference reading\'s wording (E)', () => {
+  const find = (t: string, frame: string) => scanSectionRules(t, { frame }).filter(f => f.rule === 'house-match-interpreted').map(f => f.severity)
+  it('flags the match and its interpretation in the next sentence (hard)', () => {
+    expect(find('It stays in your fifth house in both charts. So the same arena of romance, creativity, play and children is lit here, and you feel it.', 'sidereal')).toEqual(['hard'])
+    expect(find('The Moon moves from Sagittarius to Scorpio and stays in the ninth house in both charts. So the arena of belief and teaching holds steady for them.', 'synthesis')).toEqual(['hard'])
+  })
+  it('flags a bare mention (doctrine)', () => {
+    expect(find('In the Sidereal chart Mars falls to Libra in the same eighth house, and they act.', 'synthesis')).toEqual(['doctrine'])
+    expect(find('Both stay in the same houses as before, the fifth and the eleventh, and you feel it.', 'sidereal')).toEqual(['doctrine'])
+  })
+  it('false-positive controls', () => {
+    expect(find('Sidereally the Moon moves from the ninth house to the eighth, and you feel it.', 'synthesis')).toEqual([])
+    expect(find('Venus and Mars share the same house, so you love and fight in one room.', 'tropical')).toEqual([])
+  })
+})
+
+describe('reference Closing line (D + E)', () => {
+  it('flags "the sextile … in both frames" as a cross-frame aspect and a house match', () => {
+    const f = scanSectionRules('Sidereally Venus sits in Leo, and the sextile between Venus and Mars ties desire to the sixth house in both frames, so they keep working.', { frame: 'synthesis' })
+    expect(f.filter(x => x.rule === 'cross-frame-aspect').map(x => x.severity)).toEqual(['hard'])
+    expect(f.filter(x => x.rule === 'house-match-interpreted').length).toBe(1)
+  })
+})
