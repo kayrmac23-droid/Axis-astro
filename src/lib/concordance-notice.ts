@@ -27,12 +27,14 @@ export function emptyConcordanceNotice(dual: DualChartData): string | null {
   })
 
   const uncertain = Array.from(uncertainBodies(dual))
+  const named = uncertain.map(n => (n === 'Sun' || n === 'Moon' ? `the ${n}` : n))
+  const listed = named.length > 1 ? `${named.slice(0, -1).join(', ')} and ${named[named.length - 1]}` : named.join('')
   const paras = [
     `## ${SYNTHESIS_DESCRIPTORS_HEADINGS.agree}`,
-    `None of the bodies compared here (the seven visible planets and the lunar nodes${uncertain.length ? `, less ${uncertain.join(' and ')}` : ''}) keeps its sign between the two frames. The ayanamsa carries each of them back into the sign before it${ascMoved ? ', and the Ascendant with them' : ''}. With no sign held in both, there is nothing here to read twice, and this part of The Divergence is left unwritten rather than filled.`,
+    `None of the bodies compared here (the seven visible planets and the lunar nodes${uncertain.length ? `, apart from ${listed}` : ''}) keeps its sign between the two frames. The ayanamsa carries each of them back into the sign before it${ascMoved ? ', and the Ascendant with them' : ''}. With no sign held in both, there is nothing here to read twice, and this part of The Divergence is left unwritten.`,
   ]
   if (uncertain.length) {
-    paras.push(`Without a birth time, ${uncertain.join(' and ')} ${uncertain.length > 1 ? 'change' : 'changes'} sign during the birth day, so ${uncertain.length > 1 ? 'they are' : 'it is'} left out: neither sign can be named as this person's.`)
+    paras.push(`Without a birth time, ${listed} ${uncertain.length > 1 ? 'change' : 'changes'} sign during the birth day, so ${uncertain.length > 1 ? 'they are' : 'it is'} left out: neither sign can be named as this person's.`)
   }
   if (houseMatches) {
     paras.push('Where a house number is the same in both charts, it is the same because the Ascendant moved back a sign along with the body. That is arithmetic, and it carries no meaning.')

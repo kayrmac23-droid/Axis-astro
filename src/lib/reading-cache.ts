@@ -156,7 +156,12 @@ import type { BirthData } from '@/lib/astro-calc'
 // rescue sources or presupposed Closing arrangement; the dasha as context;
 // unknown-time SIGN UNCERTAIN; counts name their population. Context and
 // prompt text changed, so every row regenerates.
-export const READING_PROMPT_VERSION = 'v10.65'
+// v10.66: Kay's rulings on the audit (December 2026). The Tension names the
+// friction the linking evidence supports (no "single most defining") and ends
+// on how it is lived, never on which account is true; the Closing ends the same
+// way. The CHART SHAPE count line asks for the Ascendant in its own clause. The
+// polar Ascendant is the eastern horizon point, which changes polar charts.
+export const READING_PROMPT_VERSION = 'v10.66'
 
 // Synastry-only revision, folded into the synastry key alone. A change that
 // touches ONLY the synastry prompt or synastry context should invalidate

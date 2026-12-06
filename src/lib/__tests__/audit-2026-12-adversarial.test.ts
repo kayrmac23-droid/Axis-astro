@@ -71,9 +71,43 @@ describe('3. the Ascendant holds, the planets shift (1985-02-07 04:00)', () => {
 })
 
 describe('4. latitude above the polar circle (Tromsø 69.65°N)', () => {
-  // P0-7 is not fixed in this branch: which horizon point counts as the
-  // Ascendant at polar latitudes is a convention for Kay to ratify (see the PR).
-  it.todo('the Ascendant is the eastern horizon point at 67–75°N across all RAMC (after the ruling)')
+  // P0-7, Kay's ruling (December 2026): the Ascendant is the eastern horizon
+  // point. Checked by independent spherical astronomy, not against the engine's
+  // own formula: from the returned longitude, the point's altitude must be 0
+  // and its hour angle east of the meridian. Times are UT (timezone 0); angles
+  // are computed in UT.
+  const D2R = Math.PI / 180
+  const horizonCheck = (lat: number, lon: number, y: number, mo: number, d: number, h: number, mi: number) => {
+    const c = calculateDualChart({ year: y, month: mo, day: d, hour: h, minute: mi, latitude: lat, longitude: lon, timezone: 0 })
+    const jd = Date.UTC(y, mo - 1, d, h, mi) / 86_400_000 + 2440587.5
+    const T = (jd - 2451545) / 36525
+    const lst = (((280.46061837 + 360.98564736629 * (jd - 2451545) + 0.000387933 * T * T + lon) % 360) + 360) % 360
+    const eps = (23.4397 - 0.013 * T) * D2R
+    const l = c.tropical.ascendant * D2R
+    const ra = Math.atan2(Math.sin(l) * Math.cos(eps), Math.cos(l))
+    const dec = Math.asin(Math.sin(l) * Math.sin(eps))
+    const H = lst * D2R - ra
+    const alt = Math.asin(Math.sin(lat * D2R) * Math.sin(dec) + Math.cos(lat * D2R) * Math.cos(dec) * Math.cos(H)) / D2R
+    return { alt, east: Math.sin(H) < 0, polar: c.polarAscendant === true }
+  }
+  for (const lat of [67, 69.65, 70, 75, -70]) {
+    it(`the Ascendant is the eastern horizon point at ${lat}° across a whole day`, () => {
+      for (let m = 0; m < 24 * 60; m += 10) {
+        const r = horizonCheck(lat, 18.96, 2000, 3, 21, Math.floor(m / 60), m % 60)
+        expect(Math.abs(r.alt), `${lat}° ${m} min`).toBeLessThan(0.01)
+        expect(r.east, `${lat}° ${m} min`).toBe(true)
+        expect(r.polar).toBe(true)
+      }
+    })
+  }
+  it('control: at 60° the Ascendant is east too, and the birth is not flagged polar', () => {
+    for (let m = 0; m < 24 * 60; m += 30) {
+      const r = horizonCheck(60, 18.96, 2000, 3, 21, Math.floor(m / 60), m % 60)
+      expect(Math.abs(r.alt)).toBeLessThan(0.01)
+      expect(r.east).toBe(true)
+      expect(r.polar).toBe(false)
+    }
+  })
 })
 
 describe('5. unknown birth time on the reference date', () => {

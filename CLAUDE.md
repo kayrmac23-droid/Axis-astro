@@ -155,7 +155,7 @@ Aspect-driven bands scale with the chart's aspect count (`scaleBand`; target, fl
 
 ## Core libs
 
-- **`astro-calc.ts`**: VSOP87B planets, ELP2000 Moon, Meeus Ch.37 Pluto, true node, Lahiri ayanamsa (`lib/ayanamsa.ts`, client-safe), Whole Sign houses. **Planets are evaluated in TT (ΔT added), angles in UT.** Pluto's heliocentric position is J2000-frame: subtract Earth's `position2000()` and precess only the result. Exports `calculateDualChart(BirthData, overrides?)`.
+- **`astro-calc.ts`**: VSOP87B planets, ELP2000 Moon, Meeus Ch.37 Pluto, true node, Lahiri ayanamsa (`lib/ayanamsa.ts`, client-safe), Whole Sign houses. **Planets are evaluated in TT (ΔT added), angles in UT.** Polar Ascendant: the eastern horizon point (`polarAscendant`). Pluto's heliocentric position is J2000-frame: subtract Earth's `position2000()` and precess only the result. Exports `calculateDualChart(BirthData, overrides?)`.
 - **`interpretation-engine.ts`**: derives the facts and formats the context block every section is written from.
   - The opening section gets `formatChartShapeBlock`: chart-ruler chain, where every dispositor chain ends, mutual receptions, dignified/debilitated, angular planets, stelliums, element/modality balance, tight and close aspects. Its aspect header is deliberately not `ASPECTS (tightest first):`, so the opening band is never aspect-scaled. No houses, angles or ruler chain with an unknown birth time.
   - Tropical blocks carry Western aspects with orb classes (tight ≤2°, close ≤4°, moderate ≤6°, wide >6°), `NEAR STATION` flags, and Ascendant aspects at a 5° orb.

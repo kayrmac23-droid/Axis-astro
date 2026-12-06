@@ -22,9 +22,11 @@ interface ReadoutRailProps {
   ayanamsa: number
   selected: string | null
   onSelect: (id: string | null) => void
+  /** Polar birth: say how the Ascendant was taken. */
+  polarAscendant?: boolean
 }
 
-export default function ReadoutRail({ rows, frame, ayanamsa, selected, onSelect }: ReadoutRailProps) {
+export default function ReadoutRail({ rows, frame, ayanamsa, selected, onSelect, polarAscendant }: ReadoutRailProps) {
   const sel = selected ? rows.find(r => r.id === selected) ?? null : null
   const flipCount = useMemo(() => rows.filter(r => r.flip && !r.isAngle).length, [rows])
   const bodyCount = useMemo(() => countBodies(rows), [rows])
@@ -128,6 +130,7 @@ export default function ReadoutRail({ rows, frame, ayanamsa, selected, onSelect 
 
       <div className={styles.foot}>
         SELECT A BODY TO ISOLATE ITS ASPECTS · {flipCount} OF {bodyCount} BODIES CHANGE SIGN BETWEEN FRAMES
+        {polarAscendant && <><br />POLAR LATITUDE · THE ASCENDANT IS TAKEN AS THE EASTERN HORIZON POINT</>}
       </div>
     </div>
   )

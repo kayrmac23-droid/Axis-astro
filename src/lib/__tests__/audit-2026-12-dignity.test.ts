@@ -90,6 +90,10 @@ describe('scan: western-dignity-in-sidereal', () => {
     expect(find('You meet the fall of a plan with a shrug.', 'sidereal')).toEqual([])
     expect(find('The Sun is in its detriment here, so you test your light.', 'tropical')).toEqual([])
   })
+  it('a back-reference to the Tropical reading is doctrine; "in Western terms" stays hard (PR #283 review)', () => {
+    expect(find("Where the Tropical chart called this Venus peregrine, here you have it in a friend's sign.", 'sidereal').map(x => x.severity)).toEqual(['doctrine'])
+    expect(find("Unlike the Tropical reading, in Western terms it's a hard place, and you feel it.", 'sidereal').map(x => x.severity)).toEqual(['hard'])
+  })
 })
 
 describe('scan: Jyotish technique only (D)', () => {
@@ -102,6 +106,9 @@ describe('scan: Jyotish technique only (D)', () => {
     expect(find('Tropically Pluto squares the Sun, so they push.', 'synthesis', 'outer-graha')).toEqual([])
     expect(find('You have a Plutonian streak, and you know it.', 'sidereal', 'outer-graha')).toEqual([])
     expect(find('Pluto sits in your 4th, so you guard the house.', 'tropical', 'outer-graha')).toEqual([])
+  })
+  it('outer-graha: a back-reference to the Tropical reading is doctrine, not hard (PR #283 review)', () => {
+    expect(find('The Pluto square you met in the Tropical reading has no counterpart here; you read Saturn by its lord instead.', 'sidereal', 'outer-graha').map(x => x.severity)).toEqual(['doctrine'])
   })
   it('western-aspect-in-sidereal: flags degree aspects (hard) and graha-to-graha squares (doctrine)', () => {
     expect(find('Venus sextiles Saturn, and you keep promises.', 'sidereal', 'western-aspect-in-sidereal').map(x => x.severity)).toEqual(['hard'])
@@ -155,6 +162,13 @@ describe('scan: global-fixity-claim (B)', () => {
     expect(find('Taurus is a fixed sign, and you hold your ground.', 'tropical')).toEqual([])
     expect(find('Her Moon sits in Leo in both frames, read twice, and the readings land far apart.', 'synthesis')).toEqual([])
     expect(find('You negotiate hard because Mars sits in Libra.', 'sidereal')).toEqual([])
+    // Ordinary words in single-frame prose (PR #283 review).
+    expect(find('You treat your own time as non-negotiable, and you say so before anyone asks.', 'tropical')).toEqual([])
+    expect(find('Saturn in Capricorn is the bedrock you build on when you feel the floor give.', 'tropical')).toEqual([])
+    expect(find('Your boundaries are non-negotiable because Mars rules your Lagna.', 'sidereal')).toEqual([])
+  })
+  it('the same words count in a single-frame section when the sentence compares the frames', () => {
+    expect(find('Your Venus is the bedrock in both frames, so you lean on it.', 'tropical').map(x => x.severity)).toEqual(['hard'])
   })
 })
 
@@ -193,6 +207,26 @@ describe('scan: dasha-forecast (G)', () => {
     expect(find('Mars in your 10th turns anger into work, and you rarely rest.', 'sidereal')).toEqual([])
     expect(find('Your Moon sits in Ashwini, ruled by Ketu, the planet whose period you are in until 2030.', 'sidereal')).toEqual([])
     expect(find('Rahu\'s sub-period brings a change, you think.', 'tropical')).toEqual([])
+    // "turns" with no direction or object is not a forecast (PR #283 review).
+    expect(find('You are in your Saturn period, which turns on duty.', 'sidereal')).toEqual([])
+  })
+  it('"turns X into Y" is still a forecast (PR #284 review)', () => {
+    expect(find("Rahu's sub-period turns work into obligation, and you feel it.", 'sidereal').map(x => x.severity)).toEqual(['hard'])
+    expect(find('The Saturn period is turning duty towards your fourth house, and you feel it.', 'sidereal').map(x => x.severity)).toEqual(['hard'])
+  })
+})
+
+describe('scan: undecidable-ending (P0-5, P1-9)', () => {
+  const find = (t: string, frame: string) => scanSectionRules(t, { frame }).filter(f => f.rule === 'undecidable-ending')
+  it('flags both reference Tension endings (soft)', () => {
+    expect(find("They can't settle whether they acted or were acted upon, and you see it in them.", 'synthesis').map(x => x.severity)).toEqual(['soft'])
+    expect(find("So they can't tell whether they gave it or it was taken from them, and you see it in them.", 'synthesis').map(x => x.severity)).toEqual(['soft'])
+    expect(find('There is no way to know which account is right, and you feel that.', 'synthesis').map(x => x.severity)).toEqual(['soft'])
+  })
+  it('false-positive controls', () => {
+    expect(find('They tell you exactly what they want, and the Sidereal Moon in Scorpio sharpens it.', 'synthesis')).toEqual([])
+    expect(find("You can't tell whether it's Tuesday, and Mercury is in your 3rd.", 'tropical')).toEqual([])
+    expect(find('They know which way they lean before they speak, and you see it.', 'synthesis')).toEqual([])
   })
 })
 
@@ -207,7 +241,10 @@ describe('fact check: count-claim (I, P0-4)', () => {
     expect(sev('Five of your placements are in fixed signs and none of the personal planets is in an air sign, so you hold on.')).toEqual(['hard'])
     expect(sev('Six planets sit in fixed signs, so you hold on.')).toEqual(['hard'])
     expect(sev('Five planets sit in fixed signs, so you hold on.')).toEqual(['soft'])
-    expect(sev('Five of the seven traditional planets and the Ascendant sit in fixed signs, so you hold on.')).toEqual([])
+    expect(sev('Five of the seven traditional planets sit in fixed signs, so you hold on.')).toEqual([])
+    // Read as a reader reads it: five planets plus the Ascendant, and this
+    // Ascendant (Aries) is cardinal.
+    expect(sev('Five of the seven traditional planets and the Ascendant sit in fixed signs, so you hold on.')).toEqual(['hard'])
   })
   it('a count of planets is checked against the planets, not the tally with the Ascendant (PR #283 review)', async () => {
     const { checkCountClaims } = await import('@/lib/reading-fact-check')
@@ -217,9 +254,10 @@ describe('fact check: count-claim (I, P0-4)', () => {
     const sev = (t: string) => checkCountClaims(t, ctx).map(f => f.severity)
     expect(sev('Three traditional planets are in fire signs, so you move first.')).toEqual([])
     expect(sev('Four traditional planets are in fire signs, so you move first.')).toEqual(['hard'])
-    expect(sev('Four of the seven traditional planets and the Ascendant are in fire signs, so you move first.')).toEqual([])
-    // Naming the Ascendant widens the population back to the full tally.
-    expect(sev('Three planets and the Ascendant are in fire signs, so you move first.')).toEqual(['hard'])
+    // "N planets and the Ascendant" is N planets plus the Ascendant, never N of eight.
+    expect(sev('Four of the seven traditional planets and the Ascendant are in fire signs, so you move first.')).toEqual(['hard'])
+    expect(sev('Three planets and the Ascendant are in fire signs, so you move first.')).toEqual([])
+    expect(sev('Three traditional planets are in fire signs, and so is the Ascendant, so you move first.')).toEqual([])
     expect(sev('Four of your placements are in fire signs, so you move first.')).toEqual(['hard'])
   })
   it('the wording the context recommends is checked too (PR #283 review)', async () => {
@@ -229,7 +267,8 @@ describe('fact check: count-claim (I, P0-4)', () => {
     // Fixed 5 (Sun, Mercury, Mars, Jupiter, Saturn); Fire 4 with the Ascendant, 3 without.
     expect(sev('Six of the seven traditional planets and the Ascendant sit in fixed signs, so you hold on.')).toEqual(['hard'])
     expect(sev('Five of the seven traditional planets sit in fixed signs, so you hold on.')).toEqual([])
-    expect(sev('Three of the seven traditional planets and the Ascendant are in fire signs, so you move first.')).toEqual(['hard'])
+    expect(sev('Three of the seven traditional planets and the Ascendant are in fire signs, so you move first.')).toEqual([])
+    expect(sev('Two of the seven traditional planets and the Ascendant are in fire signs, so you move first.')).toEqual(['hard'])
     expect(sev('Three of the seven traditional planets are in fire signs, so you move first.')).toEqual([])
     expect(sev('Four of the seven traditional planets are in fire signs, so you move first.')).toEqual(['hard'])
   })
