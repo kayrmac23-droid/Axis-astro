@@ -212,6 +212,20 @@ describe('scan: dasha-forecast (G)', () => {
   })
 })
 
+describe('scan: undecidable-ending (P0-5, P1-9)', () => {
+  const find = (t: string, frame: string) => scanSectionRules(t, { frame }).filter(f => f.rule === 'undecidable-ending')
+  it('flags both reference Tension endings (soft)', () => {
+    expect(find("They can't settle whether they acted or were acted upon, and you see it in them.", 'synthesis').map(x => x.severity)).toEqual(['soft'])
+    expect(find("So they can't tell whether they gave it or it was taken from them, and you see it in them.", 'synthesis').map(x => x.severity)).toEqual(['soft'])
+    expect(find('There is no way to know which account is right, and you feel that.', 'synthesis').map(x => x.severity)).toEqual(['soft'])
+  })
+  it('false-positive controls', () => {
+    expect(find('They tell you exactly what they want, and the Sidereal Moon in Scorpio sharpens it.', 'synthesis')).toEqual([])
+    expect(find("You can't tell whether it's Tuesday, and Mercury is in your 3rd.", 'tropical')).toEqual([])
+    expect(find('They know which way they lean before they speak, and you see it.', 'synthesis')).toEqual([])
+  })
+})
+
 describe('fact check: count-claim (I, P0-4)', () => {
   it('flags the reference reading\'s count and checks numbers against the named tally', async () => {
     const { checkCountClaims } = await import('@/lib/reading-fact-check')

@@ -142,6 +142,14 @@ const DASHA_FORECAST_TIGHT = new RegExp(`${DASHA_MARK}[^.;]{0,60}?${FORECAST_VER
 const DASHA_MARK_RE = new RegExp(DASHA_MARK, 'i')
 const FORECAST_VERB_RE = new RegExp(FORECAST_VERB, 'i')
 
+// ── Undecidable ending in The Divergence (P0-5 / P1-9) ──────────────────────
+// "They can't tell whether they gave it or it was taken from them": the two
+// accounts set up as rival claims about one fact, with the reader left unable
+// to choose. It assumes there is a true answer that one frame gets wrong, which
+// THE LAW forbids from the other side. `soft`: a person can honestly not know
+// something, so this steers and is counted, never a regeneration.
+const UNDECIDABLE_RE = /\b(?:can(?:['’]t|not)|can not|could(?:n['’]t| not)|never|do(?:n['’]t| not)|does(?:n['’]t| not)|no way to|impossible to|unable to)\s+(?:quite\s+|really\s+|ever\s+|fully\s+)?(?:tell|know|say|settle|decide|be sure|work out|determine)\s+(?:whether|which|if)\b/gi
+
 export function scanFrameRules(text: string, frame: Frame): RuleFinding[] {
   const out: RuleFinding[] = []
   const push = (rule: string, severity: RuleSeverity, match: string, line: number) =>
@@ -173,6 +181,8 @@ export function scanFrameRules(text: string, frame: Frame): RuleFinding[] {
         push('western-aspect-in-sidereal', 'doctrine', `"${m}" — in: ${s.text}`, s.line)
     }
     if (frame === 'synthesis') {
+      for (const m of s.text.match(UNDECIDABLE_RE) ?? [])
+        push('undecidable-ending', 'soft', `"${m}" — in: ${s.text}`, s.line)
       for (const m of s.text.match(CROSS_FRAME_TIGHT) ?? [])
         push('cross-frame-aspect', 'hard', `"${m}" — in: ${s.text}`, s.line)
     }

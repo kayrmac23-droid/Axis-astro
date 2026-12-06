@@ -55,7 +55,7 @@ describe('context and plan', () => {
   })
   it('the empty-Concordance notice says which body was left out', () => {
     const n = emptyConcordanceNotice(at(3))
-    expect(n).toContain('less Moon and Mercury and Venus and Mars')
+    expect(n).toContain('apart from the Moon, Mercury, Venus and Mars')
     expect(n).toContain('change sign during the birth day')
   })
   it('the angle notice no longer calls every sign accurate', () => {
