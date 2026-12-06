@@ -222,6 +222,17 @@ describe('fact check: count-claim (I, P0-4)', () => {
     expect(sev('Three planets and the Ascendant are in fire signs, so you move first.')).toEqual(['hard'])
     expect(sev('Four of your placements are in fire signs, so you move first.')).toEqual(['hard'])
   })
+  it('the wording the context recommends is checked too (PR #283 review)', async () => {
+    const { checkCountClaims } = await import('@/lib/reading-fact-check')
+    const ctx = buildInterpretationContext(chart, 'tropical', 'overview')
+    const sev = (t: string) => checkCountClaims(t, ctx).map(f => f.severity)
+    // Fixed 5 (Sun, Mercury, Mars, Jupiter, Saturn); Fire 4 with the Ascendant, 3 without.
+    expect(sev('Six of the seven traditional planets and the Ascendant sit in fixed signs, so you hold on.')).toEqual(['hard'])
+    expect(sev('Five of the seven traditional planets sit in fixed signs, so you hold on.')).toEqual([])
+    expect(sev('Three of the seven traditional planets and the Ascendant are in fire signs, so you move first.')).toEqual(['hard'])
+    expect(sev('Three of the seven traditional planets are in fire signs, so you move first.')).toEqual([])
+    expect(sev('Four of the seven traditional planets are in fire signs, so you move first.')).toEqual(['hard'])
+  })
   it('false-positive controls', async () => {
     const { checkCountClaims } = await import('@/lib/reading-fact-check')
     const ctx = buildInterpretationContext(chart, 'tropical', 'overview')

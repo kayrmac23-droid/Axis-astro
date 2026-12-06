@@ -341,6 +341,11 @@ const NUM_WORDS: Record<string, number> = { no: 0, none: 0, zero: 0, one: 1, two
 const TALLY_LINE_RE = /^(?:ELEMENTS|MODALITIES), of [^:]*: (.*)\.$/gm
 const COUNT_CLAIM_RE = /\b(no|none|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2})\b (?:of (?:your|the|their|her|his|this chart['’]s) )?((?:personal |traditional |visible )?(?:placements|planets|bodies|points))\b[^.]{0,50}?\b(fire|earth|air|water|cardinal|fixed|mutable)\b/gi
 const POPULATION_NAMED_RE = /\b(?:traditional|seven planets|the seven|and the Ascendant)\b/i
+// The wording the context asks for: "five of the seven traditional planets
+// (and the Ascendant) are in fixed signs". The general pattern above cannot
+// read it (the number is not followed by the noun), so it is matched here and
+// the population is exactly the one it names.
+const NAMED_COUNT_RE = /\b(no|none|zero|one|two|three|four|five|six|seven|\d)\b of the seven (?:traditional )?planets( and the Ascendant)?\b[^.]{0,50}?\b(fire|earth|air|water|cardinal|fixed|mutable)\b/gi
 
 export function checkCountClaims(text: string, chartContext: string): FactFinding[] {
   const out: FactFinding[] = []
@@ -352,6 +357,14 @@ export function checkCountClaims(text: string, chartContext: string): FactFindin
       tally.set(name.toLowerCase(), members ? members.split(/,\s*/) : [])
   if (!tally.size) return out
   for (const sentence of sentences(proseOnly(text))) {
+    for (const m of Array.from(sentence.matchAll(NAMED_COUNT_RE))) {
+      const [raw, num, withAsc, quality] = m
+      const members = tally.get(quality.toLowerCase())
+      if (members === undefined) continue
+      const claimed = NUM_WORDS[num.toLowerCase()] ?? Number(num)
+      const actual = withAsc ? members.length : members.filter(x => x !== 'Ascendant').length
+      if (claimed !== actual) out.push({ check: 'count-claim', severity: 'hard', match: `${raw} (tally: ${actual})`, context: sentence.trim() })
+    }
     for (const m of Array.from(sentence.matchAll(COUNT_CLAIM_RE))) {
       const [raw, num, noun, quality] = m
       // "of the seven traditional planets" names the population, not a count.
