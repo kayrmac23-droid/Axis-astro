@@ -341,11 +341,23 @@ const NUM_WORDS: Record<string, number> = { no: 0, none: 0, zero: 0, one: 1, two
 const TALLY_LINE_RE = /^(?:ELEMENTS|MODALITIES), of [^:]*: (.*)\.$/gm
 const COUNT_CLAIM_RE = /\b(no|none|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2})\b (?:of (?:your|the|their|her|his|this chart['’]s) )?((?:personal |traditional |visible )?(?:placements|planets|bodies|points))\b[^.]{0,50}?\b(fire|earth|air|water|cardinal|fixed|mutable)\b/gi
 const POPULATION_NAMED_RE = /\b(?:traditional|seven planets|the seven|and the Ascendant)\b/i
-// The wording the context asks for: "five of the seven traditional planets
-// (and the Ascendant) are in fixed signs". The general pattern above cannot
-// read it (the number is not followed by the noun), so it is matched here and
-// the population is exactly the one it names.
+// "Five of the seven traditional planets are in fixed signs": the general
+// pattern above cannot read it (the number is not followed by the noun), so it
+// is matched here. A count of planets is checked against the planets. "…and the
+// Ascendant" is read as a reader reads it: N planets, plus the Ascendant, so
+// the Ascendant must share the quality too. It is never one of N (PR #283
+// review: reading it as N of eight points failed the true "three of the seven
+// traditional planets and the Ascendant are in fire signs" and passed a false
+// "four …").
 const NAMED_COUNT_RE = /\b(no|none|zero|one|two|three|four|five|six|seven|\d)\b of the seven (?:traditional )?planets( and the Ascendant)?\b[^.]{0,50}?\b(fire|earth|air|water|cardinal|fixed|mutable)\b/gi
+
+/** Why a count of planets (optionally "and the Ascendant") is false of the tally, or null. */
+function countFault(claimed: number, members: string[], withAsc: boolean, ascTallied: boolean): string | null {
+  const planets = members.filter(x => x !== 'Ascendant').length
+  if (claimed !== planets) return `planets in tally: ${planets}`
+  if (withAsc && ascTallied && !members.includes('Ascendant')) return 'the Ascendant is not in it'
+  return null
+}
 
 export function checkCountClaims(text: string, chartContext: string): FactFinding[] {
   const out: FactFinding[] = []
@@ -356,14 +368,16 @@ export function checkCountClaims(text: string, chartContext: string): FactFindin
     for (const [, name, members] of Array.from(body.matchAll(/(\w+) \d+(?: \(([^)]*)\))?/g)))
       tally.set(name.toLowerCase(), members ? members.split(/,\s*/) : [])
   if (!tally.size) return out
+  // The Ascendant is in the tally only when the birth time is known.
+  const ascTallied = Array.from(tally.values()).some(ms => ms.includes('Ascendant'))
   for (const sentence of sentences(proseOnly(text))) {
     for (const m of Array.from(sentence.matchAll(NAMED_COUNT_RE))) {
       const [raw, num, withAsc, quality] = m
       const members = tally.get(quality.toLowerCase())
       if (members === undefined) continue
       const claimed = NUM_WORDS[num.toLowerCase()] ?? Number(num)
-      const actual = withAsc ? members.length : members.filter(x => x !== 'Ascendant').length
-      if (claimed !== actual) out.push({ check: 'count-claim', severity: 'hard', match: `${raw} (tally: ${actual})`, context: sentence.trim() })
+      const fault = countFault(claimed, members, Boolean(withAsc), ascTallied)
+      if (fault) out.push({ check: 'count-claim', severity: 'hard', match: `${raw} (${fault})`, context: sentence.trim() })
     }
     for (const m of Array.from(sentence.matchAll(COUNT_CLAIM_RE))) {
       const [raw, num, noun, quality] = m
@@ -372,15 +386,21 @@ export function checkCountClaims(text: string, chartContext: string): FactFindin
       const claimed = NUM_WORDS[num.toLowerCase()] ?? Number(num)
       const members = tally.get(quality.toLowerCase())
       if (members === undefined || Number.isNaN(claimed)) continue
-      // "planets" counts planets; the Ascendant joins the population only when
-      // the noun is a wider one or the sentence names it.
-      const planetsOnly = /planets/i.test(noun) && !/\bAscendant\b/.test(sentence)
-      const actual = planetsOnly ? members.filter(m => m !== 'Ascendant').length : members.length
+      // "planets" counts planets, and "N planets and the Ascendant" is N planets
+      // plus the Ascendant. A wider noun ("placements", "bodies", "points") is
+      // checked against the whole tally.
       const named = POPULATION_NAMED_RE.test(sentence)
-      const severity: FactSeverity | null = claimed !== actual ? 'hard'
+      let fault: string | null
+      if (/planets/i.test(noun)) {
+        const afterNoun = raw.slice(raw.toLowerCase().lastIndexOf(noun.toLowerCase()) + noun.length)
+        fault = countFault(claimed, members, /^ and the Ascendant\b/i.test(afterNoun), ascTallied)
+      } else {
+        fault = claimed !== members.length ? `tally: ${members.length}` : null
+      }
+      const severity: FactSeverity | null = fault ? 'hard'
         : named ? null
         : /placements|bodies|points/i.test(noun) ? 'hard' : 'soft'
-      if (severity) out.push({ check: 'count-claim', severity, match: `${raw} (tally: ${actual})`, context: sentence.trim() })
+      if (severity) out.push({ check: 'count-claim', severity, match: `${raw} (${fault ?? `tally: ${members.length}`})`, context: sentence.trim() })
     }
   }
   return out

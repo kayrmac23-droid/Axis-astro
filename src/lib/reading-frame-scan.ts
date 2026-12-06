@@ -60,6 +60,14 @@ const clip = (s: string) => (s.length > 160 ? s.slice(0, 157) + '…' : s)
 // alone is an ordinary verb ("falls in Pushya"), so only "in fall" / "in its
 // fall" count; "peregrine", "detriment" and "domicile" have no ordinary use.
 const WESTERN_DIGNITY_RE = /\b(?:in (?:its )?(?:detriment|fall)|peregrine|domicile|in western terms)\b/gi
+// A Sidereal section is told to refer back to the Tropical reading. A sentence
+// that names the Tropical frame is that reference ("the Pluto square you met in
+// the Tropical reading", "where the Tropical chart called this Venus
+// peregrine"), not Western technique applied to a graha, so its findings are
+// `doctrine`: reported, never a regeneration. "In Western terms" applies the
+// Western scheme to the Sidereal placement and stays `hard` (PR #283 review).
+const TROPICAL_NAMED = /\btropical(?:ly)?\b/i
+const APPLIES_WESTERN = /\bin western terms\b/i
 
 // ── D: Jyotish technique only in the Sidereal account ───────────────────────
 // Uranus, Neptune and Pluto are not grahas. "Plutonian" does not match \bPluto\b.
@@ -113,7 +121,13 @@ function scanHouseMatch(text: string, frame: Frame, push: (r: string, s: RuleSev
 // that make agreement into certainty count. "Both frames agree" can describe two
 // readings landing close together, which the Concordance may say, so it is
 // `doctrine`; the rest are `hard`.
-const FIXITY_HARD_RE = /\b(?:(?:least|most|non-?) ?negotiable|fixed ground|(?:fixed|constant|certain|settled|confirmed|guaranteed) (?:across|in) both|holds? (?:no matter|whichever|regardless of) (?:which )?(?:frame|framework|system|zodiac)|both (?:frames|frameworks|systems|zodiacs|charts) (?:insist|confirm|guarantee)|(?:doubly|double-) ?confirm\w*|confirmed twice|bedrock)\b/gi
+const FIXITY_HARD_RE = /\b(?:(?:fixed|constant|certain|settled|confirmed|guaranteed) (?:across|in) both|holds? (?:no matter|whichever|regardless of) (?:which )?(?:frame|framework|system|zodiac)|both (?:frames|frameworks|systems|zodiacs|charts) (?:insist|confirm|guarantee)|(?:doubly|double-) ?confirm\w*|confirmed twice)\b/gi
+// Words with an ordinary use in single-frame prose ("you treat your time as
+// non-negotiable", "the bedrock you build on"). In The Divergence every sentence
+// sits inside the comparison, so they count there; in a Tropical or Sidereal
+// section only when the same sentence compares the frames (PR #283 review).
+const FIXITY_WORD_RE = /\b(?:(?:least|most|non-?) ?negotiable|fixed ground|bedrock)\b/gi
+const BOTH_FRAMES_MARK = /\b(?:in both\b|both (?:frames|frameworks|charts|systems|zodiacs|readings|accounts)|either (?:frame|framework|chart|system|zodiac)|each (?:frame|framework|chart|system)|across (?:the |both )?(?:frames|frameworks|systems|zodiacs|charts)|ayanamsa)/i
 const FIXITY_SOFT_RE = /\bboth (?:frames|frameworks|systems|zodiacs|charts) agree\b/gi
 
 // ── G: the dasha as context, never a forecast ───────────────────────────────
@@ -123,7 +137,7 @@ const FIXITY_SOFT_RE = /\bboth (?:frames|frameworks|systems|zodiacs|charts) agre
 // follows the period within the clause; `doctrine` when they only share the
 // sentence.
 const DASHA_MARK = String.raw`(?:\b(?:maha|antar)?dasha\b|\bbhukti\b|\bsub-?period\b|\b(?:Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu)(?:['’]s)? (?:period|sub-?period|stretch|chapter|years)\b|\bthe (?:long )?period (?:you['’]re|you are|they['’]re|they are|she['’]s|he['’]s) in\b)`
-const FORECAST_VERB = String.raw`\b(?:brings?|bringing|brought|loosen(?:s|ing)?|sharpen(?:s|ing)?|turns?|turning|gathering pace|under review|accelerat\w+|intensif\w+|activat\w+|triggers?|triggering|ripen(?:s|ing)?|is (?:pulling|pushing|opening|testing|asking|forcing|loosening|stirring|waking)|makes? [^.;]{0,60}?(?:sharper|stronger|louder|heavier|more))\b`
+const FORECAST_VERB = String.raw`\b(?:brings?|bringing|brought|loosen(?:s|ing)?|sharpen(?:s|ing)?|turns? (?:up|over|toward|towards|into|the|a|an|you|your|it|them|this|that|her|his|their)|turning (?:up|over|toward|towards|into|the|a|an|you|your|it|them|this|that|her|his|their)|gathering pace|under review|accelerat\w+|intensif\w+|activat\w+|triggers?|triggering|ripen(?:s|ing)?|is (?:pulling|pushing|opening|testing|asking|forcing|loosening|stirring|waking)|makes? [^.;]{0,60}?(?:sharper|stronger|louder|heavier|more))\b`
 const DASHA_FORECAST_TIGHT = new RegExp(`${DASHA_MARK}[^.;]{0,60}?${FORECAST_VERB}`, 'gi')
 const DASHA_MARK_RE = new RegExp(DASHA_MARK, 'i')
 const FORECAST_VERB_RE = new RegExp(FORECAST_VERB, 'i')
@@ -136,6 +150,8 @@ export function scanFrameRules(text: string, frame: Frame): RuleFinding[] {
     scanHouseMatch(text, frame, push)
     for (const s of attributedSentences(text, frame)) {
       for (const m of s.text.match(FIXITY_HARD_RE) ?? []) push('global-fixity-claim', 'hard', `"${m}" — in: ${s.text}`, s.line)
+      if (frame === 'synthesis' || BOTH_FRAMES_MARK.test(s.text))
+        for (const m of s.text.match(FIXITY_WORD_RE) ?? []) push('global-fixity-claim', 'hard', `"${m}" — in: ${s.text}`, s.line)
       for (const m of s.text.match(FIXITY_SOFT_RE) ?? []) push('global-fixity-claim', 'doctrine', `"${m}" — in: ${s.text}`, s.line)
     }
   }
@@ -146,12 +162,13 @@ export function scanFrameRules(text: string, frame: Frame): RuleFinding[] {
     if (tight) for (const m of tight) push('dasha-forecast', 'hard', `"${m}" — in: ${s.text}`, s.line)
     else if (DASHA_MARK_RE.test(s.text) && FORECAST_VERB_RE.test(s.text)) push('dasha-forecast', 'doctrine', s.text, s.line)
     if (s.frame === 'sidereal') {
+      const soft = s.inferred || (frame === 'sidereal' && TROPICAL_NAMED.test(s.text))
       for (const m of s.text.match(WESTERN_DIGNITY_RE) ?? [])
-        push('western-dignity-in-sidereal', s.inferred ? 'doctrine' : 'hard', `"${m}" — in: ${s.text}`, s.line)
+        push('western-dignity-in-sidereal', soft && !APPLIES_WESTERN.test(m) ? 'doctrine' : 'hard', `"${m}" — in: ${s.text}`, s.line)
       for (const m of s.text.match(OUTER_GRAHA_RE) ?? [])
-        push('outer-graha', s.inferred ? 'doctrine' : 'hard', `"${m}" — in: ${s.text}`, s.line)
+        push('outer-graha', soft ? 'doctrine' : 'hard', `"${m}" — in: ${s.text}`, s.line)
       for (const m of s.text.match(DEGREE_ASPECT_RE) ?? [])
-        push('western-aspect-in-sidereal', s.inferred ? 'doctrine' : 'hard', `"${m}" — in: ${s.text}`, s.line)
+        push('western-aspect-in-sidereal', soft ? 'doctrine' : 'hard', `"${m}" — in: ${s.text}`, s.line)
       for (const m of s.text.match(GRAHA_ASPECT_RE) ?? [])
         push('western-aspect-in-sidereal', 'doctrine', `"${m}" — in: ${s.text}`, s.line)
     }

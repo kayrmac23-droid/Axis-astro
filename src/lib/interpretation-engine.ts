@@ -2013,7 +2013,7 @@ export function formatChartShapeBlock(chart: ChartData, timeKnown: boolean): str
   const population = `the seven traditional planets${timeKnown ? ' and the Ascendant' : ''} (${counted.length}; the outer planets and the nodes are not counted)`
   lines.push(`ELEMENTS, of ${population}: ${fmtTally(elements)}.`)
   lines.push(`MODALITIES, of ${population}: ${fmtTally(modalities)}.`)
-  lines.push(`A count from these lines names its population in the same sentence ("of the seven traditional planets${timeKnown ? ' and the Ascendant' : ''}"), never "your placements".`)
+  lines.push(`A count from these lines counts planets and names its population in the same sentence ("of the seven traditional planets"), never "your placements".${timeKnown ? ' Where the Ascendant shares the element or modality, say so in its own clause ("…, and so is the Ascendant"), never inside the number.' : ''}`)
   const missing = elements.filter(e => e.who.length === 0).map(e => e.name)
   const crowded = [...elements, ...modalities].filter(e => e.who.length >= 4).map(e => e.name)
   if (missing.length) lines.push(`MISSING ELEMENT: ${missing.join(', ')}.`)
