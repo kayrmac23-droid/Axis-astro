@@ -228,6 +228,7 @@ export default function Home() {
                 ayanamsa={chartData.ayanamsa}
                 selected={selected}
                 onSelect={setSelected}
+                polarAscendant={chartData.polarAscendant}
               />
             </div>
           </div>

@@ -58,7 +58,7 @@ describe('the chart shape block — computed whole-chart facts', () => {
     expect(block).toMatch(/DIGNIFIED: Sun in Leo H5 \[Domicile ✓\] · Mars in Scorpio H8 \[Domicile ✓\]\./)
     expect(block).toMatch(/DEBILITATED: Venus in Virgo H6 \[Fall\]\./)
     expect(block).toMatch(/ANGULAR \(houses 1, 4, 7, 10\): none\./)
-    expect(block).toMatch(/ELEMENTS, of 8: Fire 4 \(Sun, Moon, Mercury, Ascendant\) · Earth 3 \(Venus, Jupiter, Saturn\) · Air 0 · Water 1 \(Mars\)\./)
+    expect(block).toMatch(/ELEMENTS, of the seven traditional planets and the Ascendant \(8; the outer planets and the nodes are not counted\): Fire 4 \(Sun, Moon, Mercury, Ascendant\) · Earth 3 \(Venus, Jupiter, Saturn\) · Air 0 · Water 1 \(Mars\)\./)
     expect(block).toMatch(/MISSING ELEMENT: Air\./)
     expect(block).toMatch(/EMPHASIS \(four or more\): Fire, Fixed\./)
   })
@@ -82,7 +82,7 @@ describe('the chart shape block — computed whole-chart facts', () => {
     expect(unknown).not.toMatch(/\bH\d/)
     expect(unknown).not.toContain('ANGULAR')
     expect(unknown).not.toContain('CHART RULER CHAIN')
-    expect(unknown).toMatch(/ELEMENTS, of 7:/)
+    expect(unknown).toMatch(/ELEMENTS, of the seven traditional planets \(7; /)
   })
 
   it('names a mutual reception when two planets sit in each other\'s signs', () => {

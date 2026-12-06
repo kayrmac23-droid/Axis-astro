@@ -38,7 +38,7 @@
 export type FactSeverity = 'hard' | 'soft'
 
 export interface FactFinding {
-  /** Stable id: 'unstated-degree' | 'unsupported-closeness'. */
+  /** Stable id: 'unstated-degree' | 'unsupported-closeness' | 'exemplar-bleed' | 'uncertain-sign-asserted' | 'count-claim'. */
   check:    string
   severity: FactSeverity
   /** The offending figure or phrase. */
@@ -322,7 +322,117 @@ export function checkNumericFacts(text: string, chartContext: string): FactFindi
   // than left as a separate call so every existing caller — the eval harness,
   // the gate — picks it up without a wiring change.
   out.push(...checkExemplarBleed(text, chartContext))
+  out.push(...checkUncertainSignAsserted(text, chartContext))
+  out.push(...checkCountClaims(text, chartContext))
 
+  return out
+}
+
+// ── Counts (audit 2026-12, P0-4) ─────────────────────────────────────────────
+// The CHART SHAPE block tallies elements and modalities over a named population
+// (the seven traditional planets, plus the Ascendant when the time is known). A
+// prose count of an element or modality is checked against that tally: a wrong
+// number is `hard`; a right number over an unnamed, vaguer population ("five of
+// your placements", which reads as every body) is `hard` too, since it is false
+// of the population the reader hears. "planets" with no population named is
+// `soft`. Counts of "personal planets" use a population the tally does not
+// carry and are left alone. Only runs where the context carries the tally.
+const NUM_WORDS: Record<string, number> = { no: 0, none: 0, zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 }
+const TALLY_LINE_RE = /^(?:ELEMENTS|MODALITIES), of [^:]*: (.*)\.$/gm
+const COUNT_CLAIM_RE = /\b(no|none|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d{1,2})\b (?:of (?:your|the|their|her|his|this chart['’]s) )?((?:personal |traditional |visible )?(?:placements|planets|bodies|points))\b[^.]{0,50}?\b(fire|earth|air|water|cardinal|fixed|mutable)\b/gi
+const POPULATION_NAMED_RE = /\b(?:traditional|seven planets|the seven|and the Ascendant)\b/i
+// "Five of the seven traditional planets are in fixed signs": the general
+// pattern above cannot read it (the number is not followed by the noun), so it
+// is matched here. A count of planets is checked against the planets. "…and the
+// Ascendant" is read as a reader reads it: N planets, plus the Ascendant, so
+// the Ascendant must share the quality too. It is never one of N (PR #283
+// review: reading it as N of eight points failed the true "three of the seven
+// traditional planets and the Ascendant are in fire signs" and passed a false
+// "four …").
+const NAMED_COUNT_RE = /\b(no|none|zero|one|two|three|four|five|six|seven|\d)\b of the seven (?:traditional )?planets( and the Ascendant)?\b[^.]{0,50}?\b(fire|earth|air|water|cardinal|fixed|mutable)\b/gi
+
+/** Why a count of planets (optionally "and the Ascendant") is false of the tally, or null. */
+function countFault(claimed: number, members: string[], withAsc: boolean, ascTallied: boolean): string | null {
+  const planets = members.filter(x => x !== 'Ascendant').length
+  if (claimed !== planets) return `planets in tally: ${planets}`
+  if (withAsc && ascTallied && !members.includes('Ascendant')) return 'the Ascendant is not in it'
+  return null
+}
+
+export function checkCountClaims(text: string, chartContext: string): FactFinding[] {
+  const out: FactFinding[] = []
+  // Each quality's members, so a count of planets is checked against the
+  // planets alone: the tally includes the Ascendant when the time is known.
+  const tally = new Map<string, string[]>()
+  for (const [, body] of Array.from(chartContext.matchAll(TALLY_LINE_RE)))
+    for (const [, name, members] of Array.from(body.matchAll(/(\w+) \d+(?: \(([^)]*)\))?/g)))
+      tally.set(name.toLowerCase(), members ? members.split(/,\s*/) : [])
+  if (!tally.size) return out
+  // The Ascendant is in the tally only when the birth time is known.
+  const ascTallied = Array.from(tally.values()).some(ms => ms.includes('Ascendant'))
+  for (const sentence of sentences(proseOnly(text))) {
+    for (const m of Array.from(sentence.matchAll(NAMED_COUNT_RE))) {
+      const [raw, num, withAsc, quality] = m
+      const members = tally.get(quality.toLowerCase())
+      if (members === undefined) continue
+      const claimed = NUM_WORDS[num.toLowerCase()] ?? Number(num)
+      const fault = countFault(claimed, members, Boolean(withAsc), ascTallied)
+      if (fault) out.push({ check: 'count-claim', severity: 'hard', match: `${raw} (${fault})`, context: sentence.trim() })
+    }
+    for (const m of Array.from(sentence.matchAll(COUNT_CLAIM_RE))) {
+      const [raw, num, noun, quality] = m
+      // "of the seven traditional planets" names the population, not a count.
+      if (/personal/i.test(noun) || /\bof the\s*$/i.test(sentence.slice(0, m.index))) continue
+      const claimed = NUM_WORDS[num.toLowerCase()] ?? Number(num)
+      const members = tally.get(quality.toLowerCase())
+      if (members === undefined || Number.isNaN(claimed)) continue
+      // "planets" counts planets, and "N planets and the Ascendant" is N planets
+      // plus the Ascendant. A wider noun ("placements", "bodies", "points") is
+      // checked against the whole tally.
+      const named = POPULATION_NAMED_RE.test(sentence)
+      let fault: string | null
+      if (/planets/i.test(noun)) {
+        const afterNoun = raw.slice(raw.toLowerCase().lastIndexOf(noun.toLowerCase()) + noun.length)
+        fault = countFault(claimed, members, /^ and the Ascendant\b/i.test(afterNoun), ascTallied)
+      } else {
+        fault = claimed !== members.length ? `tally: ${members.length}` : null
+      }
+      const severity: FactSeverity | null = fault ? 'hard'
+        : named ? null
+        : /placements|bodies|points/i.test(noun) ? 'hard' : 'soft'
+      if (severity) out.push({ check: 'count-claim', severity, match: `${raw} (${fault ?? `tally: ${members.length}`})`, context: sentence.trim() })
+    }
+  }
+  return out
+}
+
+// ── Unknown birth time: a sign the day does not fix (audit 2026-12, P0-3) ────
+// The context lists, under SIGN UNCERTAIN, each body that changes sign between
+// 00:00 and 23:59 on the birth date (lib/sign-range.ts). A sentence or heading
+// that places the body in one of its two signs, without the other and without
+// a condition ("if", "before", "after", "either", "depending"), states as the
+// person's a sign the data cannot give. `hard`.
+const UNCERTAIN_LINE_RE = /•\s*(\w+) \((?:Tropical|Sidereal)\): (\w+) or (\w+) —/g
+const HEDGE_RE = /\b(?:if|before|after|either|depending|whichever|uncertain|unknown|or)\b/i
+
+export function checkUncertainSignAsserted(text: string, chartContext: string): FactFinding[] {
+  const out: FactFinding[] = []
+  if (!text || !chartContext.includes('SIGN UNCERTAIN')) return out
+  const units = text.split('\n').flatMap(line => sentences(line))
+  const seen = new Set<string>()
+  for (const [, body, a, b] of Array.from(chartContext.matchAll(UNCERTAIN_LINE_RE))) {
+    for (const [sign, other] of [[a, b], [b, a]]) {
+      const gap = PLACEMENT_PROXIMITY_CHARS
+      const forward = new RegExp(`\\b${body}\\b[^.]{0,${gap}}\\b${sign}\\b`, 'i')
+      const reverse = new RegExp(`\\b${sign}\\b[^.]{0,${gap}}\\b${body}\\b`, 'i')
+      const otherRe = new RegExp(`\\b${other}\\b`, 'i')
+      for (const u of units) {
+        if (seen.has(u) || !(forward.test(u) || reverse.test(u)) || otherRe.test(u) || HEDGE_RE.test(u)) continue
+        seen.add(u)
+        out.push({ check: 'uncertain-sign-asserted', severity: 'hard', match: `${body} in ${sign}`, context: u.trim() })
+      }
+    }
+  }
   return out
 }
 

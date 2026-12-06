@@ -69,6 +69,10 @@
 /* ─── Print — the paper edition (DOCTRINE.md: PRINT SURFACE) ───
    The frame tabs are a control and do not print. The Δ chip and the status
    line describe the wheel on the page, so they stay. */
+.printOnly { display: none; }
+
 @media print {
   .group { display: none; }
+  .screenOnly { display: none; }
+  .printOnly { display: inline; }
 }

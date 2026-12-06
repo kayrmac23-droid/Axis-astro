@@ -269,6 +269,29 @@ Status: (1) implemented in v10.61. (2), (3) and (5) pending.
 
 ---
 
+## FRAME TECHNIQUE (ratified December 2026)
+
+Ratified by Kay on 6 December 2026, as proposed in PR #283 (prompt audit 2026-12).
+
+1. **Houses.** Whole Sign houses in both frames.
+2. **A matching house is arithmetic.** A body keeps its house number exactly when it and the Ascendant both change sign or both keep it. A matching house number is never interpreted, never "the same arena" and never agreement. Only a changed house is divergence content.
+3. **THE LAW applies to agreement too.** No sentence may rank one frame over the other, stack one on the other, confirm one by the other, or flatten the two into one picture. A sign held in both frames is read twice, once by each frame in its own terms, and adds no certainty.
+4. **The Sidereal frame uses Jyotish technique only**: whole-sign graha drishti and same-sign conjunction; Jyotish sign status (exalted, moolatrikona, own, friend's, neutral, enemy's, debilitated); nakshatra lord and deity; house lordship; the dasha period in effect, named as context and never as a cause or a forecast. It uses no Western degree aspects, no Uranus, Neptune or Pluto as grahas, and no domicile, detriment, fall or peregrine.
+5. **The Divergence is written in the third person.**
+6. **Unknown birth time.** A body whose sign changes during the birth day has no single sign; copy and prose name both signs or neither.
+
+---
+
+## DECEMBER 2026 RULINGS (ratified December 2026)
+
+Kay's rulings on the three questions the 2026-12 prompt audit left open (PR #283, implemented in PR #284).
+
+1. **The Concordance is "One Sign, Two Readings".** It replaces "Where the Chart Is Least Negotiable". When no body holds its sign, the section is a fixed notice and no model call is made.
+2. **The central tension is one tension, the one the linking evidence supports.** No instruction asks for the "single most defining" friction. The section ends on how the divergence is lived, never on which account is true.
+3. **The Ascendant is the eastern horizon point**, at every latitude. A birth inside a polar circle is flagged in the readout.
+
+---
+
 ## SUPERSEDED / NON-BINDING DRAFTS
 
 **Nothing below this line is law.** It is kept so the history of each ruling stays in the record. A1 is retired: the ruling that replaced it is above. A2 is a draft written by an agent and has not been ratified. If an agent finds a rule only here, it does not apply.

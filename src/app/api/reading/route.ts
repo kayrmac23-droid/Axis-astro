@@ -19,6 +19,7 @@ import { summariseRuleScan, formatRuleScanLog } from '@/lib/reading-rule-scan'
 import { getAnthropicKey, isAnthropicKeyConfigured, intEnv } from '@/lib/env'
 import { MODEL, THINKING, outputConfigFor, maxTokensFor } from '@/lib/reading-model-config'
 import { unknownTimeAngleNotice } from '@/lib/unknown-time-notice'
+import { emptyConcordanceNotice } from '@/lib/concordance-notice'
 import { sectionLocked, PAYWALL_HEADER, PAYWALL_STATUS } from '@/lib/paywall'
 import {
   parseThreadId, loadPriorSections, storeThreadSection, priorDigest, type ThreadScope, type PriorSection,
@@ -291,6 +292,17 @@ const GENERATION_HARD_DEADLINE_MS = 112_000
     // since ended. The calculation is pure and fast; it is reused below.
     const dual = section === 'synastry' ? null : calculateDualChart(birthData!, plutoOverride)
     const dasha = dual && (section === 'sidereal' || section === 'synthesis') ? currentDashaKey(dual) : ''
+
+    // ── Empty Concordance guard ────────────────────────────────────────────────
+    // No body holds its sign, so the Concordance section has nothing to read:
+    // a deterministic notice, no model call, no limit spent (audit 2026-12, P0-2).
+    if (dual && section === 'synthesis' && planetSection === 'agree') {
+      const notice = emptyConcordanceNotice(dual)
+      if (notice) {
+        await remember(notice)
+        return new Response(notice, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
+      }
+    }
     const cacheKey = section === 'synastry'
       ? makeSynastryCacheKey({
           birthA: birthA!, birthB: birthB!, section, planetSection,

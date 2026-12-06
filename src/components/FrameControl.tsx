@@ -50,7 +50,11 @@ export default function FrameControl({
         </div>
         {!compact && (
           <span className={styles.pill}>
-            Δ <span ref={deltaRef}>{delta}</span> · LAHIRI OFFSET
+            {/* The animated value follows the wheel and reads 0°00′ in the
+                Tropical frame; the saved dossier prints the chart's offset
+                instead (audit 2026-12, P2-2). */}
+            Δ <span ref={deltaRef} className={styles.screenOnly}>{delta}</span>
+            <span className={styles.printOnly}>{ayanamsa}</span> · LAHIRI OFFSET
           </span>
         )}
       </div>

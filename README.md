@@ -2,7 +2,7 @@
 
 > **Canonical for:** what AXIS is, methodology, calculation accuracy, design tokens, setup and deployment basics. **Lives elsewhere:** architecture, core libs, the reading pipeline (models, quality gate, cost) and tests → [`CLAUDE.md`](CLAUDE.md); product law → [`DOCTRINE.md`](DOCTRINE.md). If this file and `CLAUDE.md` disagree about code, `CLAUDE.md` and the code win. Fix this file, don't follow it.
 
-> *Tropical maps the psychological architecture of a self. Sidereal maps the incarnational conditions it navigates. The divergence is where this chart actually lives — AXIS holds both open.*
+> *Two zodiacs, two accounts of one person, each read in its own technique. AXIS holds both open and never merges them.*
 
 Live: [axis-astro.vercel.app](https://axis-astro.vercel.app)
 
@@ -12,11 +12,11 @@ Live: [axis-astro.vercel.app](https://axis-astro.vercel.app)
 
 AXIS generates natal chart readings using both the Western Tropical and Vedic Sidereal zodiac systems simultaneously — and never merges them. The two systems disagree by the ayanamsa (~23.85°), and that disagreement is the product: AXIS computes both charts in full and holds open the distance between them. Divergence is not noise to be averaged out; it is the most informative part of the chart.
 
-Most astrology apps pick one system. AXIS treats them as two maps of different layers of a person that do not resolve into one picture:
+Most astrology apps pick one system. AXIS treats them as two maps of one person, drawn on different coordinates, that do not resolve into one picture:
 
-- **Tropical** — the symbolic architecture of conscious identity: how the psychological self has been organised through experience, relationships, and self-construction. Ego structure, relational patterns, cognitive style, the shape of a person's defences.
-- **Sidereal** — incarnational patterning: the body, circumstances, and inherited tendencies a person arrived with; karmic emphases, deep instinctive orientations, and the time-conditioned unfolding of a life. Not fate — the specific terrain.
-- **The Divergence** — the third reading, and the reason AXIS exists: how does this particular psychological interior navigate these particular incarnational conditions? Where both systems point at the same theme, the insight is load-bearing. Where they diverge, the reading names the divergence exactly and lets it stand — it is the specific terrain of this person's life, not an error to be reconciled.
+- **Tropical** — read with psychological astrology: ego structure, relational patterns, cognitive style, the shape of a person's defences. Western dignity, aspects by degree, Whole Sign houses.
+- **Sidereal** — read with Jyotish technique only: sign status, house lordship, graha drishti and same-sign conjunction, nakshatra lord and deity, and the dasha period in effect as context. No Western aspects, and Uranus, Neptune and Pluto are not read as grahas.
+- **The Divergence** — the third reading, and the reason AXIS exists: the two accounts side by side. Where a planet holds its sign in both, each frame reads that sign in its own terms, and the agreement adds no certainty. Where they diverge, the reading names the divergence exactly and lets it stand; it is no error to be reconciled.
 
 AXIS is written for readers who take astrology seriously — students of the technical literature, therapy-adjacent practitioners, those formed by the contemplative traditions. The interpretive vocabulary assumes a working understanding of both the Tropical and Sidereal frameworks before arriving. The chart is read once at depth rather than re-explained across a daily push notification.
 
@@ -143,9 +143,9 @@ Four reading types, each composed of sequential per-planet streaming requests to
 
 The first pass is what the reader sees. Once it has streamed, the deterministic scans decide what the cache keeps for 30 days: clean text is cached as served; a hard or doctrine finding earns one regeneration written for the cache only; truncated, refused or still-unclean text is never cached. The LLM **quality gate** (`lib/reading-quality-gate.ts`) is an **offline measuring tool** — `npm run eval -- --gate` and `npm run rescore` — and makes no calls on the live path. Details are in [`CLAUDE.md`](CLAUDE.md) under *The reading pipeline*.
 
-1. **Tropical** — psychological interior, sign positions and psychological meaning. Sections: The Shape of Your Chart (the whole chart read as one system, before any single placement), Sun, Moon, Ascendant, Mercury, Venus, Mars, Jupiter/Saturn, Rahu/Ketu.
-2. **Sidereal** — incarnational patterning, karmic emphases, nakshatras. Sections: Lagna, Sun, Moon, Mercury, Venus, Mars, Jupiter/Saturn, Rahu/Ketu.
-3. **The Divergence** (legacy internal reading-type identifier: `synthesis`, kept for cache-key stability) — Where the Chart Is Least Negotiable, Where They Part, The Central Tension, Living the Divergence. Its context block is a single deterministic SHARED DIVERGENCE PLAN (`buildDivergencePlan`) used unchanged by all four sections: every body in both frames with degree, dignity, retrogradation, sidereal nakshatra and sign-ruler condition; concordances in two grades (full, and same-sign with a house shift); divergences ranked by interpretive weight of the body and structural size of the shift; the aspects that link them; dasha timing and sidereal yogas; and explicit reliability limits when birth time is unknown. The reading names where the systems agree and where they pull apart, names the divergences it did not walk as still unresolved, and never averages the two charts into one answer.
+1. **Tropical** — psychological astrology, sign positions and psychological meaning. Sections: The Shape of Your Chart (the whole chart read as one system, before any single placement), Sun, Moon, Ascendant, Mercury, Venus, Mars, Jupiter/Saturn, Rahu/Ketu.
+2. **Sidereal** — Jyotish technique only: sign status, lordship, drishti, nakshatras. Sections: Lagna, Sun, Moon, Mercury, Venus, Mars, Jupiter/Saturn, Rahu/Ketu.
+3. **The Divergence** (legacy internal reading-type identifier: `synthesis`, kept for cache-key stability) — One Sign, Two Readings (a deterministic notice, no model call, when no sign is held), Where They Part, The Central Tension, Living the Divergence. Its context block is a single deterministic SHARED DIVERGENCE PLAN (`buildDivergencePlan`) used unchanged by all four sections: every body in both frames with degree, dignity, retrogradation, sidereal nakshatra and sign-ruler condition; each held sign (SIGN HELD), read once per frame; divergences ranked by interpretive weight of the body and structural size of the shift; the aspects that link them; dasha timing and sidereal yogas; and explicit reliability limits when birth time is unknown. The reading names where the systems agree and where they pull apart, names the divergences it did not walk as still unresolved, and never averages the two charts into one answer.
 4. **Synastry** — inter-chart compatibility reading for two people. `synastry-calc.ts` computes inter-aspects (orb-limited, 5 major aspects) and a midpoint composite chart from both natal charts. For the composite-focused sections (`composite_chart`, `central_dynamic`), an elite chart block for the composite — dignity labels, chart ruler, and direction — is appended to the prompt context alongside the position table. The `/api/synastry` route handles calculation; `SynastryReadingPanel` streams the interpretation.
 
 ---

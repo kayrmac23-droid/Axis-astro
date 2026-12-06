@@ -629,7 +629,7 @@ describe('detectBannedOpeners — the convergent existential opener', () => {
 
   it('ignores a plain existential statement of a chart fact', () => {
     // The Divergence legitimately counts what the plan allocated.
-    expect(detectBannedOpeners('## Where the Chart Is Least Negotiable\n\nThere is one full concordance in this chart.')).toEqual([])
+    expect(detectBannedOpeners('## One Sign, Two Readings\n\nThere is one held sign in this chart.')).toEqual([])
   })
 })
 

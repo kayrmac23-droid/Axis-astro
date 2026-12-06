@@ -177,11 +177,9 @@ describe('interpretation context — does not model the banned rescue register',
     expect(ctx).not.toContain('a genuine talent')
     expect(ctx).not.toContain('a real strength of the chart')
     expect(ctx).not.toContain('naturally, reliably strong')
-    // NOT asserted: a bare "goes unnoticed". prompts.ts deliberately leaves that
-    // off BANNED_RESCUE_PHRASINGS — the Sextile's "tends to go unnoticed because
-    // it creates no friction" is a mechanism, not a value-assertion, and survives
-    // the deletion test. Only the "easy to/easy enough to go unnoticed" framing
-    // is banned, and that is covered by the ban-list parity tests above.
+    // The aspect nature strings state what the aspect does, never whether the
+    // person notices it (audit 2026-12, P1-5: they seeded "you barely count it").
+    expect(ctx).not.toMatch(/go unnoticed|rarely examined/)
   })
 })
 
@@ -194,7 +192,9 @@ describe('shared Divergence evidence plan', () => {
       buildInterpretationContext(chart, 'synthesis', section))
     expect(new Set(contexts).size).toBe(1)
     expect(plan.evidence.some(e => e.kind === 'aspect' && /orb \d/.test(e.summary))).toBe(true)
-    expect(contexts[0]).toContain('Angular relationship is unchanged across frameworks')
+    // Audit 2026-12 (P1-2): each relationship belongs to one frame's technique.
+    expect(contexts[0]).toContain('Tropical evidence only')
+    expect(contexts[0]).not.toContain('Angular relationship is unchanged across frameworks')
     expect(contexts[0]).toContain('Tropical')
     expect(contexts[0]).toContain('Sidereal')
   })
@@ -217,17 +217,21 @@ describe('shared Divergence evidence plan', () => {
     }
     expect(total).toBeGreaterThan(50)
     // Concordance is a property of real charts, not a rarity. Before the fix
-    // this was 48/64.
-    expect(empty).toBe(0)
+    // this was 48/64. Since the outer planets left the plan (audit 2026-12,
+    // P1-1: they are not grahas, so they cannot diverge between the frames) a
+    // few charts genuinely have no held sign; those get the deterministic
+    // empty notice, not a model call.
+    expect(empty / total).toBeLessThan(0.12)
   })
 
-  it('grades concordance: a same-sign body whose house moves is both concordant and divergent', async () => {
+  it('a held sign whose house moves is concordant and divergent, with no fixity claim (audit 2026-12, B)', async () => {
     const { buildDivergencePlan } = await import('../interpretation-engine')
     const text = buildInterpretationContext(calculateDualChart(MODERN_BIRTH), 'synthesis', 'agree')
-    expect(text).toContain('SAME-SIGN CONCORDANCE')
-    expect(text).toMatch(/the character of this \w+ is fixed across both, and only the life domain moves/)
+    expect(text).toContain('SIGN HELD')
+    expect(text).toMatch(/one sign, read twice: Tropically \[[^\]]+\], Sidereally \[[^\]]+\]/)
+    expect(text).not.toMatch(/fixed across both|least negotiable|quality is unchanged/i)
     const plan = buildDivergencePlan(calculateDualChart(MODERN_BIRTH))
-    const sameSign = plan.evidence.filter(e => e.kind === 'concordance' && e.summary.includes('SAME-SIGN'))
+    const sameSign = plan.evidence.filter(e => e.kind === 'concordance' && e.summary.includes('The house changes'))
     expect(sameSign.length).toBeGreaterThan(0)
     // Its house shift is still surfaced as a difference — both facts are true.
     for (const c of sameSign) {

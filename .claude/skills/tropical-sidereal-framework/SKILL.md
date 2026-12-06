@@ -22,15 +22,15 @@ The Tropical and Sidereal charts are two maps of one person, drawn on different 
 
 **Tropical: psychological architecture.** How the person is built internally: drives, relational patterns, motivation, shadow. Read with Western technique: essential dignity, degree aspects weighted by orb class, the ruler chain.
 
-**Sidereal (Lahiri ayanamsa): the conditions the person lives inside.** Read with Jyotish technique:
+**Sidereal (Lahiri ayanamsa): the conditions the person lives inside.** Read with Jyotish technique only:
 - the life circumstances the Lagna and its lord describe;
 - the arenas the house lords tie together;
 - graha relationships (whole-sign drishti and same-sign conjunction), not Western degree aspects;
 - Jyotish sign status (exalted, own sign, friend's, enemy's, debilitated);
 - the nakshatra: its lord is a planet, its deity "presides" and never "rules";
-- the current Vimshottari dasha as context for the present chapter, never as event prediction.
+- the Vimshottari period in effect, named as context with its dates: never what it is bringing, loosening or sharpening.
 
-The nodes and the dasha are not karmic verdicts.
+Never in the Sidereal frame: Western dignity terms (domicile, detriment, fall, peregrine), degree aspects or orbs, or Uranus, Neptune and Pluto as grahas (they cast no drishti and receive none). The nodes and the dasha are not karmic verdicts.
 
 ## How to Hold Both
 
@@ -64,17 +64,16 @@ Born 23 July 1999, 11:45 PM AEST (UTC+10), Epping VIC, Australia. Values as AXIS
 | Moon | 5°24′ Sagittarius · **9th** · peregrine | 11°34′ Scorpio · **9th** · debilitated · Anuradha pada 3 |
 | Ascendant | 18°02′ Aries · ruler Mars (Scorpio, 8th, domicile) | 24°12′ Pisces · lord Jupiter (Aries, 2nd, friend's sign) |
 
-**The Moon is in the 9th house in both frames, not the 8th.** With Whole Sign houses, Sagittarius is the 9th from Aries and Scorpio is the 9th from Pisces. Earlier versions of this skill gave the 8th, which came from a different house system, not from AXIS. Because the Sun, the Moon and the Ascendant each move back one sign, the Sun and Moon keep their house numbers (5th and 9th) in both frames, but every house is counted from a different sign.
+**The Moon is in the 9th house in both frames, not the 8th.** With Whole Sign houses, Sagittarius is the 9th from Aries and Scorpio is the 9th from Pisces. Earlier versions of this skill gave the 8th, which came from a different house system, not from AXIS. Because the Sun, the Moon and the Ascendant each move back one sign, the Sun and Moon keep their house numbers (5th and 9th) in both frames. That match is arithmetic: under Whole Sign houses a body keeps its house number exactly when it and the Ascendant both move or both stay. A matching house is never read as the same arena or as agreement; only a changed house is divergence content.
 
 ### Key divergences for Kay
 
 These are the two accounts in each case, not conclusions. Read them through the rest of the chart before making any behavioural claim.
 
-**Sun: Leo (Tropical) / Cancer (Sidereal), 5th house in both**
-- **Both:** the arena is the same, creativity, romance, play and self-expression.
+**Sun: Leo (Tropical) / Cancer (Sidereal)** (the 5th-house number matches by arithmetic only)
 - **Tropical:** the Sun is in its own sign, so the drive to matter to the people she has chosen has full access to its function. It sits 17′ into Leo, near the boundary in this frame only, which is a divergence fact rather than a Cancer colouring.
 - **Sidereal:** the Sun is in a friend's sign. Its dispositor is a debilitated Moon, so the Moon's difficulty modifies what the Sun can deliver. As lord of the 6th, the Sun also carries the 6th house's effort and friction into the 5th.
-- **The gap she navigates:** in one account, self-expression runs at full strength. In the other, the same expression depends on emotional ground that the dispositor does not reliably supply.
+- **The divergence she navigates:** in one account, self-expression runs at full strength. In the other, the same expression depends on emotional ground that the dispositor does not reliably supply.
 
 **Ascendant: Aries (Tropical) / Pisces (Sidereal)**
 - **The rulers differ.** The chart ruler is Mars in the Tropical frame and Jupiter in the Sidereal frame; never swap them.
@@ -82,8 +81,7 @@ These are the two accounts in each case, not conclusions. Read them through the 
 - **Sidereal:** a Pisces Lagna whose lord, Jupiter, sits in the 2nd in a friend's sign. Read the conditions this describes through the Lagna lord and the house lords, not through the Pisces archetype alone. No graha casts drishti onto the Lagna; don't assert one.
 - **Not:** "she meets the world as a warrior but the world receives her as a mystic". That is the observer frame (other people's verdict) and archetype-first reading, and it ranks the two frames as a face and the reception of it.
 
-**Moon: Sagittarius (Tropical) / Scorpio (Sidereal), 9th house in both**
-- **Both:** meaning, belief, study and travel are where the emotional pattern plays out.
+**Moon: Sagittarius (Tropical) / Scorpio (Sidereal)** (the 9th-house number matches by arithmetic only)
 - **Tropical:** a peregrine Moon whose needs include room and meaning. It coordinates tightly with Mercury (trine, 0°) and sits in standing tension with Venus (square, 1.1°).
 - **Sidereal:** a debilitated Moon. Emotional functioning works hard and at a real cost; state that cost and do not convert it into depth or transformation. One classical cancellation condition (neecha bhanga) is met: Venus, lord of the Moon's exaltation sign, is in a kendra from the Moon. Name the condition; never declare the debilitation erased.
 - **Not:** "the Sidereal Scorpio Moon confirms the field is deep, hidden, transformative". That casts Sidereal as the validator, rests on the wrong (8th) house, and rescues a debilitation into depth.
@@ -98,4 +96,5 @@ These are the two accounts in each case, not conclusions. Read them through the 
    - The Tropical reading opens on The Shape of Your Chart (ruler chain, final dispositor, element balance, the tight aspects), and every later section shows what the rest of its own frame does to its placement.
    - Sidereal sections are ordered by the reader's life, never by technique. Sign status, lordship, drishti, nakshatra and dasha come in as reasons where they explain something, never as headings or topics of their own.
    - Neither frame borrows the other's facts: the shape of the chart is Tropical evidence.
-6. **Dasha is context, never a forecast.** Name the period only where it illuminates what is being lived now. Never write a current dasha into reference material like this skill: it goes stale.
+6. **Dasha is context, never a forecast.** Name the period in effect, with its dates, where it is relevant, and say nothing about what it is doing. Never write a current dasha into reference material like this skill: it goes stale.
+7. **A sign held in both frames adds no certainty (audit 2026-12).** Read it twice, once per frame in its own technique. Never call it fixed, least negotiable or confirmed. With an unknown birth time, a body that changes sign during the birth day (the Moon on ~44% of dates) has no single sign: name both.

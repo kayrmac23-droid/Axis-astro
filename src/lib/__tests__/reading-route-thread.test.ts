@@ -109,7 +109,9 @@ describe('/api/reading — sections are written after the reading so far', () =>
   it('The Divergence is sent both readings', async () => {
     await read('tropical', 'sun', '## The Sun\n\nSUN-PROSE.')
     await read('sidereal', 'lagna', '## The Lagna\n\nLAGNA-PROSE.')
-    await read('synthesis', 'agree', '## Concordance\n\nAGREE-PROSE.')
+    // diverge, not agree: this chart holds no sign, so its Concordance is a
+    // deterministic notice with no model call (lib/concordance-notice.ts).
+    await read('synthesis', 'diverge', '## Where They Part\n\nDIVERGE-PROSE.')
     const prior = lastUserBlocks().slice(0, -1).map(b => b.text).join('\n')
     expect(prior).toContain('SUN-PROSE.')
     expect(prior).toContain('LAGNA-PROSE.')

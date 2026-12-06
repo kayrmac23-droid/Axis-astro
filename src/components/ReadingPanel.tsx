@@ -55,9 +55,9 @@ interface ReadingPanelProps {
 // 'synthesis' survives here as the internal reading-type identifier only
 // (cache keys, API contract). Everything rendered says "The Divergence". DOCTRINE.md: NAMING.
 const SECTION_LABELS: Record<string, { title: string; subtitle: string }> = {
-  tropical: { title: 'Tropical Reading', subtitle: 'Western · the self you know' },
-  sidereal: { title: 'Sidereal Reading', subtitle: 'Vedic · the self you were handed' },
-  synthesis: { title: 'The Divergence', subtitle: 'concordance · dissonance · where the two systems part' }
+  tropical: { title: 'Tropical Reading', subtitle: 'Western · the zodiac of the seasons' },
+  sidereal: { title: 'Sidereal Reading', subtitle: 'Vedic · the zodiac of the stars' },
+  synthesis: { title: 'The Divergence', subtitle: 'held signs · where the two systems part · what stays open' }
 }
 
 const SECTION_DISPLAY: Record<string, string> = {
@@ -67,10 +67,12 @@ const SECTION_DISPLAY: Record<string, string> = {
   agree: 'Concordance', diverge: 'Divergence', tension: 'Tension', closing: 'Living the Divergence',
 }
 
-// The band kicker beside the frame name — what this frame is a reading OF.
+// The band kicker beside the frame name — the technique this frame is read
+// with. The labels it replaced cast one frame as the given, older version of
+// the other (audit 2026-12, P1-6; scripts/verify-thesis.sh now fails on them).
 const FRAME_KICKER: Record<string, string> = {
-  tropical: 'THE PSYCHOLOGICAL INTERIOR',
-  sidereal: 'INCARNATIONAL PATTERNING',
+  tropical: 'PSYCHOLOGICAL ASTROLOGY',
+  sidereal: 'JYOTISH',
 }
 
 // Rail labels. The Divergence's four movements are named as the design names
@@ -127,7 +129,8 @@ export function getSynthesisKey(heading: string): string | null {
   const h = heading.toLowerCase()
   if (h.includes('living the') || h.includes('comparison changes')) return 'closing'
   if (h.includes('tension') || h.includes('differences relate')) return 'tension'
-  if (h.includes('agree') || h.includes('negotiable') || h.includes('common ground') || h.includes('concordance')) return 'agree'
+  // 'negotiable' stays for sections cached under the retired heading.
+  if (h.includes('one sign') || h.includes('agree') || h.includes('negotiable') || h.includes('common ground') || h.includes('concordance')) return 'agree'
   if (h.includes('where they part') || h.includes('frameworks differ') || h.includes('diverge')) return 'diverge'
   return null
 }
