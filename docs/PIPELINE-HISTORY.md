@@ -448,3 +448,21 @@ Implements the fix plan in `docs/audits/2026-12-prompt-audit.md` (§6), one comm
 **Not done:** the polar Ascendant (P0-7) and the tension quota ("single most defining", A2) wait for Kay's ruling; H (outer-planet motif repetition) waits for DOCTRINE LENGTH (2); a deterministic cross-section contradiction check is not possible, so C between the Tension and the Closing rests on the Closing instruction.
 
 **To measure:** regenerate the four Divergence sections for the reference chart (about $1–2) and the full reading when credit allows; `npm run eval -- --gate --charts=control-chicago-1987` against the v10.62/v10.63 baseline above.
+
+## 2026-12-06 — v10.66: Kay's rulings on the audit, and review fixes to the v10.65 scans (unmeasured)
+
+Kay ruled on the three questions PR #283 left open.
+
+- **The Tension (P1-9).** "Single most defining" goes: nothing in the context ranks frictions, so it was an unsupported superlative (the P2-6 class). The section stays one tension. Splitting it into one per frame was proposed and rejected: the instruction already asks for one pull per frame, a tension inside one frame is the overview's and the planet sections' material, and two of them would re-list the divergences. The v10.65 regeneration (`audit/phase1-findings.md` §9) kept the v10.64 ending in a new form ("they can't tell whether they gave it or it was taken from them"). The likely cause is "the specific point where they refuse to agree": with ranking and resolution both forbidden, two rival claims about one fact leave only "you can't tell which", which also assumes a true answer that one frame gets wrong. The instruction now names each pull with the conditions it runs in, puts the friction where those conditions meet, and ends on what living there is like. The Closing ends the same way. Both causes were changed together, so a regeneration cannot say which one mattered. New soft check: `undecidable-ending`.
+- **The Concordance heading.** "One Sign, Two Readings" ratified. The empty-Concordance notice lost "rather than filled", because the notice is threaded into later sections, where the model can copy its constructions.
+- **The polar Ascendant (P0-7).** Always the eastern horizon point (`calculateAngles`); polar births are flagged in the readout. Checked by independent spherical astronomy every 10 minutes across a day at 67–75° N and 70° S.
+
+Review fixes to the v10.65 scans. Each was a `hard` finding on correct prose, so it cost a `cache-regen`, and a rewrite that tripped it again was never cached, so the chart paid full price for every reader:
+- `global-fixity-claim`: "non-negotiable", "fixed ground" and "bedrock" count in The Divergence, and in a single-frame section only when the sentence compares the frames.
+- `outer-graha`, `western-dignity-in-sidereal`, `western-aspect-in-sidereal`: a Sidereal sentence that names the Tropical frame is the back-reference the frame prompt asks for, so its findings are `doctrine`. "In Western terms" stays `hard`.
+- `dasha-forecast`: "turns" counts only with a direction or object.
+- `count-claim`: "N of the seven traditional planets and the Ascendant" was read as N of eight points. A reader hears N planets plus the Ascendant, so the true "three … and the Ascendant are in fire signs" failed and a false "four …" passed. Planets are now counted against planets, "and the Ascendant" requires the Ascendant to share the quality, and the CHART SHAPE block asks for the Ascendant in its own clause.
+
+**Correction:** the §9 table said each of the three remaining house-match findings would cost a `cache-regen` in production. They are `doctrine`; only `hard` rule findings regenerate.
+
+**To measure:** regenerate `diverge` → `tension` → `closing` on the reference chart, threaded from the §9 run, and compare the Tension and Closing endings with v10.64 and v10.65. Then `npm run eval -- --gate --charts=control-chicago-1987` once, for scores.

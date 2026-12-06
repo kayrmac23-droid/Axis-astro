@@ -16,6 +16,13 @@ Rules for the language and interpretive logic of AXIS reading output.
 
 **Source of truth.** These rules summarise what the product actually ships: `SHARED_RULES`, `SHADOW_RULES` and the system prompts in `src/lib/prompts.ts`, measured offline by the quality gate in `src/lib/reading-quality-gate.ts` (`npm run eval -- --gate`, `npm run rescore`). The gate is not on the live path: production caches the first pass, vetoed only by the deterministic truncation and doctrine scans, so where this skill says the gate "enforces" a rule, read "scores it in an eval". If this skill and the repo disagree, **the repo wins** — read the current prompt text before changing or judging output, and update this skill to match. This skill lives in the repo at `.claude/skills/axis-output-quality/`: change it in the same PR as any prompt change it describes, so the two are reviewed together. (An earlier version of this skill drifted from the prompts and told readers to do things the product had deliberately banned.)
 
+## What v10.66 changed (Kay's rulings on the audit, December 2026)
+
+Unmeasured. Details are in `docs/PIPELINE-HISTORY.md` (2026-12-06).
+- **The central tension is the one the linking evidence supports.** There is no "single most defining" friction, because nothing in the context ranks frictions. Name each pull with the conditions it runs in, and put the friction where those conditions meet in one life. The two accounts describe two situations in one life; neither is a wrong answer to a question the other gets right.
+- **The Tension and the Closing end on how the divergence is lived**, never on which account is true and never on what the person cannot tell, settle or know. A soft check (`undecidable-ending`) counts that ending.
+- **A count is a count of planets.** Where the Ascendant shares the element or modality, it gets its own clause ("three of the seven traditional planets are in fire signs, and so is the Ascendant"), never a place inside the number.
+
 ## What v10.65 changed (prompt audit 2026-12)
 
 From `docs/audits/2026-12-prompt-audit.md`; unmeasured by the evaluator. Details are in `docs/PIPELINE-HISTORY.md` (2026-12-04). Each rule below has a deterministic check (`lib/reading-frame-scan.ts`, `lib/reading-fact-check.ts`, `BANNED_RESCUE_PHRASINGS`).
@@ -25,7 +32,7 @@ From `docs/audits/2026-12-prompt-audit.md`; unmeasured by the evaluator. Details
 - **No claim about what the person notices, values or discounts** in their own capacity ("you undervalue", "you barely count it as"). The Closing presupposes no arrangement and no payoff, and must agree with the central tension about what the person notices or controls.
 - **The dasha is named as the period in effect**, with its dates, never as what it is bringing, loosening or sharpening.
 - **Unknown birth time:** a body that changes sign during the birth day (the Moon on ~44% of dates) is listed as SIGN UNCERTAIN; name both signs, never one.
-- **Counts name their population** ("of the seven traditional planets and the Ascendant"), never "your placements".
+- **Counts name their population** ("of the seven traditional planets"), never "your placements". (v10.66: the Ascendant gets its own clause.)
 
 ## What v10.64 changed
 
