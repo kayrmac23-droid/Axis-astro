@@ -344,9 +344,12 @@ const POPULATION_NAMED_RE = /\b(?:traditional|seven planets|the seven|and the As
 
 export function checkCountClaims(text: string, chartContext: string): FactFinding[] {
   const out: FactFinding[] = []
-  const tally = new Map<string, number>()
+  // Each quality's members, so a count of planets is checked against the
+  // planets alone: the tally includes the Ascendant when the time is known.
+  const tally = new Map<string, string[]>()
   for (const [, body] of Array.from(chartContext.matchAll(TALLY_LINE_RE)))
-    for (const [, name, n] of Array.from(body.matchAll(/(\w+) (\d+)/g))) tally.set(name.toLowerCase(), Number(n))
+    for (const [, name, members] of Array.from(body.matchAll(/(\w+) \d+(?: \(([^)]*)\))?/g)))
+      tally.set(name.toLowerCase(), members ? members.split(/,\s*/) : [])
   if (!tally.size) return out
   for (const sentence of sentences(proseOnly(text))) {
     for (const m of Array.from(sentence.matchAll(COUNT_CLAIM_RE))) {
@@ -354,8 +357,12 @@ export function checkCountClaims(text: string, chartContext: string): FactFindin
       // "of the seven traditional planets" names the population, not a count.
       if (/personal/i.test(noun) || /\bof the\s*$/i.test(sentence.slice(0, m.index))) continue
       const claimed = NUM_WORDS[num.toLowerCase()] ?? Number(num)
-      const actual = tally.get(quality.toLowerCase())
-      if (actual === undefined || Number.isNaN(claimed)) continue
+      const members = tally.get(quality.toLowerCase())
+      if (members === undefined || Number.isNaN(claimed)) continue
+      // "planets" counts planets; the Ascendant joins the population only when
+      // the noun is a wider one or the sentence names it.
+      const planetsOnly = /planets/i.test(noun) && !/\bAscendant\b/.test(sentence)
+      const actual = planetsOnly ? members.filter(m => m !== 'Ascendant').length : members.length
       const named = POPULATION_NAMED_RE.test(sentence)
       const severity: FactSeverity | null = claimed !== actual ? 'hard'
         : named ? null

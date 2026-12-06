@@ -209,6 +209,19 @@ describe('fact check: count-claim (I, P0-4)', () => {
     expect(sev('Five planets sit in fixed signs, so you hold on.')).toEqual(['soft'])
     expect(sev('Five of the seven traditional planets and the Ascendant sit in fixed signs, so you hold on.')).toEqual([])
   })
+  it('a count of planets is checked against the planets, not the tally with the Ascendant (PR #283 review)', async () => {
+    const { checkCountClaims } = await import('@/lib/reading-fact-check')
+    const ctx = buildInterpretationContext(chart, 'tropical', 'overview')
+    // Aries rising: Fire 4 (Sun, Moon, Mercury, Ascendant) — three planets.
+    expect(ctx).toMatch(/Fire 4 \(Sun, Moon, Mercury, Ascendant\)/)
+    const sev = (t: string) => checkCountClaims(t, ctx).map(f => f.severity)
+    expect(sev('Three traditional planets are in fire signs, so you move first.')).toEqual([])
+    expect(sev('Four traditional planets are in fire signs, so you move first.')).toEqual(['hard'])
+    expect(sev('Four of the seven traditional planets and the Ascendant are in fire signs, so you move first.')).toEqual([])
+    // Naming the Ascendant widens the population back to the full tally.
+    expect(sev('Three planets and the Ascendant are in fire signs, so you move first.')).toEqual(['hard'])
+    expect(sev('Four of your placements are in fire signs, so you move first.')).toEqual(['hard'])
+  })
   it('false-positive controls', async () => {
     const { checkCountClaims } = await import('@/lib/reading-fact-check')
     const ctx = buildInterpretationContext(chart, 'tropical', 'overview')
