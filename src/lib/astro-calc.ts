@@ -53,6 +53,8 @@ export interface DualChartData {
   plutoLongitude: number  // canonical tropical (geocentric) Pluto longitude — the value applied as the override
   plutoSource: string  // 'jpl-horizons-de440' | 'jpl-horizons-de441' | 'local-meeus'
   ayanamsa: number     // Lahiri ayanamsa in degrees at the birth instant (Tropical → Sidereal offset)
+  /** Birth inside a polar circle: the Ascendant is taken as the eastern horizon point (see calculateAngles). */
+  polarAscendant?: boolean
 }
 
 export interface ChartOverrides {
@@ -346,7 +348,15 @@ function calculateAngles(jd: number, lat: number, ramc: number): { asc: number; 
     Math.cos(ramcRad),
     -(Math.sin(ramcRad) * Math.cos(oblRad) + Math.tan(latRad) * Math.sin(oblRad))
   )
-  const asc = normalize(ascRad * RAD2DEG)
+  let asc = normalize(ascRad * RAD2DEG)
+  // The ecliptic meets the horizon at two opposite points. Outside the polar
+  // circles the formula above always returns the eastern one. Inside them
+  // (|lat| > 90° − ε) it returns the western one for part of the sidereal day:
+  // 6.5% of birth times at 67°, 18.2% at 70° (audit 2026-12, P0-7). The
+  // Ascendant is the eastern intersection, so where the result lies west of the
+  // meridian take its opposite (Kay's ruling, December 2026). Of two opposite
+  // points exactly one has an hour angle east of the meridian.
+  if (!isEastOfMeridian(asc, ramc, obliquity)) asc = normalize(asc + 180)
 
   // Midheaven — ecliptic projection of the meridian (career/public axis)
   const mcRad = Math.atan2(Math.sin(ramcRad), Math.cos(ramcRad) * Math.cos(oblRad))
@@ -354,6 +364,18 @@ function calculateAngles(jd: number, lat: number, ramc: number): { asc: number; 
 
   return { asc, mc }
 }
+
+/** True when the ecliptic point (latitude 0) is east of the meridian for this RAMC. */
+export function isEastOfMeridian(lon: number, ramc: number, obliquity: number): boolean {
+  const l = lon * DEG2RAD, e = obliquity * DEG2RAD
+  const ra = Math.atan2(Math.sin(l) * Math.cos(e), Math.cos(l))
+  // Hour angle H = RAMC − RA; east of the meridian ⇔ sin H < 0.
+  return Math.sin(ramc * DEG2RAD - ra) < 0
+}
+
+/** Inside a polar circle (|lat| > 90° − mean obliquity at J2000), where the Ascendant needs the eastern-point rule. */
+export const POLAR_LATITUDE = 90 - 23.4393
+export const isPolarLatitude = (lat: number) => Math.abs(lat) > POLAR_LATITUDE
 
 // Whole Sign house number (standard for Jyotish)
 function getHouseWholeSign(planetLon: number, ascendant: number): number {
@@ -495,6 +517,7 @@ export function calculateDualChart(birth: BirthData, overrides?: ChartOverrides)
     plutoLongitude: rawPlanets.find(p => p.name === 'Pluto')?.longitude ?? 0,
     plutoSource: overrides?.plutoSource ?? 'local-meeus',
     ayanamsa,            // live Lahiri value — the Δ the frame-shift wheel rotates by
+    ...(isPolarLatitude(birth.latitude) && !birth.birthTimeUnknown ? { polarAscendant: true } : {}),
   }
 }
 
