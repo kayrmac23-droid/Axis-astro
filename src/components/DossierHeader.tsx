@@ -19,6 +19,9 @@ interface DossierHeaderProps {
   /** Birth year — the epoch the ayanamsa was evaluated at. */
   year: number | string
   birthTimeUnknown?: boolean
+  /** Unknown birth time: bodies that change sign during the birth day, in
+   *  either frame (readout rows with a sign range). */
+  unfixedSigns?: string[]
   /** Which ephemeris supplied Pluto, from DualChartData.plutoSource. */
   plutoSource?: string
 }
@@ -29,7 +32,7 @@ const MEEUS_FROM = 1885
 const MEEUS_TO   = 2099
 
 export default function DossierHeader({
-  title, castLine, ayanamsa, year, birthTimeUnknown = false, plutoSource,
+  title, castLine, ayanamsa, year, birthTimeUnknown = false, unfixedSigns = [], plutoSource,
 }: DossierHeaderProps) {
   const local = plutoSource === 'local-meeus'
   const y = Number(year)
@@ -77,7 +80,10 @@ export default function DossierHeader({
           <span className={styles.warnIcon} aria-hidden="true">⚠</span>
           <span className={styles.warnText}>
             BIRTH TIME UNKNOWN — NOON ASSUMED. ASCENDANT, HOUSES, MC AND MOON DEGREE ARE
-            UNRELIABLE IN BOTH FRAMES. SIGN POSITIONS ARE RELIABLE.
+            UNRELIABLE IN BOTH FRAMES.{' '}
+            {unfixedSigns.length > 0
+              ? `${unfixedSigns.join(', ')} CHANGE${unfixedSigns.length === 1 ? 'S' : ''} SIGN DURING THE BIRTH DAY AND ${unfixedSigns.length === 1 ? 'IS' : 'ARE'} SHOWN WITH BOTH SIGNS. EVERY OTHER SIGN IS FIXED BY THE DATE.`
+              : 'EVERY SIGN IS FIXED BY THE DATE.'}
           </span>
         </div>
       )}

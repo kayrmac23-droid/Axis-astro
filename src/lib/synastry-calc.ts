@@ -32,6 +32,15 @@ export interface SynastryData {
   personB: DualChartData
   interAspects: SynastryAspect[]
   composite: ChartData
+  /** Unknown birth time only: composite bodies whose sign the birth date(s) do
+   *  not fix. Set by buildSynastryDataServer (synastry-uncertainty.ts). */
+  compositeUncertain?: CompositeUncertainSign[]
+}
+
+export interface CompositeUncertainSign {
+  name: string
+  /** Every sign the composite body takes across the birth day(s). */
+  signs: string[]
 }
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -226,7 +235,11 @@ export function buildSynastryData(personA: DualChartData, personB: DualChartData
 
 // housesKnown=false drops the house number: with no birth time the Ascendant is
 // a noon placeholder, so every Whole Sign house follows from a guess.
-function fmtPlanet(p: PlanetPosition, housesKnown = true): string {
+// `uncertain` lists the signs a body takes across the birth day when the time
+// is unknown and the day does not fix one: the noon sign and degree are then a
+// placeholder, so neither is printed.
+function fmtPlanet(p: PlanetPosition, housesKnown = true, uncertain?: string): string {
+  if (uncertain) return `  ${p.name.padEnd(10)} ${uncertain}${p.retrograde ? ' ℞' : ''}`
   return `  ${p.name.padEnd(10)} ${(p.sign + ' ' + fmtDeg(p.degree)).padEnd(18)}${housesKnown ? ` H${p.house}` : ''}${p.retrograde ? ' ℞' : ''}`
 }
 
@@ -251,7 +264,10 @@ No birth time was provided for ${who}; 12:00 noon was used. For ${u.a && u.b ? '
     Moon contacts and their orbs are approximate.
   • The composite Ascendant, Midheaven and houses are omitted: they are midpoints of an unknown angle.
 Do NOT interpret Ascendant, Descendant, Midheaven or house overlays for ${who}. Work from
-signs, dignities and the planet-to-planet contacts, which are accurate without a birth time.
+signs, dignities and the planet-to-planet contacts. A sign is fixed by the birth date
+except where a body is marked SIGN UNCERTAIN below: it changed sign during the birth
+day, so name both signs or read only what they share, and never state either one as
+that person's, or give a dignity or sign-shift that depends on which it is.
 
 `
 }
@@ -271,7 +287,23 @@ export function formatSynastryBlock(data: SynastryData, planetSection: string): 
 
   const unknown = synastryTimeUnknown(data)
 
-  function chartLines(chart: ChartData, anglesKnown: boolean): string {
+  // Tropical sign ranges per person and for the composite (the block is
+  // tropical; the overlay below marks sidereal ones).
+  const range = (d: DualChartData, frame: 'tropical' | 'sidereal') => new Map(
+    (d.signUncertain ?? []).filter(u => u.frame === frame).map(u => [u.name, u]))
+  const uA = range(personA, 'tropical'), uB = range(personB, 'tropical')
+  const uAs = range(personA, 'sidereal'), uBs = range(personB, 'sidereal')
+  const uComp = new Map((data.compositeUncertain ?? []).map(u => [u.name, u.signs]))
+  const personRange = (m: Map<string, { signs: [string, string]; crossesAt: string }>) => (name: string) => {
+    const u = m.get(name)
+    return u && `${u.signs[0]} or ${u.signs[1]} — SIGN UNCERTAIN (${u.signs[0]} before about ${u.crossesAt} local time, ${u.signs[1]} after)`
+  }
+  const compRange = (name: string) => {
+    const s = uComp.get(name)
+    return s && `${s.join(' or ')} — SIGN UNCERTAIN (a midpoint of a body whose sign the birth day does not fix)`
+  }
+
+  function chartLines(chart: ChartData, anglesKnown: boolean, uncertain: (name: string) => string | undefined): string {
     const lines = anglesKnown
       ? [
           `Ascendant: ${chart.ascendantSign} ${fmtDeg(chart.ascendantDegree)}`,
@@ -280,7 +312,7 @@ export function formatSynastryBlock(data: SynastryData, planetSection: string): 
       : ['Ascendant / Midheaven / houses: UNKNOWN (no birth time)']
     for (const name of PLANET_ORDER) {
       const p = chart.planets.find(x => x.name === name)
-      if (p) lines.push(fmtPlanet(p, anglesKnown))
+      if (p) lines.push(fmtPlanet(p, anglesKnown, uncertain(name)))
     }
     return lines.join('\n')
   }
@@ -300,26 +332,29 @@ export function formatSynastryBlock(data: SynastryData, planetSection: string): 
   const divergentAspects = sectionAspects.filter(a => a.divergent)
   const divergenceLines = divergentAspects.map(a => {
     const shifts: string[] = []
+    // A shift computed from a noon sign the birth day does not fix is not a fact.
+    const unsure = (t: Map<string, unknown>, s: Map<string, unknown>, name: string) =>
+      t.has(name) || s.has(name) ? ' (SIGN UNCERTAIN without a birth time: this shift may not hold — do not read it as fact)' : ''
     if (a.tropicalSignA && a.siderealSignA && a.tropicalSignA !== a.siderealSignA) {
-      shifts.push(`Person A ${a.planetA} ${a.tropicalSignA} → ${a.siderealSignA}`)
+      shifts.push(`Person A ${a.planetA} ${a.tropicalSignA} → ${a.siderealSignA}${unsure(uA, uAs, a.planetA)}`)
     }
     if (a.tropicalSignB && a.siderealSignB && a.tropicalSignB !== a.siderealSignB) {
-      shifts.push(`Person B ${a.planetB} ${a.tropicalSignB} → ${a.siderealSignB}`)
+      shifts.push(`Person B ${a.planetB} ${a.tropicalSignB} → ${a.siderealSignB}${unsure(uB, uBs, a.planetB)}`)
     }
     return `  ${a.planetA} (A) ${ASPECT_SYMBOLS[a.aspect]} ${a.planetB} (B) — ${shifts.join('; ')}`
   }).join('\n')
 
-  const compLines = chartLines(composite, !unknown.composite)
+  const compLines = chartLines(composite, !unknown.composite, compRange)
   const skipped = (composite as ChartData & { _skippedPlanets?: string[] })._skippedPlanets
   const skippedNote = skipped && skipped.length > 0
     ? `\n  ⚠ INCOMPLETE: ${skipped.join(', ')} excluded from composite — position data missing from one chart (birth time unknown or planet not computed)`
     : ''
 
   return `${synastryBirthTimeCaveat(unknown)}PERSON A — TROPICAL CHART
-${chartLines(personA.tropical, !unknown.a)}
+${chartLines(personA.tropical, !unknown.a, personRange(uA))}
 
 PERSON B — TROPICAL CHART
-${chartLines(personB.tropical, !unknown.b)}
+${chartLines(personB.tropical, !unknown.b, personRange(uB))}
 
 SYNASTRY INTER-ASPECTS (Person A → Person B, section: ${planetSection})
 ${aspectLines || '  (no aspects within orb for this section)'}

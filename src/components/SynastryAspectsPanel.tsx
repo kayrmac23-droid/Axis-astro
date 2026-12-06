@@ -56,6 +56,9 @@ export default function SynastryAspectsPanel({ data }: Props) {
   // The composite Ascendant is a midpoint of a noon placeholder when either
   // birth time is unknown — the reading withholds it, so the panel does too.
   const anglesKnown = !synastryTimeUnknown(data).composite
+  // A composite body built from a sign the birth day does not fix has no single sign either.
+  const compSign = (name: string, sign?: string) =>
+    data.compositeUncertain?.find(u => u.name === name)?.signs.join(' / ') ?? sign ?? '—'
 
   return (
     <section className={styles.panel}>
@@ -64,7 +67,7 @@ export default function SynastryAspectsPanel({ data }: Props) {
       <div className={styles.compositeBar}>
         <span className={styles.compositeLabel}>Composite</span>
         <span className={styles.compositePlacements}>
-          {'☉︎'} {compSun?.sign ?? '—'} · {'☽︎'} {compMoon?.sign ?? '—'} · {'↑︎'} {anglesKnown ? data.composite.ascendantSign : '—'}
+          {'☉︎'} {compSign('Sun', compSun?.sign)} · {'☽︎'} {compSign('Moon', compMoon?.sign)} · {'↑︎'} {anglesKnown ? data.composite.ascendantSign : '—'}
         </span>
         <span className={styles.compositeCount}>
           {interAspects.length} inter-aspect{interAspects.length !== 1 ? 's' : ''}

@@ -27,7 +27,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { DualChartData } from '@/lib/astro-calc'
 import {
-  ZODIAC_GLYPHS as SG, PLANET_GLYPH, PLANET_ORDER, norm, dms,
+  ZODIAC_GLYPHS as SG, PLANET_GLYPH, PLANET_ORDER, norm, dms, signRanges, rangeStr,
 } from '@/lib/readout'
 import { spreadLongitudes } from '@/lib/wheel-layout'
 import styles from './FrameShiftWheel.module.css'
@@ -312,7 +312,11 @@ export default function FrameShiftWheel({
     mk('line', { x1: CX, y1: CY - 7, x2: CX, y2: CY + 7, stroke: ink(.35), 'stroke-width': 1 }, gSky)
 
     // planets
-    interface Sweep { id: string; lon: number; px: number; py: number; glyphEl: SVGElement | null; degEl: SVGElement; lastS: number }
+    // With no birth time, a body that changes sign during the birth day is
+    // labelled with both signs and no degree; the glyph stays at the noon
+    // position, which is all the chart has.
+    interface Sweep { id: string; lon: number; px: number; py: number; glyphEl: SVGElement | null; degEl: SVGElement; lastS: number; range?: { tropical?: [number, number]; sidereal?: [number, number] } }
+    const RANGES = signRanges(data)
     const SWEEP: Sweep[] = []
     bodyList.forEach(b => {
       const [px, py] = pt(b.at, b.r)
@@ -333,7 +337,7 @@ export default function FrameShiftWheel({
       const onClick = (e: Event) => { e.stopPropagation(); onSelectRef.current(b.id) }
       hit.addEventListener('click', onClick)
       glyph.addEventListener('click', onClick)
-      SWEEP.push({ id: b.id, lon: b.lon, px, py, glyphEl: glyph, degEl: deg, lastS: Math.floor(b.lon / 30) })
+      SWEEP.push({ id: b.id, lon: b.lon, px, py, glyphEl: glyph, degEl: deg, lastS: Math.floor(b.lon / 30), range: RANGES.get(b.id) })
     })
 
     // angle labels
@@ -393,6 +397,13 @@ export default function FrameShiftWheel({
       if (deltaRef?.current) deltaRef.current.textContent = dms(a)
       SWEEP.forEach(sw => {
         const dl = norm(sw.lon - a), s = Math.floor(dl / 30)
+        const range = sw.range && (q < 0.5 ? sw.range.tropical : sw.range.sidereal)
+        if (range) {
+          // No pulse either: the noon placeholder crossing a boundary is not an event.
+          sw.degEl.textContent = rangeStr(range)
+          sw.lastS = s
+          return
+        }
         sw.degEl.textContent = dms(dl % 30) + ' ' + SG[s]
         if (s !== sw.lastS) { pulse(sw); sw.lastS = s }
       })

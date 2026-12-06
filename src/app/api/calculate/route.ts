@@ -1,6 +1,7 @@
 // app/api/calculate/route.ts
 import { NextRequest, NextResponse } from 'next/server'
 import { calculateDualChart, plutoNeedsJpl } from '@/lib/astro-calc'
+import { uncertainSigns } from '@/lib/sign-range'
 import { getHorizonsEclipticLon } from '@/lib/jpl-horizons'
 import { birthToUtcMs } from '@/lib/tz'
 import { checkRateLimit, getClientIp } from '@/lib/route-rate-limiter'
@@ -58,6 +59,9 @@ export async function POST(req: NextRequest) {
         ? `jpl-horizons-${horizonsPluto.ephemeris.toLowerCase()}`
         : 'local-meeus',
     })
+    // Unknown birth time: the bodies whose sign the date does not fix, so the
+    // wheel and readout (which run without the ephemeris) can show both signs.
+    if (birthData.birthTimeUnknown === true) chartData.signUncertain = uncertainSigns(chartData)
     return NextResponse.json(chartData)
   } catch (error) {
     console.error('Chart calculation error:', error instanceof Error ? error.message : error)

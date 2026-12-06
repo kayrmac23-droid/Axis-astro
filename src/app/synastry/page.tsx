@@ -7,7 +7,7 @@ import SynastryAspectsPanel from '@/components/SynastryAspectsPanel'
 import SynastryReadingPanel from '@/components/SynastryReadingPanel'
 import ComputationInterstitial from '@/components/ComputationInterstitial'
 import { SynastryData } from '@/lib/synastry-calc'
-import { buildReadoutRows, lonStr, dms } from '@/lib/readout'
+import { buildReadoutRows, posStr, dms } from '@/lib/readout'
 import styles from './synastry.module.css'
 
 const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
@@ -179,7 +179,7 @@ export default function SynastryPage() {
                 const lon = (id: string) => {
                   const r = row(id)
                   if (!r) return '—'
-                  return lonStr(c.frame === 'sidereal' ? r.sLon : r.tLon)
+                  return posStr(r, c.frame)
                 }
                 const selRow = c.sel ? row(c.sel) : null
                 return (
@@ -211,7 +211,7 @@ export default function SynastryPage() {
                       <span>SELECTED</span>
                       <span>
                         {selRow
-                          ? `${selRow.glyph ? selRow.glyph + ' ' : ''}${selRow.name} · ${lonStr(c.frame === 'sidereal' ? selRow.sLon : selRow.tLon)}`
+                          ? `${selRow.glyph ? selRow.glyph + ' ' : ''}${selRow.name} · ${posStr(selRow, c.frame)}`
                           : 'NONE'}
                       </span>
                     </div>

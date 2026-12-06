@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { DualChartData } from '@/lib/astro-calc'
 import { TROPICAL_DESCRIPTORS, SIDEREAL_DESCRIPTORS, SYNTHESIS_DESCRIPTORS } from '@/lib/planet-descriptors'
-import { buildReadoutRows, buildFlips, countBodies, lonStr, dms, norm, ZODIAC_GLYPHS, type ReadoutRow } from '@/lib/readout'
+import { buildReadoutRows, buildFlips, countBodies, countUnfixed, unfixedNote, posStr, deltaStr, type ReadoutRow } from '@/lib/readout'
 import styles from './ReadingPanel.module.css'
 import { capture } from '@/lib/analytics'
 import { detectStreamError, ReadingUnavailableError, retryDelayForStatus, quotaFailure } from '@/lib/reading-stream'
@@ -276,7 +276,7 @@ function ReadoutCard({ row, ayanamsa }: { row: ReadoutRow; ayanamsa: number }) {
       <div className={styles.readoutFrame}>
         <span className={styles.readoutFrameLabel}>Tropical</span>
         <span className={styles.readoutVal}>
-          {lonStr(row.tLon)}
+          {posStr(row, 'tropical')}
           {row.tHouse != null && <span className={styles.readoutHouse}> · H{row.tHouse}</span>}
           {row.tDignity && <span className={styles.readoutDignity}> · {row.tDignity}</span>}
         </span>
@@ -284,7 +284,7 @@ function ReadoutCard({ row, ayanamsa }: { row: ReadoutRow; ayanamsa: number }) {
       <div className={styles.readoutFrame}>
         <span className={styles.readoutFrameLabel}>Sidereal</span>
         <span className={styles.readoutVal}>
-          {lonStr(row.sLon)}
+          {posStr(row, 'sidereal')}
           {row.sHouse != null && <span className={styles.readoutHouse}> · H{row.sHouse}</span>}
           {row.sDignity && <span className={styles.readoutDignity}> · {row.sDignity}</span>}
         </span>
@@ -295,9 +295,7 @@ function ReadoutCard({ row, ayanamsa }: { row: ReadoutRow; ayanamsa: number }) {
       <p className={styles.readoutDelta}>
         <span className={styles.readoutDeltaLabel}>Δ SIGN</span>
         <span className={row.flip ? styles.readoutFlip : styles.readoutHold}>
-          {row.flip
-            ? `${ZODIAC_GLYPHS[row.tSign]} → ${ZODIAC_GLYPHS[row.sSign]}`
-            : `HOLDS · ${dms(Math.abs((norm(row.tLon) % 30) - ayanamsa))}`}
+          {deltaStr(row, ayanamsa)}
         </span>
       </p>
     </div>
@@ -774,6 +772,7 @@ export default function ReadingPanel({ chartData, frame }: ReadingPanelProps) {
   // table. Derived from the same rows the READOUT rail renders.
   const flips = buildFlips(readoutRows)
   const bodyCount = countBodies(readoutRows)
+  const unfixed = unfixedNote(countUnfixed(readoutRows))
 
   // The wall: where the free reading ends and what is behind it. Screen-only
   // (the print stylesheet drops it). There is no purchase path yet, so the
@@ -788,7 +787,7 @@ export default function ReadingPanel({ chartData, frame }: ReadingPanelProps) {
         of The Divergence.
       </p>
       <p className={styles.wallCount}>
-        {flips.length} OF {bodyCount} BODIES CHANGE SIGN BETWEEN FRAMES
+        {flips.length} OF {bodyCount} BODIES CHANGE SIGN BETWEEN FRAMES{unfixed}
       </p>
       {unlockAsked ? (
         <p className={styles.wallText} role="status">The full dossier is not on sale yet.</p>
@@ -1144,7 +1143,7 @@ export default function ReadingPanel({ chartData, frame }: ReadingPanelProps) {
             <div className={styles.divTitle}>THE DIVERGENCE</div>
             <div className={styles.divSub}>FRAME-INDEPENDENT · READ AFTER BOTH · NEVER TOGGLES OFF</div>
             <div className={styles.divCount}>
-              {flips.length} OF {bodyCount} BODIES CHANGE SIGN BETWEEN FRAMES
+              {flips.length} OF {bodyCount} BODIES CHANGE SIGN BETWEEN FRAMES{unfixed}
             </div>
           </div>
           <div className={styles.flipTable}>

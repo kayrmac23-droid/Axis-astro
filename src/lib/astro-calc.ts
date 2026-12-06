@@ -55,6 +55,20 @@ export interface DualChartData {
   ayanamsa: number     // Lahiri ayanamsa in degrees at the birth instant (Tropical → Sidereal offset)
   /** Birth inside a polar circle: the Ascendant is taken as the eastern horizon point (see calculateAngles). */
   polarAscendant?: boolean
+  /** Unknown birth time only: bodies whose sign the birth date does not fix
+   *  (lib/sign-range.ts). Set by /api/calculate and /api/synastry so the
+   *  instruments, which run in the browser without the ephemeris, can show
+   *  both signs instead of the noon placeholder's. */
+  signUncertain?: UncertainSign[]
+}
+
+export interface UncertainSign {
+  name: string
+  frame: 'tropical' | 'sidereal'
+  /** The sign before the crossing, then the sign after. */
+  signs: [string, string]
+  /** Local clock time of the crossing, "HH:MM". */
+  crossesAt: string
 }
 
 export interface ChartOverrides {

@@ -11,7 +11,7 @@
    ============================================================ */
 import { useMemo } from 'react'
 import {
-  ZODIAC_GLYPHS as SG, SIGN_NAMES, lonStr, dms, norm, countBodies,
+  SIGN_NAMES, dms, norm, countBodies, countUnfixed, unfixedNote, posStr, deltaStr,
   type ReadoutRow,
 } from '@/lib/readout'
 import styles from './ReadoutRail.module.css'
@@ -30,12 +30,18 @@ export default function ReadoutRail({ rows, frame, ayanamsa, selected, onSelect,
   const sel = selected ? rows.find(r => r.id === selected) ?? null : null
   const flipCount = useMemo(() => rows.filter(r => r.flip && !r.isAngle).length, [rows])
   const bodyCount = useMemo(() => countBodies(rows), [rows])
+  const unfixed = useMemo(() => countUnfixed(rows), [rows])
 
-  const pos = (lon: number, house: number | null) =>
-    lonStr(lon) + (house != null ? ` · H${house}` : '')
+  const pos = (r: ReadoutRow, f: 'tropical' | 'sidereal') => {
+    const house = f === 'tropical' ? r.tHouse : r.sHouse
+    return posStr(r, f) + (house != null ? ` · H${house}` : '')
+  }
+  const names = (r: [number, number]) => `${SIGN_NAMES[r[0]]} OR ${SIGN_NAMES[r[1]]}`.toUpperCase()
 
   const verdict = sel
-    ? sel.flip
+    ? sel.tRange || sel.sRange
+      ? `SIGN TURNS ON THE BIRTH TIME · ${sel.tRange ? `T ${names(sel.tRange)}` : ''}${sel.tRange && sel.sRange ? ' · ' : ''}${sel.sRange ? `S ${names(sel.sRange)}` : ''}`
+      : sel.flip
       ? `SHIFTS · ${SIGN_NAMES[sel.tSign].toUpperCase()} → ${SIGN_NAMES[sel.sSign].toUpperCase()}`
       : `HOLDS ${SIGN_NAMES[sel.tSign].toUpperCase()} · MARGIN ${dms(Math.abs((norm(sel.tLon) % 30) - ayanamsa))}`
     : 'SELECT A BODY ON THE WHEEL OR IN THE TABLE'
@@ -82,12 +88,12 @@ export default function ReadoutRail({ rows, frame, ayanamsa, selected, onSelect,
                   {r.retro && <span className={styles.retro}>℞</span>}
                 </td>
                 <td className={styles.ct}>
-                  {lonStr(r.tLon)}
+                  {posStr(r, 'tropical')}
                   {r.tHouse != null && <span className={styles.house}> H{r.tHouse}</span>}
                   {r.tDignity && <span className={styles.dignity}>{r.tDignity}</span>}
                 </td>
                 <td className={styles.cs}>
-                  {lonStr(r.sLon)}
+                  {posStr(r, 'sidereal')}
                   {r.sHouse != null && <span className={styles.house}> H{r.sHouse}</span>}
                   {r.sDignity && <span className={styles.dignity}>{r.sDignity}</span>}
                   {r.nakshatra && (
@@ -97,9 +103,7 @@ export default function ReadoutRail({ rows, frame, ayanamsa, selected, onSelect,
                   )}
                 </td>
                 <td className={`${styles.delta} ${r.flip ? styles.flip : styles.hold}`}>
-                  {r.flip
-                    ? `${SG[r.tSign]} → ${SG[r.sSign]}`
-                    : `HOLDS · ${dms(Math.abs((norm(r.tLon) % 30) - ayanamsa))}`}
+                  {deltaStr(r, ayanamsa)}
                 </td>
               </tr>
             ))}
@@ -113,8 +117,8 @@ export default function ReadoutRail({ rows, frame, ayanamsa, selected, onSelect,
             ● {sel ? `${sel.glyph ? sel.glyph + ' ' : ''}${sel.name}` : 'NONE SELECTED'}
           </div>
           <div className={styles.selPos}>
-            TROPICAL&nbsp; {sel ? pos(sel.tLon, sel.tHouse) : '—'}<br />
-            SIDEREAL&nbsp; {sel ? pos(sel.sLon, sel.sHouse) : '—'}
+            TROPICAL&nbsp; {sel ? pos(sel, 'tropical') : '—'}<br />
+            SIDEREAL&nbsp; {sel ? pos(sel, 'sidereal') : '—'}
           </div>
           <div className={sel ? (sel.flip ? styles.verdictFlip : styles.verdictHold) : styles.verdictNone}>
             {verdict}
@@ -129,7 +133,7 @@ export default function ReadoutRail({ rows, frame, ayanamsa, selected, onSelect,
       </div>
 
       <div className={styles.foot}>
-        SELECT A BODY TO ISOLATE ITS ASPECTS · {flipCount} OF {bodyCount} BODIES CHANGE SIGN BETWEEN FRAMES
+        SELECT A BODY TO ISOLATE ITS ASPECTS · {flipCount} OF {bodyCount} BODIES CHANGE SIGN BETWEEN FRAMES{unfixedNote(unfixed)}
         {polarAscendant && <><br />POLAR LATITUDE · THE ASCENDANT IS TAKEN AS THE EASTERN HORIZON POINT</>}
       </div>
     </div>

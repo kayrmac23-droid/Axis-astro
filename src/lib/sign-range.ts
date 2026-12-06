@@ -8,16 +8,9 @@
 //
 // Pure and deterministic. Only runs for an unknown-time chart.
 
-import { calculateDualChart, type BirthData, type DualChartData } from './astro-calc'
+import { calculateDualChart, type BirthData, type DualChartData, type UncertainSign } from './astro-calc'
 
-export interface UncertainSign {
-  name: string
-  frame: 'tropical' | 'sidereal'
-  /** The sign before the crossing, then the sign after. */
-  signs: [string, string]
-  /** Local clock time of the crossing, "HH:MM". */
-  crossesAt: string
-}
+export type { UncertainSign }
 
 const cache = new WeakMap<DualChartData, UncertainSign[]>()
 const DAY_END = 23 * 60 + 59
@@ -26,15 +19,24 @@ function chartAt(birth: BirthData, minuteOfDay: number): DualChartData {
   return calculateDualChart({ ...birth, hour: Math.floor(minuteOfDay / 60), minute: minuteOfDay % 60 })
 }
 
+const endsCache = new WeakMap<DualChartData, [DualChartData, DualChartData]>()
+
+/** The chart at 00:00 and at 23:59 local time on the birth date. */
+export function dayEnds(dual: DualChartData): [DualChartData, DualChartData] {
+  const hit = endsCache.get(dual)
+  if (hit) return hit
+  const ends: [DualChartData, DualChartData] = [chartAt(dual.birthData, 0), chartAt(dual.birthData, DAY_END)]
+  endsCache.set(dual, ends)
+  return ends
+}
+
 /** Every body whose sign is not fixed by the birth date alone. Empty when the time is known. */
 export function uncertainSigns(dual: DualChartData): UncertainSign[] {
   if (dual.birthData.birthTimeUnknown !== true) return []
   const hit = cache.get(dual)
   if (hit) return hit
 
-  const birth = dual.birthData
-  const start = chartAt(birth, 0)
-  const end   = chartAt(birth, DAY_END)
+  const [start, end] = dayEnds(dual)
   const out: UncertainSign[] = []
   for (const frame of ['tropical', 'sidereal'] as const) {
     for (const p of dual[frame].planets) {

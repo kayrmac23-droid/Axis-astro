@@ -466,3 +466,12 @@ Review fixes to the v10.65 scans. Each was a `hard` finding on correct prose, so
 **Correction:** the §9 table said each of the three remaining house-match findings would cost a `cache-regen` in production. They are `doctrine`; only `hard` rule findings regenerate.
 
 **To measure:** regenerate `diverge` → `tension` → `closing` on the reference chart, threaded from the §9 run, and compare the Tension and Closing endings with v10.64 and v10.65. Then `npm run eval -- --gate --charts=control-chicago-1987` once, for scores.
+
+## 2026-12-06 — Unknown birth time: the instruments and synastry stop asserting an unfixed sign (s2, no natal version bump)
+
+v10.65 stopped the natal context asserting a sign the birth day does not fix, but four other places still did:
+- **The readout, rail, placement cards and wheel** printed the noon sign and degree for every body, and counted a noon-only sign change as a frame shift. `/api/calculate` and `/api/synastry` now attach `signUncertain` (`lib/sign-range.ts`; computed server-side because the ephemeris must stay out of the client bundle) and `readout.ts` shows such a body as both signs with no degree, shift, dignity or nakshatra in that frame. It is left out of both numbers in "N OF M BODIES CHANGE SIGN", and the line adds how many turn on the birth time. The wheel labels it with both signs and does not pulse when the noon position crosses a boundary.
+- **The dossier banner** said "SIGN POSITIONS ARE RELIABLE", and **the birth form** said "Sign positions stay accurate". On 1990-03-03 four bodies change sign during the day. The banner now names them.
+- **Synastry** (`synastry-calc.ts`) said signs were "accurate without a birth time". The block now prints an unfixed body as both signs, marked SIGN UNCERTAIN, and the caveat says to name both or read what they share. A composite body built from an unfixed one is checked at the day's corners (`synastry-uncertainty.ts`), since a midpoint moves monotonically with each input: 1990-03-08 with 1990-03-20 gives a composite Moon in Libra or Scorpio. A sidereal sign shift that involves an unfixed body is marked as one that may not hold. `SYNASTRY_PROMPT_REVISION` s1 → s2; natal rows are untouched.
+
+**Not done:** the Moon's nakshatra is unfixed on most unknown-time days (it covers 13°20′ and the Moon moves about 13° a day), and the readout and the natal context still give the noon nakshatra whenever the sidereal sign holds. Aspects to an unfixed Moon are still drawn on the wheel from noon. **Unmeasured:** no synastry generation was run.
