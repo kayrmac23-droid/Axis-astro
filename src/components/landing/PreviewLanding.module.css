@@ -277,47 +277,6 @@
   color: var(--copper-kicker);
 }
 
-/* ── EXCERPT ───────────────────────────────────────── */
-.excerptSection {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: 96px var(--page-pad);
-  border-top: 1px solid var(--hairline);
-}
-.excerpt {
-  min-width: 0;
-  max-width: 65ch;
-  border-top: 1px solid var(--copper);
-  padding-top: 18px;
-}
-.excerptLabel {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--text-3);
-}
-.excerptPara {
-  font-family: var(--font-serif);
-  font-size: 19px;      /* the reading's own spec */
-  line-height: 1.72;
-  color: var(--text);
-  margin: 16px 0 0;
-  text-wrap: pretty;
-}
-.excerptLink {
-  display: inline-block;
-  margin-top: 24px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--copper-bright);
-  text-decoration: none;
-  border-bottom: 1px solid var(--copper-rule);
-  padding-bottom: 3px;
-}
-.excerptLink:hover { color: var(--copper-light); border-bottom-color: var(--copper-light); }
-
 /* ── CALIBRATION ───────────────────────────────────── */
 .calibSection {
   max-width: var(--page-max);
