@@ -210,6 +210,10 @@ describe('scan: dasha-forecast (G)', () => {
     // "turns" with no direction or object is not a forecast (PR #283 review).
     expect(find('You are in your Saturn period, which turns on duty.', 'sidereal')).toEqual([])
   })
+  it('"turns X into Y" is still a forecast (PR #284 review)', () => {
+    expect(find("Rahu's sub-period turns work into obligation, and you feel it.", 'sidereal').map(x => x.severity)).toEqual(['hard'])
+    expect(find('The Saturn period is turning duty towards your fourth house, and you feel it.', 'sidereal').map(x => x.severity)).toEqual(['hard'])
+  })
 })
 
 describe('scan: undecidable-ending (P0-5, P1-9)', () => {
