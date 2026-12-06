@@ -45,6 +45,14 @@ describe('context and plan', () => {
     expect(plan.candidates.map(c => c.subject)).not.toContain('Moon')
     expect(plan.evidence.find(e => e.id === 'U-MOON')?.summary).toMatch(/^SIGN UNCERTAIN: with no birth time, Moon is Tropical Aries or Taurus/)
   })
+  it('an uncertain body gives no Sidereal relationship from its noon sign (PR #283 review)', () => {
+    // 1990-03-03: Mars changes Sidereal sign during the day. At noon it shares
+    // Capricorn with Rahu and aspects Ketu; both ended or began at the crossing.
+    const ids = buildDivergencePlan(at(3)).evidence.map(e => e.id).filter(id => id.startsWith('J-'))
+    expect(ids.some(id => id.includes('MARS'))).toBe(false)
+    // Control: with the time known, the same day's Sidereal relationships stay.
+    expect(buildDivergencePlan(at(3, true)).evidence.some(e => e.id.startsWith('J-'))).toBe(true)
+  })
   it('the empty-Concordance notice says which body was left out', () => {
     const n = emptyConcordanceNotice(at(3))
     expect(n).toContain('less Moon and Mercury and Venus and Mars')

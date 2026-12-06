@@ -1726,7 +1726,11 @@ export function buildDivergencePlan(chartData: DualChartData): DivergencePlan {
     evidence.push({ id: eid, kind: 'aspect', frame: 'tropical', role: ['tense', 'polarizing'].includes(a.quality) ? 'complicating' : 'supporting', planets: [a.planet1, a.planet2], summary: `Tropical aspect: ${a.planet1} ${a.glyph} ${a.planet2}, orb ${a.orb}° (${a.applying ? 'applying' : 'separating'}). Tropical evidence only — part of the Tropical account; the Sidereal account does not use degree aspects.` })
     for (const c of candidates) if (c.subject === a.planet1 || c.subject === a.planet2) c.evidenceIds.push(eid)
   }
-  const sBodies = chartData.sidereal.planets.filter(p => DIVERGENCE_BODIES.includes(p.name))
+  // A whole-sign relationship depends on both signs, so a body whose Sidereal
+  // sign the birth date does not fix (P0-3) gives none: its noon sign would
+  // assert a drishti or conjunction that ends at the crossing.
+  const sUncertain = new Set(uncertainSigns(chartData).filter(u => u.frame === 'sidereal').map(u => u.name))
+  const sBodies = chartData.sidereal.planets.filter(p => DIVERGENCE_BODIES.includes(p.name) && !sUncertain.has(p.name))
   for (const a of sBodies) for (const b of sBodies) {
     if (a.name >= b.name) continue
     if ((a.name === 'Rahu' && b.name === 'Ketu') || (a.name === 'Ketu' && b.name === 'Rahu')) continue
