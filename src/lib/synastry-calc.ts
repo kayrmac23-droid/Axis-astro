@@ -90,8 +90,8 @@ function arcDist(a: number, b: number): number {
   return d > 180 ? 360 - d : d
 }
 
-// Shorter-arc midpoint
-function midpointLon(a: number, b: number): number {
+// Shorter-arc midpoint (also used by synastry-uncertainty.ts)
+export function midpointLon(a: number, b: number): number {
   const diff = norm(b - a)
   if (diff <= 180) return norm(a + diff / 2)
   return norm(a + diff / 2 + 180)

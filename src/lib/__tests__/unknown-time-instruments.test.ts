@@ -70,6 +70,10 @@ describe('synastry with an unknown birth time', () => {
   it('a composite body is uncertain only when its sign differs across the day', () => {
     expect(compositeUncertainSigns(at(8), at(20))).toEqual([{ name: 'Moon', signs: ['Libra', 'Scorpio'] }])
     expect(compositeUncertainSigns(at(8, true), at(20, true))).toEqual([])
+    // The midpoint jumps 180° at opposition, so a sign can occur only mid-day
+    // (code review on #285): the day's ends give Aquarius and Virgo, 03:00 gives Pisces.
+    const moon = compositeUncertainSigns(at(3), at(17, true)).find(u => u.name === 'Moon')!
+    expect(new Set(moon.signs)).toEqual(new Set(['Aquarius', 'Pisces', 'Virgo']))
     const block = formatSynastryBlock(buildSynastryDataServer(at(8), at(20)), 'composite_chart')
     expect(block.split('COMPOSITE CHART')[1]).toMatch(/Moon\s+Libra or Scorpio — SIGN UNCERTAIN/)
   })
