@@ -30,8 +30,8 @@
 
   /* ── Text scale ───────────────────────────────────── */
   --text:   #EAE8F8;
-  --text-2: #A8A4C8;
-  --text-3: #9490C4;
+  --text-2: #C4BDEF;   /* Dec 2026: brighter, more lavender (was #A8A4C8) */
+  --text-3: #A49CDE;   /* Dec 2026: lifted with --text-2 (was #9490C4) */
   --text-4: #7F7BAE;   /* ≈5.2:1 on the void (was #625E90, ≈3.4:1) */
 
   /* --fg aliases for backward compat */
@@ -47,14 +47,14 @@
   --text-muted:     var(--text-4);
 
   /* ── Copper accent ────────────────────────────────── */
-  --copper:        #B87333;
+  --copper:        #DD7C2C;   /* Dec 2026: cleaner copper (was #B87333), chosen by Kay */
   --copper-bright: #D89455;
   --copper-light:  #F0B978;
   --copper-dim:    #5A2F18;
   --copper-muted:  #8A5626;
-  --copper-glow:   rgba(184, 115, 51, 0.18);
-  --copper-subtle: rgba(184, 115, 51, 0.10);
-  --copper-border: rgba(184, 115, 51, 0.28);
+  --copper-glow:   rgba(221, 124, 44, 0.18);
+  --copper-subtle: rgba(221, 124, 44, 0.10);
+  --copper-border: rgba(221, 124, 44, 0.28);
   --copper-rule:   rgba(216, 148, 85, 0.35);   /* the one copper hairline */
 
   /* ── Cyan accent — LIVE / SELECTED / NOW only ─────── */
@@ -69,7 +69,7 @@
   --cyan-tint:  rgba(44, 200, 192, 0.06);  /* selected table row wash */
 
   /* ── Copper family (redesign aliases) ─────────────── */
-  /* --copper #B87333 fill/rules · --copper-bright #D89455 kicker/link/hover ·
+  /* --copper #DD7C2C fill/rules · --copper-bright #D89455 kicker/link/hover ·
      --copper-light #F0B978 non-live emphasis values · --copper-dim #5A2F18
      pill border. Redesign-named handles onto the existing values. */
   --copper-emphasis: #F0B978;   /* = --copper-light: Δ values, sign-shift markers */
@@ -164,8 +164,8 @@
   /* ── Shadow + glow tokens ─────────────────────────── */
   --shadow-drop: 0 4px 16px rgba(0, 0, 0, 0.4);
   --shadow-deep: 0 28px 90px rgba(0, 0, 0, 0.5);
-  --glow-copper:      0 0 20px rgba(184, 115, 51, 0.45), 0 0 40px rgba(184, 115, 51, 0.15);
-  --glow-copper-soft: 0 0 14px rgba(184, 115, 51, 0.25);
+  --glow-copper:      0 0 20px rgba(221, 124, 44, 0.45), 0 0 40px rgba(221, 124, 44, 0.15);
+  --glow-copper-soft: 0 0 14px rgba(221, 124, 44, 0.25);
   --glow-cyan:      0 0 20px rgba(44, 200, 192, 0.4);
   --glow-violet:    0 0 20px rgba(120, 68, 255, 0.4);
 
@@ -246,7 +246,7 @@ p {
   font-family: var(--font-serif);
   font-size: 1.05rem;
   line-height: 1.85;
-  font-weight: 400;
+  font-weight: 500;   /* Dec 2026: 400 read too thin on phones */
   color: var(--fg);
 }
 
@@ -334,7 +334,7 @@ p {
 .ax-btn-solid { background: var(--copper); border-color: var(--copper); color: var(--void); }
 .ax-btn-solid:hover:not(:disabled) { background: var(--copper-bright); border-color: var(--copper-bright); }
 .ax-btn-line { border-color: var(--copper-bright); color: var(--text); }
-.ax-btn-line:hover:not(:disabled) { background: rgba(184, 115, 51, 0.12); }
+.ax-btn-line:hover:not(:disabled) { background: rgba(221, 124, 44, 0.12); }
 .ax-btn-ghost { border-color: var(--border-2); color: var(--text-2); }
 .ax-btn-ghost:hover:not(:disabled) { color: var(--text); border-color: var(--text); }
 .ax-btn:disabled { opacity: 0.5; cursor: not-allowed; }

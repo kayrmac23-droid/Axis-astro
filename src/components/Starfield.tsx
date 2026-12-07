@@ -56,7 +56,7 @@ export default function Starfield() {
             }
           />
         ))}
-        <circle cx={1960} cy={-90} r={640} fill="none" stroke="rgba(184,115,51,.13)" strokeDasharray="1 7" />
+        <circle cx={1960} cy={-90} r={640} fill="none" stroke="rgba(221,124,44,.13)" strokeDasharray="1 7" />
         <circle cx={-130} cy={1170} r={540} fill="none" stroke="rgba(233,231,242,.07)" strokeDasharray="1 6" />
       </svg>
     </div>

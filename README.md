@@ -100,17 +100,17 @@ AXIS uses a restrained dark-void palette. **Copper is the primary accent, ratifi
 | `--surface-2` | `#131114` | Raised cards |
 | `--reading-surface` | `#0C0B0E` | Raised neutral surface behind long-form reading prose only (see DOCTRINE.md) |
 | `--text` | `#EAE8F8` | Primary star-white text |
-| `--text-2` | `#A8A4C8` | Body support text |
-| `--text-3` | `#9490C4` | Labels and metadata |
-| `--copper` | `#B87333` | Base identity accent — wordmark, primary CTAs, offset wedge, section rituals, symbolic emphasis |
+| `--text-2` | `#C4BDEF` | Body support text |
+| `--text-3` | `#A49CDE` | Labels and metadata |
+| `--copper` | `#DD7C2C` | Base identity accent — wordmark, primary CTAs, offset wedge, section rituals, symbolic emphasis |
 | `--copper-bright` | `#D89455` | Fine linework, hairlines, chart ticks, small mono labels on void |
 | `--copper-light` | `#F0B978` | Finest / dimmest-context lines; rare highlight or glow edge |
 | `--copper-dim` | `#5A2F18` | Borders, shadows, subdued rules |
-| `--copper-glow` | `rgba(184, 115, 51, 0.18)` | Soft ambient accent |
+| `--copper-glow` | `rgba(221, 124, 44, 0.18)` | Soft ambient accent |
 | `--cyan` | `#2CC8C0` | Active computation and focus state |
 | `--violet` | `#7844FF` | Dissonance, contradiction, liminal insight |
 
-**Two-tier linework rule:** base copper `#B87333` is too dim for 1px lines and tiny type on the void. ALL fine linework, hairlines, chart ticks, and small mono labels use `--copper-bright` (or `--copper-light` for the finest/dimmest contexts). Only identity elements — wordmark, primary CTA fill, the offset wedge, section ritual rules — stay base `--copper`. No gradient blends two accent colours. All tokens are defined in `src/app/globals.css`.
+**Two-tier linework rule:** base copper `#DD7C2C` is too dim for 1px lines and tiny type on the void. ALL fine linework, hairlines, chart ticks, and small mono labels use `--copper-bright` (or `--copper-light` for the finest/dimmest contexts). Only identity elements — wordmark, primary CTA fill, the offset wedge, section ritual rules — stay base `--copper`. No gradient blends two accent colours. All tokens are defined in `src/app/globals.css`.
 
 ---
 
