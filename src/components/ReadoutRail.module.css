@@ -159,4 +159,5 @@
   .ct, .cs { opacity: 1 !important; }
   .row, .detail { break-inside: avoid; }
   .head { break-after: avoid; }
+  .screenOnly { display: none; }
 }

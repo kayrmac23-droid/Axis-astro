@@ -156,8 +156,8 @@ export const SYNTHESIS_DESCRIPTORS = {
   },
   tension: {
     title: 'The Central Tension',
-    keywords: 'the leading pull between the accounts · what stays open',
-    description: `The central tension names the strongest pull between the Tropical and Sidereal accounts, each side anchored to its own frame's evidence. It is a relation between two accounts that stay separate: it does not close, and neither account explains the other.`
+    keywords: 'each account\'s pull · where the two meet in one life',
+    description: `The central tension names the pull each account exerts and the conditions it runs in, each anchored to its own frame's evidence, and finds where those conditions meet in one life. The two accounts stay separate: the tension does not close, and neither account explains the other.`
   },
   closing: {
     title: 'Living the Divergence',

@@ -416,3 +416,47 @@ describe('detectMajorYogas — Raja yoga pairs', () => {
     expect(raja).toHaveLength(1)
   })
 })
+
+// Applying/separating is the direction the orb is moving NOW. The engine used to
+// compare today's orb with the orb a full day later, which overshoots any fast
+// body: the Moon moves ~12–15°/day, so an applying Moon aspect within ~6° had
+// already passed exact by "tomorrow" and was reported as separating. On the
+// reference chart the Moon (5°25′ Sagittarius) is 2.5° behind Pluto (7°55′) and
+// perfects the conjunction about five hours after birth; the shipped reading said
+// "close and separating" because the context did.
+describe('aspect phase (applying / separating)', () => {
+  const KAY_EPPING: BirthData = { year: 1999, month: 7, day: 23, hour: 23, minute: 45, latitude: -37.70, longitude: 145.10, timezone: 10, tzName: 'Australia/Melbourne' }
+  const moonAspects = () => {
+    const ctx = buildInterpretationContext(calculateDualChart(KAY_EPPING), 'tropical', 'moon')
+    const start = ctx.indexOf('ASPECTS (tightest first):')
+    return ctx.slice(start).split('\n').slice(1).filter(l => l.startsWith('•'))
+  }
+
+  it('reports a tight applying Moon aspect as applying (Moon conjunct Pluto)', () => {
+    const line = moonAspects().find(l => /^• Conjunction Pluto /.test(l))
+    expect(line).toBeDefined()
+    expect(line).toMatch(/, applying,/)
+  })
+
+  it('still reports a separating Moon aspect as separating (Moon trine Mercury, past exact)', () => {
+    const line = moonAspects().find(l => /^• Trine Mercury /.test(l))
+    expect(line).toBeDefined()
+    expect(line).toMatch(/, separating,/)
+  })
+
+  it('agrees with the instantaneous direction of the orb for every Moon aspect', () => {
+    const chart = calculateDualChart(KAY_EPPING)
+    const moon = chart.tropical.planets.find(p => p.name === 'Moon')!
+    const sep = (a: number, b: number) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d }
+    const ANGLES: Record<string, number> = { Conjunction: 0, Sextile: 60, Square: 90, Trine: 120, Opposition: 180 }
+    for (const line of moonAspects()) {
+      const m = line.match(/^• (\w+) (\w+) \(/)
+      if (!m || !(m[1] in ANGLES)) continue
+      const other = chart.tropical.planets.find(p => p.name === m[2])!
+      const h = 1 / 1440
+      const orbNow  = Math.abs(sep(moon.longitude, other.longitude) - ANGLES[m[1]])
+      const orbNext = Math.abs(sep(moon.longitude + moon.dailyMotion * h, other.longitude + other.dailyMotion * h) - ANGLES[m[1]])
+      expect(line, line).toMatch(orbNext < orbNow ? /, applying[ ,]/ : /, separating,/)
+    }
+  })
+})
