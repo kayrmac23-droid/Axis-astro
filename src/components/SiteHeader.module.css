@@ -106,9 +106,16 @@
   .navActions { grid-column: 2; }
 }
 
-/* Below this the wordmark's descriptor and the CTA cannot both fit on one
+/* Below 560px the wordmark's descriptor and the CTA cannot both fit on one
    row without pushing the header past the viewport — the descriptor goes. */
 @media (max-width: 560px) {
+  .logoSub { display: none; }
+}
+
+/* Just above the 760px breakpoint the nav shares the row again, and with the
+   larger wordmark the descriptor pushed the CTA past the right edge at
+   ~770–850px. It returns once there is room. */
+@media (min-width: 761px) and (max-width: 940px) {
   .logoSub { display: none; }
 }
 
