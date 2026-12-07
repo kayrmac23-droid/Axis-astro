@@ -100,8 +100,8 @@ AXIS uses a restrained dark-void palette. **Copper is the primary accent, ratifi
 | `--surface-2` | `#131114` | Raised cards |
 | `--reading-surface` | `#0C0B0E` | Raised neutral surface behind long-form reading prose only (see DOCTRINE.md) |
 | `--text` | `#EAE8F8` | Primary star-white text |
-| `--text-2` | `#C4BDEF` | Body support text |
-| `--text-3` | `#A49CDE` | Labels and metadata |
+| `--text-2` | `#CBC7E8` | Body support text |
+| `--text-3` | `#A59FD6` | Labels and metadata |
 | `--copper` | `#C26E2E` | Base identity accent — wordmark, primary CTAs, offset wedge, section rituals, symbolic emphasis |
 | `--copper-bright` | `#D89455` | Fine linework, hairlines, chart ticks, small mono labels on void |
 | `--copper-light` | `#F0B978` | Finest / dimmest-context lines; rare highlight or glow edge |

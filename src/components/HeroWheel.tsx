@@ -39,7 +39,7 @@ export default function HeroWheel({ offset }: { offset: number }) {
   const A0 = offset
   const LINE = 'rgba(234,232,248,.30)'
   const LINE2 = 'rgba(234,232,248,.5)'
-  const NUM = '#A49CDE'   // = --text-3
+  const NUM = '#A59FD6'   // = --text-3
   const EASE = 'transform .5s cubic-bezier(.65,0,.35,1)'
   const kids: ReactElement[] = []
 

@@ -30,8 +30,8 @@
 
   /* ── Text scale ───────────────────────────────────── */
   --text:   #EAE8F8;
-  --text-2: #C4BDEF;   /* Dec 2026: brighter, more lavender (was #A8A4C8) */
-  --text-3: #A49CDE;   /* Dec 2026: lifted with --text-2 (was #9490C4) */
+  --text-2: #CBC7E8;   /* Dec 2026: brighter, lavender tint (was #A8A4C8) */
+  --text-3: #A59FD6;   /* Dec 2026: lifted with --text-2 (was #9490C4) */
   --text-4: #7F7BAE;   /* ≈5.2:1 on the void (was #625E90, ≈3.4:1) */
 
   /* --fg aliases for backward compat */
@@ -246,7 +246,7 @@ p {
   font-family: var(--font-serif);
   font-size: 1.05rem;
   line-height: 1.85;
-  font-weight: 500;   /* Dec 2026: 400 read too thin on phones */
+  font-weight: 450;   /* Dec 2026: 400 read too thin on phones, 500 too heavy (variable font) */
   color: var(--fg);
 }
 
