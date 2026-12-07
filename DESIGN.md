@@ -16,7 +16,7 @@ colors:
   textSecondary: "#C4BDEF"
   textTertiary: "#A49CDE"
   textMuted: "#7F7BAE"   # raised from #625E90 (≈3.4:1) to ≈5.2:1 on the void
-  copper: "#DD7C2C"        # Dec 2026: cleaner copper (was #B87333)
+  copper: "#C26E2E"        # Dec 2026: cleaner copper (was #B87333)
   copperBright: "#D89455"
   copperLight: "#F0B978"
   copperDim: "#5A2F18"
