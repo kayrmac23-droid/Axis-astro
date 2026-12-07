@@ -31,9 +31,9 @@
 
 .logo {
   font-family: var(--font-wordmark);
-  /* Fluid: the wordmark is the only display-type anchor in the chrome, and at a
-     flat 18px it read as a caption beside the CTA on a phone. */
-  font-size: clamp(21px, 5.2vw, 26px);
+  /* Fluid: the wordmark is the only display-type anchor in the chrome. 28px
+     on a phone (Kay, Dec 2026: 21px read too small beside the CTA). */
+  font-size: clamp(28px, 7.2vw, 34px);
   letter-spacing: 0.34em;
   color: var(--text);
   line-height: 1;
