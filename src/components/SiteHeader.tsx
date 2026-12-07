@@ -41,7 +41,7 @@ export default function SiteHeader() {
         </nav>
 
         <div className={styles.navActions}>
-          <Link href="/#get-reading" className={styles.ctaBtn}>Cast a Chart</Link>
+          <Link href="/#get-reading" className={styles.ctaBtn}>Cast your chart</Link>
         </div>
       </div>
     </header>

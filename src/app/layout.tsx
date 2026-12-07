@@ -16,7 +16,8 @@ const cinzel = Cinzel({
 
 const cormorantGaramond = Cormorant_Garamond({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '700'],
+  // Variable (wght 300–700), so body text can sit between 400 and 500.
+  weight: 'variable',
   style: ['normal', 'italic'],
   variable: '--font-cormorant',
   display: 'swap',

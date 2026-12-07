@@ -4,7 +4,7 @@
   top: 0;
   z-index: 200;
   width: 100%;
-  background: color-mix(in srgb, var(--void) 92%, transparent);   /* void at .92, no blur */
+  background: var(--void);   /* fully opaque: at .92 the hero CTAs showed through on scroll, and blur is banned */
   border-bottom: 1px solid var(--hairline);
 }
 
@@ -31,9 +31,9 @@
 
 .logo {
   font-family: var(--font-wordmark);
-  /* Fluid: the wordmark is the only display-type anchor in the chrome, and at a
-     flat 18px it read as a caption beside the CTA on a phone. */
-  font-size: clamp(21px, 5.2vw, 26px);
+  /* Fluid: the wordmark is the only display-type anchor in the chrome. 28px
+     on a phone (Kay, Dec 2026: 21px read too small beside the CTA). */
+  font-size: clamp(28px, 7.2vw, 34px);
   letter-spacing: 0.34em;
   color: var(--text);
   line-height: 1;
@@ -106,9 +106,16 @@
   .navActions { grid-column: 2; }
 }
 
-/* Below this the wordmark's descriptor and the CTA cannot both fit on one
+/* Below 560px the wordmark's descriptor and the CTA cannot both fit on one
    row without pushing the header past the viewport — the descriptor goes. */
 @media (max-width: 560px) {
+  .logoSub { display: none; }
+}
+
+/* Just above the 760px breakpoint the nav shares the row again, and with the
+   larger wordmark the descriptor pushed the CTA past the right edge at
+   ~770–850px. It returns once there is room. */
+@media (min-width: 761px) and (max-width: 940px) {
   .logoSub { display: none; }
 }
 

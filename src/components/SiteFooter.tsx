@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { lahiriAyanamsaForDate } from '@/lib/ayanamsa'
 import { dms } from '@/lib/readout'
+import TodayOffset from './TodayOffset'
 import styles from './SiteFooter.module.css'
 
 export default function SiteFooter() {
@@ -13,7 +14,7 @@ export default function SiteFooter() {
     <footer className={styles.footer}>
       <div className={styles.inner}>
         <div className={styles.col}>
-          Δ {delta} · LAHIRI TODAY<br />
+          Δ <TodayOffset initial={delta} /> · LAHIRI TODAY<br />
           WIDENING 50.2564″ / YR<br />
           ZERO POINT · c. 285 CE
         </div>
