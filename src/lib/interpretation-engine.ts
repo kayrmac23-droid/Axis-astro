@@ -869,12 +869,15 @@ function computeAspects(planets: PlanetPosition[], filter?: string[]): Aspect[] 
       for (const def of ASPECT_DEFS) {
         const orb = Math.abs(diff - def.angle)
         if (orb <= def.orb) {
-          // Applying/separating: compare orb tomorrow using each planet's daily motion
-          const p1LonTom = p1.longitude + (p1.dailyMotion ?? 0)
-          const p2LonTom = p2.longitude + (p2.dailyMotion ?? 0)
-          const diffTom  = angleDiff(p1LonTom, p2LonTom)
-          const orbTom   = Math.abs(diffTom - def.angle)
-          const applying = orbTom < orb
+          // Applying/separating: the direction the orb is moving now, from one
+          // minute of each body's daily motion. ⚠ Never a whole day: the Moon
+          // moves ~12–15°/day, so a day's step carried an applying Moon aspect
+          // within ~6° past exact and reported it as separating.
+          const step     = 1 / 1440
+          const p1LonNext = p1.longitude + (p1.dailyMotion ?? 0) * step
+          const p2LonNext = p2.longitude + (p2.dailyMotion ?? 0) * step
+          const orbNext  = Math.abs(angleDiff(p1LonNext, p2LonNext) - def.angle)
+          const applying = orbNext < orb
 
           aspects.push({
             planet1: p1.name,
