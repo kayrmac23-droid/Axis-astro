@@ -131,13 +131,17 @@ export default function HeroWheel({ offset }: { offset: number }) {
     h('text', { key: 't2', x: 806, y: 248, fontSize: 12, letterSpacing: 4, fill: 'rgba(216,148,85,.85)', fontFamily: MONO }, 'SIDEREAL'),
   ]))
 
+  // The box sits wholly outside the r=460 rim: its inner corner (196,128) is
+  // ~480 from centre. At (60–236, 128–216) its corner fell at ~387, inside the
+  // tropical glyph ring (375–435), and it covered a glyph at every size. The
+  // leader runs straight from the box's edge, above the 30° label at (261,86).
   const mid = pt(Math.max(A0, 3) / 2, 444)
   kids.push(h('g', { key: 'annot' }, [
-    h('path', { key: 'ld', d: `M238,168 L330,168 L${mid[0]},${mid[1]}`, fill: 'none', stroke: 'rgba(234,232,248,.4)', strokeWidth: 1, strokeDasharray: '2 5' }),
-    h('rect', { key: 'bx', x: 60, y: 128, width: 176, height: 88, fill: 'rgba(2,3,10,.82)', stroke: '#D89455', strokeWidth: 1 }),
-    h('text', { key: 'v', x: 82, y: 166, fontSize: 21, fontWeight: 700, letterSpacing: 1, fill: '#EAE8F8', fontFamily: MONO }, dms(A0)),
-    h('text', { key: 'a1', x: 82, y: 188, fontSize: 10, letterSpacing: 3, fill: '#D89455', fontFamily: MONO }, 'LAHIRI'),
-    h('text', { key: 'a2', x: 82, y: 203, fontSize: 10, letterSpacing: 3, fill: '#D89455', fontFamily: MONO }, 'OFFSET'),
+    h('path', { key: 'ld', d: `M196,62 L${mid[0]},${mid[1]}`, fill: 'none', stroke: 'rgba(234,232,248,.4)', strokeWidth: 1, strokeDasharray: '2 5' }),
+    h('rect', { key: 'bx', x: 20, y: 40, width: 176, height: 88, fill: 'rgba(2,3,10,.82)', stroke: '#D89455', strokeWidth: 1 }),
+    h('text', { key: 'v', x: 42, y: 78, fontSize: 21, fontWeight: 700, letterSpacing: 1, fill: '#EAE8F8', fontFamily: MONO }, dms(A0)),
+    h('text', { key: 'a1', x: 42, y: 100, fontSize: 10, letterSpacing: 3, fill: '#D89455', fontFamily: MONO }, 'LAHIRI'),
+    h('text', { key: 'a2', x: 42, y: 115, fontSize: 10, letterSpacing: 3, fill: '#D89455', fontFamily: MONO }, 'OFFSET'),
   ]))
 
   return h('svg', {

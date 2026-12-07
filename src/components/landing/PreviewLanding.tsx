@@ -10,10 +10,11 @@
    flow. The global Starfield, SiteHeader and SiteFooter supply
    the chrome; this component owns only the landing body.
    ============================================================ */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import BirthForm from '@/components/BirthForm'
 import HeroWheel, { heroDms } from '@/components/HeroWheel'
+import { lahiriAyanamsaForDate } from '@/lib/ayanamsa'
 import styles from './PreviewLanding.module.css'
 
 interface PreviewLandingProps {
@@ -23,19 +24,39 @@ interface PreviewLandingProps {
   onRetry: () => void
 }
 
-// Lahiri ayanamsa for a given epoch year (zero c. 285 CE), clamped ≥ 0.
-function ayan(y: number) {
-  const t = y - 285
-  const a = 0.013860 * t + 2.87e-8 * t * t
-  return a < 0 ? 0 : a
+type Day = { y: number; m: number; d: number }
+
+// The server render and the first client render must agree, so both paint a
+// fixed day; after mount the scrubber moves to the visitor's own year and day.
+const FIRST_PAINT: Day = { y: 2026, m: 7, d: 2 }
+
+// Lahiri offset for the scrubber's epoch, from the same formula as the chart,
+// the dossier and the footer (lib/ayanamsa.ts) — a second, landing-only
+// formula put 24°13′ here beside the footer's 24°14′. The visitor's current
+// year reads at today's date; any other year at mid-year. Clamped ≥ 0 before
+// the c. 285 CE zero point.
+function offsetFor(epoch: number, today: Day): number {
+  const [m, d] = epoch === today.y ? [today.m, today.d] : [7, 2]
+  return Math.max(0, lahiriAyanamsaForDate(epoch, m, d))
 }
 
 const EPOCH_MIN = 285
 const EPOCH_MAX = 2100
 
 export default function PreviewLanding({ onSubmit, loading, error, onRetry }: PreviewLandingProps) {
-  const [epoch, setEpoch] = useState(2026)
-  const offset = ayan(epoch)
+  const [today, setToday] = useState<Day>(FIRST_PAINT)
+  const [epoch, setEpoch] = useState(FIRST_PAINT.y)
+  useEffect(() => {
+    const id = setTimeout(() => {
+      const now = new Date()
+      const t = { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() }
+      setToday(t)
+      // Only if the visitor has not already moved the scrubber.
+      setEpoch(e => (e === FIRST_PAINT.y ? t.y : e))
+    }, 0)
+    return () => clearTimeout(id)
+  }, [])
+  const offset = offsetFor(epoch, today)
   const offsetStr = heroDms(offset)
   const epochPct = ((epoch - EPOCH_MIN) / (EPOCH_MAX - EPOCH_MIN)) * 100
 
@@ -50,7 +71,7 @@ export default function PreviewLanding({ onSubmit, loading, error, onRetry }: Pr
             One birth, computed against two zodiacs held <span className={styles.num}>{offsetStr}</span> apart. AXIS never averages them. The divergence is the reading.
           </p>
           <div className={styles.ctas}>
-            <Link href="#get-reading" className={`${styles.btn} ${styles.btnSolid}`}>CAST YOUR DUAL CHART</Link>
+            <Link href="#get-reading" className={`${styles.btn} ${styles.btnSolid}`}>CAST YOUR CHART</Link>
             <Link href="/sample" className={`${styles.btn} ${styles.btnOutline}`}>SAMPLE DOSSIER</Link>
           </div>
           <div className={styles.facts}>
@@ -129,7 +150,7 @@ export default function PreviewLanding({ onSubmit, loading, error, onRetry }: Pr
             <div className={styles.calibMeta}>NOMINATIM GEOCODE · IANA TZ · DST-AWARE<br />NO ACCOUNT</div>
           </div>
           <div className={styles.calibForm}>
-            <BirthForm onSubmit={onSubmit} loading={loading} submitLabel="Cast chart" />
+            <BirthForm onSubmit={onSubmit} loading={loading} submitLabel="Cast your chart" />
             {error && (
               <div className={styles.calcError}>
                 <p className={styles.calcErrorMsg}>{error}</p>

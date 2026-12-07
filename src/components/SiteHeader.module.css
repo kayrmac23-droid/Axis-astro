@@ -4,7 +4,7 @@
   top: 0;
   z-index: 200;
   width: 100%;
-  background: color-mix(in srgb, var(--void) 92%, transparent);   /* void at .92, no blur */
+  background: var(--void);   /* fully opaque: at .92 the hero CTAs showed through on scroll, and blur is banned */
   border-bottom: 1px solid var(--hairline);
 }
 

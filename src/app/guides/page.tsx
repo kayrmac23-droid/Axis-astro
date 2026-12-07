@@ -100,7 +100,7 @@ export default function GuidesPage() {
           </div>
 
           <div className={styles.ctas}>
-            <Link href="/#get-reading" className={`${styles.btn} ${styles.btnSolid}`}>CAST YOUR DUAL CHART</Link>
+            <Link href="/#get-reading" className={`${styles.btn} ${styles.btnSolid}`}>CAST YOUR CHART</Link>
             <Link href="/method" className={`${styles.btn} ${styles.btnOutline}`}>THE METHOD</Link>
           </div>
         </div>
