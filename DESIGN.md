@@ -4,20 +4,19 @@ name: AXIS Dual-System Astrology
 description: Precision celestial instrumentation for a dual-system astrology product that keeps Tropical and Sidereal distinct and makes their divergence visible.
 colors:
   void: "#02030A"
-  background: "#030212"
   deep: "#0A090C"
   surface1: "#0C0B0E"
   surface2: "#131114"
   surface3: "#1A171B"
   readingSurface: "#0C0B0E"
-  border: "#1A1940"
-  borderStrong: "#282660"
-  borderBright: "#3E3C80"
+  border: "#EAE8F814"        # star-white at 8% — neutral; the navy border scale is retired
+  borderStrong: "#EAE8F838"  # star-white at 22% — control outline (--border-2)
+  borderBright: "#EAE8F866"  # star-white at 40%
   text: "#EAE8F8"
-  textSecondary: "#A8A4C8"
-  textTertiary: "#9490C4"
-  textMuted: "#625E90"
-  copper: "#B87333"
+  textSecondary: "#CBC7E8"
+  textTertiary: "#A59FD6"
+  textMuted: "#7F7BAE"   # raised from #625E90 (≈3.4:1) to ≈5.2:1 on the void
+  copper: "#C26E2E"        # Dec 2026: cleaner copper (was #B87333)
   copperBright: "#D89455"
   copperLight: "#F0B978"
   copperDim: "#5A2F18"
@@ -32,15 +31,15 @@ colors:
 typography:
   wordmark:
     fontFamily: Cinzel
-    fontSize: 64px
+    fontSize: 34px          # fluid: clamp(28px, 7.2vw, 34px), header only
     fontWeight: 400
     lineHeight: 1
-    letterSpacing: 0.16em
+    letterSpacing: 0.34em
   heroThesis:
     fontFamily: Cormorant Garamond
-    fontSize: 52px
+    fontSize: 64px          # fluid: clamp(36px, 5.4vw, 4rem)
     fontWeight: 400
-    lineHeight: 1.08
+    lineHeight: 1.04
     letterSpacing: -0.01em
   sectionTitle:
     fontFamily: Cormorant Garamond
@@ -57,13 +56,13 @@ typography:
   body:
     fontFamily: Cormorant Garamond
     fontSize: 18px
-    fontWeight: 400
+    fontWeight: 450         # variable font
     lineHeight: 1.75
     letterSpacing: 0em
   reading:
     fontFamily: Cormorant Garamond
     fontSize: 18px
-    fontWeight: 400
+    fontWeight: 450         # variable font
     lineHeight: 1.9
     letterSpacing: 0em
   uiLabel:
@@ -159,9 +158,9 @@ The user should feel that they are **calibrating an instrument, observing a meas
 - The third reading is always named **The Divergence**.
 - “Offset” is geometric only: the live Lahiri angular quantity.
 - The results experience uses **one frame-shift wheel**, not two functional wheels side by side.
-- One reading panel follows the active Tropical/Sidereal frame.
+- The reading is one document read in order: **PART 1 Tropical, PART 2 Sidereal, PART 3 The Divergence**. Each part is written assuming the reader has read the parts before it, so the frame toggle does not swap the prose; selecting SIDEREAL opens PART 2.
 - Positional data for both systems remains visible in every state through the readout table and persistent offset indicator.
-- The Divergence is frame-independent and always appears below the frame-specific reading.
+- The Divergence is frame-independent and always comes last.
 - The production results wheel uses the **Stellar** treatment only.
 - Sign-boundary cusp mysticism is not part of AXIS and should never appear as a visual feature.
 
@@ -172,8 +171,8 @@ The palette is deliberately narrow. Most screens should be visually dominated by
 ### Ground and surfaces
 
 - **Void `{colors.void}`** is the page floor. It should read almost black, not obviously blue.
-- **Background `{colors.background}`** is a secondary near-black blue-black used only where a tiny tonal distinction helps.
 - **Deep / Surface 1–3** are neutral lifted tiers. Do not create raised surfaces by simply lightening the blue-black floor; that turns the product into a generic navy dashboard.
+- **Borders** are neutral low-opacity star-white (`{colors.border}`, `{colors.borderStrong}`, `{colors.borderBright}`). The navy border scale is retired; do not reintroduce blue-tinted rules.
 - **Reading Surface `{colors.readingSurface}`** is a deliberate exception for sustained long-form reading. Use it behind reading prose so the dossier is comfortable to read for several minutes.
 
 ### Copper hierarchy
@@ -298,7 +297,7 @@ Desktop should feel architectural rather than centered-card generic.
 The home screen should establish the thesis before asking for birth data.
 
 **Hero**
-- Left: AXIS wordmark, small “DUAL-SYSTEM ASTROLOGY” label, thesis, concise explanatory lede, two CTAs, technical microcopy.
+- Left: a mono kicker (`// ORIENTATION`), the thesis, a concise lede carrying the live Lahiri offset, two CTAs, and an ephemeris facts strip (ephemeris · ayanamsa · houses and node). The AXIS wordmark and the “DUAL-SYSTEM ASTROLOGY” label live in the site header, not the hero; the label drops below 560px.
 - Right: a large celestial instrument visual. On the landing page, a dual-ring explanatory instrument is allowed because it communicates the relationship between the two zodiacs before a personal chart exists.
 - The instrument should feel like a working measurement device: ticks, degree marks, offset wedge, sparse stars, precise annotation.
 - Preserve meaningful negative space around the wheel. Do not cram it into a card.
@@ -335,20 +334,23 @@ This is the most important AXIS screen.
    - Never hide the inactive system’s positional data.
    - The table should feel like an instrument readout: compact, highly aligned, mono labels, precise rules, no rounded data cards.
 
-4. **Single active-frame reading panel**
+4. **The reading, stacked in order**
    - One reading column, not two side-by-side reading columns.
-   - Tropical frame shows Tropical reading sections.
-   - Sidereal frame shows Sidereal reading sections.
+   - PART 1 Tropical, then PART 2 Sidereal, then PART 3 The Divergence.
+   - PART 2 is collapsed behind a stated heading by default, so a reader who skips it knows they skipped it. It is collapsed with CSS and stays in the DOM: SAVE DOSSIER · PDF prints the DOM, and anything absent from it is absent from the paper edition.
+   - Selecting SIDEREAL on the frame toggle opens PART 2; it never hides PART 1.
    - Use the raised reading surface and editorial typography.
 
 5. **The Divergence**
-   - Full-width or visually dominant below the frame-specific reading.
+   - Full-width or visually dominant, last in the document.
    - Never toggles off.
    - May use a sparse violet signal alongside copper geometry to communicate unresolved tension.
    - It should feel like the culmination of the dossier, not another tab.
 
 6. **Exit / repeat action**
-   - “Cast another chart” should be secondary and quiet after the reading.
+   - “Cast another chart” should be secondary and quiet after the reading, beside SAVE DOSSIER · PDF.
+
+> **Open ruling.** `DOCTRINE.md` (results-page amendment, item 2) still describes a single panel that swaps prose with the toggle. The shipped layout is the stacked one above (v10.40; reasoning in `ReadingPanel.tsx`). Until Kay ratifies one or the other, do not convert the layout in either direction.
 
 ### Method page
 
@@ -380,7 +382,7 @@ Synastry should remain inside the AXIS instrument language rather than switching
 
 Mobile must preserve the conceptual order even when the geometry compresses.
 
-- Stack hero copy above the instrument.
+- Stack hero copy above the instrument; stack the CTAs at full width and the facts strip as label/value rows.
 - Keep the wheel large enough to remain legible; allow it to approach viewport width.
 - Make the frame control sticky or easy to recover when useful, but do not obscure reading content.
 - The dual readout may horizontally scroll if necessary rather than deleting a system column.
@@ -437,7 +439,7 @@ Do not mix highly rounded SaaS components with the sharp instrument language.
 - AXIS wordmark at left.
 - Method, Sample, Synastry and relevant navigation in mono labels.
 - One restrained primary action at most.
-- Prefer a hairline bottom rule over a filled navigation bar.
+- Prefer a hairline bottom rule over a filled navigation bar. The header background is the void itself, fully opaque: blur is banned, so any translucency lets scrolled content show through the wordmark and nav.
 - On mobile, keep the header compact and do not let navigation overpower the instrument.
 
 ### Primary button
@@ -496,7 +498,7 @@ This control drives the signature result interaction.
 - Active state uses cyan.
 - Inactive state remains visible, star-white/tertiary.
 - The Lahiri offset chip is visually coupled but not a third toggle state.
-- Switching should trigger the frame-shift rotation.
+- Switching should trigger the frame-shift rotation. Selecting SIDEREAL also opens PART 2 of the reading; the toggle never swaps or hides prose.
 - Under `prefers-reduced-motion`, update instantly while preserving static offset geometry.
 
 ### Frame-shift wheel
@@ -528,7 +530,7 @@ The results wheel is the central instrument.
 - Max prose measure around 65ch.
 - No card-per-paragraph layout.
 - Section titles in editorial type.
-- Small mono technical header can identify the active frame.
+- Small mono technical headers identify each part and its frame.
 - Retry/error state should be visible but not destroy already successful reading sections.
 - Streaming may use a minimal cyan cursor/status cue.
 
@@ -563,6 +565,25 @@ The Divergence is the conceptual culmination.
 - 1px bright-copper or neutral border.
 - Short mono label plus concise editorial explanation if needed.
 - Appear quickly and disappear cleanly; they should feel like instrument annotations.
+
+### Resume prompt
+
+- Shown above the landing when this browser cast a chart in the last 30 days (`lib/saved-chart`).
+- A thin row, not a card: mono kicker (`// YOUR LAST CHART`), the cast line, a secondary “Open it again” action and a ghost “Forget it”.
+- Separated from the page by a single copper hairline.
+
+### The wall (end of the free reading)
+
+- Appears where the free sections end, when the paywall is enabled.
+- A hairline copper-rule box with mono label, short mono explanation and section count; one primary action at most.
+- It is an ending, not an error: no danger colour, and the sections already read stay in place.
+
+### Print surface (SAVE DOSSIER · PDF)
+
+- The dossier has a paper edition: `@media print` remaps the tokens to ink on white (DOCTRINE: PRINT SURFACE).
+- Glows, tints and focus rings become transparent; fine copper becomes a single darker copper that holds contrast on paper; violet signals take base violet.
+- Navigation, CTAs and the hero wheel do not print; the wordmark does.
+- Wheel paint uses inline CSS tokens, never SVG presentation attributes, so the remap reaches it. Verify any change by rendering a PDF.
 
 ### Footer
 
@@ -604,6 +625,8 @@ The Divergence is the conceptual culmination.
 - Don't use hearts or romance-app motifs for synastry.
 - Don't show Tropical and Sidereal as two functional results wheels side by side.
 - Don't use a two-column Tropical/Sidereal reading layout.
+- Don't make the frame toggle swap or hide reading prose; it rotates the wheel and opens PART 2.
+- Don't make the site header translucent.
 - Don't hide the inactive system’s positional data.
 - Don't turn The Divergence into a third toggle state.
 - Don't call the third reading Synthesis, Integration, The Gap, Combined Reading, or Unified Reading.
