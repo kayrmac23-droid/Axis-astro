@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { calculateDualChart, plutoNeedsJpl } from '@/lib/astro-calc'
 import { getHorizonsEclipticLon } from '@/lib/jpl-horizons'
-import { buildSynastryData } from '@/lib/synastry-calc'
+import { buildSynastryDataServer } from '@/lib/synastry-uncertainty'
 import { birthToUtcMs } from '@/lib/tz'
 import { checkRateLimit, getClientIp } from '@/lib/route-rate-limiter'
 import { parseBirthDataInput } from '@/lib/birth-data-validation'
@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
       plutoSource: plutoB ? `jpl-horizons-${plutoB.ephemeris.toLowerCase()}` : 'local-meeus',
     })
 
-    const synastryData = buildSynastryData(chartA, chartB)
+    const synastryData = buildSynastryDataServer(chartA, chartB)
     return NextResponse.json(synastryData)
   } catch (error) {
     console.error('Synastry calculation error:', error instanceof Error ? error.message : error)

@@ -171,7 +171,10 @@ export const READING_PROMPT_VERSION = 'v10.66'
 // s1: synastry now carries the ⚠ BIRTH TIME UNKNOWN notice and withholds the
 // angles and houses of an unknown-time chart (and the composite's); before,
 // noon-derived Ascendants and houses were presented to the model as fact.
-export const SYNASTRY_PROMPT_REVISION = 's1'
+// s2: a body (or composite body) that changes sign during an unknown-time
+// birth day is printed as both signs and marked SIGN UNCERTAIN; the caveat no
+// longer calls every sign accurate without a birth time.
+export const SYNASTRY_PROMPT_REVISION = 's2'
 
 // Readings only change when the prompt version changes, so a 30-day TTL is safe.
 const TTL_SECONDS = 30 * 24 * 60 * 60  // 30 days

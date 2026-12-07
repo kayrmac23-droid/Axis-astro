@@ -6,7 +6,8 @@ import { TROPICAL_SYSTEM_PROMPT, SIDEREAL_SYSTEM_PROMPT, SYNTHESIS_SYSTEM_PROMPT
 import { buildSectionRequest, type NatalFrame } from '@/lib/reading-request'
 import { formatEliteChartBlock, currentDashaKey } from '@/lib/interpretation-engine'
 import { makeCacheKey, makeSynastryCacheKey, getCachedReading, setCachedReading } from '@/lib/reading-cache'
-import { buildSynastryData, formatSynastryBlock, synastryTimeUnknown } from '@/lib/synastry-calc'
+import { formatSynastryBlock, synastryTimeUnknown } from '@/lib/synastry-calc'
+import { buildSynastryDataServer } from '@/lib/synastry-uncertainty'
 import { checkRateLimit, getClientIp, readGlobalDailyBudget, recordModelCalls, recordModelSpend, consumeDailyQuota } from '@/lib/route-rate-limiter'
 import { callCostMicroUsd } from '@/lib/model-pricing'
 import { parseBirthDataInput } from '@/lib/birth-data-validation'
@@ -405,7 +406,7 @@ const GENERATION_HARD_DEADLINE_MS = 112_000
     if (section === 'synastry') {
       const dualA      = calculateDualChart(birthA!, overrideA)
       const dualB      = calculateDualChart(birthB!, overrideB)
-      const synData    = buildSynastryData(dualA, dualB)
+      const synData    = buildSynastryDataServer(dualA, dualB)
       const synBlock   = formatSynastryBlock(synData, planetSection)
       // For composite-focused sections, append an elite chart block for the
       // composite so the model has dignity labels, chart ruler, and direction

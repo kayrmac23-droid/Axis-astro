@@ -311,7 +311,7 @@ export default function BirthForm({ onSubmit, loading, submitLabel = 'Begin the 
             <span className={`${styles.unknownBox} ${birthTimeUnknown ? styles.unknownBoxOn : ''}`} />
             <span>
               <span className={styles.unknownTitle}>BIRTH TIME UNKNOWN</span>
-              <span className={styles.unknownDesc}>Noon is assumed. Ascendant, houses, MC and Moon degree become unreliable and the dossier says so. Sign positions stay accurate.</span>
+              <span className={styles.unknownDesc}>Noon is assumed. Ascendant, houses, MC and Moon degree become unreliable and the dossier says so. A sign the birth date does not fix (the Moon’s, on many days) is shown as both signs.</span>
             </span>
           </button>
         </div>

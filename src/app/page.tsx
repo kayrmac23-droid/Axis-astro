@@ -203,6 +203,7 @@ export default function Home() {
               ayanamsa={ayStr}
               year={b.year}
               birthTimeUnknown={b.birthTimeUnknown === true}
+              unfixedSigns={rows.filter(r => r.tRange || r.sRange).map(r => r.name)}
               plutoSource={chartData.plutoSource}
             />
 

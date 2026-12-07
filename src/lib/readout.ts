@@ -87,6 +87,45 @@ export interface ReadoutRow {
   nakshatra: string
   nakPada: number | null
   isAngle: boolean
+  /** Unknown birth time: the two sign indices the body takes across the birth
+   *  day in that frame, when the date does not fix one. null = the sign holds. */
+  tRange: [number, number] | null
+  sRange: [number, number] | null
+}
+
+export type SignRanges = Map<string, { tropical?: [number, number]; sidereal?: [number, number] }>
+
+/** Row id → the sign indices an unknown-time body may hold, per frame
+ *  (from DualChartData.signUncertain, set by the API). Empty when the time is known. */
+export function signRanges(data: DualChartData): SignRanges {
+  const out: SignRanges = new Map()
+  if (data.birthData?.birthTimeUnknown !== true) return out
+  for (const u of data.signUncertain ?? []) {
+    const a = (SIGN_NAMES as readonly string[]).indexOf(u.signs[0]), b = (SIGN_NAMES as readonly string[]).indexOf(u.signs[1])
+    if (a < 0 || b < 0) continue
+    const id = u.name.toLowerCase()
+    out.set(id, { ...out.get(id), [u.frame]: [a, b] })
+  }
+  return out
+}
+
+/** "♊︎/♋︎" for a sign range. */
+export const rangeStr = (r: [number, number]) => ZODIAC_GLYPHS[r[0]] + '/' + ZODIAC_GLYPHS[r[1]]
+
+/** A row's position in one frame: degree and sign, or both possible signs and
+ *  no degree when the birth day does not fix the sign. */
+export function posStr(r: ReadoutRow, frame: 'tropical' | 'sidereal'): string {
+  const range = frame === 'tropical' ? r.tRange : r.sRange
+  if (range) return rangeStr(range)
+  return lonStr(frame === 'tropical' ? r.tLon : r.sLon)
+}
+
+/** The Δ cell: the shift, the hold with its margin, or that it turns on the birth time. */
+export function deltaStr(r: ReadoutRow, ayanamsa: number): string {
+  if (r.tRange || r.sRange) return 'SIGN UNFIXED'
+  return r.flip
+    ? `${ZODIAC_GLYPHS[r.tSign]} → ${ZODIAC_GLYPHS[r.sSign]}`
+    : `HOLDS · ${dms(Math.abs((norm(r.tLon) % 30) - ayanamsa))}`
 }
 
 // Builds the readout rows (both frames, always) from a dual chart. ASC and MC
@@ -102,16 +141,17 @@ export function buildReadoutRows(data: DualChartData): ReadoutRow[] {
   const timeKnown = data.birthData?.birthTimeUnknown !== true
   const tMap = Object.fromEntries(tropical.planets.map(p => [p.name, p]))
   const sMap = Object.fromEntries(sidereal.planets.map(p => [p.name, p]))
+  const ranges = signRanges(data)
   const out: ReadoutRow[] = !timeKnown ? [] : [
     {
       id: 'asc', glyph: '', name: 'ASC', tLon: tropical.ascendant, sLon: sidereal.ascendant,
       tSign: Math.floor(norm(tropical.ascendant) / 30), sSign: Math.floor(norm(sidereal.ascendant) / 30),
-      flip: false, tHouse: null, sHouse: null, retro: false, tDignity: '', sDignity: '', nakshatra: '', nakPada: null, isAngle: true,
+      flip: false, tHouse: null, sHouse: null, retro: false, tDignity: '', sDignity: '', nakshatra: '', nakPada: null, isAngle: true, tRange: null, sRange: null,
     },
     {
       id: 'mc', glyph: '', name: 'MC', tLon: tropical.midheaven, sLon: sidereal.midheaven,
       tSign: Math.floor(norm(tropical.midheaven) / 30), sSign: Math.floor(norm(sidereal.midheaven) / 30),
-      flip: false, tHouse: null, sHouse: null, retro: false, tDignity: '', sDignity: '', nakshatra: '', nakPada: null, isAngle: true,
+      flip: false, tHouse: null, sHouse: null, retro: false, tDignity: '', sDignity: '', nakshatra: '', nakPada: null, isAngle: true, tRange: null, sRange: null,
     },
   ]
   out.forEach(r => { r.flip = r.tSign !== r.sSign })
@@ -122,19 +162,25 @@ export function buildReadoutRows(data: DualChartData): ReadoutRow[] {
     const sp = s ?? t!   // sidereal-or-fallback
     const tSign = Math.floor(norm(tp.longitude) / 30)
     const sSign = Math.floor(norm(sp.longitude) / 30)
+    // With no birth time a body that changes sign during the day has no single
+    // sign: the noon one is a placeholder. Nothing that depends on which sign
+    // it is (the shift, the dignity, the nakshatra) is shown for that frame.
+    const tRange = ranges.get(name.toLowerCase())?.tropical ?? null
+    const sRange = ranges.get(name.toLowerCase())?.sidereal ?? null
     out.push({
       id: name.toLowerCase(), glyph: PLANET_GLYPH[name] ?? '', name: name.toUpperCase(),
       tLon: tp.longitude, sLon: sp.longitude,
-      tSign, sSign, flip: tSign !== sSign,
+      tSign, sSign, flip: !tRange && !sRange && tSign !== sSign,
+      tRange, sRange,
       tHouse: t && timeKnown ? t.house : null, sHouse: s && timeKnown ? s.house : null,
       retro: tp.retrograde,
       // Each frame in its own scheme: Western dignity for Tropical, Jyotish
       // sign status for Sidereal (never the Western table under SIDEREAL).
-      tDignity: t ? dignityOf(name, t.sign) : '',
+      tDignity: t && !tRange ? dignityOf(name, t.sign) : '',
       // Like the Tropical column, only a marked condition is shown (exalted,
       // moolatrikona, own sign, debilitated); friend's/neutral/enemy's sign stay blank.
-      sDignity: s && !OUTER_PLANETS.has(name) ? siderealMark(jyotishStatusShort(name, s.sign, s.degree)) : '',
-      nakshatra: s?.nakshatra ?? '', nakPada: s?.nakshatraPada ?? null,
+      sDignity: s && !sRange && !OUTER_PLANETS.has(name) ? siderealMark(jyotishStatusShort(name, s.sign, s.degree)) : '',
+      nakshatra: sRange ? '' : s?.nakshatra ?? '', nakPada: sRange ? null : s?.nakshatraPada ?? null,
       isAngle: false,
     })
   }
@@ -174,7 +220,16 @@ export function buildFlips(rows: ReadoutRow[]): FlipRow[] {
 }
 
 /** Bodies counted for the "N OF M BODIES CHANGE SIGN" line — angles excluded,
- *  matching buildFlips. */
+ *  matching buildFlips, and so is a body whose sign the birth day does not fix:
+ *  whether it changes sign is not known, so it is in neither number. */
 export function countBodies(rows: ReadoutRow[]): number {
-  return rows.filter(r => !r.isAngle).length
+  return rows.filter(r => !r.isAngle && !r.tRange && !r.sRange).length
 }
+
+/** Bodies left out of countBodies because the birth day does not fix their sign. */
+export function countUnfixed(rows: ReadoutRow[]): number {
+  return rows.filter(r => !r.isAngle && (r.tRange || r.sRange)).length
+}
+
+/** The suffix for the count line when some bodies are unfixed. */
+export const unfixedNote = (n: number) => n > 0 ? ` · ${n} MORE TURN ON THE BIRTH TIME` : ''

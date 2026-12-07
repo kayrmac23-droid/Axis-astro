@@ -163,14 +163,14 @@ Aspect-driven bands scale with the chart's aspect count (`scaleBand`; target, fl
   - `buildDivergencePlan` is the *only* evidence The Divergence receives: seven planets and the nodes, each held sign one `SIGN HELD` entry, each relationship labelled with its one frame. Divergences are ranked in code (condition by `conditionTier`), max 4 in depth, the rest named in one clause. `SIGN_RULERS_VEDIC` equals the traditional rulers, so a changed ruler is never independent evidence.
   - **Unknown birth time:** no dasha, Lagna-derived yogas or lordships; a body that changes sign during the day is `SIGN UNCERTAIN` (`lib/sign-range.ts`) and left out of the plan.
   - The dasha block marks a `⚠ TRANSITION` within 60 days of a boundary.
-- **`synastry-calc.ts`**: inter-aspects and composite. With either birth time unknown it withholds that person's angles and houses and the composite's.
+- **`synastry-calc.ts`**: inter-aspects and composite. With either birth time unknown it withholds that person's angles and houses and the composite's. Built by `buildSynastryDataServer`.
 - **`reading-request.ts`**: `buildSectionRequest`, the single assembly of a natal request.
 - **`reading-thread.ts`** + **`reading-order.ts`**: the server holds the text of every section the reader has read (Redis, 24h, bound to the chart) and sends it ahead of each later section. Stored **before** the stream closes, because the client requests the next section immediately. Stores what the reader saw. `priorDigest` — in the cache key — digests **which** sections preceded this one, not their text. `phrasesAlreadyUsed`/`overusedTics` name the refrains the next section must not reuse. Synastry is not threaded.
 - **`reading-cache.ts`**: Upstash, 30-day TTL. The key carries birth data, section, prompt version, prior digest, `plutoSource` and Pluto longitude (0.01°), and for Sidereal/Divergence the current dasha period.
 - **`reading-rule-scan.ts`**: deterministic scan for stated rules that are string facts (prescription, prediction, British spelling, bullets, paragraph length, greetings, summary headings, register drift, antithesis density, smoke-detector terms; frame rules in `reading-frame-scan.ts`). Severities `hard` / `doctrine` (candidates only — THE LAW decides) / `soft`. `register-drift` needs `{ frame }` and fails closed. **False positives are the design constraint**: matches are scoped to second-person constructions and exclude relative and subordinate clauses.
 - **`reading-fact-check.ts`**: `unstated-degree`, `exemplar-bleed`, `uncertain-sign-asserted`, `count-claim` (hard), `unsupported-closeness` (soft). Checks against the context the model was given; it cannot judge interpretation.
 - **`route-rate-limiter.ts`**: Redis fixed-window limiter (atomic Lua), daily quotas, the global budget. IPv6 is bucketed by /64.
-- **`readout.ts`**: the single source of per-body positions for the wheel, the rail and the placement cards. Omits angles and houses when the birth time is unknown.
+- **`readout.ts`**: the single source of per-body positions for the wheel, the rail and the placement cards. Omits angles and houses when the birth time is unknown; an unfixed sign shows as both (`signUncertain`, server-set).
 - Small modules: `jpl-horizons.ts`, `tz.ts` (DST-aware offsets; years 1–99 handled), `saved-chart.ts` (last chart in `localStorage`, 30 days), `usage-log.ts`, `analytics.ts`, `planet-descriptors.ts`, `zodiac-constants.ts`.
 
 ## React components
@@ -215,11 +215,11 @@ One fact, one home.
 | `AUDIT.md`, `BENCHMARK.md`, `docs/PROMPT-REVIEW-*.md` | Dated snapshots | History |
 | `DESIGN.md` | Design direction | Design work |
 
-`AGENTS.md` is a stub, not a symlink or a generated copy: a Windows checkout turns a symlink into a text file, and a copy drifts. The `nextjs-agent-rules` block stays **only** in this file; keep its markers out of `AGENTS.md` or `next dev` will write the block there instead.
+`AGENTS.md` is a stub, never a symlink (Windows checkouts break it) or a copy (it drifts). The `nextjs-agent-rules` block stays **only** in this file; keep its markers out of `AGENTS.md` or `next dev` will write the block there instead.
 
 ## Project skills
 
-`.claude/skills/axis-output-quality/` and `.claude/skills/tropical-sidereal-framework/` summarise the shipped prompts for anyone writing or reviewing reading copy. Both defer to `src/lib/prompts.ts`.
+`.claude/skills/axis-output-quality/` and `.claude/skills/tropical-sidereal-framework/` summarise the shipped prompts for reading-copy work and defer to `src/lib/prompts.ts`.
 
 ## Deployment
 
