@@ -31,7 +31,7 @@ colors:
 typography:
   wordmark:
     fontFamily: Cinzel
-    fontSize: 26px          # fluid: clamp(21px, 5.2vw, 26px), header only
+    fontSize: 34px          # fluid: clamp(28px, 7.2vw, 34px), header only
     fontWeight: 400
     lineHeight: 1
     letterSpacing: 0.34em
