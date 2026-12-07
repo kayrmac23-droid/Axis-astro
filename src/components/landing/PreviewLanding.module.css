@@ -344,6 +344,25 @@
 }
 
 @media (max-width: 760px) {
+  /* Hero: the 88px desktop top padding left a dead band under the header. */
+  .hero { padding-top: 40px; gap: 40px; }
+  /* Stacked CTAs at one width, not two content-sized boxes. */
+  .ctas { flex-direction: column; margin-top: 32px; }
+  .ctas .btn { width: 100%; }
+  /* Facts strip: three columns wrapped every value on a phone; stack it as
+     label / value rows. */
+  .facts { grid-template-columns: minmax(0, 1fr); margin-top: 40px; }
+  .fact,
+  .fact:nth-child(2),
+  .factLast {
+    display: grid;
+    grid-template-columns: 9.5em minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px 0;
+    border-right: none;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .factVal { margin-top: 0; }
   .wheelbox { min-width: 0; }
   .epoch { width: 100%; }
   .twoMaps { grid-template-columns: minmax(0, 1fr); gap: 14px; }

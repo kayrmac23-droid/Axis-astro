@@ -39,7 +39,7 @@ export default function HeroWheel({ offset }: { offset: number }) {
   const A0 = offset
   const LINE = 'rgba(234,232,248,.30)'
   const LINE2 = 'rgba(234,232,248,.5)'
-  const NUM = '#9490C4'
+  const NUM = '#A59FD6'   // = --text-3
   const EASE = 'transform .5s cubic-bezier(.65,0,.35,1)'
   const kids: ReactElement[] = []
 
@@ -79,7 +79,7 @@ export default function HeroWheel({ offset }: { offset: number }) {
 
   if (A0 > 0.05) {
     const o1 = pt(0, 436), o2 = pt(A0, 436), i2 = pt(A0, 215), i1 = pt(0, 215)
-    kids.push(h('path', { key: 'wedge', d: `M${o1[0]},${o1[1]} A436,436 0 0 0 ${o2[0]},${o2[1]} L${i2[0]},${i2[1]} A215,215 0 0 1 ${i1[0]},${i1[1]} Z`, fill: 'rgba(184,115,51,.10)', stroke: 'rgba(216,148,85,.35)', strokeWidth: 1 }))
+    kids.push(h('path', { key: 'wedge', d: `M${o1[0]},${o1[1]} A436,436 0 0 0 ${o2[0]},${o2[1]} L${i2[0]},${i2[1]} A215,215 0 0 1 ${i1[0]},${i1[1]} Z`, fill: 'rgba(194,110,46,.10)', stroke: 'rgba(216,148,85,.35)', strokeWidth: 1 }))
   }
 
   kids.push(
@@ -91,10 +91,10 @@ export default function HeroWheel({ offset }: { offset: number }) {
 
   for (let i = 0; i < 12; i++) {
     const p = pt(i * 30, 478)
-    kids.push(h('text', { key: 'dl' + i, x: p[0], y: p[1], textAnchor: 'middle', dominantBaseline: 'middle', fontSize: 12, letterSpacing: 1, fill: '#9490C4', fontFamily: MONO }, i * 30 + '°'))
+    kids.push(h('text', { key: 'dl' + i, x: p[0], y: p[1], textAnchor: 'middle', dominantBaseline: 'middle', fontSize: 12, letterSpacing: 1, fill: NUM, fontFamily: MONO }, i * 30 + '°'))
   }
 
-  const sid = ring(245, 305, 275, 22, '#B87333', A0).concat(scale(243, 224, 8, false))   // inner numerals rendered ≈5.6px — ticks only
+  const sid = ring(245, 305, 275, 22, '#C26E2E', A0).concat(scale(243, 224, 8, false))   // inner numerals rendered ≈5.6px — ticks only
   sid.push(
     h('line', { key: 'sz', x1: 500, y1: 288, x2: 500, y2: 70, stroke: '#D89455', strokeWidth: 1.6, opacity: 0.9 }),
     h('circle', { key: 'szc', cx: 500, cy: 76, r: 3.2, fill: '#D89455' }),
@@ -131,13 +131,17 @@ export default function HeroWheel({ offset }: { offset: number }) {
     h('text', { key: 't2', x: 806, y: 248, fontSize: 12, letterSpacing: 4, fill: 'rgba(216,148,85,.85)', fontFamily: MONO }, 'SIDEREAL'),
   ]))
 
+  // The box sits wholly outside the r=460 rim: its inner corner (196,128) is
+  // ~480 from centre. At (60–236, 128–216) its corner fell at ~387, inside the
+  // tropical glyph ring (375–435), and it covered a glyph at every size. The
+  // leader runs straight from the box's edge, above the 30° label at (261,86).
   const mid = pt(Math.max(A0, 3) / 2, 444)
   kids.push(h('g', { key: 'annot' }, [
-    h('path', { key: 'ld', d: `M238,168 L330,168 L${mid[0]},${mid[1]}`, fill: 'none', stroke: 'rgba(234,232,248,.4)', strokeWidth: 1, strokeDasharray: '2 5' }),
-    h('rect', { key: 'bx', x: 60, y: 128, width: 176, height: 88, fill: 'rgba(2,3,10,.82)', stroke: '#D89455', strokeWidth: 1 }),
-    h('text', { key: 'v', x: 82, y: 166, fontSize: 21, fontWeight: 700, letterSpacing: 1, fill: '#EAE8F8', fontFamily: MONO }, dms(A0)),
-    h('text', { key: 'a1', x: 82, y: 188, fontSize: 10, letterSpacing: 3, fill: '#D89455', fontFamily: MONO }, 'LAHIRI'),
-    h('text', { key: 'a2', x: 82, y: 203, fontSize: 10, letterSpacing: 3, fill: '#D89455', fontFamily: MONO }, 'OFFSET'),
+    h('path', { key: 'ld', d: `M196,62 L${mid[0]},${mid[1]}`, fill: 'none', stroke: 'rgba(234,232,248,.4)', strokeWidth: 1, strokeDasharray: '2 5' }),
+    h('rect', { key: 'bx', x: 20, y: 40, width: 176, height: 88, fill: 'rgba(2,3,10,.82)', stroke: '#D89455', strokeWidth: 1 }),
+    h('text', { key: 'v', x: 42, y: 78, fontSize: 21, fontWeight: 700, letterSpacing: 1, fill: '#EAE8F8', fontFamily: MONO }, dms(A0)),
+    h('text', { key: 'a1', x: 42, y: 100, fontSize: 10, letterSpacing: 3, fill: '#D89455', fontFamily: MONO }, 'LAHIRI'),
+    h('text', { key: 'a2', x: 42, y: 115, fontSize: 10, letterSpacing: 3, fill: '#D89455', fontFamily: MONO }, 'OFFSET'),
   ]))
 
   return h('svg', {

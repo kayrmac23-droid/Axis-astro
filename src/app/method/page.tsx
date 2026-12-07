@@ -121,7 +121,7 @@ export default function MethodPage() {
         <div className={styles.closerRight}>
           <p className={styles.closerBody}>A reading names the operation, states its cost, and leaves the distance standing. It does not tell you what will happen, and it does not tell you that you are fine.</p>
           <div className={styles.ctas}>
-            <Link href="/#get-reading" className={`${styles.btn} ${styles.btnSolid}`}>CAST YOUR DUAL CHART</Link>
+            <Link href="/#get-reading" className={`${styles.btn} ${styles.btnSolid}`}>CAST YOUR CHART</Link>
             <Link href="/sample" className={`${styles.btn} ${styles.btnOutline}`}>SAMPLE DOSSIER</Link>
           </div>
         </div>
