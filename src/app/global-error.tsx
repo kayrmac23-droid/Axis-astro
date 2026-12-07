@@ -15,11 +15,11 @@ export default function GlobalError({ error, retry }: { error: unknown; retry: (
       <body style={{ margin: 0, minHeight: '100vh', background: '#02030A', color: '#EAE8F8', fontFamily: 'Georgia, serif', display: 'grid', placeItems: 'center', padding: 16 }}>
         <title>AXIS — something broke</title>
         <main style={{ maxWidth: 520 }}>
-          <div style={{ fontFamily: 'monospace', fontSize: 11, letterSpacing: '0.14em', color: '#DD7C2C' }}>{'// SOMETHING BROKE'}</div>
+          <div style={{ fontFamily: 'monospace', fontSize: 11, letterSpacing: '0.14em', color: '#C26E2E' }}>{'// SOMETHING BROKE'}</div>
           <h1 style={{ fontWeight: 400, fontSize: 32 }}>AXIS hit an error</h1>
           <p style={{ lineHeight: 1.6 }}>Your chart is not the problem. Try again, or reload the page.</p>
           <button type="button" onClick={() => retry()}
-            style={{ marginTop: 8, padding: '12px 20px', background: '#DD7C2C', color: '#02030A', border: 0, fontFamily: 'monospace', letterSpacing: '0.1em', cursor: 'pointer' }}>
+            style={{ marginTop: 8, padding: '12px 20px', background: '#C26E2E', color: '#02030A', border: 0, fontFamily: 'monospace', letterSpacing: '0.1em', cursor: 'pointer' }}>
             TRY AGAIN
           </button>
         </main>

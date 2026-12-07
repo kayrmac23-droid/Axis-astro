@@ -72,21 +72,21 @@ Doctrine everywhere; comfort where the reading lives.
 CANCELLED. Gold `#FFC030` is no longer canonical anywhere. There is no gold token.
 
 **Amended December 2026 (Kay):** base copper moves from `#B87333` to the cleaner
-`#DD7C2C`. Same hue and the same role; still copper, not gold.
+`#C26E2E`. Same hue and the same role; still copper, not gold.
 
 | Token | Value | Role |
 |---|---|---|
-| `--copper` | `#DD7C2C` | Base identity accent — wordmark, primary CTAs, the offset wedge, section rituals, symbolic emphasis |
+| `--copper` | `#C26E2E` | Base identity accent — wordmark, primary CTAs, the offset wedge, section rituals, symbolic emphasis |
 | `--copper-bright` | `#D89455` | Fine linework, hairlines, chart ticks, small mono labels on void |
 | `--copper-light` | `#F0B978` | The finest / dimmest-context lines; rare highlight or glow edge |
 | `--copper-dim` | `#5A2F18` | Subdued borders, shadows |
-| `--copper-glow` | `rgba(221,124,44,0.18)` | Soft ambient accent |
+| `--copper-glow` | `rgba(194,110,46,0.18)` | Soft ambient accent |
 | `--cyan` | `#2CC8C0` | Active computation, selected state, streaming, focus |
 | `--violet` | `#7844FF` | Unresolved tension, dissonance, liminal states |
 
 Surfaces: void `#02030A`, bg `#030212`. Primary text `#EAE8F8`.
 
-**Two-tier linework rule:** base copper `#DD7C2C` is too dim for 1px lines and tiny
+**Two-tier linework rule:** base copper `#C26E2E` is too dim for 1px lines and tiny
 type on void. ALL fine linework, hairlines, chart ticks, and small mono labels use
 `--copper-bright` (or `--copper-light` for the finest/dimmest-context lines). Only
 identity elements — wordmark, primary CTA fill, the offset wedge, section ritual rules —
