@@ -13,10 +13,10 @@ colors:
   borderStrong: "#EAE8F838"  # star-white at 22% — control outline (--border-2)
   borderBright: "#EAE8F866"  # star-white at 40%
   text: "#EAE8F8"
-  textSecondary: "#A8A4C8"
-  textTertiary: "#9490C4"
+  textSecondary: "#C4BDEF"
+  textTertiary: "#A49CDE"
   textMuted: "#7F7BAE"   # raised from #625E90 (≈3.4:1) to ≈5.2:1 on the void
-  copper: "#B87333"
+  copper: "#DD7C2C"        # Dec 2026: cleaner copper (was #B87333)
   copperBright: "#D89455"
   copperLight: "#F0B978"
   copperDim: "#5A2F18"
@@ -56,13 +56,13 @@ typography:
   body:
     fontFamily: Cormorant Garamond
     fontSize: 18px
-    fontWeight: 400
+    fontWeight: 500
     lineHeight: 1.75
     letterSpacing: 0em
   reading:
     fontFamily: Cormorant Garamond
     fontSize: 18px
-    fontWeight: 400
+    fontWeight: 500
     lineHeight: 1.9
     letterSpacing: 0em
   uiLabel:
