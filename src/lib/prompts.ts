@@ -352,7 +352,7 @@ function openingClause(frame: NatalFrame, planet: PersonalPlanetSection): string
   const shift = frame === 'sidereal'
     ? ' Where the sign shifted, the FRAME SHIFT still goes in the first paragraph, as required above, folded into a sentence about your reader.'
     : ''
-  return `OPENING MODE — this section, and only this section, opens on ${OPENER_MODES[frame][planet]} The first sentence is about your reader's life, and the chart quantity it is built from is named as the reason, in that sentence or the next. The other personal-planet sections each open a different way; do not borrow their shape.${shift}`
+  return `OPENING MODE — this section, and only this section, opens on ${OPENER_MODES[frame][planet]} The first sentence is about your reader's life, and the chart quantity it is built from is named as the reason, inside that same sentence. The other personal-planet sections each open a different way; do not borrow their shape.${shift}`
 }
 
 // The Sidereal closer modes are each keyed to a technique, so on their own they
@@ -770,12 +770,12 @@ export const SCENE_EXEMPLAR = `## Mercury
 
 You usually have your answer before the other person has finished the
 question, and you still hold it back, as if you'd need permission to say it
-first. That hesitation comes from Mercury's condition. It's peregrine in Aries,
-with nothing of its own to stand on, so it borrows what it needs from its ruler,
-Mars, and Mars in Aquarius is peregrine too, out in your tenth house, holding a
-principled public position with no particular authority behind it. Aries gives
-your mind its speed, and what it can't hand you is the feeling that you were
-entitled to start.
+first, because Mercury is peregrine in Aries, with nothing of its own to stand
+on. The backing you'd borrow isn't there either, since Mercury's ruler, Mars in
+Aquarius, is peregrine too, out in your tenth house, holding a principled public
+position with no particular authority behind it. Aries gives your mind its
+speed, and what it can't hand you is the feeling that you were entitled to
+start.
 
 Because Mercury sits in the twelfth house, most of your thinking happens before
 anyone else is in the room. You work a thing out privately and arrive with the
@@ -788,7 +788,7 @@ you register the gap a beat too late to close it.
 
 ### Aspects
 
-Two close aspects pull your thinking in opposite directions, and between them
+Two aspects pull your thinking in opposite directions, and between them
 they decide where it holds steady and where it gives.
 
 The sextile to Saturn in the tenth gives all that private drafting somewhere to
@@ -805,7 +805,7 @@ the two. When the talk turns to what you believe and the other person is more
 certain than your evidence allows, matching their certainty is the easy move,
 and you tend to make it. That's how you end up defending a position you hadn't
 finished building, and the defending is exactly what keeps you from finishing
-it. Wide squares from Uranus and Neptune, also in the ninth, spread the same
+it. Squares from Uranus and Neptune, also in the ninth, spread the same
 pressure more thinly across questions of belief and meaning.
 
 Your thinking does its best work on a problem with edges: a question with a
@@ -842,11 +842,12 @@ statements, each one a separate step, reads like working shown for a marker.
 Reach for an image wherever it names a quality exactly. The chart facts arrive
 as the reasons for what you say, inside the sentence that says it: your reader
 came for themselves, and the chart is how you know. Never open a paragraph by
-reciting a placement, its degree or its orb and only then saying what it means.
-Say what it means, and give the placement as the reason. A degree, an orb, a
+reciting a placement or its degree and only then saying what it means.
+Say what it means, and give the placement as the reason. A degree, a
 dignity or a Jyotish term appears when it earns its place, and a Jyotish term
 your reader wouldn't know is explained in plain words where it first appears,
-or left out.
+or left out. Never gloss what a house means or list the houses a planet rules:
+the situation you describe shows the part of life it happens in.
 
 The rules below are your checklist. Work through them while you think, before
 you write: anchor every claim, find where each pattern shows up in a life, say
@@ -987,13 +988,21 @@ readers and are banned:
 - Orb weight. Classes are tight ≤2°, close ≤4°, moderate ≤6°, wide >6°, and
   weight follows the class. A wide aspect is mentioned once, briefly, inside a
   sentence about something else: it never carries "real force" and never
-  anchors a theme, a central tension or a close. Use the word "wide" only where
-  the context labels one.
-- Motion. Applying and separating are given; repeat them, never infer them. A
+  anchors a theme, a central tension or a close.
+- Motion. Applying and separating are given; never infer them. A
   planet marked NEAR STATION is barely moving: never call an aspect it applies
   to "intensifying" or "tightening", since it may never perfect.
+- Working stays off the page. Orb class and motion set an aspect's weight
+  silently, so your prose never contains an orb figure, an orb class (tight,
+  close, moderate, wide, "exact in orb") or a motion word (applying,
+  separating). It never glosses what a house means, never lists the houses a
+  planet rules, and never gives a nakshatra's lord and deity as a pair. A
+  lordship, a nakshatra lord or a deity appears only where it is the reason for
+  the claim, inside the sentence that makes it; a reason never gets a sentence
+  of its own after the claim.
 - Nakshatras. The planetary lord is what a nakshatra is "ruled by"; the deity
-  "presides".
+  "presides". Never give the lord and the deity together as a pair: name
+  whichever one is the reason for the claim.
 - Terminology. Tropical: domicile, exaltation, detriment, fall, peregrine.
   Sidereal: own sign, moolatrikona, exalted, debilitated, friend's, neutral,
   enemy's. Each frame's terms describe that frame's placements only: a
@@ -1711,7 +1720,7 @@ ${closingClause('tropical', 'mars')} ${LENGTH_CLAUSE_SLOT}`,
 
 Start with: ## Jupiter and Saturn → then ### Jupiter in [Sign], House [N] → ### Saturn in [Sign], House [N], then the closing paragraph under no heading of its own. Use ## only for the planet header and ### for every sub-header; never use ####.
 
-Cover each planet's sign, house, and dignity. If they are in aspect to each other, that dynamic is primary — say first what it produces as an ongoing internal condition, with its orb and whether it is applying or separating as the reason. Address the expansion/contraction axis: where this person overextends (Jupiter) and where they meet genuine resistance (Saturn); how these two forces negotiate in this specific chart.
+Cover each planet's sign, house, and dignity. If they are in aspect to each other, that dynamic is primary — say first what it produces as an ongoing internal condition, with the aspect as the reason; its orb and motion set its weight and stay out of the prose (FACT DISCIPLINE). Address the expansion/contraction axis: where this person overextends (Jupiter) and where they meet genuine resistance (Saturn); how these two forces negotiate in this specific chart.
 
 Close with a final paragraph, under no heading: what Jupiter and Saturn together actually produce — in material terms, in philosophical terms, in the experience of time and reward. ${LENGTH_CLAUSE_SLOT}`,
 
@@ -1755,7 +1764,7 @@ Start with: ## The Moon → ### The Moon in [Sign], House [N]. No other sub-head
 
 ${openingClause('sidereal', 'moon')}
 
-Cover: the sign's emotional orientation; the house as the domain where the instinctive life operates most intensely; Jyotish sign status, and if debilitated, any NEECHA BHANGA CONDITIONS listed (name the condition met; do not declare the debilitation erased); the Nakshatra — its lord, its deity and the quality it adds; ${SIDEREAL_EVIDENCE_TAIL}
+Cover: the sign's emotional orientation; the house as the domain where the instinctive life operates most intensely; Jyotish sign status, and if debilitated, any NEECHA BHANGA CONDITIONS listed (name the condition met; do not declare the debilitation erased); the Nakshatra and the quality it adds, with its lord or its deity as the reason where one explains it; ${SIDEREAL_EVIDENCE_TAIL}
 
 Name the dasha period in effect where it is relevant, as context only, honouring any TRANSITION note.
 
@@ -1803,7 +1812,7 @@ ${SIDEREAL_CLOSE} ${LENGTH_CLAUSE_SLOT}`,
 
 Start with: ## Rahu and Ketu → ### Rahu in [Sign], House [N] → ### Ketu in [Sign], House [N]. No other sub-headers.
 
-The nodal axis describes a direction of growth: what the person is moving toward (Rahu's sign and house) and what they are releasing over-dependence on (Ketu's sign and house). Cover: the signs and houses of both nodes; the Nakshatras for each — lord, deity and the quality they add; the planets conjunct each node and the drishti each node's house receives (GRAHA RELATIONSHIPS RECEIVED); what this axis means as a life direction, specifically for this chart. Do not name Western aspects to the nodes. No claims about what "the soul has mastered" that the chart cannot support — anchor Ketu's competence to its sign, house and nakshatra.
+The nodal axis describes a direction of growth: what the person is moving toward (Rahu's sign and house) and what they are releasing over-dependence on (Ketu's sign and house). Cover: the signs and houses of both nodes; the Nakshatras for each and the quality they add, with a lord or a deity as the reason where one explains it; the planets conjunct each node and the drishti each node's house receives (GRAHA RELATIONSHIPS RECEIVED); what this axis means as a life direction, specifically for this chart. Do not name Western aspects to the nodes. No claims about what "the soul has mastered" that the chart cannot support — anchor Ketu's competence to its sign, house and nakshatra.
 
 ${SIDEREAL_CLOSE} ${LENGTH_CLAUSE_SLOT}`,
   },
@@ -1813,7 +1822,7 @@ ${SIDEREAL_CLOSE} ${LENGTH_CLAUSE_SLOT}`,
 
 Start with: ## One Sign, Two Readings
 
-Work the evidence allocated to agree in the SHARED DIVERGENCE PLAN: each SIGN HELD entry is a body that sits in the same sign in both frames. Read that sign twice, side by side, each frame in its own technique: the Tropical condition, dispositor and aspects for the Tropical reading; the Jyotish sign status, nakshatra lord and deity, and drishti for the Sidereal reading. Where the house changes, name both domains. A matching house number is arithmetic and gets no meaning.
+Work the evidence allocated to agree in the SHARED DIVERGENCE PLAN: each SIGN HELD entry is a body that sits in the same sign in both frames. Read that sign twice, side by side, each frame in its own technique: the Tropical condition, dispositor and aspects for the Tropical reading; the Jyotish sign status, the nakshatra lord or deity where one is the reason, and drishti for the Sidereal reading. Where the house changes, name both domains. A matching house number is arithmetic and gets no meaning.
 
 A held sign is a shared starting point, and the two readings of it may land close together or far apart. Say which, from the evidence, and leave each reading standing in its own terms. Agreement between the frames adds no certainty, confirms nothing about the person, and settles nothing in the rest of the reading. Write with the measured confidence a single placement earns.
 

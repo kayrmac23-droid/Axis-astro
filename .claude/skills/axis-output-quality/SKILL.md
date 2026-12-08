@@ -16,6 +16,15 @@ Rules for the language and interpretive logic of AXIS reading output.
 
 **Source of truth.** These rules summarise what the product actually ships: `SHARED_RULES`, `SHADOW_RULES` and the system prompts in `src/lib/prompts.ts`, measured offline by the quality gate in `src/lib/reading-quality-gate.ts` (`npm run eval -- --gate`, `npm run rescore`). The gate is not on the live path: production caches the first pass, vetoed only by the deterministic truncation and doctrine scans, so where this skill says the gate "enforces" a rule, read "scores it in an eval". If this skill and the repo disagree, **the repo wins** — read the current prompt text before changing or judging output, and update this skill to match. This skill lives in the repo at `.claude/skills/axis-output-quality/`: change it in the same PR as any prompt change it describes, so the two are reviewed together. (An earlier version of this skill drifted from the prompts and told readers to do things the product had deliberately banned.)
 
+## What v10.67 changed (DOCTRINE: NO SHOWN WORKING, December 2026)
+
+Details are in `docs/PIPELINE-HISTORY.md` (2026-12-08).
+- **The chart is the reason for a claim, never the content of a sentence on its own.** Reading prose never contains an orb figure, an orb class (tight, close, moderate, wide, "exact in orb") or a motion word (applying, separating). Orb class and motion still set an aspect's weight, silently.
+- **No house gloss and no bare lordship list.** The situation shows the part of life; "the house of …" and "Mercury rules your 3rd and 6th" are both out.
+- **A nakshatra's lord and deity never appear as a pair.** Name whichever one is the reason for the claim.
+- **A reason sits inside the sentence that makes the claim.** It never gets its own sentence after it ("That's because…", "That hesitation comes from…"). The opening mode's reason now goes "inside that same sentence"; it used to be allowed in "that sentence or the next".
+- `SCENE_EXEMPLAR` was brought into line: Mercury's condition is folded into the first sentence, and "close" and "Wide" are gone from its aspects.
+
 ## What v10.66 changed (Kay's rulings on the audit, December 2026)
 
 Unmeasured. Details are in `docs/PIPELINE-HISTORY.md` (2026-12-06).
@@ -122,7 +131,7 @@ Write from inside the native looking out. Other people's perception may appear o
 **Facts come only from the chart data.**
 - No superlatives the data doesn't state.
 - No house-distance arithmetic ("four houses away").
-- Orb class sets the weight: a wide aspect is mentioned once, briefly, and never anchors a theme, a central tension or a close. The prose never says how much space an aspect is being given.
+- Orb class sets the weight: a wide aspect is mentioned once, briefly, and never anchors a theme, a central tension or a close. The prose never says how much space an aspect is being given, and never names the orb, its class or the aspect's motion (v10.67).
 - An aspect is walked once, in the first section that owns it. A later planet section is told which of its aspects are ALREADY READ and states each in a sentence from its own side (v10.49).
 - The nodes and the outer planets have no Western dignity and are never called peregrine.
 - A placement within 3° of a sign boundary is a normal placement in its sign (DOCTRINE.md: SIGN-BOUNDARY CUSPS — DEREGISTERED). Do not name the neighbouring sign or read it into the placement. The only boundary point a reading may make is the cross-system one: a body near a boundary in one frame and away from one in the other, which belongs in The Divergence.
