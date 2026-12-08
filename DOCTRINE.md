@@ -148,6 +148,8 @@ Future runs must not "correct" the single-panel layout back to two columns.
    divergence is legible in motion; under `prefers-reduced-motion` it is instant, with
    the offset still legible via the static Δ callout arc.
 
+7. **The landing hero uses the reading wheel** (ratified December 2026). The landing page shows the same FrameShiftWheel (Stellar) on the sky as it is right now, computed for the Royal Observatory, Greenwich and labelled as such, with the frame toggle. The dual-ring explanatory instrument is retired on the landing page too. Status: ruled, not yet implemented.
+
 ## SIGN-BOUNDARY CUSPS — DEREGISTERED (ratified August 2026)
 
 Sign-boundary cusps — the named-cusp concept ("Cusp of Oscillation", "Cusp of
@@ -260,6 +262,33 @@ A section's closing paragraph lands on what living the section's central pattern
 
 ---
 
+## NO SHOWN WORKING (ratified December 2026)
+
+The chart is the reason for a claim, never the content of a sentence on its own. Reading prose never contains: an orb figure or orb class (tight, close, moderate, wide, "exact in orb"); aspect motion (applying, separating); a gloss of what a house means; a bare list of the houses a planet rules; a nakshatra's lord and deity given as a pair. Orb and motion set an aspect's weight silently. A lordship, a nakshatra lord or a deity appears only where it is the reason for the claim, inside the sentence that makes it. A reason never gets a sentence of its own after the claim. A dasha's dates appear once in a reading. Technique may be shown in full in the Chart tab's entries.
+Status: ruled, not yet implemented.
+
+---
+
+## THE READING AS ONE DOCUMENT (ratified December 2026)
+
+A natal reading is one continuous document of about 8,000 words, read in order: the Tropical part, the Sidereal part, then The Divergence.
+- The Tropical part opens on the shape of the chart and is organised by three to five themes with plain-language titles, never by planet.
+- The Sidereal part is organised by its own technique: the Lagna lord as the spine, the house lords, and whether the strongest indications point the same way or tilt. It ends on the current chapter (FRAME TECHNIQUE 4).
+- The frames are not given the same skeleton. Each is organised by its own technique, and neither is the template for the other.
+- Each aspect belongs to one theme and is referred to elsewhere by a short handle, never re-derived. This meets LENGTH (2).
+- An analysis pass the reader never sees chooses the themes before any prose is written. The writer receives the theme plan, a short style brief and examples, never the rubric. The rubric checks finished prose only.
+
+Status: ruled. Built behind AXIS_LETTER; the section pipeline stays live until Kay rules on a side-by-side comparison of the reference chart.
+
+---
+
+## READING AND CHART (ratified December 2026)
+
+The results page has two tabs. Chart holds the frame-shift wheel and readout, unchanged (FRAME-SHIFT WHEEL 1, 3, 5, 6). Selecting a body opens its entry in both frames side by side, where technique may be shown. Reading is the one-document reading (THE READING AS ONE DOCUMENT); The Divergence ends it and never hides. The results page opens on Chart, where the wheel turns once, with a link to the Reading. This replaces FRAME-SHIFT WHEEL 2 and restates FRAME-SHIFT WHEEL 4 for this layout. CO-VISIBILITY is unchanged.
+Status: ruled, not yet implemented.
+
+---
+
 ## LENGTH (ratified November 2026)
 
 A natal reading targets about 8,000 words. Length is cut by removing requirements, never by lowering budgets alone (v10.30 lowered the bands and kept every requirement, and the model overran them). The ruled cuts:
@@ -268,7 +297,7 @@ A natal reading targets about 8,000 words. Length is cut by removing requirement
 (3) The Divergence spends its words on where the two accounts part. It keeps one clause per side naming the placement, because Part 2 can be collapsed and skipped.
 (4) Each cut lowers the affected band in SECTION_WORD_BANDS by what it removes, in the same change.
 (5) The landing copy states the MEASURED length of real readings, never the target (PROOF).
-Status: (1) implemented in v10.61. (2), (3) and (5) pending.
+Status: (1) implemented in v10.61. (2), (3) and (5) pending. (2) will be met by the letter's aspect ledger (THE READING AS ONE DOCUMENT); it is not built for the section pipeline.
 
 ---
 
@@ -279,8 +308,8 @@ Ratified by Kay on 6 December 2026, as proposed in PR #283 (prompt audit 2026-12
 1. **Houses.** Whole Sign houses in both frames.
 2. **A matching house is arithmetic.** A body keeps its house number exactly when it and the Ascendant both change sign or both keep it. A matching house number is never interpreted, never "the same arena" and never agreement. Only a changed house is divergence content.
 3. **THE LAW applies to agreement too.** No sentence may rank one frame over the other, stack one on the other, confirm one by the other, or flatten the two into one picture. A sign held in both frames is read twice, once by each frame in its own terms, and adds no certainty.
-4. **The Sidereal frame uses Jyotish technique only**: whole-sign graha drishti and same-sign conjunction; Jyotish sign status (exalted, moolatrikona, own, friend's, neutral, enemy's, debilitated); nakshatra lord and deity; house lordship; the dasha period in effect, named as context and never as a cause or a forecast. It uses no Western degree aspects, no Uranus, Neptune or Pluto as grahas, and no domicile, detriment, fall or peregrine.
-5. **The Divergence is written in the third person.**
+4. **The Sidereal frame uses Jyotish technique only**: whole-sign graha drishti and same-sign conjunction; Jyotish sign status (exalted, moolatrikona, own, friend's, neutral, enemy's, debilitated); nakshatra lord and deity; house lordship; the dasha read as a chapter: the mahadasha and antardasha lords read through their natal condition, the houses they rule and occupy, and what the period brings to the foreground, in the present tense, with no events and no forecasts. Its dates appear once. No Tropical analogue is computed or written without its own ruling (amended December 2026). It uses no Western degree aspects, no Uranus, Neptune or Pluto as grahas, and no domicile, detriment, fall or peregrine.
+5. **The Divergence is written in the second person**, like the rest of the reading (amended December 2026; previously third person). No gendered pronoun is ever used of the reader. Status: ruled, not yet implemented.
 6. **Unknown birth time.** A body whose sign changes during the birth day has no single sign; copy and prose name both signs or neither.
 
 ---
