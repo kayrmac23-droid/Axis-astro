@@ -516,8 +516,24 @@ describe('SCENE_EXEMPLAR — the example must obey the rules it teaches', () => 
 
   it('talks: contractions, and the reader\'s life before the dignity', () => {
     expect(SCENE_EXEMPLAR).toMatch(/\b(?:you're|it's|can't|you'd|that's)\b/)
-    const firstPara = SCENE_EXEMPLAR.split('\n\n')[2]
-    expect(firstPara.split('.')[0]).not.toMatch(/dignity|peregrine/i)
+    const firstSentence = SCENE_EXEMPLAR.split('\n\n')[2].split('.')[0]
+    // It opens on the reader's life, and the condition arrives inside the same
+    // sentence as its reason (DOCTRINE: NO SHOWN WORKING), never before the life
+    // and never in a sentence of its own after it.
+    expect(firstSentence).toMatch(/^You\b/)
+    const reason = firstSentence.search(/\bbecause\b[^.]*\bperegrine\b/i)
+    expect(reason).toBeGreaterThan(0)
+    expect(firstSentence.slice(0, reason)).not.toMatch(/dignity|peregrine/i)
+  })
+
+  // DOCTRINE: NO SHOWN WORKING. The example is the block the model imitates
+  // most, so it carries none of the working the amendment keeps off the page.
+  it('shows no working: no orb, orb class, motion or stand-alone reason sentence', () => {
+    const prose = SCENE_EXEMPLAR.replace(/^#.*$/gm, '')
+    expect(prose).not.toMatch(/\borbs?\b/i)
+    expect(prose).not.toMatch(/\b(?:applying|separating)\b/i)
+    expect(prose).not.toMatch(/\b(?:tight|close|moderate|wide)\s+(?:aspects?|squares?|sextiles?|trines?|conjunctions?|oppositions?)\b/i)
+    expect(prose).not.toMatch(/(?:^|[.!?]\s+)That(?:'s because|\s+\w+\s+comes from)\b/m)
   })
 
   it('is carried into PART 1, interpolated rather than left as a slot', () => {

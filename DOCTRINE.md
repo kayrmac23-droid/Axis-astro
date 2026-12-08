@@ -260,6 +260,12 @@ A section's closing paragraph lands on what living the section's central pattern
 
 ---
 
+## NO SHOWN WORKING (ratified December 2026)
+
+The chart is the reason for a claim, never the content of a sentence on its own. Reading prose never contains: an orb figure or orb class (tight, close, moderate, wide, "exact in orb"); aspect motion (applying, separating); a gloss of what a house means; a bare list of the houses a planet rules; a nakshatra's lord and deity given as a pair. Orb and motion set an aspect's weight silently. A lordship, nakshatra lord or deity appears only where it is the reason for the claim, inside the sentence that makes it. A reason never gets its own sentence after the claim.
+
+---
+
 ## LENGTH (ratified November 2026)
 
 A natal reading targets about 8,000 words. Length is cut by removing requirements, never by lowering budgets alone (v10.30 lowered the bands and kept every requirement, and the model overran them). The ruled cuts:

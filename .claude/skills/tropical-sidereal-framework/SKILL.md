@@ -27,7 +27,7 @@ The Tropical and Sidereal charts are two maps of one person, drawn on different 
 - the arenas the house lords tie together;
 - graha relationships (whole-sign drishti and same-sign conjunction), not Western degree aspects;
 - Jyotish sign status (exalted, own sign, friend's, enemy's, debilitated);
-- the nakshatra: its lord is a planet, its deity "presides" and never "rules";
+- the nakshatra: its lord is a planet, its deity "presides" and never "rules"; the prose names whichever one is the reason for the claim, never the two as a pair (DOCTRINE: NO SHOWN WORKING);
 - the Vimshottari period in effect, named as context with its dates: never what it is bringing, loosening or sharpening.
 
 Never in the Sidereal frame: Western dignity terms (domicile, detriment, fall, peregrine), degree aspects or orbs, or Uranus, Neptune and Pluto as grahas (they cast no drishti and receive none). The nodes and the dasha are not karmic verdicts.

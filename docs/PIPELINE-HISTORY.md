@@ -483,3 +483,19 @@ A printed dossier of the reference chart said the Moon–Pluto conjunction was "
 Measured over 400 random charts (1950–2010, any hour): 674 of 7,334 Tropical aspects (9.2%) changed label, in 328 charts (82%), 552 of them involving the Moon. The label is in every Tropical planet block and the Divergence plan, and the prose builds on it ("the pattern is set and familiar, not building").
 
 **Not done:** `READING_PROMPT_VERSION` is not bumped, so cached readings keep the wrong labels until their 30-day TTL. The ΔT fix skipped a bump because positions moved by under an arcminute; this one changes stated facts in most charts. Kay to decide, since a bump cold-starts the cache.
+
+## 2026-12-08 — v10.67: NO SHOWN WORKING
+
+Kay ratified DOCTRINE: NO SHOWN WORKING. The chart is the reason for a claim, never the content of a sentence on its own. The prose kept narrating the method: "close and applying", "a moderate orb", "the house of belief", "rules your 3rd and 6th", "Shravana, ruled by the Moon and presided over by Vishnu", and a claim followed by a separate "That's because…" sentence. Each is a fact the reader cannot use, and the last breaks THE VOICE's rule that the reason rides inside the sentence.
+
+Where it came from in the prompt:
+- **The opening mode** allowed the chart quantity "in that sentence or the next". The next sentence is the stand-alone reason. It now says "inside that same sentence".
+- **FACT DISCIPLINE** told the model to *repeat* applying and separating, and to "use the word 'wide' only where the context labels one", which licensed the word. Both are gone. Orb classes and NEAR STATION stay as weighting rules, and one new bullet lists what the prose never contains.
+- **THE VOICE** said "a degree, an orb, a dignity or a Jyotish term appears when it earns its place". "An orb" is out, and so is "or its orb" from the paragraph-opening rule. A new sentence bans the house gloss and the bare lordship list: the situation shows the part of life.
+- **Nakshatras:** never the lord and the deity together as a pair. Three section instructions asked for exactly that pair ("its lord, its deity and the quality it adds": Sidereal Moon, Rahu/Ketu, and the Concordance evidence list). They now ask for the lord *or* the deity, where one is the reason.
+- **Tropical Jupiter/Saturn** asked for the mutual aspect "with its orb and whether it is applying or separating as the reason". It now gives the aspect as the reason, with orb and motion setting the weight.
+- **`SCENE_EXEMPLAR`** showed the fault it now bans: "That hesitation comes from Mercury's condition." was a stand-alone reason sentence, and "Two close aspects" and "Wide squares" named orb classes. The condition is folded into the first sentence ("…say it first, because Mercury is peregrine in Aries…"), and both orb words are gone. It still has zero `scanSectionRules` findings and scores 5 on length. The v10.57 test that kept the dignity out of the first sentence now checks that the sentence opens on the reader's life and carries the condition after "because". A new test keeps orbs, orb classes, motion words and stand-alone reason sentences out of the exemplar.
+
+**Not changed, and now out of step with the doctrine:** the synastry prompt still asks for each inter-aspect's orb to be stated (`SYNASTRY_SYSTEM_PROMPT`, the luminaries and Venus–Mars instructions). The evaluator's `chart_evidence` award test still rewards "the orb class visibly driving an argument", so it may mark down prose that weights an aspect without naming its orb. No deterministic scan covers the amendment yet.
+
+The bump also clears rows cached with the aspect-phase labels from before 2026-12-07.
