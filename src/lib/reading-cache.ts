@@ -161,7 +161,11 @@ import type { BirthData } from '@/lib/astro-calc'
 // on how it is lived, never on which account is true; the Closing ends the same
 // way. The CHART SHAPE count line asks for the Ascendant in its own clause. The
 // polar Ascendant is the eastern horizon point, which changes polar charts.
-export const READING_PROMPT_VERSION = 'v10.66'
+// v10.67: DOCTRINE: NO SHOWN WORKING. No orb figure or class, no applying or
+// separating, no house gloss, no bare lordship list, no nakshatra lord and
+// deity as a pair; a reason sits inside the sentence that makes the claim.
+// Also clears rows cached with the pre-2026-12-07 aspect-phase labels.
+export const READING_PROMPT_VERSION = 'v10.67'
 
 // Synastry-only revision, folded into the synastry key alone. A change that
 // touches ONLY the synastry prompt or synastry context should invalidate
