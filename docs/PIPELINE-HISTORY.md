@@ -499,3 +499,21 @@ Where it came from in the prompt:
 **Not changed, and now out of step with the doctrine:** the synastry prompt still asks for each inter-aspect's orb to be stated (`SYNASTRY_SYSTEM_PROMPT`, the luminaries and Venus–Mars instructions). The evaluator's `chart_evidence` award test still rewards "the orb class visibly driving an argument", so it may mark down prose that weights an aspect without naming its orb. No deterministic scan covers the amendment yet.
 
 The bump also clears rows cached with the aspect-phase labels from before 2026-12-07.
+
+**Measured** (`npm run eval -- --gate --charts=control-chicago-1987`, one run each, v10.66 on main `43c53fa` against v10.67 on `5fcbd10`, all 21 sections of first-pass prose):
+
+| | v10.66 | v10.67 |
+|---|---|---|
+| applying / separating | 18 | 0 |
+| orb labels ("close and applying", "moderate orb", "wide square"…) | 18 | 2 |
+| orb figures ("at under three degrees", "at one degree") | 8 | 0 |
+| "the house of" | 7 | 0 |
+| "That's because" / "That comes from" | 1 | 0 |
+| nakshatra lord and deity as a pair | 9 | 1 |
+| bare lordship sentence (no claim clause) | 6 | 1 |
+| "rules your" (any) | 10 | 11 |
+| "presided over by" (any) | 9 | 8 |
+| mean `voice_quality` / `specificity` | 3.14 / 3.43 | 3.24 / 3.38 |
+| length score · sections over band | 4.71 · 3 | 4.24 · 8 |
+
+What the prompt controls directly went to zero or near it. Both "wide" survivors are Jupiter oppositions the context labels wide. "rules your" and "presided over by" did not move, because the model changed shape instead. The pair became the deity alone, as an appositive (7 times: "Hasta, presided over by Savitar, the sun god of skill, gives…"), where it is decoration and no reason. The bare lordship list became "Mars rules your second and seventh houses and carries both into the twelfth, so…": the claim now follows, but the lordship still opens 9 sentences. Both shapes are taught by text this change left alone: the Sidereal frame prompt's lordship example ("the lord of the 9th in the 8th ties belief and fortune to what is shared and hidden"), `SIDEREAL_EVIDENCE_TAIL`, and the Sidereal Mercury opener and Venus closer modes. House glosses also survive in forms the literal count misses ("your tenth house of career", "the sixth, among tasks, service and rivals"). Score movement is inside the ~0.2 noise floor. The length cost (+1.7% words, five more marginal overruns) is one run, so it is unconfirmed.
