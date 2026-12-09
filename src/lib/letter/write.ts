@@ -8,7 +8,7 @@
 // (app/api/letter/route.ts); the section pipeline stays live.
 import Anthropic from '@anthropic-ai/sdk'
 import type { DualChartData } from '@/lib/astro-calc'
-import { formatEliteChartBlock, formatSynthesisBlock } from '@/lib/interpretation-engine'
+import { formatWriterFactsBlock, planForWriter, divergenceFactsForWriter } from '@/lib/letter/writer-facts'
 import { SYNTHESIS_SYSTEM_PROMPT } from '@/lib/prompts'
 import { MODEL, THINKING, EFFORT, THINKING_HEADROOM_TOKENS } from '@/lib/reading-model-config'
 import { getAnthropicKey } from '@/lib/env'
@@ -19,6 +19,11 @@ import { LETTER_EXAMPLES } from '@/lib/letter/examples'
 import { buildLetterPlan, type LetterPlan, type BuildLetterPlanOptions } from '@/lib/letter/plan'
 
 export type LetterPart = 'tropical' | 'sidereal' | 'divergence'
+
+// Bump on any change to the writer's inputs (brief, examples, facts, plan
+// cleaning, part shapes, length): it binds the stored parts (thread.ts), so a
+// later part is never written after a part from an older writer.
+export const LETTER_WRITER_VERSION = 'letter-writer-v2'
 export const LETTER_PARTS: readonly LetterPart[] = ['tropical', 'sidereal', 'divergence']
 
 export interface PriorPart { part: LetterPart; text: string }
@@ -30,12 +35,63 @@ export const LETTER_PART_TARGET_WORDS: Record<LetterPart, number> = {
   divergence: 1700,
 }
 
-// Prose tokens: ~1.45 tokens per word at the target, with room to run over it.
-// Thinking counts against max_tokens, so the headroom goes on top, as for the
-// sections (reading-model-config.ts). Keep the total under the SDK's streaming
-// ceiling; the call is always streamed.
+// The hard length instruction: the target, and a band of ±10% around it.
+export function letterWordBand(part: LetterPart): { target: number; min: number; max: number } {
+  const target = LETTER_PART_TARGET_WORDS[part]
+  return { target, min: Math.round(target * 0.9 / 50) * 50, max: Math.round(target * 1.1 / 50) * 50 }
+}
+
+// Prose tokens per English word in this voice. The prose budget is 1.3× the
+// target in tokens: room for the band above and little more. Thinking counts
+// against max_tokens, so THINKING_HEADROOM_TOKENS goes on top, as for the
+// sections (CLAUDE.md: size prose in the prose budget, never by trimming the
+// headroom). A part that runs past the prose budget is cut off and arrives
+// truncated, so the budget is a backstop: the instruction sets the length.
+export const LETTER_TOKENS_PER_WORD = 1.35
+export const LETTER_PROSE_BUDGET_FACTOR = 1.3
+export function letterProseTokens(part: LetterPart): number {
+  return Math.ceil(LETTER_PART_TARGET_WORDS[part] * LETTER_TOKENS_PER_WORD * LETTER_PROSE_BUDGET_FACTOR)
+}
 export function letterMaxTokens(part: LetterPart): number {
-  return Math.ceil(LETTER_PART_TARGET_WORDS[part] * 1.45 * 1.35) + THINKING_HEADROOM_TOKENS
+  return letterProseTokens(part) + THINKING_HEADROOM_TOKENS
+}
+
+/** Every heading line, whatever its level, as "## ". */
+export function normaliseHeadingLine(line: string): string {
+  return line.replace(/^[ \t]*#{1,6}[ \t]+/, '## ')
+}
+export function normaliseHeadings(text: string): string {
+  return text.split('\n').map(normaliseHeadingLine).join('\n')
+}
+
+/**
+ * Normalises headings on a stream: holds the current line until it ends, so a
+ * heading is rewritten before any of it reaches the reader. Text after the last
+ * newline is held only until the next delta or flush().
+ */
+export function headingNormaliser(emit: (text: string) => void) {
+  // `held` is text at the start of a line that could still become a heading;
+  // once a line is known not to be one, the rest of it streams straight through.
+  let held = ''
+  let midLine = false
+  const feed = (chunk: string) => {
+    for (const piece of chunk.split(/(?<=\n)/)) {
+      if (midLine) {
+        emit(piece)
+        midLine = !piece.endsWith('\n')
+        continue
+      }
+      held += piece
+      if (held.endsWith('\n')) { emit(normaliseHeadingLine(held)); held = ''; continue }
+      // Still possibly a heading: only spaces and #s so far, or a # line.
+      if (/^[ \t]*#/.test(held) || /^[ \t]*$/.test(held)) continue
+      emit(held); held = ''; midLine = true
+    }
+  }
+  return {
+    push: feed,
+    flush() { if (held) { emit(normaliseHeadingLine(held)); held = '' } },
+  }
 }
 
 // What each part opens and closes on. Plain positive form, as the brief is.
@@ -64,7 +120,8 @@ export interface LetterRequestInput {
   part:       LetterPart
   chartData:  DualChartData
   priorParts: PriorPart[]
-  // Required for tropical and sidereal; ignored for divergence.
+  // Required for tropical and sidereal; ignored for divergence. Given as built:
+  // it is cleaned of orb working here (planForWriter).
   plan?:      LetterPlan
 }
 
@@ -90,25 +147,26 @@ export function letterUserBlocks({ part, chartData, priorParts, plan }: LetterRe
       'EVIDENCE RULES FOR THE DIVERGENCE',
       divergenceEvidenceRules(),
       '',
-      formatSynthesisBlock(chartData),
+      divergenceFactsForWriter(chartData),
     ].join('\n')
   } else {
     if (!plan || plan.frame !== part) throw new Error(`writeLetterPart(${part}): a ${part} plan is required`)
     evidence = [
       `THE ${part.toUpperCase()} PLAN (the themes, their order and the aspect ledger; the reader never sees it)`,
-      JSON.stringify(plan, null, 2),
+      JSON.stringify(planForWriter(plan), null, 2),
       '',
       `EXACT CHART FACTS — ${part.toUpperCase()}`,
-      formatEliteChartBlock(chartData[part], part),
+      formatWriterFactsBlock(chartData[part], part),
     ].join('\n')
   }
   blocks.push({ type: 'text', text: evidence })
 
-  const target = LETTER_PART_TARGET_WORDS[part]
+  const { target, min, max } = letterWordBand(part)
+  const n = (x: number) => x.toLocaleString('en-GB')
   const continuity = prior.length > 0
     ? ' Your reader has read the letter so far: refer back to it by handle and spend your words on what is new.'
     : ''
-  blocks.push({ type: 'text', text: `${PART_SHAPE[part]}${continuity} Write about ${target.toLocaleString('en-GB')} words.` })
+  blocks.push({ type: 'text', text: `${PART_SHAPE[part]}${continuity}\n\nLENGTH, a hard requirement: write ${n(target)} words, and keep the part between ${n(min)} and ${n(max)} words. Give the space to the strongest themes and finish the part inside that band.` })
   return blocks
 }
 
@@ -126,8 +184,10 @@ export interface WriteLetterPartOptions {
   plan?: LetterPlan
   // Passed to buildLetterPlan (useCache etc.).
   planOptions?: Omit<BuildLetterPlanOptions, 'client' | 'now'>
-  // Called with each text delta as it arrives.
+  // Called with each text delta as it arrives, headings already normalised.
   onText?: (delta: string) => void
+  // Called with the frame's plan once it is in hand (tropical and sidereal).
+  onPlan?: (plan: LetterPlan) => void
   // Called once per finished call with its usage, for spend accounting.
   onUsage?: (usage: Anthropic.Usage | null) => void
   // SDK request options for the writing call (timeout, retries).
@@ -157,6 +217,7 @@ export async function writeLetterPart(
   const plan = part === 'divergence'
     ? undefined
     : options.plan ?? await buildLetterPlan(chartData, part, { ...options.planOptions, client, now })
+  if (plan) options.onPlan?.(plan)
 
   const started = Date.now()
   let usage: Anthropic.Usage | null = null
@@ -169,13 +230,16 @@ export async function writeLetterPart(
       system:        letterSystemBlocks(),
       messages:      [{ role: 'user', content: letterUserBlocks({ part, chartData, priorParts, plan }) }],
     }, options.requestOptions)
-    let text = ''
+    let raw = ''
+    const out = headingNormaliser(t => options.onText?.(t))
     for await (const event of stream) {
       if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
-        text += event.delta.text
-        options.onText?.(event.delta.text)
+        raw += event.delta.text
+        out.push(event.delta.text)
       }
     }
+    out.flush()
+    const text = normaliseHeadings(raw)
     const message = await stream.finalMessage()
     usage = message.usage
     logUsage(`letter/${part}`, 'letter-write', MODEL, message.usage, {

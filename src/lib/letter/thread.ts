@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto'
 import type { BirthData } from '@/lib/astro-calc'
 import { getRedis, makeCacheKey } from '@/lib/reading-cache'
 import { LETTER_PROMPT_VERSION } from '@/lib/letter/plan'
-import type { LetterPart, PriorPart } from '@/lib/letter/write'
+import { LETTER_WRITER_VERSION, type LetterPart, type PriorPart } from '@/lib/letter/write'
 
 const TTL_SECONDS = 24 * 60 * 60
 const MEMORY_CAP = 500
@@ -19,7 +19,7 @@ export interface LetterScope { birth: BirthData; dasha: string }
 
 function partKey({ birth, dasha }: LetterScope, part: LetterPart): string {
   const chart = makeCacheKey({ birth, section: '_letter', planetSection: '_', dasha })
-  const bind  = createHash('sha256').update(`${LETTER_PROMPT_VERSION}|${chart}`).digest('hex').slice(0, 40)
+  const bind  = createHash('sha256').update(`${LETTER_PROMPT_VERSION}|${LETTER_WRITER_VERSION}|${chart}`).digest('hex').slice(0, 40)
   return `axis:letter-part:${bind}:${part}`
 }
 

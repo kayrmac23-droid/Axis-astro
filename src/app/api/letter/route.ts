@@ -11,6 +11,8 @@
 // spend recording and the in-band failure sentinel. Every model call, plan and
 // write, is reserved with recordModelCalls as it is made.
 import { NextRequest, NextResponse, after } from 'next/server'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import Anthropic from '@anthropic-ai/sdk'
 import { calculateDualChart } from '@/lib/astro-calc'
 import { currentDashaKey } from '@/lib/interpretation-engine'
@@ -27,6 +29,7 @@ import { getAnthropicKey, isAnthropicKeyConfigured, intEnv } from '@/lib/env'
 import { MODEL } from '@/lib/reading-model-config'
 import { paywallEnabled, PAYWALL_HEADER, PAYWALL_STATUS } from '@/lib/paywall'
 import { writeLetterPart, LETTER_PARTS, type LetterPart } from '@/lib/letter/write'
+import type { LetterPlan } from '@/lib/letter/plan'
 import { loadLetterParts, storeLetterPart } from '@/lib/letter/thread'
 
 // Measured worst case on the reference chart (plan not cached, longest part):
@@ -48,6 +51,22 @@ const PRIOR_PARTS: Record<LetterPart, LetterPart[]> = {
   tropical:   [],
   sidereal:   ['tropical'],
   divergence: ['tropical', 'sidereal'],
+}
+
+// Off Vercel (local runs), every plan and part this route produces is also
+// written to tmp/letter/ (gitignored: the repo is public), so a later
+// comparison can read them without generating again. Never on a deployment,
+// whose filesystem is read-only. Best-effort: a failed write is logged only.
+const LETTER_SAVE_DIR = join(process.cwd(), 'tmp', 'letter')
+function letterSaveEnabled(): boolean { return !process.env.VERCEL }
+async function saveLocal(name: string, text: string): Promise<void> {
+  if (!letterSaveEnabled()) return
+  try {
+    await mkdir(LETTER_SAVE_DIR, { recursive: true })
+    await writeFile(join(LETTER_SAVE_DIR, name), text)
+  } catch (err) {
+    console.error(`[AXIS_LETTER] could not save ${name}:`, err instanceof Error ? err.message : err)
+  }
 }
 
 let anthropicClient: Anthropic | null = null
@@ -175,10 +194,14 @@ export async function POST(req: NextRequest) {
         } as unknown as Anthropic
 
         const flush = () => after(async () => { await Promise.all(records) })
+        const savePlan = (plan: LetterPlan) => {
+          records.push(saveLocal(`plan-${plan.frame}.json`, JSON.stringify(plan, null, 2) + '\n'))
+        }
         try {
           const result = await writeLetterPart(letterPart, dual, prior, {
             client: counted,
             now,
+            onPlan: savePlan,
             onText: delta => { try { controller.enqueue(encoder.encode(delta)) } catch { /* closed */ } },
           })
           if (result.truncated) {
@@ -186,6 +209,7 @@ export async function POST(req: NextRequest) {
           }
           // Before close: the client asks for the next part the moment this ends.
           await storeLetterPart(scope, letterPart, result.text)
+          records.push(saveLocal(`${letterPart}.md`, result.text))
           try { controller.close() } catch { /* reader gone */ }
           console.log(`[AXIS_LEN] section=letter/${letterPart} words=${countWords(result.text)} ` +
             `stop=${result.stopReason} prior=${prior.length} ms=${Date.now() - startedAt}`)
