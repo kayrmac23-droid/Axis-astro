@@ -509,6 +509,7 @@ export function hasRegisterDrift(text: string, register: SectionRegister): boole
 export type WorkingLeakPattern =
   | 'aspect-motion' | 'orb-class' | 'orb-figure' | 'house-gloss'
   | 'nakshatra-aside' | 'reason-sentence' | 'lordship-opener'
+  | 'rulership-list' | 'presided-over'
 
 export interface WorkingLeak { pattern: WorkingLeakPattern; match: string; line: number }
 
@@ -523,6 +524,10 @@ const ORB_CLASS_RES: RegExp[] = [
   // "a moderate orb", "exact in orb"
   /\b(?:tight|close|moderate|wide|narrow|generous)\s+orbs?\b/gi,
   /\bexact\s+in\s+orb\b/gi,
+  // "close and applying", "wide and separating": the class and the motion as a
+  // pair, wherever the aspect noun sits in the sentence. Directly before the
+  // noun the first pattern already reports it, so that case is left to it.
+  new RegExp(`\\b(?:tight|close|moderate|wide)\\s+and\\s+(?:applying|separating)\\b(?!\\s+${ASPECT_NOUN}\\b)`, 'gi'),
 ]
 const NUMBER = '(?:\\d+(?:\\.\\d+)?|a|half\\s+a|one|two|three|four|five|six|seven|eight|nine|ten)'
 const SIGN_NAMES = '(?:Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces)'
@@ -531,15 +536,21 @@ const ORB_FIGURE_RES: RegExp[] = [
   // followed by "of <sign>" or a sign name, which makes it a position.
   new RegExp(`\\b(?:at|within|by)\\s+(?:(?:just\\s+)?(?:under|over)\\s+|less\\s+than\\s+|about\\s+|roughly\\s+|barely\\s+)?${NUMBER}\\s+degrees?\\b(?!\\s+(?:of\\b|${SIGN_NAMES}))`, 'gi'),
   new RegExp(`\\b${NUMBER}\\s+degrees?\\s+apart\\b`, 'gi'),
-  /\b\d+(?:\.\d+)?\s*°\s*orb\b/gi,
+  /\b\d+(?:\.\d+)?\s*°\s*(?:of\s+)?orbs?\b/gi,
   /\borb\s+of\s+(?:under\s+|less\s+than\s+|about\s+)?\d/gi,
+  // "a two-degree orb", "3 degrees of orb"
+  new RegExp(`\\b${NUMBER}[-\\s]+degrees?\\s+(?:of\\s+)?orbs?\\b`, 'gi'),
+  // "within 2°": the symbol form of "within two degrees". "at 14°" stays legal,
+  // since "at" with a figure is how a position is given.
+  /\bwithin\s+(?:about\s+|roughly\s+|barely\s+)?\d+(?:\.\d+)?\s*°/gi,
 ]
 const ORDINAL = '(?:\\d{1,2}(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)'
 const HOUSE_GLOSS_RES: RegExp[] = [
   // "the house of belief" — a house given its topic in place of its number
   /\bthe\s+house\s+of\b(?!\s+(?:your|the|this)\s+chart\b)/gi,
-  // "your tenth house of career", "the 6th house of service"
-  new RegExp(`\\b(?:your|the)\\s+${ORDINAL}\\s+house\\s+of\\b(?!\\s+(?:your|the|this)\\s+chart\\b)`, 'gi'),
+  // "your tenth house of career", "the 6th house of service", and the same
+  // with a comma: "your tenth house, of career and standing"
+  new RegExp(`\\b(?:your|the)\\s+${ORDINAL}\\s+house,?\\s+of\\b(?!\\s+(?:your|the|this)\\s+chart\\b)`, 'gi'),
 ]
 const NAKSHATRA_NAMES = [
   'Ashwini', 'Ashvini', 'Bharani', 'Krittika', 'Kritika', 'Rohini', 'Mrigashira', 'Mrigashirsha',
@@ -556,6 +567,17 @@ const NAKSHATRA_ASIDE_RE = new RegExp(
 )
 // A sentence opening. Matched against each sentence, trimmed.
 const REASON_SENTENCE_RE = /^["“‘(]?(That(?:['’]s|\s+is)\s+(?:because|why)|That\s+comes\s+from)\b/i
+// "rules your money and your marriages": a lordship given as a list of the
+// topics it governs, which is a house gloss in list form. Bounded to one clause
+// (no sentence or clause punctuation between the two "your"s), so "Mars rules
+// your second house, and your temper is quick" does not match.
+const RULERSHIP_LIST_RE = /\brules\s+(?:both\s+)?your\s+[^.;:!?,]{1,60}?\s+and\s+your\b/gi
+// The deity named in the formula the chart context uses. Wherever it stands it
+// is a label: the deity, where it is the reason, is the subject of a clause
+// ("Aditi, the mother who takes back what was lost, …"). The nakshatra-aside
+// pattern already reports it when it hangs on a nakshatra's name; this reports
+// every other occurrence, so one phrase is never counted twice.
+const PRESIDED_OVER_RE = /\bpresided\s+over\s+by\b/gi
 const PLANET = '(?:Sun|Moon|Mercury|Venus|Mars|Jupiter|Saturn|Rahu|Ketu|Uranus|Neptune|Pluto)'
 const LORDSHIP_OPENER_RE = new RegExp(`^["“‘(]?((?:The\\s+)?${PLANET}\\s+rules\\s+your)\\b`)
 
@@ -585,7 +607,11 @@ export function detectWorkingLeaks(text: string): WorkingLeak[] {
     for (const re of ORB_CLASS_RES) for (const m of allMatches(raw, re)) add('orb-class', m, line)
     for (const re of ORB_FIGURE_RES) for (const m of allMatches(raw, re)) add('orb-figure', m, line)
     for (const re of HOUSE_GLOSS_RES) for (const m of allMatches(raw, re)) add('house-gloss', m, line)
-    for (const m of allMatches(raw, NAKSHATRA_ASIDE_RE)) add('nakshatra-aside', m, line)
+    for (const m of allMatches(raw, RULERSHIP_LIST_RE)) add('rulership-list', m, line)
+    const asides = allMatches(raw, NAKSHATRA_ASIDE_RE)
+    for (const m of asides) add('nakshatra-aside', m, line)
+    const asidePresided = asides.filter(a => /presided\s+over\s+by/i.test(a)).length
+    for (const m of allMatches(raw, PRESIDED_OVER_RE).slice(asidePresided)) add('presided-over', m, line)
   }
   return out.sort((a, b) => a.line - b.line)
 }
