@@ -310,7 +310,7 @@ describe('register — the prompt states its rules in the register it requires (
     const part4 = SHARED_RULES.slice(SHARED_RULES.indexOf('PART 4 — VOICE')).split('── PART 5')[0]
     expect(part4).toMatch(/The only exception is synastry, which is second person plural/)
     expect(part4).not.toMatch(/THE DIVERGENCE/)
-    // DOCTRINE: FRAME TECHNIQUE 5 (v10.68). The Divergence's own instruction
+    // DOCTRINE: FRAME TECHNIQUE 5 (v10.69). The Divergence's own instruction
     // addresses the reader as "you", and nothing in it holds the third person.
     expect(SYNTHESIS_SYSTEM_PROMPT).toMatch(/Address your reader as "you", in the present tense, as in the rest of the reading/)
     const divergence = [SYNTHESIS_SYSTEM_PROMPT, ...Object.values(SECTION_INSTRUCTIONS.synthesis)].join('\n')

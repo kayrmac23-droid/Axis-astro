@@ -973,7 +973,7 @@ describe('gateForCache — deterministic fact and rule backstops (v10.40)', () =
 
   it('passes the frame, so register-drift holds The Divergence to the second person', async () => {
     // The Divergence is second person like the natal sections (DOCTRINE:
-    // FRAME TECHNIQUE 5, v10.68), so a Divergence section with no "you" is
+    // FRAME TECHNIQUE 5, v10.69), so a Divergence section with no "you" is
     // clamped; one that addresses the reader is not. The gate has the frame
     // in `section`.
     const words = Array.from({ length: wordBandFor('synthesis', 'diverge', 0, 4).fullMin + 10 }, (_, i) => `word${i}`).join(' ')

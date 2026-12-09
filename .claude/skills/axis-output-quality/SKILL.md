@@ -20,8 +20,9 @@ Rules for the language and interpretive logic of AXIS reading output.
 
 Details are in `docs/PIPELINE-HISTORY.md` (2026-12-08).
 - **The chart is the reason for a claim, never the content of a sentence on its own.** Reading prose never contains an orb figure, an orb class (tight, close, moderate, wide, "exact in orb") or a motion word (applying, separating). Orb class and motion still set an aspect's weight, silently.
-- **No house gloss and no bare lordship list.** The situation shows the part of life; "the house of …" and "Mercury rules your 3rd and 6th" are both out.
-- **A nakshatra's lord and deity never appear as a pair.** Name whichever one is the reason for the claim.
+- **No house gloss and no bare lordship list.** The situation shows the part of life; "the house of …", "your tenth house of career", "the sixth, among tasks and rivals" and "Mercury rules your 3rd and 6th" are all out. *v10.68:* a lordship never opens a sentence: the life comes first and the lordship is the reason inside the same sentence.
+- **A nakshatra's lord and deity never appear as a pair**, and neither is an aside hung on the nakshatra's name ("Hasta, presided over by Savitar, …"). Name whichever one is the reason for the claim, inside the clause that makes it.
+- `detectWorkingLeaks` (`reading-rule-scan.ts`) reports these forms as soft `working-leak` findings. (The generation prompt describes them and quotes none; this skill may quote them because it is not sent to the model.)
 - **A reason sits inside the sentence that makes the claim.** It never gets its own sentence after it ("That's because…", "That hesitation comes from…"). The opening mode's reason now goes "inside that same sentence"; it used to be allowed in "that sentence or the next".
 - `SCENE_EXEMPLAR` was brought into line: Mercury's condition is folded into the first sentence, and "close" and "Wide" are gone from its aspects.
 
@@ -39,7 +40,7 @@ From `docs/audits/2026-12-prompt-audit.md`; unmeasured by the evaluator. Details
 - **A matching house number is arithmetic.** Under Whole Sign a body keeps its house number exactly when it and the Ascendant both move or both stay. It is never "the same arena", and never part of agreement. Only a changed house is divergence content.
 - **The Concordance is "One Sign, Two Readings".** Each held sign is read twice, once per frame in its own technique; agreement adds no certainty. "Least negotiable", "fixed ground" and "constant across both" are gone. With no held sign the section is a fixed notice and no model call is made.
 - **No claim about what the person notices, values or discounts** in their own capacity ("you undervalue", "you barely count it as"). The Closing presupposes no arrangement and no payoff, and must agree with the central tension about what the person notices or controls.
-- **The dasha is named as the period in effect**, with its dates, never as what it is bringing, loosening or sharpening.
+- **The dasha is named once, in the Sidereal Lagna section**, as the period in effect with its dates, never as what it is bringing, loosening or sharpening. No other section, The Divergence included, names it (v10.68).
 - **Unknown birth time:** a body that changes sign during the birth day (the Moon on ~44% of dates) is listed as SIGN UNCERTAIN; name both signs, never one.
 - **Counts name their population** ("of the seven traditional planets"), never "your placements". (v10.66: the Ascendant gets its own clause.)
 
@@ -75,7 +76,7 @@ The Opus 5.5 voice rewrite (Kay, 17–18 Nov 2026). The target is a master astro
 - **Headings are plain and few:**
   - Tropical Sun and Moon: `### [Planet] in [Sign], House [N]` → `### Aspects`, with aspects grouped by what they do.
   - Sidereal: one sub-header, ordered by the reader's life, never by technique.
-  - Divergence: `### [Body]` per divergence, opening on the life, with a degree only where the point needs one. It is second person, like the rest of the reading (v10.68).
+  - Divergence: `### [Body]` per divergence, opening on the life, with a degree only where the point needs one. It is second person, like the rest of the reading (v10.69).
 - **The worked example (`SCENE_EXEMPLAR`) was rewritten in that voice:** no staged time jump and no invented clock, weekday or count. Read it as the standard.
 - **The cadence allowance is no longer in the prompt.** The density is still measured (below), but Opus rarely trips it.
 - **Do not judge voice with the evaluator.** It scores clipped prose higher; Kay reads.
@@ -217,7 +218,7 @@ The model's default — and the register of nearly every astrology text ever wri
 
 **Why it matters beyond style.** The scene requirement (priority #2) asks for a recurring moment told *from the inside*. An apparatus cannot be recognised from the inside, so register drift takes the scene requirement down with it — which is why `specificity` never once scored above 3 across 21 sections. Placements explain; they do not act in a life.
 
-One register is a legitimate exception, by its own instruction: **synastry** is second person plural. **The Divergence** is second person like every natal section (DOCTRINE: FRAME TECHNIQUE 5, v10.68), and no gendered pronoun is ever used of the reader.
+One register is a legitimate exception, by its own instruction: **synastry** is second person plural. **The Divergence** is second person like every natal section (DOCTRINE: FRAME TECHNIQUE 5, v10.69), and no gendered pronoun is ever used of the reader.
 
 `reading-rule-scan.ts` checks this as `register-drift` (`hard`), frame-aware so the two exceptions are exempt.
 

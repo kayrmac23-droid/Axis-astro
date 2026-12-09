@@ -79,7 +79,7 @@ describe('preflightSection — the deterministic checks on the hot path', () => 
   })
 
   it('holds The Divergence to the second person, like the natal sections', () => {
-    // DOCTRINE: FRAME TECHNIQUE 5 (v10.68): The Divergence addresses the reader
+    // DOCTRINE: FRAME TECHNIQUE 5 (v10.69): The Divergence addresses the reader
     // as "you", so register-drift fires on a Divergence section with no "you".
     const band = wordBandFor('synthesis', 'diverge', 0, 4)
     const words = Array.from({ length: band.fullMin + 10 }, (_, i) => `word${i}`).join(' ')

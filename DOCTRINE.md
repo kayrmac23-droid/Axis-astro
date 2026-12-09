@@ -265,7 +265,7 @@ A section's closing paragraph lands on what living the section's central pattern
 ## NO SHOWN WORKING (ratified December 2026)
 
 The chart is the reason for a claim, never the content of a sentence on its own. Reading prose never contains: an orb figure or orb class (tight, close, moderate, wide, "exact in orb"); aspect motion (applying, separating); a gloss of what a house means; a bare list of the houses a planet rules; a nakshatra's lord and deity given as a pair. Orb and motion set an aspect's weight silently. A lordship, nakshatra lord or deity appears only where it is the reason for the claim, inside the sentence that makes it. A reason never gets its own sentence after the claim. A dasha's dates appear once in a reading. Technique may be shown in full in the Chart tab's entries.
-Status: implemented in v10.67, except the dasha clause.
+Status: implemented in v10.67; completed in v10.68, including the dasha clause (the Lagna section names the period once, with its dates).
 
 ---
 
@@ -309,7 +309,7 @@ Ratified by Kay on 6 December 2026, as proposed in PR #283 (prompt audit 2026-12
 2. **A matching house is arithmetic.** A body keeps its house number exactly when it and the Ascendant both change sign or both keep it. A matching house number is never interpreted, never "the same arena" and never agreement. Only a changed house is divergence content.
 3. **THE LAW applies to agreement too.** No sentence may rank one frame over the other, stack one on the other, confirm one by the other, or flatten the two into one picture. A sign held in both frames is read twice, once by each frame in its own terms, and adds no certainty.
 4. **The Sidereal frame uses Jyotish technique only**: whole-sign graha drishti and same-sign conjunction; Jyotish sign status (exalted, moolatrikona, own, friend's, neutral, enemy's, debilitated); nakshatra lord and deity; house lordship; the dasha read as a chapter: the mahadasha and antardasha lords read through their natal condition, the houses they rule and occupy, and what the period brings to the foreground, in the present tense, with no events and no forecasts. Its dates appear once. No Tropical analogue is computed or written without its own ruling (amended December 2026). It uses no Western degree aspects, no Uranus, Neptune or Pluto as grahas, and no domicile, detriment, fall or peregrine.
-5. **The Divergence is written in the second person**, like the rest of the reading (amended December 2026; previously third person). No gendered pronoun is ever used of the reader. Status: implemented in v10.68.
+5. **The Divergence is written in the second person**, like the rest of the reading (amended December 2026; previously third person). No gendered pronoun is ever used of the reader. Status: implemented in v10.69.
 6. **Unknown birth time.** A body whose sign changes during the birth day has no single sign; copy and prose name both signs or neither.
 
 ---

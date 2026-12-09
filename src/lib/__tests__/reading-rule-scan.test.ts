@@ -374,7 +374,7 @@ describe('detectAntithesisTic / antithesisVerdict — the gate clamp surface', (
 // the register of nearly every astrology text. The false-positive constraint
 // here is the sharpest in the file: synastry's second person plural is
 // LEGITIMATE, so a frame-blind check would fire on correct prose. The
-// Divergence is second person (DOCTRINE: FRAME TECHNIQUE 5, v10.68) and is
+// Divergence is second person (DOCTRINE: FRAME TECHNIQUE 5, v10.69) and is
 // checked like a natal section.
 describe('register drift — natal sections must address the reader', () => {
   const APPARATUS = `## Mercury
@@ -412,7 +412,7 @@ conclusion. You turn the disagreement over long after the conversation ended.`
   })
 
   it('checks The Divergence for second person, and exempts synastry', () => {
-    // The Divergence is second person like the natal sections (v10.68).
+    // The Divergence is second person like the natal sections (v10.69).
     expect(hasRegisterDrift(APPARATUS, 'synthesis')).toBe(true)
     expect(hasRegisterDrift(ADDRESSED, 'synthesis')).toBe(false)
     expect(scanSectionRules(APPARATUS, { frame: 'synthesis' }).map(f => f.rule))

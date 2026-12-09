@@ -494,6 +494,102 @@ export function hasRegisterDrift(text: string, register: SectionRegister): boole
   return !SECOND_PERSON_RE.test(proseLines(text).map(l => l.text).join(' '))
 }
 
+// ── 10. Shown working (DOCTRINE: NO SHOWN WORKING) ───────────────────────────
+// The chart is the reason for a claim, never the content of a sentence on its
+// own. v10.67 removed the prompt text that taught the working; the 2026-12-08
+// eval found residual forms the prompt does not reach by itself. This catches
+// them as `soft` findings: each is a measurement for the eval column, not a
+// regeneration trigger, because several patterns ("close conjunction", "the
+// house of") have rare legitimate readings.
+//
+// Every pattern is scoped to the construction, never the bare word: "applying"
+// alone is ordinary English ("applying for the job"), so motion words count
+// only in a sentence that names an aspect; a degree figure counts only as an
+// orb ("within two degrees"), never as a position ("at 14 degrees of Leo").
+export type WorkingLeakPattern =
+  | 'aspect-motion' | 'orb-class' | 'orb-figure' | 'house-gloss'
+  | 'nakshatra-aside' | 'reason-sentence' | 'lordship-opener'
+
+export interface WorkingLeak { pattern: WorkingLeakPattern; match: string; line: number }
+
+const ASPECT_NOUN = '(?:conjunctions?|sextiles?|squares?|trines?|oppositions?|quincunx(?:es)?|inconjuncts?|aspects?)'
+const MOTION_WORD_RE = /\b(?:applying|separating)\b/gi
+const ASPECT_NOUN_RE = new RegExp(`\\b${ASPECT_NOUN}\\b`, 'i')
+const ORB_CLASS_RES: RegExp[] = [
+  // "a close square", "a wide and separating opposition"
+  new RegExp(`\\b(?:tight|close|moderate|wide)(?:[ ,]+(?:and\\s+)?(?:applying|separating))?\\s+${ASPECT_NOUN}\\b`, 'gi'),
+  // "the square is wide", "an opposition that is close"
+  new RegExp(`\\b${ASPECT_NOUN}\\s+(?:that\\s+)?(?:is|are|'s|’s)\\s+(?:tight|close|moderate|wide)\\b`, 'gi'),
+  // "a moderate orb", "exact in orb"
+  /\b(?:tight|close|moderate|wide|narrow|generous)\s+orbs?\b/gi,
+  /\bexact\s+in\s+orb\b/gi,
+]
+const NUMBER = '(?:\\d+(?:\\.\\d+)?|a|half\\s+a|one|two|three|four|five|six|seven|eight|nine|ten)'
+const SIGN_NAMES = '(?:Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces)'
+const ORB_FIGURE_RES: RegExp[] = [
+  // "within two degrees", "at under three degrees", "by one degree" — never
+  // followed by "of <sign>" or a sign name, which makes it a position.
+  new RegExp(`\\b(?:at|within|by)\\s+(?:(?:just\\s+)?(?:under|over)\\s+|less\\s+than\\s+|about\\s+|roughly\\s+|barely\\s+)?${NUMBER}\\s+degrees?\\b(?!\\s+(?:of\\b|${SIGN_NAMES}))`, 'gi'),
+  new RegExp(`\\b${NUMBER}\\s+degrees?\\s+apart\\b`, 'gi'),
+  /\b\d+(?:\.\d+)?\s*°\s*orb\b/gi,
+  /\borb\s+of\s+(?:under\s+|less\s+than\s+|about\s+)?\d/gi,
+]
+const ORDINAL = '(?:\\d{1,2}(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)'
+const HOUSE_GLOSS_RES: RegExp[] = [
+  // "the house of belief" — a house given its topic in place of its number
+  /\bthe\s+house\s+of\b(?!\s+(?:your|the|this)\s+chart\b)/gi,
+  // "your tenth house of career", "the 6th house of service"
+  new RegExp(`\\b(?:your|the)\\s+${ORDINAL}\\s+house\\s+of\\b(?!\\s+(?:your|the|this)\\s+chart\\b)`, 'gi'),
+]
+const NAKSHATRA_NAMES = [
+  'Ashwini', 'Ashvini', 'Bharani', 'Krittika', 'Kritika', 'Rohini', 'Mrigashira', 'Mrigashirsha',
+  'Ardra', 'Punarvasu', 'Pushya', 'Ashlesha', 'Aslesha', 'Magha', 'Purva Phalguni', 'Uttara Phalguni',
+  'Hasta', 'Chitra', 'Swati', 'Svati', 'Vishakha', 'Visakha', 'Anuradha', 'Jyeshtha', 'Jyestha',
+  'Mula', 'Moola', 'Purva Ashadha', 'Uttara Ashadha', 'Shravana', 'Sravana', 'Dhanishtha', 'Dhanishta',
+  'Shatabhisha', 'Shatabhishak', 'Purva Bhadrapada', 'Uttara Bhadrapada', 'Revati',
+]
+// "Hasta, presided over by Savitar, …", "Shravana (ruled by the Moon)": the lord
+// or deity hung on the name as an aside, where it is decoration and no reason.
+const NAKSHATRA_ASIDE_RE = new RegExp(
+  `\\b(?:${NAKSHATRA_NAMES.join('|').replace(/ /g, '\\s+')})(?:\\s+nakshatra)?\\s*(?:,|\\(|—|–|\\s-\\s)\\s*(?:which\\s+is\\s+|itself\\s+)?(?:ruled\\s+by|presided\\s+over\\s+by|governed\\s+by|whose\\s+(?:deity|lord|ruler|presiding\\s+deity)\\s+is)\\b`,
+  'gi',
+)
+// A sentence opening. Matched against each sentence, trimmed.
+const REASON_SENTENCE_RE = /^["“‘(]?(That(?:['’]s|\s+is)\s+(?:because|why)|That\s+comes\s+from)\b/i
+const PLANET = '(?:Sun|Moon|Mercury|Venus|Mars|Jupiter|Saturn|Rahu|Ketu|Uranus|Neptune|Pluto)'
+const LORDSHIP_OPENER_RE = new RegExp(`^["“‘(]?((?:The\\s+)?${PLANET}\\s+rules\\s+your)\\b`)
+
+function sentencesOf(paragraph: string): string[] {
+  return paragraph.split(/(?<=[.!?]["”’)]?)\s+/).map(s => s.trim()).filter(Boolean)
+}
+
+/**
+ * Shown working in a section's prose: the residual forms NO SHOWN WORKING bans
+ * that the v10.67 prompt did not remove by itself. Pure; never throws.
+ */
+export function detectWorkingLeaks(text: string): WorkingLeak[] {
+  const out: WorkingLeak[] = []
+  const add = (pattern: WorkingLeakPattern, match: string, line: number) =>
+    out.push({ pattern, match: match.replace(/\s+/g, ' '), line })
+
+  for (const { line, text: raw } of proseLines(text)) {
+    if (raw.trim().length === 0) continue
+    for (const sentence of sentencesOf(raw)) {
+      if (ASPECT_NOUN_RE.test(sentence))
+        for (const m of allMatches(sentence, MOTION_WORD_RE)) add('aspect-motion', m, line)
+      const reason = sentence.match(REASON_SENTENCE_RE)
+      if (reason) add('reason-sentence', reason[1], line)
+      const lordship = sentence.match(LORDSHIP_OPENER_RE)
+      if (lordship) add('lordship-opener', lordship[1], line)
+    }
+    for (const re of ORB_CLASS_RES) for (const m of allMatches(raw, re)) add('orb-class', m, line)
+    for (const re of ORB_FIGURE_RES) for (const m of allMatches(raw, re)) add('orb-figure', m, line)
+    for (const re of HOUSE_GLOSS_RES) for (const m of allMatches(raw, re)) add('house-gloss', m, line)
+    for (const m of allMatches(raw, NAKSHATRA_ASIDE_RE)) add('nakshatra-aside', m, line)
+  }
+  return out.sort((a, b) => a.line - b.line)
+}
+
 // ── Scanner ──────────────────────────────────────────────────────────────────
 
 /**
@@ -627,6 +723,10 @@ export function scanSectionRules(text: string, opts: RuleScanOptions = {}): Rule
         hit.line)
     }
   }
+
+  // NO SHOWN WORKING residuals. `soft`: a measurement, never a regeneration.
+  for (const leak of detectWorkingLeaks(text))
+    push('working-leak', 'soft', `${leak.pattern}: ${leak.match}`, leak.line)
 
   // Frame-technique checks from the 2026-12 audit (reading-frame-scan.ts).
   out.push(...scanFrameRules(text, opts.frame))
