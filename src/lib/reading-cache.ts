@@ -279,12 +279,14 @@ export function makeSynastryCacheKey({
   return 'axis:synastry:' + createHash('sha256').update(JSON.stringify(key)).digest('hex').slice(0, 40)
 }
 
-export function makeCacheKey({ birth, section, planetSection, plutoSource, plutoLongitude, priorDigest, dasha }: CacheKeyParams): string {
-  // Normalize birth data to ensure equivalent inputs produce identical keys.
-  // - lat/lon: 2 decimal places (~1.1 km, sufficient for astrological precision)
-  // - tz: 2 decimal places (handles half/quarter-hour offsets like IST +5.5)
-  // - hour/minute: if birthTimeUnknown, always 12/0 (noon) regardless of what was sent
-  const normalized = {
+// Normalize birth data so equivalent inputs produce identical keys.
+// - lat/lon: 2 decimal places (~1.1 km, sufficient for astrological precision)
+// - tz: 2 decimal places (handles half/quarter-hour offsets like IST +5.5)
+// - hour/minute: if birthTimeUnknown, always 12/0 (noon) regardless of what was sent
+// Shared by makeCacheKey and the letter plan's key (lib/letter/plan.ts). The
+// field ORDER is part of every existing key's hash: do not reorder it.
+export function normalizeBirthForKey(birth: BirthData) {
+  return {
     year:             birth.year,
     month:            birth.month,
     day:              birth.day,
@@ -294,6 +296,12 @@ export function makeCacheKey({ birth, section, planetSection, plutoSource, pluto
     lon:              Math.round(birth.longitude * 100) / 100,
     tz:               Math.round(birth.timezone  * 100) / 100,
     birthTimeUnknown: birth.birthTimeUnknown === true,
+  }
+}
+
+export function makeCacheKey({ birth, section, planetSection, plutoSource, plutoLongitude, priorDigest, dasha }: CacheKeyParams): string {
+  const normalized = {
+    ...normalizeBirthForKey(birth),
     section,
     planetSection,
     promptVersion:    READING_PROMPT_VERSION,
