@@ -1806,7 +1806,7 @@ export function buildDivergencePlan(chartData: DualChartData): DivergencePlan {
   }
 }
 
-function formatSynthesisBlock(chartData: DualChartData): string {
+export function formatSynthesisBlock(chartData: DualChartData): string {
   const plan = buildDivergencePlan(chartData)
   const byId = new Map(plan.evidence.map(e => [e.id, e]))
   const subjectOf = (id: string) => plan.candidates.find(c => c.id === id)?.subject ?? id

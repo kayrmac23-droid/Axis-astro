@@ -1,0 +1,190 @@
+// lib/letter/write.ts
+//
+// The letter's writer (DOCTRINE: THE READING AS ONE DOCUMENT). One streaming
+// call per part on the generation model. The writer receives the style brief,
+// the two worked examples, the frame's theme plan and its exact chart facts,
+// and the parts already written. It never receives SHARED_RULES or the
+// evaluator's rubric: the rubric checks finished prose only. Behind AXIS_LETTER
+// (app/api/letter/route.ts); the section pipeline stays live.
+import Anthropic from '@anthropic-ai/sdk'
+import type { DualChartData } from '@/lib/astro-calc'
+import { formatEliteChartBlock, formatSynthesisBlock } from '@/lib/interpretation-engine'
+import { SYNTHESIS_SYSTEM_PROMPT } from '@/lib/prompts'
+import { MODEL, THINKING, EFFORT, THINKING_HEADROOM_TOKENS } from '@/lib/reading-model-config'
+import { getAnthropicKey } from '@/lib/env'
+import { assertNotRefusal } from '@/lib/reading-stream'
+import { logUsage } from '@/lib/usage-log'
+import { LETTER_STYLE_BRIEF } from '@/lib/letter/brief'
+import { LETTER_EXAMPLES } from '@/lib/letter/examples'
+import { buildLetterPlan, type LetterPlan, type BuildLetterPlanOptions } from '@/lib/letter/plan'
+
+export type LetterPart = 'tropical' | 'sidereal' | 'divergence'
+export const LETTER_PARTS: readonly LetterPart[] = ['tropical', 'sidereal', 'divergence']
+
+export interface PriorPart { part: LetterPart; text: string }
+
+// Target words per part, about 7,500 in all.
+export const LETTER_PART_TARGET_WORDS: Record<LetterPart, number> = {
+  tropical:   3000,
+  sidereal:   2800,
+  divergence: 1700,
+}
+
+// Prose tokens: ~1.45 tokens per word at the target, with room to run over it.
+// Thinking counts against max_tokens, so the headroom goes on top, as for the
+// sections (reading-model-config.ts). Keep the total under the SDK's streaming
+// ceiling; the call is always streamed.
+export function letterMaxTokens(part: LetterPart): number {
+  return Math.ceil(LETTER_PART_TARGET_WORDS[part] * 1.45 * 1.35) + THINKING_HEADROOM_TOKENS
+}
+
+// What each part opens and closes on. Plain positive form, as the brief is.
+const PART_SHAPE: Record<LetterPart, string> = {
+  tropical:
+    'Write the Tropical part. Open on the shape of the whole chart, about 500 words, under a plain-language heading of your own: the plan\'s central sentence and its shape structures, read as one system. Then write one theme per entry in the plan, in the plan\'s order, each under "## " and its title word for word.',
+  sidereal:
+    'Write the Sidereal part. Open on the Lagna lord, under a plain-language heading of your own: where it sits, its condition, and what it carries through the chart. Then write one theme per entry in the plan, in the plan\'s order, each under "## " and its title word for word, using the plan\'s indications and the nakshatra image where they belong. End on the chapter, under a plain-language heading of your own: the dasha read through its lords, with its dates given once, closing on the question the plan gives for the sub-period.',
+  divergence:
+    'Write The Divergence: one continuous part, under "## " headings of your own in plain language. Read the signs both frames agree on, then the ranked divergences in their order with the fullest room going to the first, then the tension between the leading ones, and close on how your reader lives with the two accounts side by side.',
+}
+
+/** The evidence rules of the Divergence frame prompt, sliced from the one source. */
+export function divergenceEvidenceRules(): string {
+  const start = SYNTHESIS_SYSTEM_PROMPT.indexOf('EVIDENCE DISCIPLINE')
+  const end   = SYNTHESIS_SYSTEM_PROMPT.indexOf('THE DIVERGENCE — VOICE')
+  if (start < 0 || end <= start) throw new Error('SYNTHESIS_SYSTEM_PROMPT: EVIDENCE DISCIPLINE block not found')
+  return SYNTHESIS_SYSTEM_PROMPT.slice(start, end).trim()
+}
+
+const PART_TITLE: Record<LetterPart, string> = {
+  tropical: 'THE TROPICAL PART', sidereal: 'THE SIDEREAL PART', divergence: 'THE DIVERGENCE',
+}
+
+export interface LetterRequestInput {
+  part:       LetterPart
+  chartData:  DualChartData
+  priorParts: PriorPart[]
+  // Required for tropical and sidereal; ignored for divergence.
+  plan?:      LetterPlan
+}
+
+/** The system blocks: the brief and the examples, nothing else. Identical for every part. */
+export function letterSystemBlocks(): Anthropic.TextBlockParam[] {
+  return [{ type: 'text', text: `${LETTER_STYLE_BRIEF}\n\n${LETTER_EXAMPLES}`, cache_control: { type: 'ephemeral' } }]
+}
+
+/** The user content for one part. Pure: no model call. */
+export function letterUserBlocks({ part, chartData, priorParts, plan }: LetterRequestInput): Anthropic.TextBlockParam[] {
+  const blocks: Anthropic.TextBlockParam[] = []
+
+  // The letter so far, first and cached, so a later part reuses the prefix.
+  const prior = priorParts.filter(p => p.part !== part && p.text.trim())
+  if (prior.length > 0) {
+    const text = prior.map(p => `──── ${PART_TITLE[p.part]} (already written; your reader has read it) ────\n\n${p.text.trim()}`).join('\n\n')
+    blocks.push({ type: 'text', text: `THE LETTER SO FAR\n\n${text}\n\n──── END OF THE LETTER SO FAR ────`, cache_control: { type: 'ephemeral' } })
+  }
+
+  let evidence: string
+  if (part === 'divergence') {
+    evidence = [
+      'EVIDENCE RULES FOR THE DIVERGENCE',
+      divergenceEvidenceRules(),
+      '',
+      formatSynthesisBlock(chartData),
+    ].join('\n')
+  } else {
+    if (!plan || plan.frame !== part) throw new Error(`writeLetterPart(${part}): a ${part} plan is required`)
+    evidence = [
+      `THE ${part.toUpperCase()} PLAN (the themes, their order and the aspect ledger; the reader never sees it)`,
+      JSON.stringify(plan, null, 2),
+      '',
+      `EXACT CHART FACTS — ${part.toUpperCase()}`,
+      formatEliteChartBlock(chartData[part], part),
+    ].join('\n')
+  }
+  blocks.push({ type: 'text', text: evidence })
+
+  const target = LETTER_PART_TARGET_WORDS[part]
+  const continuity = prior.length > 0
+    ? ' Your reader has read the letter so far: refer back to it by handle and spend your words on what is new.'
+    : ''
+  blocks.push({ type: 'text', text: `${PART_SHAPE[part]}${continuity} Write about ${target.toLocaleString('en-GB')} words.` })
+  return blocks
+}
+
+let anthropicClient: Anthropic | null = null
+function getAnthropic(): Anthropic {
+  anthropicClient ??= new Anthropic({ apiKey: getAnthropicKey() ?? undefined })
+  return anthropicClient
+}
+
+export interface WriteLetterPartOptions {
+  client?: Anthropic
+  // Clock for the dasha; also passed to buildLetterPlan.
+  now?: number
+  // A plan already in hand (skips buildLetterPlan).
+  plan?: LetterPlan
+  // Passed to buildLetterPlan (useCache etc.).
+  planOptions?: Omit<BuildLetterPlanOptions, 'client' | 'now'>
+  // Called with each text delta as it arrives.
+  onText?: (delta: string) => void
+  // Called once per finished call with its usage, for spend accounting.
+  onUsage?: (usage: Anthropic.Usage | null) => void
+  // SDK request options for the writing call (timeout, retries).
+  requestOptions?: Anthropic.RequestOptions
+}
+
+export interface LetterPartResult {
+  text:      string
+  stopReason: string | null
+  truncated: boolean
+  usage:     Anthropic.Usage | null
+}
+
+/**
+ * Write one part of the letter. Builds (or reads from the cache) the frame's
+ * plan for tropical and sidereal, then streams the part on the generation model.
+ * Throws ModelRefusalError on a refusal and an Error on an empty reply.
+ */
+export async function writeLetterPart(
+  part: LetterPart,
+  chartData: DualChartData,
+  priorParts: PriorPart[],
+  options: WriteLetterPartOptions = {},
+): Promise<LetterPartResult> {
+  const now    = options.now ?? Date.now()
+  const client = options.client ?? getAnthropic()
+  const plan = part === 'divergence'
+    ? undefined
+    : options.plan ?? await buildLetterPlan(chartData, part, { ...options.planOptions, client, now })
+
+  const started = Date.now()
+  let usage: Anthropic.Usage | null = null
+  try {
+    const stream = client.messages.stream({
+      model:         MODEL,
+      max_tokens:    letterMaxTokens(part),
+      thinking:      THINKING,
+      output_config: { effort: EFFORT },
+      system:        letterSystemBlocks(),
+      messages:      [{ role: 'user', content: letterUserBlocks({ part, chartData, priorParts, plan }) }],
+    }, options.requestOptions)
+    let text = ''
+    for await (const event of stream) {
+      if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
+        text += event.delta.text
+        options.onText?.(event.delta.text)
+      }
+    }
+    const message = await stream.finalMessage()
+    usage = message.usage
+    logUsage(`letter/${part}`, 'letter-write', MODEL, message.usage, {
+      stop: message.stop_reason ?? 'none', prior: priorParts.length, ms: Date.now() - started,
+    })
+    assertNotRefusal(message.stop_reason, `letter/${part}`)
+    if (!text.trim()) throw new Error(`letter/${part}: empty generation (stop=${message.stop_reason})`)
+    return { text, stopReason: message.stop_reason, truncated: message.stop_reason === 'max_tokens', usage }
+  } finally {
+    options.onUsage?.(usage)
+  }
+}
