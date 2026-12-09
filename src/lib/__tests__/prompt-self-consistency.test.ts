@@ -38,7 +38,7 @@ describe('the uncached tail does not model what the scans reject', () => {
 
   it('scene clauses carry no banned meta collocation', () => {
     const clauses = [
-      sceneClause('third-person', 'synthesis'), sceneClause('no', 'synthesis'),
+      sceneClause('divergence', 'synthesis'), sceneClause('no', 'synthesis'),
       sceneClause('yes', 'tropical'), sceneClause('no', 'tropical'),
       sceneClause('yes', 'sidereal'), sceneClause('no', 'sidereal'),
     ].join('\n').toLowerCase()

@@ -371,12 +371,12 @@ describe('gateForCache — the evaluator is told whether a scene is expected', (
     expect(sentTurn()).toContain('scene_expected: yes')
   })
 
-  it('says third-person for The Divergence', async () => {
+  it('says divergence for The Divergence', async () => {
     create.mockResolvedValueOnce(evalReply(5))
     await gateForCache({ ...BASE, section: 'synthesis', planetSection: 'diverge',
       chartContext: '1. [D-MARS] Mars — sign changes. Evidence: D-MARS, A-MARS-SATURN-SEXTILE',
       firstPassText: GOOD_SECTION, startedAt: JUST_NOW() })
-    expect(sentTurn()).toContain('scene_expected: third-person')
+    expect(sentTurn()).toContain('scene_expected: divergence')
   })
 })
 
@@ -971,19 +971,23 @@ describe('gateForCache — deterministic fact and rule backstops (v10.40)', () =
     expect(r.reason).toBe('passed')
   })
 
-  it('passes the frame, so register-drift is scoped to the natal sections', async () => {
-    // The Divergence is third person by its own instruction and synastry is
-    // second person plural, so the register check must not fire there. It is
-    // frame-aware and fails closed, and the gate has the frame in `section`.
-    const thirdPerson = '## The Divergence\n\n' +
-      Array.from({ length: wordBandFor('synthesis', 'diverge', 0, 4).fullMin + 10 }, (_, i) => `word${i}`).join(' ') + '.'
-    create.mockResolvedValueOnce(evalReply(5))
-
-    const r = await gateForCache({
-      ...BASE, section: 'synthesis', planetSection: 'diverge',
-      chartContext: 'DIVERGENCE PLAN\nPLAN WEIGHT: 4\nSun: Leo → Cancer',
-      firstPassText: thirdPerson, startedAt: JUST_NOW(),
-    })
-    expect(r.firstPass?.scores?.voice_quality).toBe(5)
+  it('passes the frame, so register-drift holds The Divergence to the second person', async () => {
+    // The Divergence is second person like the natal sections (DOCTRINE:
+    // FRAME TECHNIQUE 5, v10.69), so a Divergence section with no "you" is
+    // clamped; one that addresses the reader is not. The gate has the frame
+    // in `section`.
+    const words = Array.from({ length: wordBandFor('synthesis', 'diverge', 0, 4).fullMin + 10 }, (_, i) => `word${i}`).join(' ')
+    const call = (text: string) => {
+      create.mockResolvedValueOnce(evalReply(5))
+      return gateForCache({
+        ...BASE, section: 'synthesis', planetSection: 'diverge',
+        chartContext: 'DIVERGENCE PLAN\nPLAN WEIGHT: 4\nSun: Leo → Cancer',
+        firstPassText: text, startedAt: JUST_NOW(),
+      })
+    }
+    const addressed = await call(`## The Divergence\n\nYou carry both. ${words}.`)
+    expect(addressed.firstPass?.scores?.voice_quality).toBe(5)
+    const unaddressed = await call(`## The Divergence\n\n${words}.`)
+    expect(unaddressed.firstPass?.scores?.voice_quality).toBeLessThan(5)
   })
 })

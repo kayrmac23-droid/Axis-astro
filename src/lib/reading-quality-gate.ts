@@ -503,11 +503,10 @@ CRITERIA (score each 1–5):
    evidence, never judged, and it decides what this criterion asks for:
    - yes: the evidence names a trigger, so a recurring moment is required.
      Score on the anchors below.
-   - third-person: The Divergence. The moment is required in third person — a
-     situation in which the two frames lead the person to act differently,
-     triggered by an aspect the plan lists. Score on the anchors below, reading
-     "the person" for "you". Third-person address is required here, never a
-     fault.
+   - divergence: The Divergence. The moment is required, addressed to the
+     reader as "you" like every natal section — a situation in which the two
+     frames lead the reader to act differently, triggered by an aspect the plan
+     lists. Score on the anchors below.
    - no: the evidence names no trigger, so a recurring moment could only be
      invented. Do NOT deduct for the absence of a scene. Score whether the
      section names the ARENA and the CONDITION concretely: 5 = names the
@@ -1150,7 +1149,7 @@ Score <section_under_review> against the nine criteria. Chart facts come from <c
     if (!pass && ruleHits.length > 0) {
       console.warn(`Reading quality gate: ${ruleHits.length} hard rule breach(es) for ${section}/${planetSection}: ${ruleHits.map(f => f.rule).join('; ')}`)
       const items = ruleHits.map(f => `· ${f.rule} (line ${f.line}): "${f.match}"`).join('\n')
-      critique = `STATED-RULE BREACH \u2014 the section breaks ${ruleHits.length === 1 ? 'a rule' : 'rules'} SHARED_RULES states outright:\n${items}\nFix each at the construction named. A \`prescription\` or \`prediction\` finding is repaired by stating what the pattern DOES in the present tense, not by hedging the advice; \`register-drift\` is repaired by making the reader the grammatical subject throughout (PART 4); \`gendered-pronoun\` is repaired by using "they", "them" and "their" for the reader, whose gender the chart does not state; \`summary-heading\` is repaired by deleting the heading and letting the closing paragraph run on from the last sub-section (PART 8).\n\n${critique}`.trim()
+      critique = `STATED-RULE BREACH \u2014 the section breaks ${ruleHits.length === 1 ? 'a rule' : 'rules'} SHARED_RULES states outright:\n${items}\nFix each at the construction named. A \`prescription\` or \`prediction\` finding is repaired by stating what the pattern DOES in the present tense, not by hedging the advice; \`register-drift\` is repaired by making the reader the grammatical subject throughout (PART 4); \`gendered-pronoun\` is repaired by addressing the reader as "you" (PART 4), since the chart does not state their gender; \`summary-heading\` is repaired by deleting the heading and letting the closing paragraph run on from the last sub-section (PART 8).\n\n${critique}`.trim()
     }
 
     // Auditability for the Barnum axis: when falsifiability failed, the rater
