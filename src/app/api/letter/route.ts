@@ -8,8 +8,12 @@
 // Shares /api/reading's guards and counters: the per-minute IP limit, the
 // per-chart and per-IP daily quotas (same buckets, so a letter spends the same
 // allowance a reading does), the global daily budget, [AXIS_USAGE] logging,
-// spend recording and the in-band failure sentinel. Every model call, plan and
-// write, is reserved with recordModelCalls as it is made.
+// spend recording and the in-band failure sentinel. Every model call (plan,
+// write, critique, revision) is reserved with recordModelCalls as it is made.
+//
+// Critique and revise run under after(), as /api/reading's cache scan does: the
+// reader gets the first pass, and the cache keeps the checked version
+// (lib/letter/revise.ts, cache.ts). A cache hit is free and bypasses every limit.
 import { NextRequest, NextResponse, after } from 'next/server'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -26,11 +30,12 @@ import { readLimitedJsonBody } from '@/lib/request-security'
 import { countWords } from '@/lib/reading-quality-gate'
 import { classifyGenerationError, streamErrorSentinel } from '@/lib/reading-stream'
 import { getAnthropicKey, isAnthropicKeyConfigured, intEnv } from '@/lib/env'
-import { MODEL } from '@/lib/reading-model-config'
 import { paywallEnabled, PAYWALL_HEADER, PAYWALL_STATUS } from '@/lib/paywall'
 import { writeLetterPart, LETTER_PARTS, type LetterPart } from '@/lib/letter/write'
 import type { LetterPlan } from '@/lib/letter/plan'
 import { loadLetterParts, storeLetterPart } from '@/lib/letter/thread'
+import { getCheckedLetterPart, setCheckedLetterPart } from '@/lib/letter/cache'
+import { checkLetterPart, formatLetterCheckLog } from '@/lib/letter/revise'
 
 // Measured worst case on the reference chart (plan not cached, longest part):
 // see the PR that introduced this route. Covers the plan call(s) plus the write.
@@ -45,6 +50,11 @@ const GENERATION_HARD_DEADLINE_MS = (maxDuration - 8) * 1000
 const READING_RATE_LIMIT = { max: intEnv('AXIS_READING_RATE_LIMIT_MAX', 20, 1), windowSecs: 60, keyPrefix: 'axis:rl:reading:' }
 const DAILY_PER_IP    = () => intEnv('AXIS_READING_DAILY_PER_IP', 120, 1)
 const DAILY_PER_CHART = () => intEnv('AXIS_READING_DAILY_PER_CHART', 40, 1)
+
+// No critique starts after this many ms from the request's start; a revision
+// starts only if a second write (as long as the first, plus a margin) still fits.
+const CHECK_START_DEADLINE_MS = 200_000
+const CHECK_MARGIN_MS = 15_000
 
 // The parts each part is written after.
 const PRIOR_PARTS: Record<LetterPart, LetterPart[]> = {
@@ -124,6 +134,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'PRIOR_PART_MISSING', missing }, { status: 409 })
     }
 
+    // ── The checked version, if one is cached: free, and ahead of every limit ──
+    const cached = await getCheckedLetterPart(scope, letterPart)
+    if (cached) {
+      await storeLetterPart(scope, letterPart, cached)
+      console.log(`[AXIS_LETTER_CHECK] part=${letterPart} outcome=cache-hit`)
+      return new Response(cached, {
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Axis-Delivery': 'cached' },
+      })
+    }
+
     // ── Limits, in /api/reading's order ────────────────────────────────────────
     const ip = getClientIp(req)
     const { allowed, retryAfter } = await checkRateLimit(ip, READING_RATE_LIMIT)
@@ -181,7 +201,7 @@ export async function POST(req: NextRequest) {
               const price = (usage: Anthropic.Usage | null) => {
                 if (priced) return
                 priced = true
-                records.push(recordModelSpend(callCostMicroUsd(MODEL, usage)).catch(() => { /* best-effort */ }))
+                records.push(recordModelSpend(callCostMicroUsd(params.model, usage)).catch(() => { /* best-effort */ }))
               }
               const finalMessage = s.finalMessage.bind(s)
               s.finalMessage = async () => {
@@ -193,11 +213,39 @@ export async function POST(req: NextRequest) {
           },
         } as unknown as Anthropic
 
-        const flush = () => after(async () => { await Promise.all(records) })
+        // What the cache keeps: critique, at most one revision, then the cache
+        // write. Runs after the reader has the part; failures here cost the
+        // cache, never the reader. Every call goes through `counted`, so each
+        // is reserved and priced at its own model's rate.
+        const checkAndCache = async (text: string, truncated: boolean, plan: LetterPlan | undefined, writeMs: number) => {
+          const elapsed = () => Date.now() - startedAt
+          if (elapsed() > CHECK_START_DEADLINE_MS) { console.log(`[AXIS_LETTER_CHECK] part=${letterPart} outcome=unchecked-no-time`); return }
+          const result = await checkLetterPart({
+            part: letterPart, text, truncated, chartData: dual, plan, priorParts: prior, now, client: counted,
+            canRevise: () => elapsed() + writeMs * 1.3 + CHECK_MARGIN_MS < maxDuration * 1000,
+          })
+          if (result.cacheable) {
+            await setCheckedLetterPart(scope, letterPart, result.text)
+            records.push(saveLocal(`${letterPart}.checked.md`, result.text))
+          }
+          console.log(formatLetterCheckLog(letterPart, result, result.cacheable ? 'cached' : 'uncached'))
+        }
+        const flush = (check?: { text: string; truncated: boolean; plan?: LetterPlan; writeMs: number }) => after(async () => {
+          try {
+            if (check) await checkAndCache(check.text, check.truncated, check.plan, check.writeMs)
+          } catch (err) {
+            console.error(`[AXIS_LETTER_CHECK] part=${letterPart} failed:`, err instanceof Error ? err.message : err)
+          } finally {
+            await Promise.all(records)
+          }
+        })
+        let letterPlan: LetterPlan | undefined
         const savePlan = (plan: LetterPlan) => {
+          letterPlan = plan
           records.push(saveLocal(`plan-${plan.frame}.json`, JSON.stringify(plan, null, 2) + '\n'))
         }
         try {
+          const writeStarted = Date.now()
           const result = await writeLetterPart(letterPart, dual, prior, {
             client: counted,
             now,
@@ -213,7 +261,7 @@ export async function POST(req: NextRequest) {
           try { controller.close() } catch { /* reader gone */ }
           console.log(`[AXIS_LEN] section=letter/${letterPart} words=${countWords(result.text)} ` +
             `stop=${result.stopReason} prior=${prior.length} ms=${Date.now() - startedAt}`)
-          flush()
+          flush({ text: result.text, truncated: result.truncated, plan: letterPlan, writeMs: Date.now() - writeStarted })
         } catch (err) {
           const failure = classifyGenerationError(err)
           try {

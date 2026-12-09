@@ -1,0 +1,122 @@
+// lib/letter/revise.ts
+//
+// Critique and revise for one letter part. The reader has the first pass; this
+// decides what the cache keeps. One revision at most: a new writer call whose
+// request names the faults in plain words and does not include the failed draft
+// (v10.41: the draft in the prompt outranks the instruction to leave it behind).
+// The version with fewer findings is kept; on a tie, the first (it was written
+// without a correction hanging over it).
+import type Anthropic from '@anthropic-ai/sdk'
+import type { DualChartData } from '@/lib/astro-calc'
+import {
+  evaluateLetterPart, letterCritiqueContext, type LetterCritique, type LetterFinding, type EvaluateLetterPartOptions,
+} from '@/lib/letter/critique'
+import { writeLetterPart, type LetterPart, type PriorPart, type WriteLetterPartOptions } from '@/lib/letter/write'
+import type { LetterPlan } from '@/lib/letter/plan'
+
+/** The faults to name to the writer, de-duplicated, in plain words. */
+export function faultsFor(findings: LetterFinding[]): string[] {
+  return Array.from(new Set(findings.map(f => f.fault)))
+}
+
+/** Which of two attempts to keep: fewer findings wins; a tie keeps the first; an empty rewrite never wins. */
+export function pickFewerFindings(
+  first:  { text: string; findings: LetterFinding[] },
+  second: { text: string; findings: LetterFinding[] },
+): { text: string; kept: 'first' | 'second' } {
+  if (!second.text.trim()) return { text: first.text, kept: 'first' }
+  return second.findings.length < first.findings.length
+    ? { text: second.text, kept: 'second' }
+    : { text: first.text, kept: 'first' }
+}
+
+/**
+ * A text is cacheable when no deterministic finding is left: a doctrine phrasing,
+ * a working leak or a wrong length is not stored for 30 days. A rubric finding
+ * alone is a judgement and does not block the cache.
+ */
+export function cacheable(findings: LetterFinding[]): boolean {
+  return findings.every(f => f.check === 'rubric')
+}
+
+export interface CheckLetterPartInput {
+  part:       LetterPart
+  text:       string
+  truncated:  boolean
+  chartData:  DualChartData
+  plan?:      LetterPlan
+  priorParts: PriorPart[]
+  now?:       number
+  client?:    Anthropic
+  // Called before each model call (critique or revision) with its kind: the
+  // caller reserves the call against the daily budget here.
+  beforeCall?: (kind: 'critique' | 'revise') => void
+  // Called after each model call with the model's usage, for spend recording.
+  afterCall?:  (kind: 'critique' | 'revise', usage: Anthropic.Usage | null) => void
+  // False: critique only, never revise (the comparison script).
+  revise?:     boolean
+  // Whether a revision still fits the time left. Defaults to true.
+  canRevise?:  () => boolean
+  evaluate?:   Pick<EvaluateLetterPartOptions, 'requestOptions'>
+  write?:      Pick<WriteLetterPartOptions, 'requestOptions'>
+}
+
+export interface CheckLetterPartResult {
+  text:    string
+  kept:    'first' | 'second'
+  first:   LetterCritique
+  second?: LetterCritique
+  // Why no revision ran, when there were findings.
+  skipped?: 'disabled' | 'no-time' | 'revise-failed' | 'truncated'
+  cacheable: boolean
+}
+
+export async function checkLetterPart(input: CheckLetterPartInput): Promise<CheckLetterPartResult> {
+  const { part, chartData, plan, priorParts, client } = input
+  const now = input.now ?? Date.now()
+  const context = letterCritiqueContext(chartData, part, now)
+  const run = async (text: string) => {
+    input.beforeCall?.('critique')
+    return evaluateLetterPart(part, text, plan, context, {
+      client, ...input.evaluate, onUsage: u => input.afterCall?.('critique', u),
+    })
+  }
+
+  // A truncated part is never checked, revised or cached.
+  if (input.truncated) {
+    const first = await evaluateLetterPart(part, input.text, plan, context, { deterministicOnly: true })
+    return { text: input.text, kept: 'first', first, skipped: 'truncated', cacheable: false }
+  }
+
+  const first = await run(input.text)
+  if (first.findings.length === 0) return { text: input.text, kept: 'first', first, cacheable: true }
+  const done = (skipped: CheckLetterPartResult['skipped']): CheckLetterPartResult =>
+    ({ text: input.text, kept: 'first', first, skipped, cacheable: cacheable(first.findings) })
+
+  if (input.revise === false) return done('disabled')
+  if (input.canRevise && !input.canRevise()) return done('no-time')
+
+  let revised: Awaited<ReturnType<typeof writeLetterPart>>
+  try {
+    input.beforeCall?.('revise')
+    revised = await writeLetterPart(part, chartData, priorParts, {
+      client, now, plan, revision: faultsFor(first.findings), ...input.write,
+      onUsage: u => input.afterCall?.('revise', u),
+    })
+  } catch {
+    return done('revise-failed')
+  }
+  if (revised.truncated) return done('truncated')
+
+  const second = await run(revised.text)
+  const pick = pickFewerFindings({ text: input.text, findings: first.findings }, { text: revised.text, findings: second.findings })
+  const kept = pick.kept === 'second' ? second : first
+  return { text: pick.text, kept: pick.kept, first, second, cacheable: cacheable(kept.findings) }
+}
+
+/** One greppable line: what the critique found and what the cache kept. */
+export function formatLetterCheckLog(part: LetterPart, r: CheckLetterPartResult, outcome: string): string {
+  const checks = (c?: LetterCritique) => c ? (c.findings.map(f => f.check).join(',') || '-') : '-'
+  return `[AXIS_LETTER_CHECK] part=${part} outcome=${outcome} kept=${r.kept} first=${r.first.findings.length}(${checks(r.first)})` +
+    (r.second ? ` second=${r.second.findings.length}(${checks(r.second)})` : '') + (r.skipped ? ` skipped=${r.skipped}` : '')
+}

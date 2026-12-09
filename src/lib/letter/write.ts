@@ -123,6 +123,16 @@ export interface LetterRequestInput {
   // Required for tropical and sidereal; ignored for divergence. Given as built:
   // it is cleaned of orb working here (planForWriter).
   plan?:      LetterPlan
+  // A rewrite turn (critique.ts → revise.ts): the faults of an earlier attempt,
+  // each in plain words. The attempt itself is never included (v10.41: the
+  // failed draft in the prompt outranks the instruction to leave it behind).
+  revision?:  string[]
+}
+
+/** The rewrite turn: faults named in plain words, no draft, no rubric. */
+export function letterRevisionBlock(faults: string[]): string {
+  const items = faults.map(f => `· ${f}`).join('\n')
+  return `REWRITE REQUIRED\n\nAn earlier attempt at this part fell short in ${faults.length === 1 ? 'one way' : 'these ways'}:\n\n${items}\n\nWrite the part again, in full, from the plan and the chart facts, keeping the plan's order, the voice and the length band, and correcting ${faults.length === 1 ? 'that' : 'each'} fault without adding new ones. Your reply is the part and nothing else: the reader never sees this note, so the prose never mentions a rewrite.`
 }
 
 /** The system blocks: the brief and the examples, nothing else. Identical for every part. */
@@ -131,7 +141,7 @@ export function letterSystemBlocks(): Anthropic.TextBlockParam[] {
 }
 
 /** The user content for one part. Pure: no model call. */
-export function letterUserBlocks({ part, chartData, priorParts, plan }: LetterRequestInput): Anthropic.TextBlockParam[] {
+export function letterUserBlocks({ part, chartData, priorParts, plan, revision }: LetterRequestInput): Anthropic.TextBlockParam[] {
   const blocks: Anthropic.TextBlockParam[] = []
 
   // The letter so far, first and cached, so a later part reuses the prefix.
@@ -167,6 +177,7 @@ export function letterUserBlocks({ part, chartData, priorParts, plan }: LetterRe
     ? ' Your reader has read the letter so far: refer back to it by handle and spend your words on what is new.'
     : ''
   blocks.push({ type: 'text', text: `${PART_SHAPE[part]}${continuity}\n\nLENGTH, a hard requirement: write ${n(target)} words, and keep the part between ${n(min)} and ${n(max)} words. Give the space to the strongest themes and finish the part inside that band.` })
+  if (revision && revision.length > 0) blocks.push({ type: 'text', text: letterRevisionBlock(revision) })
   return blocks
 }
 
@@ -192,6 +203,8 @@ export interface WriteLetterPartOptions {
   onUsage?: (usage: Anthropic.Usage | null) => void
   // SDK request options for the writing call (timeout, retries).
   requestOptions?: Anthropic.RequestOptions
+  // Faults of an earlier attempt, in plain words: this call is a rewrite.
+  revision?: string[]
 }
 
 export interface LetterPartResult {
@@ -228,7 +241,7 @@ export async function writeLetterPart(
       thinking:      THINKING,
       output_config: { effort: EFFORT },
       system:        letterSystemBlocks(),
-      messages:      [{ role: 'user', content: letterUserBlocks({ part, chartData, priorParts, plan }) }],
+      messages:      [{ role: 'user', content: letterUserBlocks({ part, chartData, priorParts, plan, revision: options.revision }) }],
     }, options.requestOptions)
     let raw = ''
     const out = headingNormaliser(t => options.onText?.(t))
@@ -242,7 +255,7 @@ export async function writeLetterPart(
     const text = normaliseHeadings(raw)
     const message = await stream.finalMessage()
     usage = message.usage
-    logUsage(`letter/${part}`, 'letter-write', MODEL, message.usage, {
+    logUsage(`letter/${part}`, options.revision ? 'letter-revise' : 'letter-write', MODEL, message.usage, {
       stop: message.stop_reason ?? 'none', prior: priorParts.length, ms: Date.now() - started,
     })
     assertNotRefusal(message.stop_reason, `letter/${part}`)

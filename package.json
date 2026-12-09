@@ -12,7 +12,8 @@
     "eval": "node scripts/eval-readings.mjs",
     "rescore": "node scripts/rescore-bench.mjs",
     "openers": "node scripts/opener-diversity.mjs",
-    "letter:plan": "node scripts/letter-plan.mjs"
+    "letter:plan": "node scripts/letter-plan.mjs",
+    "letter:compare": "node scripts/compare-letter.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.137.0",
