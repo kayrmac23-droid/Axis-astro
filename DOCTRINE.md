@@ -148,7 +148,7 @@ Future runs must not "correct" the single-panel layout back to two columns.
    divergence is legible in motion; under `prefers-reduced-motion` it is instant, with
    the offset still legible via the static Δ callout arc.
 
-7. **The landing hero uses the reading wheel** (ratified December 2026). The landing page shows the same FrameShiftWheel (Stellar) on the sky as it is right now, computed for the Royal Observatory, Greenwich and labelled as such, with the frame toggle. The dual-ring explanatory instrument is retired on the landing page too. Status: ruled, not yet implemented.
+7. **The landing hero uses the reading wheel** (ratified December 2026). The landing page shows the same FrameShiftWheel (Stellar) on the sky as it is right now, computed for the Royal Observatory, Greenwich and labelled as such, with the frame toggle. The dual-ring explanatory instrument is retired on the landing page too. Status: implemented.
 
 ## SIGN-BOUNDARY CUSPS — DEREGISTERED (ratified August 2026)
 

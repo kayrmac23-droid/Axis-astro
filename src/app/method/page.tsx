@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import EpochScrubber from '@/components/EpochScrubber'
 import styles from './method.module.css'
 
 export const metadata: Metadata = {
@@ -100,6 +101,10 @@ export default function MethodPage() {
                 <div className={styles.stepDesc}>{s.desc}</div>
               </div>
             ))}
+          </div>
+          <div className={styles.epochBlock}>
+            <div className={styles.epochHead}>{'// THE OFFSET ACROSS THE EPOCHS'}</div>
+            <EpochScrubber />
           </div>
           <div className={styles.chips}>
             <span className={styles.chipCopper}>DUAL-MAP COMPARISON</span>

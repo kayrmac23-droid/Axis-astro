@@ -3,18 +3,22 @@
    PreviewLanding — the AXIS landing view, rebuilt to the
    color-scheme + structural redesign (design_handoff).
 
-   Hero (orientation kicker / thesis H1 / lede with the live
-   offset / dual CTAs / ephemeris facts strip) beside the live
-   HeroWheel instrument and its epoch scrubber, then the "Two
-   maps" section, then the real BirthForm wired into the cast
+   Hero (orientation kicker / thesis H1 / lede with today's
+   offset / dual CTAs / ephemeris facts strip) beside the real
+   frame-shift wheel on the sky as it is now (Greenwich, from
+   /api/sky-now) with its frame toggle, then the "Two maps"
+   section, then the real BirthForm wired into the cast
    flow. The global Starfield, SiteHeader and SiteFooter supply
    the chrome; this component owns only the landing body.
    ============================================================ */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import BirthForm from '@/components/BirthForm'
-import HeroWheel, { heroDms } from '@/components/HeroWheel'
+import FrameControl from '@/components/FrameControl'
+import FrameShiftWheel from '@/components/FrameShiftWheel'
 import { lahiriAyanamsaForDate } from '@/lib/ayanamsa'
+import { dms } from '@/lib/readout'
+import type { SkyNowData } from '@/app/api/sky-now/route'
 import styles from './PreviewLanding.module.css'
 
 interface PreviewLandingProps {
@@ -27,38 +31,69 @@ interface PreviewLandingProps {
 type Day = { y: number; m: number; d: number }
 
 // The server render and the first client render must agree, so both paint a
-// fixed day; after mount the scrubber moves to the visitor's own year and day.
+// fixed day; after mount the lede moves to the visitor's own day.
 const FIRST_PAINT: Day = { y: 2026, m: 7, d: 2 }
 
-// Lahiri offset for the scrubber's epoch, from the same formula as the chart,
-// the dossier and the footer (lib/ayanamsa.ts) — a second, landing-only
-// formula put 24°13′ here beside the footer's 24°14′. The visitor's current
-// year reads at today's date; any other year at mid-year. Clamped ≥ 0 before
-// the c. 285 CE zero point.
-function offsetFor(epoch: number, today: Day): number {
-  const [m, d] = epoch === today.y ? [today.m, today.d] : [7, 2]
-  return Math.max(0, lahiriAyanamsaForDate(epoch, m, d))
-}
+// The wheel turns from Tropical to Sidereal once, this long after it first
+// comes into view.
+const FIRST_SHIFT_MS = 1200
 
-const EPOCH_MIN = 285
-const EPOCH_MAX = 2100
+type Frame = 'tropical' | 'sidereal'
+
+// "SKY NOW · GREENWICH · 2026-12-09 14:00 UTC", read from the response.
+function skyLabel(sky: SkyNowData): string {
+  const iso = new Date(sky.instantUtc).toISOString()
+  return `SKY NOW · GREENWICH · ${iso.slice(0, 10)} ${iso.slice(11, 13)}:00 UTC`
+}
 
 export default function PreviewLanding({ onSubmit, loading, error, onRetry }: PreviewLandingProps) {
   const [today, setToday] = useState<Day>(FIRST_PAINT)
-  const [epoch, setEpoch] = useState(FIRST_PAINT.y)
   useEffect(() => {
     const id = setTimeout(() => {
       const now = new Date()
-      const t = { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() }
-      setToday(t)
-      // Only if the visitor has not already moved the scrubber.
-      setEpoch(e => (e === FIRST_PAINT.y ? t.y : e))
+      setToday({ y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() })
     }, 0)
     return () => clearTimeout(id)
   }, [])
-  const offset = offsetFor(epoch, today)
-  const offsetStr = heroDms(offset)
-  const epochPct = ((epoch - EPOCH_MIN) / (EPOCH_MAX - EPOCH_MIN)) * 100
+  // Same formula as the chart, the dossier and the footer (lib/ayanamsa.ts).
+  const offsetStr = dms(Math.max(0, lahiriAyanamsaForDate(today.y, today.m, today.d)))
+
+  // ── the wheel: the real instrument on the sky now ──
+  const [sky, setSky] = useState<SkyNowData | null>(null)
+  const [frame, setFrame] = useState<Frame>('tropical')
+  const [selected, setSelected] = useState<string | null>(null)
+  const deltaRef = useRef<HTMLSpanElement>(null)
+  const wheelRef = useRef<HTMLDivElement>(null)
+  const touched = useRef(false)   // the visitor chose a frame: the opening shift stands down
+
+  useEffect(() => {
+    const ctrl = new AbortController()
+    fetch('/api/sky-now', { signal: ctrl.signal })
+      .then(r => (r.ok ? (r.json() as Promise<SkyNowData>) : Promise.reject(new Error(String(r.status)))))
+      .then(setSky)
+      .catch(() => { /* the box stays reserved and empty; the page reads without it */ })
+    return () => ctrl.abort()
+  }, [])
+
+  // One shift, once, ~1.2s after the wheel is first on screen. Skipped under
+  // prefers-reduced-motion and once the visitor has chosen a frame themselves.
+  useEffect(() => {
+    if (!sky || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const box = wheelRef.current
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const start = () => {
+      timer = setTimeout(() => { if (!touched.current) setFrame('sidereal') }, FIRST_SHIFT_MS)
+    }
+    if (!box || typeof IntersectionObserver === 'undefined') { start(); return () => clearTimeout(timer) }
+    const io = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) { io.disconnect(); start() }
+    }, { threshold: 0.4 })
+    io.observe(box)
+    return () => { io.disconnect(); clearTimeout(timer) }
+  }, [sky])
+
+  const chooseFrame = (f: Frame) => { touched.current = true; setFrame(f) }
+  const skyOffset = sky ? sky.ayanamsa : lahiriAyanamsaForDate(today.y, today.m, today.d)
 
   return (
     <div className={styles.root}>
@@ -91,28 +126,28 @@ export default function PreviewLanding({ onSubmit, loading, error, onRetry }: Pr
         </div>
 
         <div className={styles.heroRight}>
-          <div className={styles.wheelbox}>
-            <HeroWheel offset={offset} />
-          </div>
-          <div className={styles.epoch}>
-            <span className={styles.eLab}>285 CE</span>
-            <div className={styles.track}>
-              <div className={styles.trackBase} />
-              <div className={styles.trackFill} style={{ width: `${epochPct}%` }} />
-              <input
-                type="range" min={EPOCH_MIN} max={EPOCH_MAX} step={1} value={epoch}
-                onChange={e => setEpoch(parseInt(e.target.value, 10))}
-                aria-label="Epoch year"
-                className={styles.slider}
+          <FrameControl
+            frame={frame}
+            onFrameChange={chooseFrame}
+            ayanamsa={dms(skyOffset)}
+            delta={dms(frame === 'sidereal' ? skyOffset : 0)}
+            deltaRef={deltaRef}
+          />
+          {/* The box is sized by aspect-ratio, so nothing shifts while the sky
+              loads and the wheel builds in the browser. */}
+          <div className={styles.wheelbox} ref={wheelRef}>
+            {sky && (
+              <FrameShiftWheel
+                data={sky}
+                frame={frame}
+                selected={selected}
+                onSelect={setSelected}
+                deltaRef={deltaRef}
+                treatment="stellar"
               />
-              <div className={styles.knob} style={{ left: `calc(${epochPct}% - 6px)` }} />
-            </div>
-            <span className={styles.eLab}>2100 CE</span>
+            )}
           </div>
-          <div className={styles.epochRead}>
-            <span>EPOCH <b>{epoch} CE</b></span>
-            <span>OFFSET <b className={styles.epochOffset}>{offsetStr}</b></span>
-          </div>
+          <div className={styles.skyLabel}>{sky ? skyLabel(sky) : 'SKY NOW · GREENWICH'}</div>
         </div>
       </section>
 
