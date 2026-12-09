@@ -1146,6 +1146,22 @@ export function formatEliteChartBlock(chart: ChartData, system: 'tropical' | 'si
   return lines.join('\n')
 }
 
+/**
+ * The letter writer's facts (lib/letter/write.ts): the chart block's placements,
+ * signs, houses, dignities and chart ruler, and for the Tropical frame the
+ * aspects by name, strongest first. No orb figure, orb class or
+ * applying/separating: the writer states what an aspect does, and the working
+ * that weighed it stays with the analysis pass, which keeps the full context.
+ */
+export function formatWriterFactsBlock(chart: ChartData, system: 'tropical' | 'sidereal'): string {
+  const block = formatEliteChartBlock(chart, system)
+  if (system === 'sidereal') return block
+  const names = computeAspects(chart.planets)
+    .sort((a, b) => a.orb - b.orb)
+    .map(a => `${a.planet1} ${a.aspectName.toLowerCase()} ${a.planet2}`)
+  return names.length ? `${block}\n\nASPECTS (strongest first): ${names.join('; ')}` : block
+}
+
 // ── CONTEXT FORMATTERS ────────────────────────────────────────────────────────
 
 // Evidence-weighted Moon cross-reference — replaces the old categorical boolean approach.

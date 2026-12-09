@@ -46,6 +46,9 @@ describe('LETTER_STYLE_BRIEF', () => {
       ['the gift is the cost seen from its working side', /gift as the cost's own pattern seen from its working side/],
       ['headings are the plan theme titles', /Head each theme "## " followed by its title from the plan/],
       ['British spelling', /Spell the British way/],
+      ['a house named through what happens there', /Name a house through what happens there in the reader's life\./],
+      ['each part opens on the reader; the method stays in the reasoning', /Open each part on the reader; the method stays inside your reasoning\./],
+      ['a ruler arrives inside a sentence about the reader\'s life', /Let a ruler arrive inside a sentence about the reader's life, as the reason for it\./],
       ['the mahadasha and antardasha read through natal condition, ending on the question', /lords through their natal condition[^\n]*question the sub-period asks/],
     ]
     for (const [name, re] of covers) expect(LETTER_STYLE_BRIEF, name).toMatch(re)
