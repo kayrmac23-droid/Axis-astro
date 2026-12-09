@@ -298,7 +298,7 @@ The home screen should establish the thesis before asking for birth data.
 
 **Hero**
 - Left: a mono kicker (`// ORIENTATION`), the thesis, a concise lede carrying the live Lahiri offset, two CTAs, and an ephemeris facts strip (ephemeris · ayanamsa · houses and node). The AXIS wordmark and the “DUAL-SYSTEM ASTROLOGY” label live in the site header, not the hero; the label drops below 560px.
-- Right: a large celestial instrument visual. On the landing page, a dual-ring explanatory instrument is allowed because it communicates the relationship between the two zodiacs before a personal chart exists.
+- Right: the frame-shift wheel on the current sky (Royal Observatory, Greenwich), labelled, with the Tropical/Sidereal toggle; it rotates once on first view (instant under prefers-reduced-motion).
 - The instrument should feel like a working measurement device: ticks, degree marks, offset wedge, sparse stars, precise annotation.
 - Preserve meaningful negative space around the wheel. Do not cram it into a card.
 

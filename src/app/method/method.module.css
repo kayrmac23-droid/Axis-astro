@@ -178,6 +178,8 @@
   margin-top: 10px;
 }
 
+.epochBlock { margin-top: 40px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.epochHead { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: var(--copper-kicker); }
 .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 40px; font-size: 11px; letter-spacing: 0.12em; }
 .chip { border: 1px solid var(--border-2); color: var(--text-2); padding: 7px 14px; }
 .chipCopper { border: 1px solid var(--copper-rule); color: var(--copper-kicker); padding: 7px 14px; }
