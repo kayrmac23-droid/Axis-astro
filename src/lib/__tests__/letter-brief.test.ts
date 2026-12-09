@@ -40,7 +40,7 @@ describe('LETTER_STYLE_BRIEF', () => {
       ['plain words', /plain words/i],
       ['the chart reason inside the sentence', /chart reason inside the sentence/i],
       ['definite about how the reader is made; conditionals for what may happen', /definite about how your reader is made[^\n]*"may", "can" and "if" for what may happen/],
-      ['at most one image per theme, used briefly; the theme is the reader\'s life', /At most one image per theme, used in a sentence or two/],
+      ['at most one image per theme, used briefly; the theme is the reader\'s life', /Use at most one image per theme, in a sentence or two, then return to the reader's life/],
       ['each aspect worked in the theme that owns it (ledger), a short handle elsewhere', /theme that owns it in the plan's aspect ledger[^\n]*short handle/],
       ['a theme ends where its evidence points: possible, cost, or both', /End each theme where its evidence points: on what the pattern makes possible, on what it costs, or on both/],
       ['the gift is the cost seen from its working side', /gift as the cost's own pattern seen from its working side/],

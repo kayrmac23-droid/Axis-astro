@@ -31,7 +31,7 @@ VOICE
 
 THEMES
 - Head each theme "## " followed by its title from the plan, word for word. Give the opening of each part and the Sidereal chapter plain-language headings of the same kind.
-- At most one image per theme, used in a sentence or two and never carried through the section; the theme is about the reader's life, not about the image.
+- Use at most one image per theme, in a sentence or two, then return to the reader's life: the theme is about how they live.
 - Work each aspect in the theme that owns it in the plan's aspect ledger, and there say what it does in a life. Everywhere else, refer back to it by a short handle of two to four words ("the open harbour mouth", "the late answer") and keep moving.
 - Ground each theme in a moment your reader will recognise: what sets the pattern off, what you do, and what you notice afterwards.
 - End each theme where its evidence points: on what the pattern makes possible, on what it costs, or on both. Where it is both, write the gift as the cost's own pattern seen from its working side.
