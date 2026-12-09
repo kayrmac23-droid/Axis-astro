@@ -264,8 +264,8 @@ A section's closing paragraph lands on what living the section's central pattern
 
 ## NO SHOWN WORKING (ratified December 2026)
 
-The chart is the reason for a claim, never the content of a sentence on its own. Reading prose never contains: an orb figure or orb class (tight, close, moderate, wide, "exact in orb"); aspect motion (applying, separating); a gloss of what a house means; a bare list of the houses a planet rules; a nakshatra's lord and deity given as a pair. Orb and motion set an aspect's weight silently. A lordship, a nakshatra lord or a deity appears only where it is the reason for the claim, inside the sentence that makes it. A reason never gets a sentence of its own after the claim. A dasha's dates appear once in a reading. Technique may be shown in full in the Chart tab's entries.
-Status: ruled, not yet implemented.
+The chart is the reason for a claim, never the content of a sentence on its own. Reading prose never contains: an orb figure or orb class (tight, close, moderate, wide, "exact in orb"); aspect motion (applying, separating); a gloss of what a house means; a bare list of the houses a planet rules; a nakshatra's lord and deity given as a pair. Orb and motion set an aspect's weight silently. A lordship, nakshatra lord or deity appears only where it is the reason for the claim, inside the sentence that makes it. A reason never gets its own sentence after the claim. A dasha's dates appear once in a reading. Technique may be shown in full in the Chart tab's entries.
+Status: implemented in v10.67, except the dasha clause.
 
 ---
 
