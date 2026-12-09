@@ -1,0 +1,217 @@
+// app/api/letter/route.ts
+//
+// The letter (DOCTRINE: THE READING AS ONE DOCUMENT), one part per request:
+// POST { birthData, part } with part = tropical | sidereal | divergence, in that
+// order. 404 unless AXIS_LETTER=true; off in production until Kay rules on the
+// side-by-side comparison with the section pipeline.
+//
+// Shares /api/reading's guards and counters: the per-minute IP limit, the
+// per-chart and per-IP daily quotas (same buckets, so a letter spends the same
+// allowance a reading does), the global daily budget, [AXIS_USAGE] logging,
+// spend recording and the in-band failure sentinel. Every model call, plan and
+// write, is reserved with recordModelCalls as it is made.
+import { NextRequest, NextResponse, after } from 'next/server'
+import Anthropic from '@anthropic-ai/sdk'
+import { calculateDualChart } from '@/lib/astro-calc'
+import { currentDashaKey } from '@/lib/interpretation-engine'
+import { makeCacheKey } from '@/lib/reading-cache'
+import {
+  checkRateLimit, getClientIp, readGlobalDailyBudget, recordModelCalls, recordModelSpend, consumeDailyQuota,
+} from '@/lib/route-rate-limiter'
+import { callCostMicroUsd } from '@/lib/model-pricing'
+import { parseBirthDataInput } from '@/lib/birth-data-validation'
+import { readLimitedJsonBody } from '@/lib/request-security'
+import { countWords } from '@/lib/reading-quality-gate'
+import { classifyGenerationError, streamErrorSentinel } from '@/lib/reading-stream'
+import { getAnthropicKey, isAnthropicKeyConfigured, intEnv } from '@/lib/env'
+import { MODEL } from '@/lib/reading-model-config'
+import { paywallEnabled, PAYWALL_HEADER, PAYWALL_STATUS } from '@/lib/paywall'
+import { writeLetterPart, LETTER_PARTS, type LetterPart } from '@/lib/letter/write'
+import { loadLetterParts, storeLetterPart } from '@/lib/letter/thread'
+
+// Measured worst case on the reference chart (plan not cached, longest part):
+// see the PR that introduced this route. Covers the plan call(s) plus the write.
+export const maxDuration = 300
+
+const MAX_PAYLOAD_BYTES = 16_000
+
+// Every model call must END by here, leaving a few seconds for the thread write.
+const GENERATION_HARD_DEADLINE_MS = (maxDuration - 8) * 1000
+
+// The same limits and buckets as /api/reading.
+const READING_RATE_LIMIT = { max: intEnv('AXIS_READING_RATE_LIMIT_MAX', 20, 1), windowSecs: 60, keyPrefix: 'axis:rl:reading:' }
+const DAILY_PER_IP    = () => intEnv('AXIS_READING_DAILY_PER_IP', 120, 1)
+const DAILY_PER_CHART = () => intEnv('AXIS_READING_DAILY_PER_CHART', 40, 1)
+
+// The parts each part is written after.
+const PRIOR_PARTS: Record<LetterPart, LetterPart[]> = {
+  tropical:   [],
+  sidereal:   ['tropical'],
+  divergence: ['tropical', 'sidereal'],
+}
+
+let anthropicClient: Anthropic | null = null
+function getAnthropic(): Anthropic {
+  anthropicClient ??= new Anthropic({ apiKey: getAnthropicKey() ?? undefined })
+  return anthropicClient
+}
+
+export async function POST(req: NextRequest) {
+  if (process.env.AXIS_LETTER !== 'true') {
+    return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  }
+  const startedAt = Date.now()
+  try {
+    if (!isAnthropicKeyConfigured()) {
+      return NextResponse.json({ error: 'API key not configured' }, { status: 500 })
+    }
+    if (process.env.AXIS_READINGS_ENABLED === 'false') {
+      return NextResponse.json({ error: 'Readings are temporarily unavailable. Please check back shortly.' }, { status: 503 })
+    }
+    // No purchase path exists and the letter is not split into free and paid
+    // sections, so with the paywall on, the whole letter is locked.
+    if (paywallEnabled()) {
+      return NextResponse.json(
+        { error: 'PAYWALL', message: 'The letter is part of the full dossier.' },
+        { status: PAYWALL_STATUS, headers: { [PAYWALL_HEADER]: 'locked' } },
+      )
+    }
+
+    const parsedBody = await readLimitedJsonBody(req, MAX_PAYLOAD_BYTES)
+    if (!parsedBody.ok) return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status })
+    if (!parsedBody.value || typeof parsedBody.value !== 'object' || Array.isArray(parsedBody.value)) {
+      return NextResponse.json({ error: 'JSON body must be an object' }, { status: 400 })
+    }
+    const body = parsedBody.value as { birthData?: unknown; part?: unknown }
+    const part = body.part
+    if (typeof part !== 'string' || !(LETTER_PARTS as readonly string[]).includes(part)) {
+      return NextResponse.json({ error: 'Invalid part' }, { status: 400 })
+    }
+    const letterPart = part as LetterPart
+    const parsed = parseBirthDataInput(body.birthData, { label: 'birthData', resolveTzName: false })
+    if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 })
+    const birth = parsed.data
+
+    // The chart is recomputed here from validated birth data; nothing
+    // positional is taken from the client.
+    const dual  = calculateDualChart(birth)
+    const now   = Date.now()
+    const scope = { birth, dasha: currentDashaKey(dual, now) }
+
+    const needed = PRIOR_PARTS[letterPart]
+    const prior  = await loadLetterParts(scope, needed)
+    if (prior.length < needed.length) {
+      const missing = needed.filter(p => !prior.some(x => x.part === p))
+      return NextResponse.json({ error: 'PRIOR_PART_MISSING', missing }, { status: 409 })
+    }
+
+    // ── Limits, in /api/reading's order ────────────────────────────────────────
+    const ip = getClientIp(req)
+    const { allowed, retryAfter } = await checkRateLimit(ip, READING_RATE_LIMIT)
+    if (!allowed) {
+      return NextResponse.json(
+        { error: 'Too many requests. Please wait before generating another reading.' },
+        { status: 429, headers: { 'Retry-After': String(retryAfter) } },
+      )
+    }
+    const chartId    = makeCacheKey({ birth, section: '_quota', planetSection: '_' })
+    const chartQuota = await consumeDailyQuota('chart', chartId, DAILY_PER_CHART())
+    const ipQuota    = chartQuota.allowed ? await consumeDailyQuota('ip', ip, DAILY_PER_IP()) : null
+    if (!chartQuota.allowed || (ipQuota && !ipQuota.allowed)) {
+      const which = !chartQuota.allowed ? 'chart' : 'ip'
+      console.warn(`[AXIS_QUOTA] refused scope=${which} section=letter/${letterPart} ` +
+        `chart=${chartQuota.used}/${chartQuota.max} ip=${ipQuota ? `${ipQuota.used}/${ipQuota.max}` : '-'}`)
+      return NextResponse.json(
+        {
+          error: 'DAILY_QUOTA',
+          message: which === 'chart'
+            ? 'This chart has reached its reading limit for today. Anything already generated is saved — come back tomorrow for the rest.'
+            : "You've reached today's reading limit from this connection. Anything already generated is saved — come back tomorrow for the rest.",
+        },
+        { status: 429, headers: { 'Retry-After': '3600', 'X-Axis-Quota': which } },
+      )
+    }
+    const budget = await readGlobalDailyBudget()
+    if (!budget.allowed) {
+      console.error(budget.reason === 'spend'
+        ? `[AXIS] Daily spend ceiling reached: $${budget.spentUsd.toFixed(2)} of $${budget.ceilingUsd}`
+        : `[AXIS] Daily reading call cap reached: used ${budget.used} of ${budget.cap}`)
+      return NextResponse.json(
+        { error: "AXIS has reached today's reading limit. Please try again tomorrow." },
+        { status: 503, headers: { 'X-Axis-Quota': 'global' } },
+      )
+    }
+
+    const encoder = new TextEncoder()
+    const readable = new ReadableStream({
+      async start(controller) {
+        const records: Promise<void>[] = []
+        // Every call through this client is reserved as it is made (a plan
+        // retry included, a cached plan costing nothing) and priced from its
+        // own usage; a call that never returns usage is priced at the fallback.
+        const base = getAnthropic()
+        const counted = {
+          messages: {
+            stream: (params: Anthropic.MessageStreamParams, opts?: Anthropic.RequestOptions) => {
+              records.push(recordModelCalls(1).catch(() => { /* best-effort */ }))
+              const s = base.messages.stream(params, opts ?? {
+                timeout:    Math.max(5_000, startedAt + GENERATION_HARD_DEADLINE_MS - Date.now()),
+                maxRetries: 3,
+              })
+              let priced = false
+              const price = (usage: Anthropic.Usage | null) => {
+                if (priced) return
+                priced = true
+                records.push(recordModelSpend(callCostMicroUsd(MODEL, usage)).catch(() => { /* best-effort */ }))
+              }
+              const finalMessage = s.finalMessage.bind(s)
+              s.finalMessage = async () => {
+                try { const m = await finalMessage(); price(m.usage); return m } catch (e) { price(null); throw e }
+              }
+              s.on('error', () => price(null))
+              return s
+            },
+          },
+        } as unknown as Anthropic
+
+        const flush = () => after(async () => { await Promise.all(records) })
+        try {
+          const result = await writeLetterPart(letterPart, dual, prior, {
+            client: counted,
+            now,
+            onText: delta => { try { controller.enqueue(encoder.encode(delta)) } catch { /* closed */ } },
+          })
+          if (result.truncated) {
+            try { controller.enqueue(encoder.encode('\n\n[AXIS_TRUNCATED]')) } catch { /* closed */ }
+          }
+          // Before close: the client asks for the next part the moment this ends.
+          await storeLetterPart(scope, letterPart, result.text)
+          try { controller.close() } catch { /* reader gone */ }
+          console.log(`[AXIS_LEN] section=letter/${letterPart} words=${countWords(result.text)} ` +
+            `stop=${result.stopReason} prior=${prior.length} ms=${Date.now() - startedAt}`)
+          flush()
+        } catch (err) {
+          const failure = classifyGenerationError(err)
+          try {
+            controller.enqueue(encoder.encode(streamErrorSentinel(failure)))
+            controller.close()
+          } catch { /* already closed */ }
+          console.error(`[AXIS_GEN_FAIL] section=letter/${letterPart} fatal=${failure.fatal} code=${failure.code} —`,
+            err instanceof Error ? err.message : err)
+          flush()
+        }
+      },
+    })
+
+    return new Response(readable, {
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Transfer-Encoding': 'chunked',
+        'X-Axis-Delivery': 'stream',
+      },
+    })
+  } catch (error: unknown) {
+    console.error('Letter generation error:', error instanceof Error ? error.message : error)
+    return NextResponse.json({ error: 'LETTER_FAILED', message: "We couldn't write this letter. Please try again." }, { status: 500 })
+  }
+}

@@ -9,3 +9,6 @@ tsconfig.tsbuildinfo
 
 # Batch eval harness output (scripts/eval-readings.mjs)
 eval-output/
+
+# Local letter output (never commit: the repo is public)
+tmp/
