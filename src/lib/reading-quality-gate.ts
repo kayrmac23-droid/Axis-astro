@@ -475,8 +475,10 @@ CRITERIA (score each 1–5):
    dignity, rulership, dispositors, nodes, dashas or synthesis factors actually
    present in the chart context?
    5 = the major claims are tied to named chart factors, and the factors are
-       WORKED and not merely cited — dignity, the dispositor's condition or the
-       orb class visibly drives an argument.
+       WORKED and not merely cited — dignity, the dispositor's condition or an
+       aspect's weight drives an argument. An aspect weighted by its orb, with
+       the orb itself never named, earns full credit: the weight shows in how
+       much the aspect is made to carry.
    4 = the major claims are anchored, one on a factor named but not worked.
    3 = one major claim is unanchored, or the anchoring is citation beside a
        claim instead of a factor doing work.
