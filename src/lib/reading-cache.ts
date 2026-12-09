@@ -165,7 +165,11 @@ import type { BirthData } from '@/lib/astro-calc'
 // separating, no house gloss, no bare lordship list, no nakshatra lord and
 // deity as a pair; a reason sits inside the sentence that makes the claim.
 // Also clears rows cached with the pre-2026-12-07 aspect-phase labels.
-export const READING_PROMPT_VERSION = 'v10.67'
+// v10.68: NO SHOWN WORKING, second pass. Lordship examples and modes put the
+// life first and the lordship as the reason; no nakshatra lord or deity as an
+// aside; house glosses in every form; the dasha named once, in the Lagna
+// section. Evaluator chart_evidence no longer asks to see the orb class.
+export const READING_PROMPT_VERSION = 'v10.68'
 
 // Synastry-only revision, folded into the synastry key alone. A change that
 // touches ONLY the synastry prompt or synastry context should invalidate

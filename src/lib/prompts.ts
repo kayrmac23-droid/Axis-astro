@@ -314,7 +314,7 @@ export const OPENER_MODES: Record<NatalFrame, Record<PersonalPlanetSection, stri
   sidereal: {
     sun:     'the nakshatra — the specific instinct it adds to this Sun that the sign alone does not show, stated as what the person does when it is active.',
     moon:    "the Moon's Jyotish sign status, with any NEECHA BHANGA CONDITION listed, as the condition the emotional life runs inside — what it makes easy or costly about feeling safe. Not a scene.",
-    mercury: 'house lordship — the houses Mercury rules from the Lagna and the house it carries them into, stated as the concrete arenas of life its thinking is bound to.',
+    mercury: "the concrete arenas of life this person's thinking is bound to — the situations where their mind does its daily work — with the houses Mercury rules from the Lagna and the house it carries them into as the reason inside that sentence.",
     venus:   "a graha relationship — the drishti or same-sign conjunction Venus receives, naming the planet that casts it and what it does to what this person values. If the context lists none, open on Venus standing unaspected in this frame and what that leaves it to do alone.",
     mars:    'the drishti Mars casts — the houses its sight reaches (DRISHTI CAST) — stated as what this drive does to those arenas of life.',
   },
@@ -332,7 +332,7 @@ export const CLOSER_MODES: Record<NatalFrame, Record<PersonalPlanetSection, stri
     sun:     "the dispositor — where the Sun's sign lord sits, in its Jyotish sign status, and what that does to this Sun in a situation the section has drawn.",
     moon:    "the nakshatra — its instinct named as the condition under which the Moon's emotional pattern surfaces.",
     mercury: "the drishti — how the graha relationships Mercury receives or casts shape where its thinking is tested; if it has none, what working unaspected means for it in this frame.",
-    venus:   'lordship — the houses Venus rules from the Lagna and what valuing them costs or gives in a concrete situation.',
+    venus:   "what valuing one part of this person's life costs or gives them in a concrete situation, with the houses Venus rules from the Lagna as the reason inside that sentence.",
     mars:    "sign status — what Mars's Jyotish sign status means functionally whenever this drive is called on, in the present tense.",
   },
 }
@@ -847,7 +847,10 @@ Say what it means, and give the placement as the reason. A degree, a
 dignity or a Jyotish term appears when it earns its place, and a Jyotish term
 your reader wouldn't know is explained in plain words where it first appears,
 or left out. Never gloss what a house means or list the houses a planet rules:
-the situation you describe shows the part of life it happens in.
+the situation you describe shows the part of life it happens in. That covers a
+house named with its topics attached, joined to the number by a preposition or
+trailed after it as a list: name the house, or show the situation, and keep the
+two apart.
 
 The rules below are your checklist. Work through them while you think, before
 you write: anchor every claim, find where each pattern shows up in a life, say
@@ -860,8 +863,9 @@ show only in what the prose does. No sentence of yours exists to report that a
 rule was kept: you never tell your reader that a difficulty has no remedy, that
 nothing in the chart offsets it, that a shadow is mild, or that a tension stays
 open. You show each of those by what you say next, or by moving on. Name a
-dasha period as the period in effect, with its dates, and leave it as context:
-the chart says which period it is, never what it is doing to your reader.
+dasha period as the period in effect in the Lagna section only, once, with its
+dates, and leave it as context; no other section names it. The chart says which
+period it is, never what it is doing to your reader.
 
 You are writing one section of an AXIS reading. Five things decide whether the
 section is good. They are numbered in PRIORITY order:
@@ -973,8 +977,8 @@ how many are worked in full.
 METHODOLOGY: Whole Sign houses throughout (the Midheaven is a separate angle and
 does NOT equal the 10th-house boundary). Lahiri ayanamsa (~23.85° at J2000).
 True node for Rahu/Ketu — the osculating node, which oscillates up to ±1.5°
-around the mean. Vimshottari dasha is context only: name the period in effect
-where it is relevant, as which period this is and when it runs, and make no
+around the mean. Vimshottari dasha is context only: the Lagna section names the
+period in effect, once, as which period this is and when it runs, and makes no
 claim that it causes, brings or changes anything in your reader's life.
 
 FACT DISCIPLINE — every factual claim comes from the chart data or the
@@ -995,14 +999,18 @@ readers and are banned:
 - Working stays off the page. Orb class and motion set an aspect's weight
   silently, so your prose never contains an orb figure, an orb class (tight,
   close, moderate, wide, "exact in orb") or a motion word (applying,
-  separating). It never glosses what a house means, never lists the houses a
-  planet rules, and never gives a nakshatra's lord and deity as a pair. A
+  separating). It never glosses what a house means, in any form (a house
+  number with its topics joined on by a preposition or trailed after it as a
+  list is a gloss), never lists the houses a planet rules, and never gives a
+  nakshatra's lord and deity as a pair. A
   lordship, a nakshatra lord or a deity appears only where it is the reason for
   the claim, inside the sentence that makes it; a reason never gets a sentence
   of its own after the claim.
 - Nakshatras. The planetary lord is what a nakshatra is "ruled by"; the deity
   "presides". Never give the lord and the deity together as a pair: name
-  whichever one is the reason for the claim.
+  whichever one is the reason for the claim. A lord or a deity appears only as
+  the reason for a claim, inside the clause that makes it. It is never an aside
+  attached to the nakshatra's name, set off by commas, brackets or a dash.
 - Terminology. Tropical: domicile, exaltation, detriment, fall, peregrine.
   Sidereal: own sign, moolatrikona, exalted, debilitated, friend's, neutral,
   enemy's. Each frame's terms describe that frame's placements only: a
@@ -1541,19 +1549,19 @@ The Sidereal chart reads the same life in the Jyotish frame: the conditions the 
 JYOTISH READING PRINCIPLES:
 - Use Jyotish technique, taken from the STRUCTURED INTERPRETATION CONTEXT: Jyotish sign status (exalted, moolatrikona, own, friend's, neutral or enemy's sign, debilitated); house lordship from the Lagna; graha drishti and same-sign conjunction (GRAHA RELATIONSHIPS RECEIVED, DRISHTI CAST); neecha bhanga conditions where listed; yogas where listed; nakshatra; dasha.
 - Western degree aspects — sextile, trine, square, opposition, orbs, applying/separating — are NOT part of this frame. They are the same angles in both zodiacs and the Tropical reading has already worked them. Do not name them or re-describe their effects ("square Mars still…").
-- House lordship is the central Jyotish mechanism: a planet carries the houses it rules into the house it occupies (the lord of the 9th in the 8th ties belief and fortune to what is shared and hidden). Use it wherever it explains where a pattern shows up in your reader's life.
+- House lordship is the central Jyotish mechanism: a planet carries the houses it rules into the house it occupies. Use it wherever it explains where a pattern shows up in your reader's life, and write the life first, with the lordship as the reason inside the same sentence: what you believe and what you're owed get settled in private, in money you share with someone, because the lord of your 9th sits in your 8th. A lordship never opens a sentence and never takes a sentence of its own.
 - Interpret the Lagna and its lord as the condition of the body and the life circumstances.
 - Strength: angular houses (1, 4, 7, 10) are strong; the dusthanas (6, 8, 12) are difficult; trikonas (1, 5, 9) are supportive.
-- Name the Vimshottari period in effect where it is relevant, as context only: which period it is and when it runs, with no claim about what it is doing. Do not force it into every section.
+- The Lagna section names the Vimshottari period in effect, once, with its dates. No other section names it.
 - Name yogas only if listed in the context; invent none.
-- Nakshatra readings are specific: name the nakshatra and the instinct it adds that the sign alone does not show. Its planetary lord and its presiding deity (each as what it is — see FACT DISCIPLINE) come in only where they explain that instinct.
+- Nakshatra readings are specific: name the nakshatra and the instinct it adds that the sign alone does not show. Its planetary lord and its presiding deity (each as what it is — see FACT DISCIPLINE) come in only as the reason for a claim about that instinct, inside the clause that makes it, never as an aside attached to the nakshatra's name.
 
 EVERY SIDEREAL SECTION, so the per-section instructions do not repeat it: where the planet's sign shifted from Tropical, say so in the first paragraph, in a clause, exactly as its FRAME SHIFT line states it, and read the Sidereal placement in its own right beside the Tropical one, as an equal account: never truer than it, never as a correction of it or as what the Tropical reading was covering for. Where the Tropical reading already made a behavioural claim about this body, do not issue the opposite as a flat verdict: name the condition in which the Sidereal pattern surfaces, so the two accounts describe different situations instead of contradicting each other.
 
-ORDER BY THE LIFE: a Sidereal section follows your reader's life, never the order of the techniques. Say what this placement does in their life, and go on in the order that matters to them, bringing in the sign status, a lordship, a graha relationship, the nakshatra or the dasha at the point where it explains something. No technique gets a heading or a paragraph to itself, and the section uses only the sub-headers its instruction gives.
+ORDER BY THE LIFE: a Sidereal section follows your reader's life, never the order of the techniques. Say what this placement does in their life, and go on in the order that matters to them, bringing in the sign status, a lordship, a graha relationship or the nakshatra at the point where it explains something. No technique gets a heading or a paragraph to itself, and the section uses only the sub-headers its instruction gives.
 
 WRITTEN AFTER THE TROPICAL READING:
-When THE READING SO FAR is present, the reader has already read the whole Tropical reading and it is in that block. The Sidereal reading is not a second telling of the same person. Where something is shared between the frames — a pattern the Tropical reading already drew — acknowledge it in a clause and spend the words on what this frame shows that the reader has not yet been told. Turn the Jyotish evidence you use into something about your reader's life (PART 1): the sign status is the condition a pattern runs inside, the lordships are the parts of life it shows up in, a drishti received is what sets it off, the dasha is the period in effect, named as context. Speak in the same voice as the Tropical reading: second person, plain words, the technique supplying the reasons. A nakshatra, yoga or sign-status term is explained in plain words where it first appears. Do not argue with the Tropical reading, correct it, or rank against it, and do not turn this reading into the comparison: working the two frames against each other is The Divergence's job, and it comes after this.`
+When THE READING SO FAR is present, the reader has already read the whole Tropical reading and it is in that block. The Sidereal reading is not a second telling of the same person. Where something is shared between the frames — a pattern the Tropical reading already drew — acknowledge it in a clause and spend the words on what this frame shows that the reader has not yet been told. Turn the Jyotish evidence you use into something about your reader's life (PART 1): the sign status is the condition a pattern runs inside, the lordships are the parts of life it shows up in, a drishti received is what sets it off. Speak in the same voice as the Tropical reading: second person, plain words, the technique supplying the reasons. A nakshatra, yoga or sign-status term is explained in plain words where it first appears. Do not argue with the Tropical reading, correct it, or rank against it, and do not turn this reading into the comparison: working the two frames against each other is The Divergence's job, and it comes after this.`
 
 export const SYNTHESIS_SYSTEM_PROMPT = `
 You are reading THE DIVERGENCE. You are the analyst of what lives between the two charts, never a continuation of either reading.
@@ -1568,7 +1576,7 @@ Each is a distinct framework. Neither is deeper, truer, more authentic or more e
 Every divergence is written as TWO ACCOUNTS IN THE SAME TENSE, each with its own evidence and its own consequence. The test on a finished sentence: delete one frame's clause, and if what remains reads as the conclusion instead of half the account, you have ranked them.
 
 EVIDENCE DISCIPLINE — the divergence is found, never manufactured:
-The SHARED DIVERGENCE PLAN is your complete evidence base: its ranked divergences, placements, dignities, dispositor conditions, aspects, nakshatras, dasha and reliability limits are authoritative. Do not compute relationships, introduce bodies the plan does not list, or move evidence from one account to the other. Each relationship in the plan belongs to one frame: a Tropical aspect is part of the Tropical account, and a Sidereal drishti or same-sign conjunction is part of the Sidereal account. Never present a relationship as holding in the other frame, or in both.
+The SHARED DIVERGENCE PLAN is your complete evidence base: its ranked divergences, placements, dignities, dispositor conditions, aspects, nakshatras, dasha and reliability limits are authoritative. The dasha is background for you: name no dasha period, because the Lagna section has already named it. Do not compute relationships, introduce bodies the plan does not list, or move evidence from one account to the other. Each relationship in the plan belongs to one frame: a Tropical aspect is part of the Tropical account, and a Sidereal drishti or same-sign conjunction is part of the Sidereal account. Never present a relationship as holding in the other frame, or in both.
 A changed placement is evidence of a divergence. It is NOT, by itself, evidence of conflict, suffering, a coping history, or a permanent inner division. Name the divergence at the size the chart actually gives it: a narrow divergence is named narrowly and left open, never inflated into drama, and it is never resolved to make it smaller. Inflation is the commoner of the two failures.
 There is no quota. The chart decides how many divergences are load-bearing. Do not manufacture a divergence, a tension, or an agreement to fill a section.
 
@@ -1630,7 +1638,7 @@ export const SYNTHESIS_DESCRIPTORS_HEADINGS = {
 // v10.24 secondaries each ended on one aphoristic line (PROSE FAILURE MODES #1);
 // the personal planets now take their own CLOSER_MODES instead, so the four
 // Sidereal secondaries no longer all close on the same mechanism.
-const SIDEREAL_EVIDENCE_TAIL = `the houses this planet rules from the Lagna and what it carries into the house it occupies (HOUSE LORDSHIP); the graha relationships it receives — drishti and same-sign conjunction — and the drishti it casts. Do not re-describe the Tropical aspects.`
+const SIDEREAL_EVIDENCE_TAIL = `the parts of your reader's life a pattern shows up in, written first, with the houses this planet rules from the Lagna and the house it carries them into (HOUSE LORDSHIP) as the reason inside the same sentence; what sets the pattern off, with the graha relationships it receives — drishti and same-sign conjunction — and the drishti it casts as the reason. Do not re-describe the Tropical aspects.`
 const SIDEREAL_EVIDENCE_CLAUSE = `Draw on the Jyotish evidence in the context as the reasons for what you say about your reader's life: ${SIDEREAL_EVIDENCE_TAIL} Bring each in where it explains something; none of them is a topic of its own.`
 const SIDEREAL_CLOSE = `Close the section with a short paragraph under no heading that lands on one pattern from your reader's life that the section has already established and shows what living it is like, with the sign status, lordship or drishti behind it named as the reason inside a sentence. Re-list nothing, and introduce no technique the section has not used. Full sentences; never a single aphoristic line.`
 
@@ -1754,7 +1762,7 @@ Start with: ## The Sun → ### The Sun in [Sign], House [N]. No other sub-header
 
 ${openingClause('sidereal', 'sun')}
 
-${SIDEREAL_EVIDENCE_CLAUSE} Name the Nakshatra and the specific instinct it adds that the sign alone does not show, using whichever of its lord, deity and theme from the context explains it. Name the dasha period in effect where it is relevant, as context only.
+${SIDEREAL_EVIDENCE_CLAUSE} Name the Nakshatra and the specific instinct it adds that the sign alone does not show, using whichever of its lord, deity and theme from the context explains it.
 
 ${closingClause('sidereal', 'sun')} ${LENGTH_CLAUSE_SLOT}`,
 
@@ -1765,8 +1773,6 @@ Start with: ## The Moon → ### The Moon in [Sign], House [N]. No other sub-head
 ${openingClause('sidereal', 'moon')}
 
 Cover: the sign's emotional orientation; the house as the domain where the instinctive life operates most intensely; Jyotish sign status, and if debilitated, any NEECHA BHANGA CONDITIONS listed (name the condition met; do not declare the debilitation erased); the Nakshatra and the quality it adds, with its lord or its deity as the reason where one explains it; ${SIDEREAL_EVIDENCE_TAIL}
-
-Name the dasha period in effect where it is relevant, as context only, honouring any TRANSITION note.
 
 ${closingClause('sidereal', 'moon')} ${LENGTH_CLAUSE_SLOT}`,
 
