@@ -13,7 +13,9 @@ import type Anthropic from '@anthropic-ai/sdk'
 // 'cache-regen' is the post-stream regeneration: the reader already has the
 // first pass, which carried a hard or doctrine finding, and this one attempt
 // is written for the cache only.
-export type ModelCallKind = 'generate' | 'preflight-rewrite' | 'cache-regen' | 'evaluate' | 'recheck' | 'repair' | 'doctrine-repair'
+// 'letter-plan' is the letter's analysis pass (lib/letter/plan.ts): one call
+// per frame, never shown to the reader.
+export type ModelCallKind = 'generate' | 'preflight-rewrite' | 'cache-regen' | 'evaluate' | 'recheck' | 'repair' | 'doctrine-repair' | 'letter-plan'
 
 // Pure, so the line format is testable. Returns null when the response carried
 // no usage (a mocked SDK, or a malformed response) — nothing is logged then.

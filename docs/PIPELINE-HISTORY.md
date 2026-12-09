@@ -544,3 +544,16 @@ What changed:
 - **Reader-facing copy:** the empty-Concordance notice and the four Divergence descriptors are in the second person; the descriptors lost their spec language ("is arithmetic", "stated at the size the chart supports").
 
 **Not measured.** No eval run on this change. The risk to watch on the first run: `register-drift` is now hard on The Divergence, so a section that slips back into the third person costs a `cache-regen` call.
+
+## 2026-12-09 — letter-v1: the letter's analysis pass (no reading change)
+
+DOCTRINE: THE READING AS ONE DOCUMENT rules that an analysis pass the reader never sees chooses the themes before any prose is written. This builds that pass and nothing downstream of it: no route, no UI, no writer. `READING_PROMPT_VERSION` is unchanged; the section pipeline is untouched.
+
+- **`src/lib/letter/plan.ts`**: `TropicalPlan` (central sentence, 2–3 shape structures, 3–5 themes, aspect ledger) and `SiderealPlan` (central sentence, Lagna lord, 3–5 themes, indications, nakshatra image, chapter). `buildLetterPlan(chart, frame)` is one Opus 5.5 call per frame at effort `medium`, built from the frame's chart block plus `buildInterpretationContext` for every section of the frame (a plan has to see the whole frame). Plans cache 30 days under `LETTER_PROMPT_VERSION`; the key also carries `READING_PROMPT_VERSION` (the context format), Pluto, and for the Sidereal frame the dasha period.
+- **`analysis-prompt.ts`**: the analysis instructions, one per frame, in their own module. The writer never receives them.
+- **`validate-plan.ts`**: deterministic checks, no model calls. Evidence must be a verbatim quote of the context; the ledger must cover every aspect `listContextAspects` finds, each once, owned by a theme ("none" only when wide, or between two outer planets); the Sidereal plan carries no Western aspect, orb word, Western dignity or outer planet; the chapter's lords, dates and houses equal the engine's; theme titles name no planet, sign, house or aspect; the live doctrine and smoke-detector scans run over the plan's claims. A failure retries once with the failures named (the failed reply is not resent); a second failure throws.
+- `listContextAspects` parses the engine's aspect formats. If one is reworded, `letter-plan.test.ts` fails on the reference chart's 28 aspects instead of letting the ledger shrink.
+
+**Measured (reference chart, 2026-12-09, `npm run letter:plan -- --chart=reference --no-cache`):** both plans passed validation first time. Tropical 16.3k in / 8.2k out, 63s; Sidereal 14.4k in / 6.7k out, 55s; about $0.44 for the pair at list price. The Tropical shape named the Sun in Leo (where the dispositor chains end) and Mars in Scorpio (rules the Ascendant, nothing traces back to it). The chapter named Ketu/Rahu with the engine's dates.
+
+**Known gap:** the validator checks what a plan *quotes*, not what its claims *assert*. A claim field can still state an unquoted fact (the Sidereal plan's Lagna-lord condition named a drishti on an empty 10th without quoting it; it happened to be correct).

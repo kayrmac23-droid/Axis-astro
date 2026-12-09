@@ -11,7 +11,8 @@
     "test:smoke": "AXIS_LIVE_SMOKE=1 vitest run src/lib/__tests__/reading-pipeline-smoke.test.ts",
     "eval": "node scripts/eval-readings.mjs",
     "rescore": "node scripts/rescore-bench.mjs",
-    "openers": "node scripts/opener-diversity.mjs"
+    "openers": "node scripts/opener-diversity.mjs",
+    "letter:plan": "node scripts/letter-plan.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.137.0",
