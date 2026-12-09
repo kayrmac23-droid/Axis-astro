@@ -278,7 +278,7 @@ A natal reading is one continuous document of about 8,000 words, read in order: 
 - Each aspect belongs to one theme and is referred to elsewhere by a short handle, never re-derived. This meets LENGTH (2).
 - An analysis pass the reader never sees chooses the themes before any prose is written. The writer receives the theme plan, a short style brief and examples, never the rubric. The rubric checks finished prose only.
 
-Status: ruled. Built behind AXIS_LETTER; the section pipeline stays live until Kay rules on a side-by-side comparison of the reference chart.
+Status: ruled. To be built behind AXIS_LETTER; the section pipeline stays live until Kay rules on a side-by-side comparison of the reference chart.
 
 ---
 
