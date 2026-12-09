@@ -530,3 +530,17 @@ Fixes the residuals the v10.67 table (2026-12-08) measured. That table is the ba
 - **Evaluator.** `chart_evidence`'s 5 no longer asks for "the orb class visibly driving an argument": an aspect weighted by its orb, with the orb never named, earns full credit. Rubric change, so `rescore` numbers before and after this version are not comparable on that criterion.
 
 Not changed: synastry still asks for each inter-aspect's orb (out of scope here). **Not measured:** no eval run in this change; the live check is the letter comparison.
+
+## 2026-12-09 — v10.69: The Divergence in the second person
+
+Kay amended DOCTRINE: FRAME TECHNIQUE 5 (December 2026): The Divergence is written in the second person, like the rest of the reading. No gendered pronoun is ever used of the reader; the gendered-pronoun scan stays as the guard on drift.
+
+What changed:
+- **`SYNTHESIS_SYSTEM_PROMPT`, THE DIVERGENCE — VOICE:** the reader is addressed as "you", in the present tense; the same astrologer, still talking to the reader, now setting the two accounts side by side, with no comfort and no resolution. "This person" in the frame's opening paragraph became "your reader".
+- **PART 4:** synastry is now the only register exception.
+- **Section instructions** (agree, diverge, tension, closing): "this person"/"they"/"the person" for the reader became "your reader", the convention the Sidereal frame prompt already uses for an instruction addressed to the model. The closing's framing question is put to the reader directly ("how do you live inside the divergence…").
+- **`scene-expectation.ts`:** the `third-person` value is renamed `divergence` (still distinct from `yes`: the moment is built from a plan aspect, and every Divergence section receives the whole plan). Both Divergence scene clauses are second person. The evaluator rubric reads the new value and no longer licenses third-person address.
+- **`reading-rule-scan.ts`:** `register-drift` now checks the `synthesis` register as well as `natal`. Synastry stays exempt. The gendered-pronoun check is unchanged, and its fix text now says to address the reader as "you".
+- **Reader-facing copy:** the empty-Concordance notice and the four Divergence descriptors are in the second person; the descriptors lost their spec language ("is arithmetic", "stated at the size the chart supports").
+
+**Not measured.** No eval run on this change. The risk to watch on the first run: `register-drift` is now hard on The Divergence, so a section that slips back into the third person costs a `cache-regen` call.

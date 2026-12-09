@@ -147,21 +147,21 @@ export const SYNTHESIS_DESCRIPTORS = {
   agree: {
     title: 'One Sign, Two Readings',
     keywords: 'a sign held in both frames · each read in its own terms',
-    description: `Where a planet sits in the same sign in both zodiacs, each frame reads that sign with its own technique, side by side. The two readings may land close together or far apart. A shared sign is a shared starting point; it adds no certainty, and a house number that matches is arithmetic. Where no sign is held, this part says so and stops.`
+    description: `Where one of your planets sits in the same sign in both zodiacs, you get two readings of that sign side by side, each in its own frame's technique. They may land close together or far apart. A shared sign is a shared starting point for you, and no extra certainty. Where none of your planets keeps its sign, this part says so and stops.`
   },
   diverge: {
     title: 'Where They Part',
     keywords: 'where the frames part · what each account says',
-    description: `Where the Tropical account names one orientation and the Sidereal account names another, this part lays the two side by side, each in its own technique, and says what living with both is like. A divergence is no error to be corrected. Neither framework ranks above the other; both are held at once.`
+    description: `Where your Tropical account points one way and your Sidereal account points another, this part sets the two side by side and says what living with both is like for you. A divergence is no error waiting to be corrected. Neither framework ranks above the other; you are read by both at once.`
   },
   tension: {
     title: 'The Central Tension',
     keywords: 'each account\'s pull · where the two meet in one life',
-    description: `The central tension names the pull each account exerts and the conditions it runs in, each anchored to its own frame's evidence, and finds where those conditions meet in one life. The two accounts stay separate: the tension does not close, and neither account explains the other.`
+    description: `The central tension names the pull each account exerts on you and the situations it runs in, and finds where those situations meet in your life. The two accounts stay separate: the tension stays open, and neither account explains the other.`
   },
   closing: {
     title: 'Living the Divergence',
     keywords: 'final precision · how the divergence is inhabited',
-    description: `The closing names how this person lives inside the divergence between the Tropical account and the Sidereal account, a divergence that does not close. The final observation is precise and unsoftened, stated at the size the chart supports.`
+    description: `The closing describes how you live inside the divergence between your Tropical account and your Sidereal account, a divergence that does not close. It ends on one precise observation, said plainly and without softening.`
   }
 }

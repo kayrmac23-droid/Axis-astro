@@ -78,17 +78,17 @@ describe('preflightSection — the deterministic checks on the hot path', () => 
     expect(checks.filter(c => c === 'antithesis-tic')).toHaveLength(1)
   })
 
-  it('is scoped by frame, so The Divergence is not failed for being third person', () => {
-    // register-drift is a natal rule; The Divergence is third person by its own
-    // instruction. A frame-blind check would regenerate every Divergence section.
+  it('holds The Divergence to the second person, like the natal sections', () => {
+    // DOCTRINE: FRAME TECHNIQUE 5 (v10.69): The Divergence addresses the reader
+    // as "you", so register-drift fires on a Divergence section with no "you".
     const band = wordBandFor('synthesis', 'diverge', 0, 4)
-    const thirdPerson = '## The Divergence\n\n' +
-      Array.from({ length: band.fullMin + 10 }, (_, i) => `word${i}`).join(' ') + '.'
-    const r = preflightSection({
-      text: thirdPerson, chartContext: 'DIVERGENCE PLAN\nPLAN WEIGHT: 4',
+    const words = Array.from({ length: band.fullMin + 10 }, (_, i) => `word${i}`).join(' ')
+    const run = (text: string) => preflightSection({
+      text, chartContext: 'DIVERGENCE PLAN\nPLAN WEIGHT: 4',
       section: 'synthesis', planetSection: 'diverge', band,
-    })
-    expect(r.findings.map(f => f.check)).not.toContain('register-drift')
+    }).findings.map(f => f.check)
+    expect(run(`## The Divergence\n\n${words}.`)).toContain('register-drift')
+    expect(run(`## The Divergence\n\nYou carry both. ${words}.`)).not.toContain('register-drift')
   })
 
   it('says nothing about empty text, and never throws', () => {

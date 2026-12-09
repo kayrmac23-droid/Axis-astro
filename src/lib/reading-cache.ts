@@ -169,7 +169,11 @@ import type { BirthData } from '@/lib/astro-calc'
 // life first and the lordship as the reason; no nakshatra lord or deity as an
 // aside; house glosses in every form; the dasha named once, in the Lagna
 // section. Evaluator chart_evidence no longer asks to see the orb class.
-export const READING_PROMPT_VERSION = 'v10.68'
+// v10.69: DOCTRINE: FRAME TECHNIQUE 5 (amended December 2026). The Divergence
+// is written in the second person, like the rest of the reading. Its VOICE
+// paragraph, section instructions and scene clauses address the reader as
+// "you"; register-drift now checks it; the gendered-pronoun check stays.
+export const READING_PROMPT_VERSION = 'v10.69'
 
 // Synastry-only revision, folded into the synastry key alone. A change that
 // touches ONLY the synastry prompt or synastry context should invalidate

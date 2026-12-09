@@ -6,7 +6,7 @@
 // declared fixed ground on a chart where nothing holds). True by construction:
 // it is assembled from the same plan the Divergence sections receive.
 //
-// Third person, as every Divergence section is (DOCTRINE: locked decision 5).
+// Second person, as every Divergence section is (DOCTRINE: FRAME TECHNIQUE 5).
 // Lives here rather than in the route so the eval harness emits identical text.
 
 import type { DualChartData } from './astro-calc'
@@ -31,13 +31,13 @@ export function emptyConcordanceNotice(dual: DualChartData): string | null {
   const listed = named.length > 1 ? `${named.slice(0, -1).join(', ')} and ${named[named.length - 1]}` : named.join('')
   const paras = [
     `## ${SYNTHESIS_DESCRIPTORS_HEADINGS.agree}`,
-    `None of the bodies compared here (the seven visible planets and the lunar nodes${uncertain.length ? `, apart from ${listed}` : ''}) keeps its sign between the two frames. The ayanamsa carries each of them back into the sign before it${ascMoved ? ', and the Ascendant with them' : ''}. With no sign held in both, there is nothing here to read twice, and this part of The Divergence is left unwritten.`,
+    `In your chart, none of the bodies compared here (the seven visible planets and the lunar nodes${uncertain.length ? `, apart from ${listed}` : ''}) keeps its sign between the two frames. The ayanamsa carries each of them back into the sign before it${ascMoved ? ', and the Ascendant with them' : ''}. With no sign held in both, there is nothing here to read twice, and this part of The Divergence is left unwritten.`,
   ]
   if (uncertain.length) {
-    paras.push(`Without a birth time, ${listed} ${uncertain.length > 1 ? 'change' : 'changes'} sign during the birth day, so ${uncertain.length > 1 ? 'they are' : 'it is'} left out: neither sign can be named as this person's.`)
+    paras.push(`Without a birth time, ${listed} ${uncertain.length > 1 ? 'change' : 'changes'} sign during the birth day, so ${uncertain.length > 1 ? 'they are' : 'it is'} left out: neither sign can be named as yours.`)
   }
   if (houseMatches) {
-    paras.push('Where a house number is the same in both charts, it is the same because the Ascendant moved back a sign along with the body. That is arithmetic, and it carries no meaning.')
+    paras.push('Where a house number is the same in both of your charts, it is the same because the Ascendant moved back a sign along with the body. That is arithmetic, and it carries no meaning.')
   }
   return paras.join('\n\n')
 }

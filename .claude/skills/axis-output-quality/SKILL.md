@@ -76,7 +76,7 @@ The Opus 5.5 voice rewrite (Kay, 17–18 Nov 2026). The target is a master astro
 - **Headings are plain and few:**
   - Tropical Sun and Moon: `### [Planet] in [Sign], House [N]` → `### Aspects`, with aspects grouped by what they do.
   - Sidereal: one sub-header, ordered by the reader's life, never by technique.
-  - Divergence: `### [Body]` per divergence, opening on the life, with a degree only where the point needs one. It is still third person.
+  - Divergence: `### [Body]` per divergence, opening on the life, with a degree only where the point needs one. It is second person, like the rest of the reading (v10.69).
 - **The worked example (`SCENE_EXEMPLAR`) was rewritten in that voice:** no staged time jump and no invented clock, weekday or count. Read it as the standard.
 - **The cadence allowance is no longer in the prompt.** The density is still measured (below), but Opus rarely trips it.
 - **Do not judge voice with the evaluator.** It scores clipped prose higher; Kay reads.
@@ -90,7 +90,7 @@ The Opus 5.5 voice rewrite (Kay, 17–18 Nov 2026). The target is a master astro
 4. No claim that would be true of almost any reader.
 5. The section is this person's, continuous with what they have already read.
 
-**The scene requirement comes first, where the evidence can carry it.** ⚠ *v10.57: the situation is now folded into the claim as a habit, with no staged three-beat moment; see the section above. The rest of this paragraph is the pre-v10.57 form.* A section whose evidence names a TRIGGER — an aspect in the Tropical frame, a drishti received in the Sidereal — contains at least one recurring moment told from the inside: what sets it off, what the person does, what it leaves them holding once it is done (stated as the thing itself, never announced with a stock "afterwards you notice"). Where the evidence names no trigger (sign status, lordship and same-sign conjunction describe the arena, not a moment inside it), write no scene: name the arena, the condition under which the pattern is live, and when it goes quiet. The Divergence takes a third-person form of the moment, built from an aspect its plan lists. Which applies is computed per section (`scene-expectation.ts`) and stated to both the writer (SCENE) and the evaluator (`scene_expected`). Finish every thought: a sentence runs as long as its thought needs and is never clipped to save length (v10.48 removed v10.47's 18-word target after the first human reading found the prose clipped). The moment is how the claim is made, not an illustration added to it. Build it only from chart factors the context names; a fabricated duration, job, count or person is worse than an abstraction. Where the chart supports it, also name when the pattern goes quiet.
+**The scene requirement comes first, where the evidence can carry it.** ⚠ *v10.57: the situation is now folded into the claim as a habit, with no staged three-beat moment; see the section above. The rest of this paragraph is the pre-v10.57 form.* A section whose evidence names a TRIGGER — an aspect in the Tropical frame, a drishti received in the Sidereal — contains at least one recurring moment told from the inside: what sets it off, what the person does, what it leaves them holding once it is done (stated as the thing itself, never announced with a stock "afterwards you notice"). Where the evidence names no trigger (sign status, lordship and same-sign conjunction describe the arena, not a moment inside it), write no scene: name the arena, the condition under which the pattern is live, and when it goes quiet. The Divergence takes its own form of the moment, addressed to "you" and built from an aspect its plan lists. Which applies is computed per section (`scene-expectation.ts`) and stated to both the writer (SCENE) and the evaluator (`scene_expected`). Finish every thought: a sentence runs as long as its thought needs and is never clipped to save length (v10.48 removed v10.47's 18-word target after the first human reading found the prose clipped). The moment is how the claim is made, not an illustration added to it. Build it only from chart factors the context names; a fabricated duration, job, count or person is worse than an abstraction. Where the chart supports it, also name when the pattern goes quiet.
 
 ## Core Interpretive Logic
 
@@ -218,7 +218,7 @@ The model's default — and the register of nearly every astrology text ever wri
 
 **Why it matters beyond style.** The scene requirement (priority #2) asks for a recurring moment told *from the inside*. An apparatus cannot be recognised from the inside, so register drift takes the scene requirement down with it — which is why `specificity` never once scored above 3 across 21 sections. Placements explain; they do not act in a life.
 
-Two registers are legitimate exceptions, both by their own instruction: **The Divergence** is third person, and **synastry** is second person plural.
+One register is a legitimate exception, by its own instruction: **synastry** is second person plural. **The Divergence** is second person like every natal section (DOCTRINE: FRAME TECHNIQUE 5, v10.69), and no gendered pronoun is ever used of the reader.
 
 `reading-rule-scan.ts` checks this as `register-drift` (`hard`), frame-aware so the two exceptions are exempt.
 
