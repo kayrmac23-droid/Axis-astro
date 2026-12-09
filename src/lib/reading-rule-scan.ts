@@ -456,22 +456,23 @@ export function antithesisTicExceeded(text: string): { match: string; line: numb
 // some address is not scored on density — that is a judgment call and belongs
 // to the LLM criterion, not here.
 //
-// Frame-aware, because two registers are legitimate: THE DIVERGENCE is third
-// person by its own instruction and synastry is second person plural, so both
-// are exempt. A caller that does not say which frame it is scanning gets no
-// register finding, so the check can never fire on text it cannot classify.
+// Frame-aware: THE DIVERGENCE is second person like the natal sections
+// (DOCTRINE: FRAME TECHNIQUE 5, amended December 2026) and is checked with
+// them; synastry is second person plural and exempt. A caller that does not
+// say which frame it is scanning gets no register finding, so the check can
+// never fire on text it cannot classify.
 const SECOND_PERSON_RE = /\b(?:you|your|yours|yourself)\b/i
 const GENDERED_PRONOUN_RE = /\b(?:he|him|his|himself|she|her|hers|herself)\b/i
 // A person other than the reader whom a Divergence scene could give a pronoun.
 const READER_NOUN_RE = /\b(?:this person|the reader)\b/i
 const THIRD_PARTY_RE = /\b(?:mother|father|mum|mom|dad|parents?|partner|husband|wife|spouse|boyfriend|girlfriend|lover|sister|brother|sibling|son|daughter|child|friend|colleague|boss|manager|teacher|grandmother|grandfather|aunt|uncle)s?\b/i
 
-/** Which register a section is written under. `natal` is the only one checked. */
+/** Which register a section is written under. `natal` and `synthesis` are checked for second person. */
 export type SectionRegister = 'natal' | 'synthesis' | 'synastry' | 'unknown'
 
 /**
  * The register a section belongs to, from the frame the route/harness already
- * has. `synthesis` is The Divergence (third person by instruction); `synastry`
+ * has. `synthesis` is The Divergence (second person, gendered-pronoun checked); `synastry`
  * is second person plural. Anything unrecognised is `unknown` and exempt.
  */
 export function registerFor(frame: string | undefined): SectionRegister {
@@ -486,10 +487,10 @@ export function registerFor(frame: string | undefined): SectionRegister {
 
 /**
  * True when `text` must address the reader as "you" and does not do so once.
- * Pure. Returns false for any register that is not `natal`.
+ * Pure. Returns false for any register other than `natal` and `synthesis`.
  */
 export function hasRegisterDrift(text: string, register: SectionRegister): boolean {
-  if (register !== 'natal') return false
+  if (register !== 'natal' && register !== 'synthesis') return false
   return !SECOND_PERSON_RE.test(proseLines(text).map(l => l.text).join(' '))
 }
 
@@ -594,14 +595,15 @@ export function scanSectionRules(text: string, opts: RuleScanOptions = {}): Rule
     out.push({
       rule:     'register-drift',
       severity: 'hard',
-      match:    'no second-person address in a natal section (PART 4: "you are", "you tend to", "you find")',
+      match:    'no second-person address in a section written to "you" (PART 4: "you are", "you tend to", "you find")',
       line:     0,
     })
   }
 
-  // Gendered pronouns in The Divergence. It is written in the third person
-  // about the reader, whose gender the chart does not state: on Kay's own
-  // reading (2026-11-10) it called her "he" and "him" throughout. The reader is
+  // Gendered pronouns in The Divergence. The reader's gender is not in the
+  // chart: on Kay's own reading (2026-11-10), written in the third person as
+  // The Divergence then was, it called her "he" and "him" throughout. The
+  // section is now second person, and the check stays as the guard on drift. The reader is
   // the only person in the prose unless a scene names someone else, so a
   // gendered pronoun is `hard` by default and `soft` only when the section
   // names a third party it could belong to ("their mother ... she"). Even
@@ -621,7 +623,7 @@ export function scanSectionRules(text: string, opts: RuleScanOptions = {}): Rule
       push('gendered-pronoun', thirdParty ? 'soft' : 'hard',
         thirdParty
           ? `${all.length} gendered pronoun(s) (${words}); the section names a third party ("${thirdParty}"), so check each refers to them and not the reader`
-          : `${all.length} gendered pronoun(s) for the reader (${words}): use "they", "them", "their"`,
+          : `${all.length} gendered pronoun(s) for the reader (${words}): address the reader as "you"`,
         hit.line)
     }
   }

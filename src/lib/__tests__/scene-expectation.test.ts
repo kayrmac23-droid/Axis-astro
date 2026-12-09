@@ -1,6 +1,6 @@
 // PART 1's recurring moment is required only where the section's EVIDENCE
 // names a trigger — an aspect in Tropical, a drishti received in Sidereal — and
-// takes a third-person form in The Divergence. The value is computed from the
+// takes its own form in The Divergence, addressed to "you" like every natal section. The value is computed from the
 // context, never judged, and the generator and the evaluator must be told the
 // same one: otherwise a section that correctly declines to invent a trigger is
 // scored a 2 and repaired toward the invention.
@@ -47,9 +47,9 @@ describe('sceneExpectation', () => {
     expect(buildSectionRequest(dual, 'tropical', 'mercury', []).scene).toBe('yes')
   })
 
-  it('The Divergence: third-person, because its plan lists aspects as evidence', () => {
+  it('The Divergence: divergence, because its plan lists aspects as evidence', () => {
     for (const ps of ['diverge', 'tension', 'closing']) {
-      expect(buildSectionRequest(dual, 'synthesis', ps, []).scene).toBe('third-person')
+      expect(buildSectionRequest(dual, 'synthesis', ps, []).scene).toBe('divergence')
     }
     expect(sceneExpectation('synthesis', 'diverge', 'RANKED DIVERGENCES\n  1. [D-SUN] Sun — sign changes. Evidence: D-SUN', 0)).toBe('no')
   })
@@ -78,11 +78,11 @@ describe('sceneClause — what the writer is told', () => {
     expect(c).not.toMatch(/goes quiet/)
   })
 
-  it('keeps The Divergence in third person when there is no trigger', () => {
+  it('keeps The Divergence in the second person when there is no trigger', () => {
     const c = sceneClause('no', 'synthesis')
     expect(c).toMatch(/write no scene/i)
-    expect(c).toMatch(/third person/)
-    expect(c).not.toMatch(/your reader/i)
+    expect(c).toMatch(/your reader/i)
+    expect(c).not.toMatch(/third person|this person|"they"/i)
   })
 
   it('names the trigger kind where there is one', () => {
@@ -90,15 +90,16 @@ describe('sceneClause — what the writer is told', () => {
     expect(sceneClause('yes', 'tropical')).toMatch(/aspect/)
   })
 
-  it('gives The Divergence a third-person moment built from plan aspects', () => {
-    const c = sceneClause('third-person', 'synthesis')
-    expect(c).toMatch(/third person/i)
+  it('gives The Divergence a second-person moment built from plan aspects', () => {
+    const c = sceneClause('divergence', 'synthesis')
+    expect(c).toMatch(/addressed to your reader as "you"/)
+    expect(c).not.toMatch(/third person|this person|"they"/i)
     expect(c).toMatch(/aspect listed in the plan/)
   })
 
   it('does not model the antithesis tic or long sentences it is sent beside', () => {
-    for (const e of ['yes', 'no', 'third-person'] as const) {
-      const c = sceneClause(e, e === 'third-person' ? 'synthesis' : 'sidereal')
+    for (const e of ['yes', 'no', 'divergence'] as const) {
+      const c = sceneClause(e, e === 'divergence' ? 'synthesis' : 'sidereal')
       expect(detectAntithesisTic(c)).toEqual([])
       for (const s of c.split(/(?<=[.:])\s+/)) expect(s.split(/\s+/).length).toBeLessThanOrEqual(35)
     }

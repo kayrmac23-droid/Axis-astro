@@ -689,7 +689,7 @@ function aggregate(records: SectionRecord[]) {
     //
     // Counted on the FIRST PASS, like the rule scan, because that is the text a
     // reader actually receives. Reported natal-only as well as overall: the four
-    // Divergence sections are third person and comparative by their own
+    // Divergence sections are comparative by their own
     // instruction, so a missing "scene" there is not the same failure.
     //
     // `scored` is every section the evaluator SCORED, passing ones included — not

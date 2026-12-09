@@ -165,7 +165,11 @@ import type { BirthData } from '@/lib/astro-calc'
 // separating, no house gloss, no bare lordship list, no nakshatra lord and
 // deity as a pair; a reason sits inside the sentence that makes the claim.
 // Also clears rows cached with the pre-2026-12-07 aspect-phase labels.
-export const READING_PROMPT_VERSION = 'v10.67'
+// v10.68: DOCTRINE: FRAME TECHNIQUE 5 (amended December 2026). The Divergence
+// is written in the second person, like the rest of the reading. Its VOICE
+// paragraph, section instructions and scene clauses address the reader as
+// "you"; register-drift now checks it; the gendered-pronoun check stays.
+export const READING_PROMPT_VERSION = 'v10.68'
 
 // Synastry-only revision, folded into the synastry key alone. A change that
 // touches ONLY the synastry prompt or synastry context should invalidate

@@ -20,7 +20,7 @@ describe('1. every body and both angles shift (the reference chart)', () => {
   const c = calculateDualChart(B(1999, 7, 23, 23, 45))
   it('the Concordance is a deterministic notice, with nothing to read', () => {
     expect(buildDivergencePlan(c).allocation.agree).toEqual([])
-    expect(emptyConcordanceNotice(c)).toMatch(/^## One Sign, Two Readings\n\nNone of the bodies compared here/)
+    expect(emptyConcordanceNotice(c)).toMatch(/^## One Sign, Two Readings\n\nIn your chart, none of the bodies compared here/)
     expect(emptyConcordanceNotice(c)).toContain('That is arithmetic, and it carries no meaning.')
   })
   it('no Sidereal context asks for a matching house to be said, names an outer planet, or uses a Western term', () => {

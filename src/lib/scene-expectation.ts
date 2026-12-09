@@ -21,12 +21,13 @@
 // receives one, is the exception). One chart, eight sections — the reason the
 // rule is evidence-shaped and checkable, not the proof that it is right.
 //
-// The Divergence is third person by its own instruction, so PART 1's moment
-// (addressed to "you") was unsatisfiable there by construction. Its plan lists
-// aspects as the evidence for each divergence, so a moment CAN be built from
-// evidence — in third person.
+// The Divergence gets its own value. It is written in the second person like
+// every natal section (DOCTRINE: FRAME TECHNIQUE 5, amended December 2026), but
+// every Divergence section receives the whole plan, and its moment is a
+// different thing: a situation in which the two frames lead the reader to act
+// differently, set off by an aspect the plan lists.
 
-export type SceneExpectation = 'yes' | 'no' | 'third-person'
+export type SceneExpectation = 'yes' | 'no' | 'divergence'
 
 // interpretation-engine.ts: "• Receives the 7th-house drishti of Mars (from …)"
 // and, on the Lagna block, "• The Lagna receives the 7th-house drishti of …".
@@ -53,7 +54,7 @@ export function sceneExpectation(
     // instruction forbids previewing the divergence, so a "the frames make the
     // person act differently" moment would be both invented and off-brief.
     if (planetSection === 'agree') return 'no'
-    return PLAN_ASPECT_RE.test(context) ? 'third-person' : 'no'
+    return PLAN_ASPECT_RE.test(context) ? 'divergence' : 'no'
   }
   if (section === 'sidereal')  return DRISHTI_RECEIVED_RE.test(context) ? 'yes' : 'no'
   // The opening section has no planet block; its aspects are the chart's tight
@@ -70,17 +71,16 @@ export function sceneExpectation(
  * Written in second person, as the rules it serves require.
  */
 export function sceneClause(expectation: SceneExpectation, section: string): string {
-  if (expectation === 'third-person') {
-    return 'SCENE, IN THIRD PERSON: The Divergence is written in third person, so PART 1\'s situations take a third-person form here. Show where the two frames lead this person to act differently, set off by an aspect listed in the plan, and fold it into your account of that divergence in a sentence or two. Tell each one differently, so no two divergences share a shape. Build it only from the plan\'s facts, use "they" and "them" for the reader throughout, and never write the word "plan".'
+  if (expectation === 'divergence') {
+    return 'SCENE: Show where the two frames lead your reader to act differently, set off by an aspect listed in the plan. Fold it into your account of that divergence in a sentence or two, addressed to your reader as "you" (PART 1). Tell each one differently, so no two divergences share a shape. Build it only from the plan\'s facts, and never write the word "plan".'
   }
   if (expectation === 'yes') {
     const trigger = section === 'sidereal' ? 'a drishti this placement receives' : 'an aspect'
     return `SCENE: this section's evidence names a trigger (${trigger}), so ground its patterns in situations built from that evidence, folded into the interpretation (PART 1).`
   }
   if (section === 'synthesis') {
-    // The Divergence is third person by its own instruction, so the no-scene
-    // form keeps that register: "your reader" would contradict it.
-    return 'SCENE: this section\'s evidence names no trigger, so a recurring moment would have to be invented, and PART 1 forbids that. Write no scene here. Say instead which part of this person\'s life each finding governs, when it is active and when it rests, in your own words. Tie each to an entry in the plan, without writing the word "plan". Keep the third person this section is written in.'
+    // The Divergence ties its findings to the plan, not to the context.
+    return 'SCENE: this section\'s evidence names no trigger, so a recurring moment would have to be invented, and PART 1 forbids that. Write no scene here. Say instead which part of your reader\'s life each finding governs, when it is active and when it rests, in your own words. Tie each to an entry in the plan, without writing the word "plan". Your reader stays the grammatical subject.'
   }
   const missing = section === 'sidereal' ? 'no drishti reaches this placement' : 'no aspect reaches this placement'
   return `SCENE: this section's evidence names no trigger: ${missing}. A recurring moment would have to be invented, and PART 1 forbids that, so write no scene here. Say instead which part of life this placement governs, when its pattern is active and when it rests, in your own words. Tie each to a factor the context names. Your reader stays the grammatical subject.`

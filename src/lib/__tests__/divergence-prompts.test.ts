@@ -7,7 +7,7 @@ describe('Divergence prompt and evaluator alignment', () => {
   const instructions = Object.values(SECTION_INSTRUCTIONS.synthesis).join('\n')
 
   it('keeps the AXIS thesis: the divergence is terrain, held open, never ranked', () => {
-    expect(SYNTHESIS_SYSTEM_PROMPT).toContain('the specific terrain this person lives on')
+    expect(SYNTHESIS_SYSTEM_PROMPT).toContain('the specific terrain your reader lives on')
     expect(SYNTHESIS_SYSTEM_PROMPT).toContain('NEITHER SUBORDINATE')
     expect(SYNTHESIS_SYSTEM_PROMPT).toMatch(/Neither is deeper, truer, more authentic or more essential than the other/)
     // v10.64: the frame prompt states the ban without naming the scan's own

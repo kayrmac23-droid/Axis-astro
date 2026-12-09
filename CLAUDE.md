@@ -128,11 +128,11 @@ One greppable line each: `[AXIS_USAGE]` (every model call: tokens, cache read/wr
 7. **Section instructions cite PARTs by name.** Rename a PART and you must rename the citations; `SHARED_RULES_LEAN` is sliced on the same headings.
 8. **An opener mode names a chart quantity to look up, never a thing to invent.** `OPENER_MODES`/`CLOSER_MODES` are keyed by frame and planet.
 9. **No sign-boundary rule.** `DOCTRINE.md` deregistered cusps; a test and `scripts/verify-state.sh` fail if one returns.
-10. **The Divergence is third person and synastry is second person plural**; every other section addresses the reader as "you".
+10. **Synastry is second person plural**; every other section, The Divergence included, addresses the reader as "you".
 11. **A worked example transmits form, not the hardest thing in it.** Adding an example to fix `specificity` has been tried twice and failed twice.
 12. When a prompt rule changes, update the matching skill in `.claude/skills/` in the same PR.
 
-**Scene expectation** (`lib/scene-expectation.ts`): PART 1's moment is required only where the evidence names a trigger. `sceneExpectation` returns `yes` (Tropical with an aspect; Sidereal with a drishti received; synastry), `no` (nothing to build one from; `agree` always), or `third-person` (the other Divergence sections). The generator gets it as `sceneClause` in the uncached tail and the evaluator as `scene_expected`, from the same context.
+**Scene expectation** (`lib/scene-expectation.ts`): PART 1's moment is required only where the evidence names a trigger. `sceneExpectation` returns `yes` (Tropical with an aspect; Sidereal with a drishti received; synastry), `no` (nothing to build one from; `agree` always), or `divergence` (the other Divergence sections). The generator gets it as `sceneClause` in the uncached tail and the evaluator as `scene_expected`, from the same context.
 
 **Length bands (v10.49, natal bands ×1.2).** `SECTION_WORD_BANDS` is the one table; the prompt's length clause and the gate's `length` score both read it. Edit the table, not the prompt.
 

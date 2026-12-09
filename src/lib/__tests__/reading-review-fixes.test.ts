@@ -306,12 +306,15 @@ describe('register — the prompt states its rules in the register it requires (
     expect(part4).toMatch(/no second-person\s*\n?\s*address has breached this rule/i)
   })
 
-  it('PART 4 preserves the two legitimate overrides, so the fix cannot break them', () => {
+  it('PART 4 keeps synastry as the only override; The Divergence is second person', () => {
     const part4 = SHARED_RULES.slice(SHARED_RULES.indexOf('PART 4 — VOICE')).split('── PART 5')[0]
-    expect(part4).toMatch(/THE DIVERGENCE/)
-    expect(part4).toMatch(/second person plural/i)
-    // And The Divergence's own instruction still says so.
-    expect(SYNTHESIS_SYSTEM_PROMPT).toMatch(/Third person only/)
+    expect(part4).toMatch(/The only exception is synastry, which is second person plural/)
+    expect(part4).not.toMatch(/THE DIVERGENCE/)
+    // DOCTRINE: FRAME TECHNIQUE 5 (v10.68). The Divergence's own instruction
+    // addresses the reader as "you", and nothing in it holds the third person.
+    expect(SYNTHESIS_SYSTEM_PROMPT).toMatch(/Address your reader as "you", in the present tense, as in the rest of the reading/)
+    const divergence = [SYNTHESIS_SYSTEM_PROMPT, ...Object.values(SECTION_INSTRUCTIONS.synthesis)].join('\n')
+    expect(divergence).not.toMatch(/third person|this person|"they", "them"/i)
   })
 })
 

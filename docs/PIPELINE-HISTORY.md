@@ -517,3 +517,17 @@ The bump also clears rows cached with the aspect-phase labels from before 2026-1
 | length score · sections over band | 4.71 · 3 | 4.24 · 8 |
 
 What the prompt controls directly went to zero or near it. Both "wide" survivors are Jupiter oppositions the context labels wide. "rules your" and "presided over by" did not move, because the model changed shape instead. The pair became the deity alone, as an appositive (7 times: "Hasta, presided over by Savitar, the sun god of skill, gives…"), where it is decoration and no reason. The bare lordship list became "Mars rules your second and seventh houses and carries both into the twelfth, so…": the claim now follows, but the lordship still opens 9 sentences. Both shapes are taught by text this change left alone: the Sidereal frame prompt's lordship example ("the lord of the 9th in the 8th ties belief and fortune to what is shared and hidden"), `SIDEREAL_EVIDENCE_TAIL`, and the Sidereal Mercury opener and Venus closer modes. House glosses also survive in forms the literal count misses ("your tenth house of career", "the sixth, among tasks, service and rivals"). Score movement is inside the ~0.2 noise floor. The length cost (+1.7% words, five more marginal overruns) is one run, so it is unconfirmed.
+
+## 2026-12-09 — v10.68: The Divergence in the second person
+
+Kay amended DOCTRINE: FRAME TECHNIQUE 5 (December 2026): The Divergence is written in the second person, like the rest of the reading. No gendered pronoun is ever used of the reader; the gendered-pronoun scan stays as the guard on drift.
+
+What changed:
+- **`SYNTHESIS_SYSTEM_PROMPT`, THE DIVERGENCE — VOICE:** the reader is addressed as "you", in the present tense; the same astrologer, still talking to the reader, now setting the two accounts side by side, with no comfort and no resolution. "This person" in the frame's opening paragraph became "your reader".
+- **PART 4:** synastry is now the only register exception.
+- **Section instructions** (agree, diverge, tension, closing): "this person"/"they"/"the person" for the reader became "your reader", the convention the Sidereal frame prompt already uses for an instruction addressed to the model. The closing's framing question is put to the reader directly ("how do you live inside the divergence…").
+- **`scene-expectation.ts`:** the `third-person` value is renamed `divergence` (still distinct from `yes`: the moment is built from a plan aspect, and every Divergence section receives the whole plan). Both Divergence scene clauses are second person. The evaluator rubric reads the new value and no longer licenses third-person address.
+- **`reading-rule-scan.ts`:** `register-drift` now checks the `synthesis` register as well as `natal`. Synastry stays exempt. The gendered-pronoun check is unchanged, and its fix text now says to address the reader as "you".
+- **Reader-facing copy:** the empty-Concordance notice and the four Divergence descriptors are in the second person; the descriptors lost their spec language ("is arithmetic", "stated at the size the chart supports").
+
+**Not measured.** No eval run on this change. The risk to watch on the first run: `register-drift` is now hard on The Divergence, so a section that slips back into the third person costs a `cache-regen` call.
