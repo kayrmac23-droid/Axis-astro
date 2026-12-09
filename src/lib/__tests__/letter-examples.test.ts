@@ -53,17 +53,15 @@ type Fact = { claim: string; holds: () => boolean }
 describe('Example A: every Tropical fact is true of the chart', () => {
   const moon = p(trop, 'Moon')
   const facts: Fact[] = [
-    { claim: 'Your Moon is at home in Cancer', holds: () => moon.sign === 'Cancer' && /domicile/i.test(frameDignityLabel('tropical', 'Moon', 'Cancer')) },
-    // "no other planet leans on it": in the dispositor tree no other planet traces back to the Moon.
-    { claim: 'no other planet in your chart leans on it', holds: () =>
-        trop.planets.filter(q => q.name !== 'Moon' && !['Uranus', 'Neptune', 'Pluto', 'Rahu', 'Ketu'].includes(q.name))
-          .every(q => !dispositorChain(trop, q.name).chain.includes('Moon'))
-        && /Moon \(own sign\): no other planet traces back to it/.test(TROP_CTX) },
-    { claim: 'it sits in your third house', holds: () => moon.house === 3 },
+    { claim: 'Your Moon is in Cancer, its own sign', holds: () => moon.sign === 'Cancer' && /domicile/i.test(frameDignityLabel('tropical', 'Moon', 'Cancer')) },
+    // "answers to no other planet": in its own sign the Moon is its own dispositor.
+    { claim: 'answers to no other planet in your chart', holds: () =>
+        dispositorChain(trop, 'Moon').chain.join() === 'Moon' && /Moon \(own sign\)/.test(TROP_CTX) },
+    { claim: 'It works through your third house', holds: () => moon.house === 3 },
     { claim: 'Neptune and Uranus sit opposite your Moon', holds: () =>
         oppositeSign(moon, p(trop, 'Neptune')) && oppositeSign(moon, p(trop, 'Uranus'))
         && /Moon opposition Neptune/.test(TROP_CTX) && /Moon opposition Uranus/.test(TROP_CTX) },
-    { claim: 'Pluto, trine your Moon from your seventh house', holds: () =>
+    { claim: 'Pluto in your seventh house trines your Moon', holds: () =>
         p(trop, 'Pluto').house === 7 && trineSign(moon, p(trop, 'Pluto')) && /Moon trine Pluto/.test(TROP_CTX) },
   ]
   for (const f of facts) {

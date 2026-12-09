@@ -35,15 +35,15 @@ export const EXAMPLE_NOW = Date.UTC(2026, 11, 9)
  * Example A: one Tropical theme, from its plain-language heading to its close.
  * Owns the Moon's oppositions to Neptune and Uranus and its trine to Pluto.
  */
-export const EXAMPLE_TROPICAL_THEME = `## The Harbour Mouth
+export const EXAMPLE_TROPICAL_THEME = `## You Look After People by Talking to Them
 
-Your Moon is at home in Cancer, answerable to nothing but itself, and no other planet in your chart leans on it, so you carry your own shelter wherever you go. Because it sits in your third house, you build that shelter out of ordinary talk: the daily call, the running joke, the message sent before breakfast. The people near you feel held, often without knowing why.
+Your Moon is in Cancer, its own sign, and answers to no other planet in your chart, so the steadiness you give people doesn't depend on anyone giving it to you first. It works through your third house: you look after people in small, daily ways, like the call on the way home, the joke only the two of you get, the message sent before breakfast. People near you feel held and often couldn't say why.
 
-A harbour needs a mouth, and yours stands open, because Neptune and Uranus sit opposite your Moon, so the sea comes in on every tide. You walk into a room and take on its weather before anyone has spoken, and a friend's low mood is in your chest by the end of lunch. Then the tide turns: you slip the mooring and go quiet, sometimes on people you love, because the open water calls louder for an afternoon. You notice it later, usually at night, and you can't always say what moved you.
+Neptune and Uranus sit opposite your Moon, so that steadiness is never sealed off. You take on a room's mood before anyone speaks, and a friend's bad day is in your own chest by lunchtime. Then you go quiet and pull away, sometimes from people you love, because something new has your attention for an afternoon. You usually notice later, and can't always say what moved you.
 
-Pluto, trine your Moon from your seventh house, keeps the harbour deep. Whatever comes in, you keep, and the people you pair with change the shape of the water most.
+Pluto in your seventh house trines your Moon, so what reaches you stays. You don't hold people lightly, and the people you pair with change you more than anyone else does.
 
-The open mouth is one pattern seen from two sides. It lets in the strangers, ideas and griefs a closed harbour never meets, so your sympathy reaches further than your own street. It also keeps the water moving, and the calm you give other people is work you do every day, mostly where nobody sees it.`
+This openness is one pattern, seen from two sides. It lets in people and ideas a more guarded person never meets, so your care reaches well past your own circle. It also means the calm you give others is work you redo every day, mostly where no one sees it.`
 
 /**
  * Example B: the close of the Sidereal part, the chapter. The mahadasha and
@@ -68,7 +68,7 @@ export const LETTER_EXAMPLE_PLACEMENTS: readonly { frame: 'tropical' | 'sidereal
 ] as const
 
 /** What the writer receives: the instruction outside the fence, then both examples fenced. */
-export const LETTER_EXAMPLES = `Two worked examples follow, written for a different chart from the one you are reading. Take the method, leave the facts: the voice, the single image built on, the reason inside the sentence and the close. Every placement in your letter comes from your own chart block and plan.
+export const LETTER_EXAMPLES = `Two worked examples follow, written for a different chart from the one you are reading. Take the method, leave the facts: the voice, the reason inside the sentence and the close. Every placement in your letter comes from your own chart block and plan.
 
 <worked_example>
 ${EXAMPLE_TROPICAL_THEME}
