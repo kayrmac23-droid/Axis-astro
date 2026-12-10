@@ -11,6 +11,7 @@ import { useEffect, useState, type RefObject } from 'react'
 import ReadingPanel from '@/components/ReadingPanel'
 import ReadingErrorBoundary from '@/components/ReadingErrorBoundary'
 import LetterPanel from '@/components/LetterPanel'
+import BodyEntryPanel from '@/components/BodyEntryPanel'
 import FrameShiftWheel from '@/components/FrameShiftWheel'
 import DossierHeader from '@/components/DossierHeader'
 import FrameControl from '@/components/FrameControl'
@@ -49,6 +50,12 @@ interface Props {
 
 export default function DossierView(p: Props) {
   const { rootRef, deltaRef } = p
+  // Chart-tab entries open on a tap, never on the Sun the cast selects for the
+  // reader: an entry is a model call, and nobody has asked for it yet.
+  const [entryId, setEntryId] = useState<string | null>(null)
+  const select = p.letter
+    ? (id: string | null) => { p.onSelect(id); setEntryId(id) }
+    : p.onSelect
   const b = p.chartData.birthData
 
   const header = (
@@ -76,7 +83,7 @@ export default function DossierView(p: Props) {
       data={p.chartData}
       frame={p.frame}
       selected={p.selected}
-      onSelect={p.onSelect}
+      onSelect={select}
       deltaRef={deltaRef}
     />
   )
@@ -86,7 +93,7 @@ export default function DossierView(p: Props) {
       frame={p.frame}
       ayanamsa={p.chartData.ayanamsa}
       selected={p.selected}
-      onSelect={p.onSelect}
+      onSelect={select}
       polarAscendant={p.chartData.polarAscendant}
     />
   )
@@ -129,6 +136,8 @@ export default function DossierView(p: Props) {
       rootRef={rootRef}
       chartData={p.chartData}
       onFrameChange={p.onFrameChange}
+      rows={p.rows}
+      entryId={entryId}
       header={header}
       frameControl={frameControl}
       wheel={wheel}
@@ -142,6 +151,9 @@ interface LetterProps {
   rootRef?: RefObject<HTMLDivElement>
   chartData: DualChartData
   onFrameChange: (f: Frame) => void
+  rows: ReadoutRow[]
+  /** The body the reader tapped (null until they do, and again on deselect). */
+  entryId: string | null
   header: React.ReactNode
   frameControl: React.ReactNode
   wheel: React.ReactNode
@@ -149,7 +161,7 @@ interface LetterProps {
   actions: React.ReactNode
 }
 
-function LetterDossier({ chartData, rootRef, onFrameChange, header, frameControl, wheel, rail, actions }: LetterProps) {
+function LetterDossier({ chartData, rootRef, onFrameChange, rows, entryId, header, frameControl, wheel, rail, actions }: LetterProps) {
   const [tab, setTab] = useState<Tab>('chart')
   // The letter is requested the first time READING opens, and stays mounted
   // after, so the printed dossier carries it and a return visit costs nothing.
@@ -219,6 +231,11 @@ function LetterDossier({ chartData, rootRef, onFrameChange, header, frameControl
             <div className={tabStyles.wheelCol}>{wheel}</div>
             {rail}
           </div>
+          <BodyEntryPanel
+            birthData={chartData.birthData}
+            rowId={entryId}
+            name={rows.find(r => r.id === entryId)?.name ?? ''}
+          />
           <div className={tabStyles.cta}>
             <button type="button" className={styles.btnOutline} onClick={() => show('reading')}>
               READ YOUR DOSSIER

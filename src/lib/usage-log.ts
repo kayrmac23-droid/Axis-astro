@@ -15,7 +15,7 @@ import type Anthropic from '@anthropic-ai/sdk'
 // is written for the cache only.
 // 'letter-plan' is the letter's analysis pass (lib/letter/plan.ts): one call
 // per frame, never shown to the reader.
-export type ModelCallKind = 'generate' | 'preflight-rewrite' | 'cache-regen' | 'evaluate' | 'recheck' | 'repair' | 'doctrine-repair' | 'letter-plan' | 'letter-write' | 'letter-critique' | 'letter-revise'
+export type ModelCallKind = 'generate' | 'preflight-rewrite' | 'cache-regen' | 'evaluate' | 'recheck' | 'repair' | 'doctrine-repair' | 'letter-plan' | 'letter-write' | 'letter-critique' | 'letter-revise' | 'entry-write' | 'entry-regen'
 
 // Pure, so the line format is testable. Returns null when the response carried
 // no usage (a mocked SDK, or a malformed response) — nothing is logged then.

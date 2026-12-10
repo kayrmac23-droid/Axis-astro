@@ -56,6 +56,7 @@ Page routes: `/` (main app), `/method`, `/guides`, `/sample`, `/synastry`, `/pri
 - **`/api/geocode`**: two upstreams, both cached 30 days. `mode=suggest` is type-ahead via Photon (`lib/place-suggest.ts`), 90/60s per IP, debounced in `BirthForm`. The default is Nominatim, 30/60s per IP plus one app-wide 1 req/s gate, reached only on Enter or the SEARCH button: **Nominatim forbids autocomplete, so type-ahead must never be routed to it.**
 - **`/api/timezone`**: `tz-lookup`, offline. 60/60s.
 - **`/api/reading`** (`maxDuration=120`): see *The reading pipeline*.
+- **`/api/entry`** (`AXIS_LETTER=true`, else 404): a Chart-tab entry for one body, both frames, one call, cached 30 days.
 
 All routes parse bodies through `lib/request-security.ts` (16 KB cap, content-type check) and birth data through `lib/birth-data-validation.ts`.
 
@@ -171,7 +172,7 @@ Aspect-driven bands scale with the chart's aspect count (`scaleBand`; target, fl
 - **`reading-fact-check.ts`**: `unstated-degree`, `exemplar-bleed`, `uncertain-sign-asserted`, `count-claim` (hard), `unsupported-closeness` (soft). Checks against the context the model was given; it cannot judge interpretation.
 - **`route-rate-limiter.ts`**: Redis fixed-window limiter (atomic Lua), daily quotas, the global budget. IPv6 is bucketed by /64.
 - **`readout.ts`**: the single source of per-body positions for the wheel, the rail and the placement cards. Omits angles and houses when the birth time is unknown; an unfixed sign shows as both (`signUncertain`, server-set).
-- Small modules: `jpl-horizons.ts`, `tz.ts` (DST-aware offsets; years 1–99 handled), `saved-chart.ts` (last chart in `localStorage`, 30 days), `usage-log.ts`, `analytics.ts`, `planet-descriptors.ts`, `zodiac-constants.ts`.
+- Small modules: `jpl-horizons.ts`, `tz.ts`, `saved-chart.ts`, `usage-log.ts`, `analytics.ts`, `planet-descriptors.ts`, `zodiac-constants.ts`.
 
 ## React components
 
@@ -223,7 +224,7 @@ One fact, one home.
 
 ## Deployment
 
-Vercel, auto-deploys from `main`. Set `ANTHROPIC_API_KEY` in project Environment Variables. `maxDuration` is declared via `export const` in each route file.
+Set `ANTHROPIC_API_KEY` in the project's Environment Variables. `maxDuration` is an `export const` in each route file.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
