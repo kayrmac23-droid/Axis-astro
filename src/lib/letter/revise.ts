@@ -40,6 +40,18 @@ export function letterReviseEnabled(env: Record<string, string | undefined> = pr
   return env.AXIS_LETTER_REVISE === 'true'
 }
 
+/**
+ * The rubric (one evaluation-model call per part) is off on the live route
+ * unless AXIS_LETTER_RUBRIC is exactly "true". With revision off it changed
+ * nothing the reader saw: its only live effect was a `the_law` score below the
+ * bar blocking the cache, from an evaluator no human reading has validated,
+ * at about $0.05 a part. The deterministic checks still decide the cache and
+ * still log every finding. The comparison script runs the rubric regardless.
+ */
+export function letterRubricEnabled(env: Record<string, string | undefined> = process.env): boolean {
+  return env.AXIS_LETTER_RUBRIC === 'true'
+}
+
 /** A finding the cache must not keep: a doctrine breach (THE LAW, a banned phrasing) or a gendered pronoun for the reader. */
 export function isDoctrineFinding(f: LetterFinding): boolean {
   return f.check === 'banned-phrasing' || f.check === 'gendered-pronoun' ||
@@ -72,6 +84,9 @@ export interface CheckLetterPartInput {
   afterCall?:  (kind: 'critique' | 'revise', usage: Anthropic.Usage | null) => void
   // False: critique only, never revise (the comparison script).
   revise?:     boolean
+  // False: deterministic checks only, no evaluation-model call (the live
+  // route's default, letterRubricEnabled). Defaults to true.
+  rubric?:     boolean
   // Whether a revision still fits the time left. Defaults to true.
   canRevise?:  () => boolean
   evaluate?:   Pick<EvaluateLetterPartOptions, 'requestOptions'>
@@ -103,6 +118,8 @@ export async function checkLetterPart(input: CheckLetterPartInput): Promise<Chec
   const now = input.now ?? Date.now()
   const context = letterCritiqueContext(chartData, part, now)
   const run = async (text: string) => {
+    // No model call, so nothing to reserve or price.
+    if (input.rubric === false) return evaluateLetterPart(part, text, plan, context, { deterministicOnly: true })
     input.beforeCall?.('critique')
     return evaluateLetterPart(part, text, plan, context, {
       client, ...input.evaluate, onUsage: u => input.afterCall?.('critique', u),
@@ -147,7 +164,12 @@ export async function checkLetterPart(input: CheckLetterPartInput): Promise<Chec
 
 /** One greppable line: what the critique found and what the cache kept. */
 export function formatLetterCheckLog(part: LetterPart, r: CheckLetterPartResult, outcome: string): string {
-  const checks = (c?: LetterCritique) => c ? (c.findings.map(f => f.check).join(',') || '-') : '-'
+  const one = (f: LetterFinding) => {
+    const n = f.count && f.count > 1 ? `×${f.count}` : ''
+    const p = f.patterns ? `[${Object.entries(f.patterns).map(([k, v]) => `${k}:${v}`).join(',')}]` : ''
+    return f.check === 'rubric' && f.criterion ? `rubric:${f.criterion}` : `${f.check}${n}${p}`
+  }
+  const checks = (c?: LetterCritique) => c ? (c.findings.map(one).join(',') || '-') : '-'
   return `[AXIS_LETTER_CHECK] part=${part} outcome=${outcome} kept=${r.kept} first=${r.first.findings.length}(${checks(r.first)})` +
     (r.second ? ` second=${r.second.findings.length}(${checks(r.second)})` : '') + (r.why ? ` why=${r.why}` : '') + (r.skipped ? ` skipped=${r.skipped}` : '')
 }
