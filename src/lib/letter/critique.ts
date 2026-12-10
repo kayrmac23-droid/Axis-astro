@@ -36,6 +36,8 @@ export type LetterCheck =
 
 export interface LetterFinding {
   check:  LetterCheck
+  // A rubric finding's criterion, so the cache rule can tell THE LAW from the rest.
+  criterion?: LetterCriterion
   // For the logs and the report: what was found, with the match.
   detail: string
   // For the rewrite turn: the fault in plain words. Never a quote of the draft.
@@ -262,7 +264,7 @@ export function rubricFindings(r: RubricResult): LetterFinding[] {
     .filter(([, v]) => v < LETTER_RUBRIC_MIN)
     .map(([c, v]) => {
       const problem = r.issues.find(i => i.criterion === c)?.problem ?? `the part falls short on ${c.replace('_', ' ')}`
-      return { check: 'rubric' as const, detail: `${c}=${v}: ${problem}`, fault: problem }
+      return { check: 'rubric' as const, criterion: c, detail: `${c}=${v}: ${problem}`, fault: problem }
     })
 }
 

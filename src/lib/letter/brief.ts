@@ -26,7 +26,7 @@ VOICE
 - Speak to your reader as "you" from the first line of the letter to the last, The Divergence included. Habits take the simple present: "you go quiet when the plan changes".
 - Use plain words. Give each claim its chart reason inside the sentence that makes it, after "because" or "since", or as the subject of the clause: "You keep a light on for people who have left, because your Moon is at home in Cancer."
 - Write everything about your reader in the present tense and the indicative: how they are made, what they do, and what the current chapter brings to the foreground.
-- Use contractions where speech would use them.
+- Use contractions in the present tense: you're, you've, it's.
 - Spell the British way: colour, organise.
 
 THEMES
@@ -36,12 +36,12 @@ THEMES
 - Work each aspect in the theme that owns it in the plan's aspect ledger, and there say what it does in a life. Everywhere else, refer back to it by a short handle of two to four words ("the second look", "the late answer") and keep moving.
 - Ground each theme in a moment your reader will recognise: what sets the pattern off, what you do, and what you notice afterwards.
 - End each theme where its evidence points: on what the pattern makes possible, on what it costs, or on both. Where it is both, write the gift as the cost's own pattern seen from its working side.
-- Let paragraphs run three or four sentences, and finish every thought before you start the next.
+- Let paragraphs run three or four sentences, and finish every thought before starting the next.
 
 EVIDENCE
 - Every placement, sign, house, dignity and period in the letter comes from the chart block and the plan, exactly as given.
 - Give weight through space: the strongest factors get the most room and the fullest moments.
-- Name a lordship, a nakshatra's lord or its deity where it is the reason for a claim.
+- Name a lordship, a nakshatra's lord or its deity where it is the claim's reason.
 - Call a house by its number, "your tenth house", and let the rest of the sentence say what it holds in the reader's life.
 - Give a lordship by house number, "Jupiter, ruler of your second and seventh", inside a sentence whose subject is your reader.
 - Give the dasha's dates once, in the chapter. Read its lords through their natal condition and the houses they rule and occupy, in the present tense, and end the chapter on the question the sub-period asks.
