@@ -122,7 +122,7 @@ Future runs must not "correct" the single-panel layout back to two columns.
    divergence, rendered kinetically. The earlier **dual-ring (two concentric rings)**
    commitment (Appendix A1) is **retired**, as is the **two-wheels-side-by-side** layout.
 
-2. **One reading panel, driven by the toggle.** The two-column Tropical/Sidereal
+2. **One reading panel, driven by the toggle.** *(Superseded by READING AND CHART, December 2026.)* The two-column Tropical/Sidereal
    reading layout is superseded: a single reading panel shows the active frame's
    prose (Tropical frame → Tropical sections, Sidereal frame → Sidereal sections).
 
@@ -278,14 +278,14 @@ A natal reading is one continuous document of about 8,000 words, read in order: 
 - Each aspect belongs to one theme and is referred to elsewhere by a short handle, never re-derived. This meets LENGTH (2).
 - An analysis pass the reader never sees chooses the themes before any prose is written. The writer receives the theme plan, a short style brief and examples, never the rubric. The rubric checks finished prose only.
 
-Status: ruled. To be built behind AXIS_LETTER; the section pipeline stays live until Kay rules on a side-by-side comparison of the reference chart.
+Status: implemented; the letter is the production reading from <date Kay sets the Production variables>.
 
 ---
 
 ## READING AND CHART (ratified December 2026)
 
 The results page has two tabs. Chart holds the frame-shift wheel and readout, unchanged (FRAME-SHIFT WHEEL 1, 3, 5, 6). Selecting a body opens its entry in both frames side by side, where technique may be shown. Reading is the one-document reading (THE READING AS ONE DOCUMENT); The Divergence ends it and never hides. The results page opens on Chart, where the wheel turns once, with a link to the Reading. This replaces FRAME-SHIFT WHEEL 2 and restates FRAME-SHIFT WHEEL 4 for this layout. CO-VISIBILITY is unchanged.
-Status: ruled, not yet implemented.
+Status: implemented; the letter is the production reading from <date Kay sets the Production variables>.
 
 ---
 
