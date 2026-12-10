@@ -16,9 +16,11 @@ Most astrology apps pick one system. AXIS treats them as two maps of one person,
 
 - **Tropical** — read with psychological astrology: ego structure, relational patterns, cognitive style, the shape of a person's defences. Western dignity, aspects by degree, Whole Sign houses.
 - **Sidereal** — read with Jyotish technique only: sign status, house lordship, graha drishti and same-sign conjunction, nakshatra lord and deity, and the dasha period in effect as context. No Western aspects, and Uranus, Neptune and Pluto are not read as grahas.
-- **The Divergence** — the third reading, and the reason AXIS exists: the two accounts side by side. Where a planet holds its sign in both, each frame reads that sign in its own terms, and the agreement adds no certainty. Where they diverge, the reading names the divergence exactly and lets it stand; it is no error to be reconciled.
+- **The Divergence** — the third part, and the reason AXIS exists: the two accounts side by side. Where a planet holds its sign in both, each frame reads that sign in its own terms, and the agreement adds no certainty. Where they diverge, the reading names the divergence exactly and lets it stand; it is no error to be reconciled.
 
 AXIS is written for readers who take astrology seriously — students of the technical literature, therapy-adjacent practitioners, those formed by the contemplative traditions. The interpretive vocabulary assumes a working understanding of both the Tropical and Sidereal frameworks before arriving. The chart is read once at depth rather than re-explained across a daily push notification.
+
+A natal reading is **one continuous document in three parts** (Tropical, Sidereal, then The Divergence), each written knowing the parts before it. The Tropical part opens on the shape of the whole chart and is organised by three to five themes with plain-language titles, never planet by planet. The Sidereal part is organised by its own technique: the Lagna lord, the house lords, and the current dasha chapter. The results page has two tabs: **Chart** (the frame-shift wheel, the both-frames readout, and a Tropical and a Sidereal entry for any body you tap, where the technique is shown) and **Reading** (the document, which keeps that working out of the prose).
 
 Readings are written in continuous analytical prose. No bullet points. No generic affirmations. No predictions. Every sentence earns its place.
 
@@ -79,7 +81,7 @@ The JPL Horizons API is the practical equivalent — same JPL data, same accurac
 |---|---|
 | Framework | Next.js 16.x (App Router) |
 | Language | TypeScript |
-| AI backend | Anthropic Claude Opus 5.5 (adaptive thinking) for generation and repair, Sonnet 5.5 for quality evaluation, via streaming API with prompt caching |
+| AI backend | Anthropic Claude Opus 5.5 (adaptive thinking) for plans, writing, entries and repair; Sonnet 5.5 for evaluation (the letter's after-delivery check and the offline quality gate); streaming API with prompt caching |
 | Planetary calculations | VSOP87 (astronomia) + ELP2000 Moon + Meeus Ch. 37 Pluto (JPL Horizons outside 1885–2099) |
 | Geocoding | Photon (type-ahead suggestions) and OpenStreetMap Nominatim (explicit search) |
 | Timezone | tz-lookup (offline IANA lookup) |
@@ -121,9 +123,9 @@ Per-file architecture, every core lib and component, the reading pipeline and th
 ```
 src/
 ├── app/            — pages: / (main app), /method, /guides, /sample, /synastry, /privacy; globals.css holds the design tokens
-│   └── api/        — calculate · synastry · geocode · timezone · reading (streaming Claude endpoint)
-├── components/     — the dossier (DossierHeader, FrameControl, FrameShiftWheel, ReadoutRail, ReadingPanel), BirthForm, synastry panels, site chrome, landing/
-└── lib/            — calculation engine, interpretation engine, prompts, quality gate, cache, reading thread
+│   └── api/        — calculate · synastry · geocode · timezone · letter (the natal reading) · entry (Chart-tab entries) · reading (the section pipeline: synastry, and the natal fallback)
+├── components/     — the dossier (DossierView with its Chart and Reading tabs: DossierHeader, FrameControl, FrameShiftWheel, ReadoutRail, BodyEntryPanel, LetterPanel; ReadingPanel for the section pipeline), BirthForm, synastry panels, site chrome, landing/
+└── lib/            — calculation engine, interpretation engine, prompts, letter/ (plan, write, critique, revise, cache), entries/, quality gate, cache, reading thread
 scripts/            — benchmark, eval harness, state checks
 ```
 
@@ -139,14 +141,26 @@ The evidence-weighted approach (rather than categorical rules) means Claude rece
 
 ### Reading Generation
 
-Four reading types, each composed of sequential per-planet streaming requests to the Claude API. Per-section retry (2 attempts) prevents a single failed request from blocking the rest of the reading. Failed sections produce a visible placeholder so the readable portions remain intact.
+**The natal reading is the letter** (`/api/letter`, `src/lib/letter/`; DOCTRINE *THE READING AS ONE DOCUMENT*). `LetterPanel` requests its three parts in order, one streamed request each, and each part is written with the earlier parts in front of it:
+
+1. **Analysis pass** (never shown): one model call per frame reads that frame's whole context and returns a plan: the themes, the evidence behind each, and an aspect ledger that gives every aspect to exactly one theme. Plans are validated against the context and cached for 30 days.
+2. **Writing:** the writer receives the plan, a short style brief, two worked examples and the frame's chart facts, never the rubric. Tropical opens on the shape of the chart, then one `## ` theme per plan entry. Sidereal opens on the Lagna lord, then its themes, and ends on the dasha chapter with its dates given once. The Divergence works from `buildDivergencePlan`: the signs held in both frames, the ranked divergences, one tension, and how the reader lives with both accounts. The code targets about 7,500 words in all (`LETTER_PART_TARGET_WORDS`); the one measured run, on the reference chart, came to about 7,900.
+3. **Checking, after delivery** (`after()`): deterministic scans (shown working, doctrine phrasings, gendered pronouns for the reader, length, an aspect re-derived outside its theme) and one evaluator call. The reader keeps the first pass. It is cached for 30 days unless it is truncated or carries a doctrine finding. A rewrite turn exists behind `AXIS_LETTER_REVISE` and is off by default.
+
+**Chart-tab entries** (`/api/entry`, `src/lib/entries/`): tapping a body (Ascendant, Sun through Saturn, the nodes) writes a Tropical and a Sidereal account of it side by side, about 180 words each, in one call, cached 30 days. This is the one place the technique (orbs, dignities, nakshatra lord and deity, lordships) is named; the reading itself keeps it out of the prose (DOCTRINE *NO SHOWN WORKING*).
+
+The letter and the tabs are switched on by `AXIS_LETTER=true` (server) and `NEXT_PUBLIC_AXIS_LETTER=true` (client). With them off, the results page falls back to the **section pipeline** below: `/api/reading` and `ReadingPanel`, which also serve synastry.
+
+**The section pipeline** composes a reading from sequential per-section streaming requests. Per-section retry (2 attempts) prevents a single failed request from blocking the rest. Failed sections produce a visible placeholder so the readable portions remain intact.
 
 The first pass is what the reader sees. Once it has streamed, the deterministic scans decide what the cache keeps for 30 days: clean text is cached as served; a hard or doctrine finding earns one regeneration written for the cache only; truncated, refused or still-unclean text is never cached. The LLM **quality gate** (`lib/reading-quality-gate.ts`) is an **offline measuring tool** — `npm run eval -- --gate` and `npm run rescore` — and makes no calls on the live path. Details are in [`CLAUDE.md`](CLAUDE.md) under *The reading pipeline*.
+
+The section pipeline's reading types:
 
 1. **Tropical** — psychological astrology, sign positions and psychological meaning. Sections: The Shape of Your Chart (the whole chart read as one system, before any single placement), Sun, Moon, Ascendant, Mercury, Venus, Mars, Jupiter/Saturn, Rahu/Ketu.
 2. **Sidereal** — Jyotish technique only: sign status, lordship, drishti, nakshatras. Sections: Lagna, Sun, Moon, Mercury, Venus, Mars, Jupiter/Saturn, Rahu/Ketu.
 3. **The Divergence** (legacy internal reading-type identifier: `synthesis`, kept for cache-key stability) — One Sign, Two Readings (a deterministic notice, no model call, when no sign is held), Where They Part, The Central Tension, Living the Divergence. Its context block is a single deterministic SHARED DIVERGENCE PLAN (`buildDivergencePlan`) used unchanged by all four sections: every body in both frames with degree, dignity, retrogradation, sidereal nakshatra and sign-ruler condition; each held sign (SIGN HELD), read once per frame; divergences ranked by interpretive weight of the body and structural size of the shift; the aspects that link them; dasha timing and sidereal yogas; and explicit reliability limits when birth time is unknown. The reading names where the systems agree and where they pull apart, names the divergences it did not walk as still unresolved, and never averages the two charts into one answer.
-4. **Synastry** — inter-chart compatibility reading for two people. `synastry-calc.ts` computes inter-aspects (orb-limited, 5 major aspects) and a midpoint composite chart from both natal charts. For the composite-focused sections (`composite_chart`, `central_dynamic`), an elite chart block for the composite — dignity labels, chart ruler, and direction — is appended to the prompt context alongside the position table. The `/api/synastry` route handles calculation; `SynastryReadingPanel` streams the interpretation.
+4. **Synastry** — inter-chart compatibility reading for two people. `synastry-calc.ts` computes inter-aspects (orb-limited, 5 major aspects) and a midpoint composite chart from both natal charts. For the composite-focused sections (`composite_chart`, `central_dynamic`), an elite chart block for the composite — dignity labels, chart ruler, and direction — is appended to the prompt context alongside the position table. The tropical inter-aspects and composite are the spine; a sidereal sign-shift overlay names each contact where a participating planet changes sign in that person's sidereal chart, and what the shift does to the contact, leaving the two framings unreconciled (DOCTRINE *COMPATIBILITY*). The composite is tropical only: a sidereal midpoint composite is undefined and not computed. The `/api/synastry` route handles calculation; `SynastryReadingPanel` streams the interpretation in six sections, written to both people in the second person plural.
 
 ---
 
@@ -158,6 +172,8 @@ The first pass is what the reader sees. Once it has streamed, the deterministic 
 | `UPSTASH_REDIS_REST_URL` | Recommended. Upstash Redis REST endpoint for the reading cache. Create a free database at [console.upstash.com](https://console.upstash.com). Falls back to no-op (no caching) when absent. |
 | `UPSTASH_REDIS_REST_TOKEN` | Recommended. Upstash Redis REST token (paired with the URL above). |
 | `KV_REST_API_URL` / `KV_REST_API_TOKEN` | Alternative to the two above — the names Vercel injects when an Upstash store is connected through the Vercel marketplace. Either pair works. |
+| `AXIS_LETTER` / `NEXT_PUBLIC_AXIS_LETTER` | `true` in production. The first gates `/api/letter` and `/api/entry` (404 otherwise); the second gives the results page its Chart and Reading tabs. Set both, or neither: with them off the page falls back to the section pipeline. `NEXT_PUBLIC_*` is inlined at build time, so a change needs a redeploy. |
+| `AXIS_LETTER_REVISE` | Optional, off by default. `true` lets the letter's after-delivery check rewrite a part once on a finding. |
 
 Operational switches for the reading pipeline are described in [`CLAUDE.md`](CLAUDE.md) under *Environment*: `AXIS_READINGS_ENABLED` (kill switch), `AXIS_PAYWALL_ENABLED`, `AXIS_PREFLIGHT_ENABLED`, the rate limits (`AXIS_READING_RATE_LIMIT_MAX`, `AXIS_READING_DAILY_PER_IP`, `AXIS_READING_DAILY_PER_CHART`) and the global spend caps (`AXIS_DAILY_READING_CALL_CAP`, `AXIS_DAILY_SPEND_CEILING_USD`). Analytics (`NEXT_PUBLIC_POSTHOG_KEY` / `_HOST`) is optional and a no-op when absent.
 
@@ -219,7 +235,7 @@ This section describes what is hardened now and what requires distributed infras
 - **Rate limiter:** Redis-backed fixed window via Upstash (same connection as the reading cache). All serverless instances share a single counter per IP, so the 20 req / 60s limit is enforced globally. Falls back to the previous in-memory behaviour when Redis env vars are absent.
 
 **External service dependencies:**
-- Anthropic API — a natal reading is **21 sections** (19 with unknown birth time). Each uncached section costs one generation call, plus one more when the scans find something, so a fully uncached natal reading is **21 calls or a few more**. Cached sections cost nothing. The per-section accounting is in [`CLAUDE.md`](CLAUDE.md) (`/api/reading`). Measured cost per reading comes from the `[AXIS_USAGE]` log lines or `npm run eval`. API key must be set in Vercel environment variables.
+- Anthropic API — a fully uncached natal letter is **8 calls**: two plans (Tropical and Sidereal), three writes and three after-delivery checks, plus two more per part with `AXIS_LETTER_REVISE` on. Each Chart-tab entry is one call the first time a body is opened (two if the first fails its scan). Cached plans, parts and entries cost nothing. On the section pipeline a natal reading is **21 sections** (19 with unknown birth time), one call each plus one more when the scans find something; the accounting is in [`CLAUDE.md`](CLAUDE.md) (`/api/reading`). A synastry reading is six sections. Measured cost per reading comes from the `[AXIS_USAGE]` log lines or `npm run eval`. API key must be set in Vercel environment variables.
 - JPL Horizons (`ssd.jpl.nasa.gov`) — one HTTP call per chart calculation, only for a birth outside 1885–2099, for the Pluto position. Falls back to the local Meeus Ch. 37 calculation if unreachable.
 - OpenStreetMap Nominatim — geocoding for birth location. Subject to Nominatim usage policy (1 req/s for the whole app, no autocomplete, results cached), all three enforced by `/api/geocode` and `BirthForm`.
 - Photon (photon.komoot.io) — type-ahead place suggestions. Fair-use public API with no availability guarantee; when it fails the form falls back silently to the explicit Nominatim search.
@@ -243,4 +259,5 @@ This section describes what is hardened now and what requires distributed infras
 - [ ] Swiss Ephemeris for Pluto (requires dedicated compute layer outside Vercel)
 - [ ] Monetisation gate — the cut and its server-side enforcement exist behind `AXIS_PAYWALL_ENABLED` (off; `src/lib/paywall.ts`). Checkout, durable storage, re-access, deletion and export are not built
 - [ ] Dasha timeline view — visualise active Jyotish planetary periods
+- [x] One-document reading — the letter, with Chart and Reading tabs and per-body entries
 - [ ] Save / share reading — persistent URL for generated readings. Today the last chart is kept in the browser for 30 days and SAVE DOSSIER · PDF prints the dossier; there is no server-side saved reading or share link
