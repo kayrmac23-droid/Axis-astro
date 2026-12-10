@@ -19,7 +19,7 @@ import { detectBannedPhrasings } from '@/lib/reading-quality-gate'
 import { scanSectionRules } from '@/lib/reading-rule-scan'
 
 /** Bump with any change to ENTRY_BRIEF or the facts format: it keys the cache. */
-export const ENTRY_PROMPT_VERSION = 'entry-v1'
+export const ENTRY_PROMPT_VERSION = 'entry-v2'
 
 /** Prose budget for two accounts of about 180 words, then the thinking headroom. */
 export const ENTRY_MAX_TOKENS = 1100 + THINKING_HEADROOM_TOKENS
@@ -32,6 +32,7 @@ This tab is where the technique is shown. Name the facts the account stands on, 
 - The Tropical account stands on this body's sign, its house, its dignity, its dispositor, and the aspects it receives, with their orbs.
 - The Sidereal account stands on this body's sign status, its nakshatra with the nakshatra's lord and deity, the houses it rules and the house it occupies, the drishti it receives and the drishti it casts, and the current dasha period when this body is its lord.
 - Call a house by its number: "your fifth house". Leave out any fact the account's facts do not give.
+- When the facts say the birth time is unknown, give no house, no lordship and no fact derived from the Ascendant, and say once that the time is unknown.
 - Each account uses only its own frame's facts. The Sidereal frame has no degree aspects.
 
 THE LAW. The two accounts are two readings of one body, each complete in itself. Neither is the deeper, truer or underlying one. Do not rank them, stack them, blend them or reconcile them. Do not say one explains, corrects or confirms the other. Where they differ, set each down in its own account and stop there.
@@ -118,6 +119,8 @@ export async function writeBodyEntry(chartData: DualChartData, body: EntryBody, 
       stop: message.stop_reason ?? 'none',
     })
     if (message.stop_reason === 'refusal') throw new EntryUnavailableError('The model declined to write this entry')
+    // A reply cut off at the token limit can still carry both labels; it is never served or cached.
+    if (message.stop_reason === 'max_tokens') throw new EntryUnavailableError('The entry reached its generation limit')
     const text = message.content.map(b => (b.type === 'text' ? b.text : '')).join('')
     const entry = parseEntry(text)
     if (!entry) throw new EntryUnavailableError('The reply did not carry both frames')
