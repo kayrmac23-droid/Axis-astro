@@ -47,6 +47,11 @@ const securityHeaders = [
 
 const nextConfig = {
   reactStrictMode: true,
+  // The browser cannot read VERCEL_ENV; lib/letter-flag.ts needs it to ignore
+  // the fixture switch in production.
+  env: {
+    NEXT_PUBLIC_VERCEL_ENV: process.env.NEXT_PUBLIC_VERCEL_ENV || process.env.VERCEL_ENV || '',
+  },
   async headers() {
     return [
       {

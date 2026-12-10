@@ -1,0 +1,181 @@
+/* ============================================================
+   LetterPanel — the READING tab. Reading-surface exception
+   (DOCTRINE.md): the raised surface, ~65ch, leading >= 1.6.
+   Existing tokens only; radius 0, hairline rules, no cards.
+   ============================================================ */
+.panel { position: relative; margin-top: 40px; }
+
+.surface { position: relative; }
+.surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  left: 50%;
+  transform: translateX(-50vw);
+  width: 100vw;
+  background: var(--reading-surface);
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  z-index: 0;
+  pointer-events: none;
+}
+.inner {
+  position: relative;
+  z-index: 1;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 56px clamp(20px, 5vw, 56px) 72px;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--text-3);
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--hairline-strong);
+}
+/* Cyan marks what is live. */
+.live { color: var(--cyan); min-height: 1em; }
+
+.part {
+  max-width: 65ch;
+  margin: 0 auto;
+  padding-top: 56px;
+  scroll-margin-top: 96px;
+}
+.partHead { padding-bottom: 28px; }
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--text-3);
+  padding-bottom: 8px;
+}
+.partTitle {
+  margin: 0;
+  font-family: var(--font-cinzel);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--copper);
+}
+
+.body { max-width: 65ch; }
+.theme {
+  margin: 3rem 0 1.25rem;
+  font-family: var(--font-serif);
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text);
+}
+.body > .theme:first-child { margin-top: 0; }
+.paragraph {
+  margin: 0 0 1.5em;
+  font-family: var(--font-serif);
+  font-size: 1.1875rem;
+  line-height: 1.72;
+  font-weight: 400;
+  color: var(--text);
+  text-wrap: pretty;
+}
+
+.cursor {
+  display: inline-block;
+  width: 1.5px;
+  height: 1.05em;
+  background: var(--cyan);
+  opacity: 0.85;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  animation: blink 1.1s step-end infinite;
+}
+@keyframes blink { 0%, 100% { opacity: 0.85; } 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+
+.queued {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--text-4);
+}
+
+.error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 65ch;
+  margin: 32px auto 0;
+  padding-left: 1.1rem;
+  border-left: 1px solid var(--copper-border);
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.errorLabel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--text-3);
+}
+.retry {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--text);
+  background: none;
+  border: 1px solid var(--border-2);
+  border-radius: 0;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+.retry:hover { border-color: var(--text); }
+
+/* The Divergence ends the document; the way back is a quiet mono line. */
+.end {
+  max-width: 65ch;
+  margin: 56px auto 0;
+  padding-top: 28px;
+  border-top: 1px solid var(--copper-rule);
+}
+.rotation {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--copper-light);
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--copper-border);
+  border-radius: 0;
+  padding: 6px 0;
+  cursor: pointer;
+}
+.rotation:hover { color: var(--text); border-color: var(--text); }
+
+@media (max-width: 640px) {
+  .inner { padding: 40px clamp(16px, 5vw, 32px) 48px; }
+  .paragraph { font-size: 1.125rem; line-height: 1.68; }
+  .part { padding-top: 40px; }
+}
+
+/* Paper edition (DOCTRINE.md: PRINT SURFACE). Tokens remap in globals.css;
+   buttons are hidden there. Small copper type takes the muted copper. */
+@media print {
+  .surface::before { display: none; }
+  .inner { padding: 0; }
+  .partTitle { color: var(--copper-muted); }
+  .part { break-inside: auto; }
+  .partHead, .theme { break-after: avoid; }
+  .paragraph { orphans: 3; widows: 3; }
+  .end { display: none; }
+  .live, .queued { display: none; }
+}

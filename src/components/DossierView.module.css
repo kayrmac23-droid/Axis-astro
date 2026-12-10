@@ -1,0 +1,40 @@
+/* The results tabs (flag on only). Mono labels, radius 0, hairline rules, no
+   cards; cyan marks the selected tab (cyan = selected). */
+.tabs {
+  display: flex;
+  gap: 0;
+  margin-top: 28px;
+  border-bottom: 1px solid var(--hairline-strong);
+}
+.tab {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--text-3);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  margin-bottom: -1px;
+  padding: 14px 22px;
+  cursor: pointer;
+}
+.tab:hover { color: var(--text); }
+.tab[data-active='true'] { color: var(--text); border-bottom-color: var(--cyan); }
+.tab:focus-visible { outline: 1px solid var(--cyan); outline-offset: -1px; }
+
+.pane[data-hidden='true'] { display: none; }
+
+.cta {
+  display: flex;
+  justify-content: center;
+  padding: 40px 0 0;
+}
+
+/* Paper edition (DOCTRINE.md: PRINT SURFACE): the readout table first, then the
+   letter. Tabs, the wheel and every control stay on screen. A pane that is
+   hidden on screen prints. */
+@media print {
+  .tabs, .wheelCol, .cta { display: none !important; }
+  .pane[data-hidden='true'] { display: block; }
+}
