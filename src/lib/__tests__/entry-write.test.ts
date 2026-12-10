@@ -53,6 +53,15 @@ describe('entry facts', () => {
     }
   })
 
+  it('say the houses are unreliable when the birth time is unknown, and the brief says to name none', () => {
+    const noTime = calculateDualChart({ ...BIRTH, hour: 12, minute: 0, birthTimeUnknown: true })
+    for (const frame of ['tropical', 'sidereal'] as const) {
+      expect(buildBodyEntryFacts(noTime, frame, 'sun', NOW)).toMatch(/BIRTH TIME UNKNOWN/)
+      expect(buildBodyEntryFacts(chart, frame, 'sun', NOW)).not.toMatch(/BIRTH TIME UNKNOWN/)
+    }
+    expect(ENTRY_BRIEF).toMatch(/birth time is unknown, give no house/)
+  })
+
   it('give no Ascendant entry without a birth time', () => {
     const noTime = calculateDualChart({ ...BIRTH, hour: 12, minute: 0, birthTimeUnknown: true })
     expect(buildBodyEntryFacts(noTime, 'tropical', 'ascendant', NOW)).toBeNull()
@@ -77,6 +86,15 @@ describe('writeBodyEntry', () => {
     const sent = (create.mock.calls[0] as unknown as [{ messages: { content: string }[] }])[0].messages[0].content
     expect(sent).toContain('=== TROPICAL FACTS ===')
     expect(sent).toContain('=== SIDEREAL FACTS ===')
+  })
+
+  it('refuses a reply cut off at the token limit, even with both labels present', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    const create = vi.fn(async () => ({
+      stop_reason: 'max_tokens', content: [{ type: 'text', text: REPLY }],
+      usage: { input_tokens: 1, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 },
+    }))
+    await expect(writeBodyEntry(chart, 'sun', { client: { messages: { create } } as never, now: NOW })).rejects.toBeInstanceOf(EntryUnavailableError)
   })
 
   it('refuses a reply that lacks a frame', async () => {
@@ -140,7 +158,7 @@ describe('entry cache', () => {
     expect(a).not.toBe(entryCacheKey(chart.birthData, 'moon', 'Ketu/Rahu'))
     expect(a).not.toBe(entryCacheKey(chart.birthData, 'sun', 'Ketu/Venus'))
     expect(a).not.toBe(entryCacheKey({ ...chart.birthData, minute: 46 }, 'sun', 'Ketu/Rahu'))
-    expect(ENTRY_PROMPT_VERSION).toBe('entry-v1')
+    expect(ENTRY_PROMPT_VERSION).toBe('entry-v2')
   })
   it('round-trips an entry and drops nothing', async () => {
     clearEntryMemoryCache()

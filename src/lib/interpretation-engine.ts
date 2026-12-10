@@ -2314,7 +2314,10 @@ export function buildBodyEntryFacts(
   const timeKnown = chartData.birthData.birthTimeUnknown !== true
   const chart = frame === 'sidereal' ? chartData.sidereal : chartData.tropical
   const lines: string[] = []
-  if (!timeKnown) lines.push(formatSignUncertainBlock(chartData, [frame]))
+  if (!timeKnown) {
+    lines.push('⚠ BIRTH TIME UNKNOWN — NOON APPROXIMATION USED. Every house number, house lordship, Ascendant and Midheaven in these facts comes from that placeholder and is unreliable: state none of them as fact.')
+    lines.push(formatSignUncertainBlock(chartData, [frame]))
+  }
 
   if (body === 'ascendant') {
     if (!timeKnown) return null
