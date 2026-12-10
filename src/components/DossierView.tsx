@@ -1,0 +1,247 @@
+'use client'
+// DossierView — the results page below the cast form: header, frame control,
+// the instrument beside the readout, then the reading, then the actions.
+//
+// With the letter flag off (lib/letter-flag.ts) this is the stacked dossier
+// exactly as page.tsx rendered it before the flag existed. With it on, the page
+// has two tabs (DOCTRINE.md: READING AND CHART): CHART holds the wheel and the
+// readout, unchanged, and opens first, where the zodiac turns once; READING is
+// the letter. The frame toggle drives the wheel only.
+import { useEffect, useState, type RefObject } from 'react'
+import ReadingPanel from '@/components/ReadingPanel'
+import ReadingErrorBoundary from '@/components/ReadingErrorBoundary'
+import LetterPanel from '@/components/LetterPanel'
+import FrameShiftWheel from '@/components/FrameShiftWheel'
+import DossierHeader from '@/components/DossierHeader'
+import FrameControl from '@/components/FrameControl'
+import ReadoutRail from '@/components/ReadoutRail'
+import type { DualChartData } from '@/lib/astro-calc'
+import type { ReadoutRow } from '@/lib/readout'
+import { dms } from '@/lib/readout'
+import { capture } from '@/lib/analytics'
+import styles from '@/app/page.module.css'
+import tabStyles from './DossierView.module.css'
+
+type Frame = 'tropical' | 'sidereal'
+type Tab = 'chart' | 'reading'
+
+// The zodiac turns once, this long after the chart arrives. The wheel itself
+// makes the turn instant under prefers-reduced-motion.
+export const ROTATION_DELAY_MS = 1200
+
+interface Props {
+  chartData: DualChartData
+  rootRef?: RefObject<HTMLDivElement>
+  title: string
+  castLine: string
+  ayanamsa: string
+  rows: ReadoutRow[]
+  frame: Frame
+  onFrameChange: (f: Frame) => void
+  selected: string | null
+  onSelect: (id: string | null) => void
+  deltaRef: RefObject<HTMLSpanElement>
+  readingReady: boolean
+  onCastAnother: () => void
+  /** lib/letter-flag.ts letterEnabled(), passed in so a test can set it. */
+  letter: boolean
+}
+
+export default function DossierView(p: Props) {
+  const { rootRef, deltaRef } = p
+  const b = p.chartData.birthData
+
+  const header = (
+    <DossierHeader
+      title={p.title}
+      castLine={p.castLine}
+      ayanamsa={p.ayanamsa}
+      year={b.year}
+      birthTimeUnknown={b.birthTimeUnknown === true}
+      unfixedSigns={p.rows.filter(r => r.tRange || r.sRange).map(r => r.name)}
+      plutoSource={p.chartData.plutoSource}
+    />
+  )
+  const frameControl = (
+    <FrameControl
+      frame={p.frame}
+      onFrameChange={p.onFrameChange}
+      ayanamsa={p.ayanamsa}
+      delta={dms(p.frame === 'sidereal' ? p.chartData.ayanamsa : 0)}
+      deltaRef={deltaRef}
+    />
+  )
+  const wheel = (
+    <FrameShiftWheel
+      data={p.chartData}
+      frame={p.frame}
+      selected={p.selected}
+      onSelect={p.onSelect}
+      deltaRef={deltaRef}
+    />
+  )
+  const rail = (
+    <ReadoutRail
+      rows={p.rows}
+      frame={p.frame}
+      ayanamsa={p.chartData.ayanamsa}
+      selected={p.selected}
+      onSelect={p.onSelect}
+      polarAscendant={p.chartData.polarAscendant}
+    />
+  )
+  const actions = (
+    <div className={styles.actions}>
+      <button className={styles.btnOutline} onClick={p.onCastAnother}>
+        CAST ANOTHER CHART
+      </button>
+      <button className={styles.btnGhost} onClick={() => window.print()}>
+        SAVE DOSSIER · PDF
+      </button>
+    </div>
+  )
+
+  if (!p.letter) {
+    return (
+      <div className={styles.dossier} ref={rootRef}>
+        <div className={styles.dossierHead}>
+          {header}
+          {frameControl}
+          <div className={styles.instrument}>
+            {wheel}
+            {rail}
+          </div>
+        </div>
+
+        {p.readingReady && (
+          <ReadingErrorBoundary>
+            <ReadingPanel chartData={p.chartData} frame={p.frame} />
+          </ReadingErrorBoundary>
+        )}
+
+        {actions}
+      </div>
+    )
+  }
+
+  return (
+    <LetterDossier
+      rootRef={rootRef}
+      chartData={p.chartData}
+      onFrameChange={p.onFrameChange}
+      header={header}
+      frameControl={frameControl}
+      wheel={wheel}
+      rail={rail}
+      actions={actions}
+    />
+  )
+}
+
+interface LetterProps {
+  rootRef?: RefObject<HTMLDivElement>
+  chartData: DualChartData
+  onFrameChange: (f: Frame) => void
+  header: React.ReactNode
+  frameControl: React.ReactNode
+  wheel: React.ReactNode
+  rail: React.ReactNode
+  actions: React.ReactNode
+}
+
+function LetterDossier({ chartData, rootRef, onFrameChange, header, frameControl, wheel, rail, actions }: LetterProps) {
+  const [tab, setTab] = useState<Tab>('chart')
+  // The letter is requested the first time READING opens, and stays mounted
+  // after, so the printed dossier carries it and a return visit costs nothing.
+  const [opened, setOpened] = useState(false)
+
+  // The turn: Tropical to Sidereal, once, as the chart arrives.
+  useEffect(() => {
+    const id = setTimeout(() => onFrameChange('sidereal'), ROTATION_DELAY_MS)
+    return () => clearTimeout(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const show = (next: Tab) => {
+    setTab(next)
+    if (next === 'reading') setOpened(true)
+    capture('results_tab', { tab: next })
+    setTimeout(() => {
+      const el = rootRef?.current
+      if (!el) return
+      const head = document.querySelector('header')?.getBoundingClientRect().height ?? 74
+      const top = el.getBoundingClientRect().top + window.scrollY - (head + 16)
+      window.scrollTo({ top: Math.max(0, top) })
+    }, 0)
+  }
+
+  // SEE THE ROTATION: back to CHART with the zodiac at Tropical, then it turns.
+  const replayRotation = () => {
+    onFrameChange('tropical')
+    show('chart')
+    setTimeout(() => onFrameChange('sidereal'), ROTATION_DELAY_MS)
+  }
+
+  const tabs: { id: Tab; label: string }[] = [{ id: 'chart', label: 'CHART' }, { id: 'reading', label: 'READING' }]
+
+  return (
+    <div className={styles.dossier} ref={rootRef}>
+      <div className={styles.dossierHead}>
+        {header}
+
+        <div className={tabStyles.tabs} role="tablist" aria-label="Results">
+          {tabs.map(t => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              id={`tab-${t.id}`}
+              aria-selected={tab === t.id}
+              aria-controls={`pane-${t.id}`}
+              className={tabStyles.tab}
+              data-active={tab === t.id}
+              onClick={() => show(t.id)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <div
+          id="pane-chart"
+          role="tabpanel"
+          aria-labelledby="tab-chart"
+          className={tabStyles.pane}
+          data-hidden={tab !== 'chart'}
+        >
+          {frameControl}
+          <div className={styles.instrument}>
+            <div className={tabStyles.wheelCol}>{wheel}</div>
+            {rail}
+          </div>
+          <div className={tabStyles.cta}>
+            <button type="button" className={styles.btnOutline} onClick={() => show('reading')}>
+              READ YOUR DOSSIER
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {opened && (
+        <div
+          id="pane-reading"
+          role="tabpanel"
+          aria-labelledby="tab-reading"
+          className={tabStyles.pane}
+          data-hidden={tab !== 'reading'}
+        >
+          <ReadingErrorBoundary>
+            <LetterPanel birthData={chartData.birthData} onSeeRotation={replayRotation} />
+          </ReadingErrorBoundary>
+        </div>
+      )}
+
+      {actions}
+    </div>
+  )
+}

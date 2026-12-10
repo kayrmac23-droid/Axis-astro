@@ -1,16 +1,12 @@
 'use client'
 import { useState, useRef, useEffect, useMemo } from 'react'
-import ReadingPanel from '@/components/ReadingPanel'
-import ReadingErrorBoundary from '@/components/ReadingErrorBoundary'
+import DossierView from '@/components/DossierView'
 import PreviewLanding from '@/components/landing/PreviewLanding'
-import FrameShiftWheel from '@/components/FrameShiftWheel'
-import DossierHeader from '@/components/DossierHeader'
-import FrameControl from '@/components/FrameControl'
-import ReadoutRail from '@/components/ReadoutRail'
 import ComputationInterstitial from '@/components/ComputationInterstitial'
 import { DualChartData } from '@/lib/astro-calc'
 import { buildReadoutRows, dms } from '@/lib/readout'
 import { lahiriAyanamsaForDate } from '@/lib/ayanamsa'
+import { letterEnabled } from '@/lib/letter-flag'
 import styles from './page.module.css'
 import { capture } from '@/lib/analytics'
 import { loadSavedChart, saveChart, forgetSavedChart, type SavedForm } from '@/lib/saved-chart'
@@ -195,67 +191,26 @@ export default function Home() {
           frame drives the wheel and the prose only; positional data is always
           shown in both frames (DOCTRINE.md: CO-VISIBILITY). */}
       {chartData && b && (
-        <div className={styles.dossier} ref={readingRef}>
-          <div className={styles.dossierHead}>
-            <DossierHeader
-              title={dossierTitle}
-              castLine={castLine}
-              ayanamsa={ayStr}
-              year={b.year}
-              birthTimeUnknown={b.birthTimeUnknown === true}
-              unfixedSigns={rows.filter(r => r.tRange || r.sRange).map(r => r.name)}
-              plutoSource={chartData.plutoSource}
-            />
-
-            <FrameControl
-              frame={frame}
-              onFrameChange={setFrame}
-              ayanamsa={ayStr}
-              delta={dms(frame === 'sidereal' ? chartData.ayanamsa : 0)}
-              deltaRef={deltaRef}
-            />
-
-            <div className={styles.instrument}>
-              <FrameShiftWheel
-                data={chartData}
-                frame={frame}
-                selected={selected}
-                onSelect={setSelected}
-                deltaRef={deltaRef}
-              />
-              <ReadoutRail
-                rows={rows}
-                frame={frame}
-                ayanamsa={chartData.ayanamsa}
-                selected={selected}
-                onSelect={setSelected}
-                polarAscendant={chartData.polarAscendant}
-              />
-            </div>
-          </div>
-
-          {readingReady && (
-            <ReadingErrorBoundary>
-              <ReadingPanel chartData={chartData} frame={frame} />
-            </ReadingErrorBoundary>
-          )}
-
-          <div className={styles.actions}>
-            <button
-              className={styles.btnOutline}
-              onClick={() => {
-                capture('new_chart')
-                setChartData(null); setDisplayLocation(''); setError(null)
-                setFrame('tropical'); setSelected(null)
-              }}
-            >
-              CAST ANOTHER CHART
-            </button>
-            <button className={styles.btnGhost} onClick={() => window.print()}>
-              SAVE DOSSIER · PDF
-            </button>
-          </div>
-        </div>
+        <DossierView
+          chartData={chartData}
+          rootRef={readingRef}
+          title={dossierTitle}
+          castLine={castLine}
+          ayanamsa={ayStr}
+          rows={rows}
+          frame={frame}
+          onFrameChange={setFrame}
+          selected={selected}
+          onSelect={setSelected}
+          deltaRef={deltaRef}
+          readingReady={readingReady}
+          onCastAnother={() => {
+            capture('new_chart')
+            setChartData(null); setDisplayLocation(''); setError(null)
+            setFrame('tropical'); setSelected(null)
+          }}
+          letter={letterEnabled()}
+        />
       )}
     </main>
   )
