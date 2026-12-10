@@ -278,14 +278,14 @@ A natal reading is one continuous document of about 8,000 words, read in order: 
 - Each aspect belongs to one theme and is referred to elsewhere by a short handle, never re-derived. This meets LENGTH (2).
 - An analysis pass the reader never sees chooses the themes before any prose is written. The writer receives the theme plan, a short style brief and examples, never the rubric. The rubric checks finished prose only.
 
-Status: implemented; the letter is the production reading from <date Kay sets the Production variables>.
+Status: implemented; the letter is the production reading (live since December 2026).
 
 ---
 
 ## READING AND CHART (ratified December 2026)
 
 The results page has two tabs. Chart holds the frame-shift wheel and readout, unchanged (FRAME-SHIFT WHEEL 1, 3, 5, 6). Selecting a body opens its entry in both frames side by side, where technique may be shown. Reading is the one-document reading (THE READING AS ONE DOCUMENT); The Divergence ends it and never hides. The results page opens on Chart, where the wheel turns once, with a link to the Reading. This replaces FRAME-SHIFT WHEEL 2 and restates FRAME-SHIFT WHEEL 4 for this layout. CO-VISIBILITY is unchanged.
-Status: implemented; the letter is the production reading from <date Kay sets the Production variables>.
+Status: implemented; the letter is the production reading (live since December 2026).
 
 ---
 
