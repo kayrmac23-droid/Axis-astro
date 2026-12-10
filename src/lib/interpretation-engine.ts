@@ -2290,3 +2290,47 @@ export function buildInterpretationContext(
 
   return lines.join('\n')
 }
+
+// ── The Chart tab's body entries (lib/entries/write-entry.ts) ─────────────────
+// One body, one frame: its own placement block and nothing else from the
+// chart. Tropical carries sign, house, dignity, dispositor and the aspects the
+// body receives; Sidereal carries sign status, nakshatra with lord and deity,
+// lordships, drishti received and cast, and the dasha period only when the body
+// is its lord. null when the chart cannot give the entry (an Ascendant with no
+// birth time, or a body this instrument does not read).
+export const ENTRY_BODIES = ['ascendant', 'sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'rahu', 'ketu'] as const
+export type EntryBody = typeof ENTRY_BODIES[number]
+
+export function isEntryBody(v: unknown): v is EntryBody {
+  return typeof v === 'string' && (ENTRY_BODIES as readonly string[]).includes(v)
+}
+
+export function buildBodyEntryFacts(
+  chartData: DualChartData,
+  frame: 'tropical' | 'sidereal',
+  body: EntryBody,
+  now: number = Date.now(),
+): string | null {
+  const timeKnown = chartData.birthData.birthTimeUnknown !== true
+  const chart = frame === 'sidereal' ? chartData.sidereal : chartData.tropical
+  const lines: string[] = []
+  if (!timeKnown) lines.push(formatSignUncertainBlock(chartData, [frame]))
+
+  if (body === 'ascendant') {
+    if (!timeKnown) return null
+    lines.push(formatAscendantBlock(chart, frame))
+    return lines.join('\n').trim()
+  }
+
+  const planet = chart.planets.find(p => p.name.toLowerCase() === body)
+  if (!planet) return null
+  lines.push(formatPlanetBlock(planet, chart, frame, chartData.tropical, timeKnown, new Map()))
+  if (frame === 'sidereal' && timeKnown) {
+    const dasha = computeVimshottariDasha(chartData, now)
+    if (dasha && (dasha.mahadasha === planet.name || dasha.antardasha === planet.name)) {
+      lines.push('')
+      lines.push(...formatDashaBlock(dasha))
+    }
+  }
+  return lines.join('\n').trim()
+}

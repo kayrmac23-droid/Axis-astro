@@ -56,6 +56,7 @@ Page routes: `/` (main app), `/method`, `/guides`, `/sample`, `/synastry`, `/pri
 - **`/api/geocode`**: two upstreams, both cached 30 days. `mode=suggest` is type-ahead via Photon (`lib/place-suggest.ts`), 90/60s per IP, debounced in `BirthForm`. The default is Nominatim, 30/60s per IP plus one app-wide 1 req/s gate, reached only on Enter or the SEARCH button: **Nominatim forbids autocomplete, so type-ahead must never be routed to it.**
 - **`/api/timezone`**: `tz-lookup`, offline. 60/60s.
 - **`/api/reading`** (`maxDuration=120`): see *The reading pipeline*.
+- **`/api/entry`** (`maxDuration=60`, `AXIS_LETTER=true`, else 404): the Chart tab's entry for one body, Tropical and Sidereal side by side, one model call (a second only if the scan finds a fault), cached 30 days by chart, body and `ENTRY_PROMPT_VERSION` (`lib/entries/`). Same limits, quotas and budget as `/api/letter`.
 
 All routes parse bodies through `lib/request-security.ts` (16 KB cap, content-type check) and birth data through `lib/birth-data-validation.ts`.
 
