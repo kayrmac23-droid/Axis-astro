@@ -9,7 +9,7 @@ import {
   mostRepeatedAspect, aspectRefFromKey, parseRubricReply, rubricFindings, criteriaFor, evaluateLetterPart,
   LETTER_RUBRIC, type LetterFinding,
 } from '@/lib/letter/critique'
-import { faultsFor, pickFewerFindings, cacheable, checkLetterPart, whyKept } from '@/lib/letter/revise'
+import { faultsFor, pickFewerFindings, cacheable, checkLetterPart, whyKept, letterReviseEnabled } from '@/lib/letter/revise'
 import { letterPartCacheKey } from '@/lib/letter/cache'
 import {
   letterSystemBlocks, letterUserBlocks, letterRevisionBlock, LETTER_PART_TARGET_WORDS, LETTER_WRITER_VERSION,
@@ -326,10 +326,42 @@ describe('what is kept and cached', () => {
     expect(pickFewerFindings({ text: 'a', findings: [f('rubric')] }, { text: 'b', findings: [f('length')] }).kept).toBe('first')
     expect(pickFewerFindings({ text: 'a', findings: [f('rubric')] }, { text: ' ', findings: [] }).kept).toBe('first')
   })
-  it('a deterministic finding left blocks the cache; a rubric finding alone does not', () => {
+  it('only a doctrine finding blocks the cache: THE LAW, a banned phrasing, a gendered pronoun', () => {
     expect(cacheable([])).toBe(true)
-    expect(cacheable([f('rubric')])).toBe(true)
-    expect(cacheable([f('rubric'), f('banned-phrasing')])).toBe(false)
+    expect(cacheable([f('banned-phrasing')])).toBe(false)
+    expect(cacheable([f('gendered-pronoun')])).toBe(false)
+    expect(cacheable([{ ...f('rubric'), criterion: 'the_law' }])).toBe(false)
+    // One doctrine finding among harmless ones still blocks.
+    expect(cacheable([f('working-leak'), f('length'), f('banned-phrasing')])).toBe(false)
+  })
+  it('working leaks, "you\'ll", length, a re-derived aspect and the other rubric findings are logged, not blocking', () => {
+    for (const check of ['working-leak', 'future-habitual', 'length', 'rederived-aspect', 'rubric'] as const)
+      expect(cacheable([f(check)]), check).toBe(true)
+    for (const criterion of ['specificity', 'voice', 'faithfulness', 'valence', 'timing'] as const)
+      expect(cacheable([{ ...f('rubric'), criterion }]), criterion).toBe(true)
+    expect(cacheable([f('working-leak'), f('future-habitual'), f('length'), f('rederived-aspect'), f('rubric')])).toBe(true)
+  })
+  it('a rubric finding carries its criterion', () => {
+    const fs = rubricFindings({ scores: { voice: 2, the_law: 2, specificity: 4 }, issues: [] })
+    expect(fs.map(x => x.criterion).sort()).toEqual(['the_law', 'voice'])
+  })
+  it('end to end: a part with only a leak and a "you\'ll" is cached; a failing the_law score is not; a truncated part is not', async () => {
+    const leaky = clean() + "\n\nYou'll go."
+    const a = await checkLetterPart({ ...base, text: leaky, truncated: false, client: stub([PASS]).client, revise: false })
+    expect(kinds(a.first.findings)).toEqual(['future-habitual'])
+    expect(a).toMatchObject({ skipped: 'disabled', cacheable: true })
+    const lawFail = verdict({ specificity: 4, voice: 4, faithfulness: 4, the_law: 2, valence: 4 }, [{ criterion: 'the_law', problem: 'One frame sits beneath the other.' }])
+    const b = await checkLetterPart({ ...base, text: clean(), truncated: false, client: stub([lawFail]).client, revise: false })
+    expect(b.cacheable).toBe(false)
+    const c = await checkLetterPart({ ...base, text: clean(), truncated: true, client: stub([]).client })
+    expect(c.cacheable).toBe(false)
+  })
+  it('revision is on only when AXIS_LETTER_REVISE is exactly "true"', () => {
+    expect(letterReviseEnabled({})).toBe(false)
+    expect(letterReviseEnabled({ AXIS_LETTER_REVISE: '' })).toBe(false)
+    expect(letterReviseEnabled({ AXIS_LETTER_REVISE: '1' })).toBe(false)
+    expect(letterReviseEnabled({ AXIS_LETTER_REVISE: 'TRUE' })).toBe(false)
+    expect(letterReviseEnabled({ AXIS_LETTER_REVISE: 'true' })).toBe(true)
   })
   it('faults are de-duplicated', () => {
     expect(faultsFor([f('rubric', 'a'), f('length', 'a'), f('rubric', 'b')])).toEqual(['a', 'b'])

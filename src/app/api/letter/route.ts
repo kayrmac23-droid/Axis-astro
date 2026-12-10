@@ -11,9 +11,10 @@
 // spend recording and the in-band failure sentinel. Every model call (plan,
 // write, critique, revision) is reserved with recordModelCalls as it is made.
 //
-// Critique and revise run under after(), as /api/reading's cache scan does: the
-// reader gets the first pass, and the cache keeps the checked version
-// (lib/letter/revise.ts, cache.ts). A cache hit is free and bypasses every limit.
+// Critique runs under after(), as /api/reading's cache scan does: the reader
+// gets the first pass, and the cache keeps it unless it is truncated or carries
+// a doctrine finding (lib/letter/revise.ts, cache.ts). Revision is off unless
+// AXIS_LETTER_REVISE=true. A cache hit is free and bypasses every limit.
 import { NextRequest, NextResponse, after } from 'next/server'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -35,7 +36,7 @@ import { writeLetterPart, LETTER_PARTS, type LetterPart } from '@/lib/letter/wri
 import type { LetterPlan } from '@/lib/letter/plan'
 import { loadLetterParts, storeLetterPart } from '@/lib/letter/thread'
 import { getCheckedLetterPart, setCheckedLetterPart } from '@/lib/letter/cache'
-import { checkLetterPart, formatLetterCheckLog } from '@/lib/letter/revise'
+import { checkLetterPart, formatLetterCheckLog, letterReviseEnabled } from '@/lib/letter/revise'
 
 // Measured worst case on the reference chart (plan not cached, longest part):
 // see the PR that introduced this route. Covers the plan call(s) plus the write.
@@ -222,6 +223,7 @@ export async function POST(req: NextRequest) {
           if (elapsed() > CHECK_START_DEADLINE_MS) { console.log(`[AXIS_LETTER_CHECK] part=${letterPart} outcome=unchecked-no-time`); return }
           const result = await checkLetterPart({
             part: letterPart, text, truncated, chartData: dual, plan, priorParts: prior, now, client: counted,
+            revise: letterReviseEnabled(),
             canRevise: () => elapsed() + writeMs * 1.3 + CHECK_MARGIN_MS < maxDuration * 1000,
           })
           if (result.cacheable) {

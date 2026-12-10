@@ -45,6 +45,7 @@ describe('LETTER_STYLE_BRIEF', () => {
       ['a theme ends where its evidence points: possible, cost, or both', /End each theme where its evidence points: on what the pattern makes possible, on what it costs, or on both/],
       ['the gift is the cost seen from its working side', /gift as the cost's own pattern seen from its working side/],
       ['headings are the plan theme titles', /Head each theme "## " followed by its title from the plan/],
+      ['contractions in the present tense, shown by form', /Use contractions in the present tense: you're, you've, it's\./],
       ['British spelling', /Spell the British way/],
       ['a house called by its number', /Call a house by its number, "your tenth house", and let the rest of the sentence say what it holds in the reader's life\./],
       ['each part opens on the reader; the method stays in the reasoning', /Open each part on the reader; the method stays inside your reasoning\./],
@@ -61,6 +62,11 @@ describe('LETTER_STYLE_BRIEF', () => {
     expect(law[0]).toMatch(/at the same level and at equal weight/)
     expect(law[0]).toMatch(/its own technique and its own terms/)
     expect(law[0]).toMatch(/kept whole and distinct/)
+  })
+
+  it('asks for present-tense contractions by form, and the open-ended licence is gone', () => {
+    expect(LETTER_STYLE_BRIEF).toContain("- Use contractions in the present tense: you're, you've, it's.")
+    expect(LETTER_STYLE_BRIEF).not.toContain('where speech would use them')
   })
 
   it('the handle example is "the second look", and the old example is gone', () => {

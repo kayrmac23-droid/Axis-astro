@@ -31,12 +31,29 @@ export function pickFewerFindings(
 }
 
 /**
- * A text is cacheable when no deterministic finding is left: a doctrine phrasing,
- * a working leak or a wrong length is not stored for 30 days. A rubric finding
- * alone is a judgement and does not block the cache.
+ * Revision is off unless AXIS_LETTER_REVISE is exactly "true". Measured
+ * 2026-12-10 (docs/PIPELINE-HISTORY.md): on the reference chart a revision
+ * raised the Tropical part's working leaks 4 to 5 and tied the other two, so
+ * it costs two calls a part for no deterministic gain. The critique still runs.
+ */
+export function letterReviseEnabled(env: Record<string, string | undefined> = process.env): boolean {
+  return env.AXIS_LETTER_REVISE === 'true'
+}
+
+/** A finding the cache must not keep: a doctrine breach (THE LAW, a banned phrasing) or a gendered pronoun for the reader. */
+export function isDoctrineFinding(f: LetterFinding): boolean {
+  return f.check === 'banned-phrasing' || f.check === 'gendered-pronoun' ||
+    (f.check === 'rubric' && f.criterion === 'the_law')
+}
+
+/**
+ * A text is cacheable unless it is truncated (the caller's rule) or carries a
+ * doctrine finding. Working leaks, "you'll", length, a re-derived aspect and
+ * the other rubric criteria are logged, never blocking: an uncached letter
+ * changes on every refresh and is paid for every time.
  */
 export function cacheable(findings: LetterFinding[]): boolean {
-  return findings.every(f => f.check === 'rubric')
+  return !findings.some(isDoctrineFinding)
 }
 
 export interface CheckLetterPartInput {
