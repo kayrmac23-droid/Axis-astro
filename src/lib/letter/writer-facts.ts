@@ -52,10 +52,29 @@ export function stripOrbWorking(text: string): string {
   return out.replace(/[ \t]{2,}/g, ' ').replace(/\s+([.,;:])/g, '$1')
 }
 
-/** A copy of the plan with every string cleaned of orb working. */
+const ORDINAL = '(?:\\d{1,2}(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)'
+// Words that start the next clause: a gloss ends before one of them.
+const CLAUSE_WORD = '(?:so|which|but|where|that|because|forming|with|as|while|then|it|they|this|these|those|the|a|an|your|its|his|her|their|is|are|was|and\\s+(?:the|it|they|this|is|are|your|its))'
+const GLOSS_WORD = `(?!${CLAUSE_WORD}\\b)[a-z][a-z'’-]*`
+const HOUSE_GLOSS = new RegExp(
+  `\\b(the\\s+${ORDINAL}\\s+house|your\\s+${ORDINAL}\\s+house|the\\s+house)\\s*,?\\s+of\\s+${GLOSS_WORD}(?:(?:\\s+(?:and|&)\\s+|,\\s+|\\s+)${GLOSS_WORD}){0,7}`,
+  'gi',
+)
+
+/**
+ * Remove a house's topic gloss ("the 6th house of work and daily routine" ->
+ * "the 6th house"; "the house of money and values" -> "that house"), so the
+ * writer is handed a number and not a topic to copy (the brief: "call a house
+ * by its number"). Bounded to the gloss: a clause that follows stays.
+ */
+export function stripHouseGloss(text: string): string {
+  return text.replace(HOUSE_GLOSS, (_m, head: string) => /^the\s+house$/i.test(head.trim()) ? 'that house' : head)
+}
+
+/** A copy of the plan with every string cleaned of orb working and house glosses. */
 export function planForWriter<T extends LetterPlan>(plan: T): T {
   const walk = (v: unknown): unknown =>
-    typeof v === 'string' ? stripOrbWorking(v)
+    typeof v === 'string' ? stripHouseGloss(stripOrbWorking(v))
       : Array.isArray(v) ? v.map(walk)
         : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)]))
           : v

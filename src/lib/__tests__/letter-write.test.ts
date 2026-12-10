@@ -242,10 +242,11 @@ describe('headings: every part normalised to "## "', () => {
   })
 
   // The three parts saved by the last live run (tmp/letter/, gitignored, so
-  // absent in CI and on a fresh clone): each part opened on a "# " heading.
+  // absent in CI and on a fresh clone): each part's headings normalised to "## ".
   it.skipIf(savedParts.length === 0)(`the saved parts in tmp/letter/ (${savedParts.map(p => p.part).join(', ') || 'none present'})`, () => {
     for (const { text } of savedParts) checkHeadings(text)
-    expect(savedParts.some(p => /^# /m.test(p.text))).toBe(true)
+    // Normalised on the way out: every heading is "## ", none is a single "# ".
+    for (const { text } of savedParts) { expect(text).toMatch(/^## /m); expect(text).not.toMatch(/^#(?!#) /m) }
   })
 })
 
@@ -268,5 +269,37 @@ describe('/api/letter', () => {
   it('returns 404 with AXIS_LETTER set to anything but "true"', async () => {
     vi.stubEnv('AXIS_LETTER', '1')
     expect((await POST(req())).status).toBe(404)
+  })
+})
+
+// ── House glosses are stripped from the plan the writer reads ───────────────
+import { stripHouseGloss } from '@/lib/letter/writer-facts'
+describe('stripHouseGloss', () => {
+  it('drops the topic after a house, keeps the number and the rest of the clause', () => {
+    expect(stripHouseGloss('sits confined in the 6th house of work and daily routine, forming Sarala Yoga'))
+      .toBe('sits confined in the 6th house, forming Sarala Yoga')
+    expect(stripHouseGloss('handed to the house of money and values, so this person measures themselves'))
+      .toBe('handed to that house, so this person measures themselves')
+    expect(stripHouseGloss('your tenth house, of career and standing, is empty')).toBe('your tenth house, is empty')
+    expect(stripHouseGloss('the house of money, savings, speech and family, which holds the vocation')).toBe('that house, which holds the vocation')
+  })
+  it('leaves a house without a gloss, and "house" in other senses, alone', () => {
+    const ok = 'Jupiter sits in House 2 and the second house is quiet; a house of cards; the house of your chart'
+    expect(stripHouseGloss(ok)).toBe(ok)
+  })
+  it('planForWriter applies it to every string, after the orb working', () => {
+    const plan = {
+      frame: 'sidereal', centralSentence: 'The 6th house of work and daily routine, with a close square (orb 2.1°).',
+      lagnaLord: null, themes: [], indications: { direction: 'same', toward: '', summary: 'handed to the house of money and values', evidence: [] },
+      nakshatraImage: null, chapter: null,
+    } as unknown as SiderealPlan
+    const out = planForWriter(plan)
+    expect(out.centralSentence).not.toMatch(/house of|orb/i)
+    expect(out.centralSentence).toContain('6th house')
+    expect(out.indications.summary).toBe('handed to that house')
+  })
+  it('the saved-plan shapes the first run produced come out clean', () => {
+    for (const s of ['and the vocation are both lodged in the house of resources and values. The person is known', 'in the 6th house of work and daily routine, forming'])
+      expect(stripHouseGloss(s)).not.toMatch(/house of/)
   })
 })

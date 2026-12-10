@@ -9,7 +9,7 @@ import {
   mostRepeatedAspect, aspectRefFromKey, parseRubricReply, rubricFindings, criteriaFor, evaluateLetterPart,
   LETTER_RUBRIC, type LetterFinding,
 } from '@/lib/letter/critique'
-import { faultsFor, pickFewerFindings, cacheable, checkLetterPart } from '@/lib/letter/revise'
+import { faultsFor, pickFewerFindings, cacheable, checkLetterPart, whyKept } from '@/lib/letter/revise'
 import { letterPartCacheKey } from '@/lib/letter/cache'
 import {
   letterSystemBlocks, letterUserBlocks, letterRevisionBlock, LETTER_PART_TARGET_WORDS, LETTER_WRITER_VERSION,
@@ -252,6 +252,19 @@ describe('checkLetterPart (critique, then at most one revision)', () => {
     expect(r.kept).toBe('second')
     expect(r.text).toBe(better)
     expect(r.cacheable).toBe(true)
+  })
+
+  it('reports the revised draft and why the kept version won', async () => {
+    const win = await checkLetterPart({ ...base, text: first, truncated: false, client: stub([FAIL, better, PASS]).client })
+    expect(win).toMatchObject({ revised: better, why: 'fewer', kept: 'second' })
+    const tie = await checkLetterPart({ ...base, text: first, truncated: false, client: stub([FAIL, better, FAIL]).client })
+    expect(tie).toMatchObject({ revised: better, why: 'tie', kept: 'first' })
+    const more = await checkLetterPart({ ...base, text: first, truncated: false, client: stub([FAIL, 'short', FAIL]).client })
+    expect(more).toMatchObject({ revised: 'short', why: 'more', kept: 'first' })
+    expect(whyKept(3, { text: ' ', count: 0 })).toBe('empty')
+    expect(whyKept(2, { text: 'x', count: 1 })).toBe('fewer')
+    expect(whyKept(2, { text: 'x', count: 2 })).toBe('tie')
+    expect(whyKept(2, { text: 'x', count: 3 })).toBe('more')
   })
 
   it('the revision request names the faults and does not contain the failed draft or the rubric', async () => {

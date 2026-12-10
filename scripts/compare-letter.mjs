@@ -11,12 +11,14 @@
 //   node scripts/compare-letter.mjs                 critique the saved parts
 //   node scripts/compare-letter.mjs --regenerate    first rewrite both plans and all three
 //                                                   parts into tmp/letter/ (the saved ones are replaced)
-//   node scripts/compare-letter.mjs --revise        also run the revision where a part has findings
+//   node scripts/compare-letter.mjs --reuse-plans   with --regenerate: keep the saved plans, rewrite the parts
+//   node scripts/compare-letter.mjs --revise        also run the revision for each part with a deterministic finding;
+//                                                   saves tmp/letter/<part>.revised.md
 //
 // tmp/ is gitignored: the repo is public and these are a real chart's readings.
 // Spend: every call is guarded. The running total is summed from the [AXIS_USAGE]
 // lines (kept in tmp/comparison/spend.json across runs); a call that would take it
-// past $2.20 is not made, and the run reports what it did and did not do.
+// past the ceiling ($3.80) is not made, and the run reports what it did and did not do.
 import { spawn } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -41,6 +43,8 @@ if (!env.ANTHROPIC_API_KEY) { console.error('compare-letter: no ANTHROPIC_API_KE
 env.AXIS_EVAL = '1'
 env.CMP_REGENERATE = args.includes('--regenerate') ? '1' : '0'
 env.CMP_REVISE = args.includes('--revise') ? '1' : '0'
+// --reuse-plans: with --regenerate, rewrite the parts only and keep the saved plans (a missing plan is still built).
+env.CMP_REUSE_PLANS = args.includes('--reuse-plans') ? '1' : '0'
 
 const require = createRequire(import.meta.url)
 const vitest = join(dirname(require.resolve('vitest/package.json')), 'vitest.mjs')

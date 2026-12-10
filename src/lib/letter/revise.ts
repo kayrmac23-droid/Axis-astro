@@ -68,7 +68,17 @@ export interface CheckLetterPartResult {
   second?: LetterCritique
   // Why no revision ran, when there were findings.
   skipped?: 'disabled' | 'no-time' | 'revise-failed' | 'truncated'
+  // The revised draft, kept or not, and why the kept version won: the revision
+  // had fewer findings ("fewer"), as many ("tie": the first stays) or more
+  // ("more": the first stays), or came back empty ("empty").
+  revised?: string
+  why?: 'fewer' | 'tie' | 'more' | 'empty'
   cacheable: boolean
+}
+
+export function whyKept(firstCount: number, second: { text: string; count: number }): 'fewer' | 'tie' | 'more' | 'empty' {
+  if (!second.text.trim()) return 'empty'
+  return second.count < firstCount ? 'fewer' : second.count === firstCount ? 'tie' : 'more'
 }
 
 export async function checkLetterPart(input: CheckLetterPartInput): Promise<CheckLetterPartResult> {
@@ -111,12 +121,16 @@ export async function checkLetterPart(input: CheckLetterPartInput): Promise<Chec
   const second = await run(revised.text)
   const pick = pickFewerFindings({ text: input.text, findings: first.findings }, { text: revised.text, findings: second.findings })
   const kept = pick.kept === 'second' ? second : first
-  return { text: pick.text, kept: pick.kept, first, second, cacheable: cacheable(kept.findings) }
+  return {
+    text: pick.text, kept: pick.kept, first, second, revised: revised.text,
+    why: whyKept(first.findings.length, { text: revised.text, count: second.findings.length }),
+    cacheable: cacheable(kept.findings),
+  }
 }
 
 /** One greppable line: what the critique found and what the cache kept. */
 export function formatLetterCheckLog(part: LetterPart, r: CheckLetterPartResult, outcome: string): string {
   const checks = (c?: LetterCritique) => c ? (c.findings.map(f => f.check).join(',') || '-') : '-'
   return `[AXIS_LETTER_CHECK] part=${part} outcome=${outcome} kept=${r.kept} first=${r.first.findings.length}(${checks(r.first)})` +
-    (r.second ? ` second=${r.second.findings.length}(${checks(r.second)})` : '') + (r.skipped ? ` skipped=${r.skipped}` : '')
+    (r.second ? ` second=${r.second.findings.length}(${checks(r.second)})` : '') + (r.why ? ` why=${r.why}` : '') + (r.skipped ? ` skipped=${r.skipped}` : '')
 }

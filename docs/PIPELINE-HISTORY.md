@@ -568,3 +568,24 @@ Builds the checking layer behind `AXIS_LETTER`; `READING_PROMPT_VERSION`, `LETTE
 - **`scripts/compare-letter.mjs`** (`npm run letter:compare`): critiques the saved parts in `tmp/letter/`, writes `tmp/comparison/letter.md`, prints the measures. `--regenerate` rewrites the plans and parts; `--revise` runs the revision. Every call goes through `lib/letter/spend-guard.ts`, which sums `[AXIS_USAGE]` cost across runs and refuses a call that would pass $2.20.
 
 **Not measured.** The run needed an API key this session did not have, so nothing here has been scored on real prose: the rubric's calibration, the 20% length band and the re-derivation heuristic are unvalidated until `npm run letter:compare -- --regenerate` has been run.
+
+## 2026-12-10 — letter-writer-v3: the brief fix, measured on the reference chart (one chart)
+
+`LETTER_WRITER_VERSION` is `letter-writer-v3`. `brief.ts` changed in four places: everything about the reader is stated in the present tense and the indicative (the "may / can / if" licence is gone); a house is called by its number; a lordship is given by house number inside a sentence whose subject is the reader; the handle example "the open harbour mouth" became "the second look". To stay under the 600-word cap, three redundant clauses were cut (a second "present tense" on the first line, "the theme is about how they live", "inside that claim's sentence"). `planForWriter` now strips a house's topic gloss (`stripHouseGloss`: "the 6th house of work and daily routine" becomes "the 6th house"; "the house of money and values" becomes "that house"), because the first run's saved Sidereal plan carried two such glosses in its claims. The writer-facts blocks carry none.
+
+**Faithfulness findings in `critique.json`, no model calls.** The file as it stood before this run (three findings): (a) contradicts the chart 0, (b) traditional signification the context does not quote 2, (c) evaluator contradicts its own explanation 1. The v3 first critiques (three findings): (a) 0, (b) 1, (c) 2. The (b) is the Divergence critic being given only the Divergence facts, which carry no house lordships, for a claim the Sidereal context supports ("Mars rules H2 and H9"). Across all six, none contradicts the chart; the faithfulness score is currently noise plus a context-scope gap. `critique.ts` is unchanged.
+
+**Measured (reference chart, one run each, same plans, first run to v3):**
+
+| | Tropical | Sidereal | Divergence |
+|---|---|---|---|
+| Working leaks | 6 → 4 | 29 → 13 | 5 → 1 |
+| "you'll" | 7 → 3 | 2 → 5 | 2 → 2 |
+| Words | 2763 → 2947 | 3287 → 3326 | 1594 → 1622 |
+| Cacheable | no → no | no → no | no → no |
+
+The leaks fell by more than half. "you'll" did not: the brief still says "use contractions where speech would use them", and the Sidereal part went up. Sentences with may / might / could in the Sidereal chapter: 0 (the prior run's chapter had one, "It may arrive as a creative project"). The Sidereal chapter still closes on advice-shaped lines ("this sub-period asks you to notice which of your desires are really yours"), which the timing score flags (2). Rubric scores, first critique: specificity 4, voice 3, the law 3–4, valence 3, faithfulness 2 on every part; the Sidereal critique's verdict failed to parse once (no scores) and parsed on the second call.
+
+**Revise, run once (every part had a deterministic finding).** Tropical: the revision won (2 findings against 3) but only by losing a rubric finding; its leaks went 4 → 5 and "you'll" 3 → 1. Sidereal and the Divergence: ties, the first kept. No part is cacheable: working leaks remain in all three. The revision is therefore kept in the route (a revision won), but the evidence for it is one win on a noisy criterion; it did not reduce the deterministic findings it is meant to fix. Cost: the brief-fix run (three writes, three critiques) $0.61 and the revise run (three critiques, three revisions, three re-critiques) $0.66; the spend ledger held $3.08 across all runs.
+
+**Open:** the writer's remaining leaks are "the house of …" glosses and "That's why" reason sentences, and the brief carries no instruction for them beyond "call a house by its number". The next lever is the examples (`examples.ts`) or a pointed per-fault rewrite turn, not the rubric.

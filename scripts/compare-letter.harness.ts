@@ -19,6 +19,8 @@ import { currentDashaKey } from '@/lib/interpretation-engine'
 import { buildLetterPlan, buildLetterContext, LETTER_PROMPT_VERSION, type LetterPlan } from '@/lib/letter/plan'
 import { writeLetterPart, LETTER_PARTS, LETTER_WRITER_VERSION, type LetterPart, type PriorPart } from '@/lib/letter/write'
 import { checkLetterPart, type CheckLetterPartResult } from '@/lib/letter/revise'
+import { deterministicLetterFindings } from '@/lib/letter/critique'
+import { detectWorkingLeaks } from '@/lib/letter/leak-scan'
 import { aspectRefFromKey } from '@/lib/letter/critique'
 import { listContextAspects } from '@/lib/letter/validate-plan'
 import { versionMetrics, meanScores, firstWords, lastSection, extractDivergence } from '@/lib/letter/compare'
@@ -30,6 +32,7 @@ const CMP_DIR = join(ROOT, 'tmp', 'comparison')
 const LEDGER = join(CMP_DIR, 'spend.json')
 const REGENERATE = process.env.CMP_REGENERATE === '1'
 const REVISE = process.env.CMP_REVISE === '1'
+const REUSE_PLANS = process.env.CMP_REUSE_PLANS === '1'
 
 // The chart the tests pin (letter-plan.test.ts): 23 Jul 1999 23:45, Epping VIC.
 const REFERENCE = {
@@ -75,6 +78,7 @@ describe.skipIf(!enabled)('compare letter', () => {
     if (REGENERATE) {
       try {
         for (const f of ['tropical', 'sidereal'] as const) {
+          if (REUSE_PLANS && plans[f]) continue
           log(`\n… plan ${f} (spent ${money()})`)
           plans[f] = await buildLetterPlan(dual, f, { client, now, useCache: false })
           save(`plan-${f}.json`, JSON.stringify(plans[f], null, 2) + '\n')
@@ -108,8 +112,11 @@ describe.skipIf(!enabled)('compare letter', () => {
         const prior: PriorPart[] = LETTER_PARTS.slice(0, LETTER_PARTS.indexOf(part)).filter(p => texts[p]).map(p => ({ part: p, text: texts[p]! }))
         results[part] = await checkLetterPart({
           part, text: texts[part]!, truncated: meta[part]?.truncated ?? false, chartData: dual,
-          plan: part === 'divergence' ? undefined : plans[part], priorParts: prior, now, client, revise: REVISE,
+          plan: part === 'divergence' ? undefined : plans[part], priorParts: prior, now, client,
+          // Revise only a part with a deterministic finding: a part clean there is not rewritten for a rubric score alone.
+          revise: REVISE && deterministicLetterFindings(part, texts[part]!, part === 'divergence' ? undefined : plans[part]).length > 0,
         })
+        if (results[part]?.revised) save(`${part}.revised.md`, results[part]!.revised!)
       } catch (err) {
         if (!(err instanceof BudgetStop)) { console.log = log; throw err }
         notes.push(`STOPPED before critiquing ${part}: ${err.message}`)
@@ -153,8 +160,25 @@ describe.skipIf(!enabled)('compare letter', () => {
       const r = results[p]
       if (!r) { log(`${p}: not critiqued`); continue }
       const s = r.first.rubric?.scores
+      const detail = (label: string, c?: typeof r.first) => { if (c) { log(`    ${label}: ${c.findings.length} finding(s)`); for (const f of c.findings) log(`      - [${f.check}] ${f.detail.slice(0, 200)}`) } }
       log(`${p}: ${r.first.words} words · rubric ${s ? Object.entries(s).map(([k, v]) => `${k} ${v}`).join(', ') : `none (${r.first.rubricError ?? 'skipped'})`} · ${r.first.findings.length} finding(s)${r.skipped ? ` · no revision: ${r.skipped}` : ''}`)
-      for (const f of r.first.findings) log(`    - [${f.check}] ${f.detail}`)
+      detail('FIRST', r.first)
+      detail('REVISED', r.second)
+      if (r.second) log(`    kept: ${r.kept} (revision had ${r.why === 'fewer' ? 'fewer' : r.why === 'tie' ? 'as many (tie: first kept)' : r.why === 'more' ? 'more' : 'no text'} findings) · cacheable: ${r.cacheable ? 'yes' : 'no'}`)
+      else log(`    kept: first · cacheable: ${r.cacheable ? 'yes' : 'no'}`)
+    }
+
+    log('\n── Measures per part (kept version) ──')
+    log('| Part | Words | Working leaks | you-will | Cacheable | Rubric (first critique) |\n|---|---|---|---|---|---|')
+    for (const p of have) {
+      const t = checkedText(p), r = results[p]
+      const sc = r?.first.rubric?.scores
+      log(`| ${p} | ${t.trim().split(/\s+/).length} | ${detectWorkingLeaks(t).length} | ${(t.match(/\byou(?:'|’)ll\b/gi) ?? []).length} | ${r ? (r.cacheable ? 'yes' : 'no') : 'n/a'} | ${sc ? Object.entries(sc).map(([k, v]) => `${k} ${v}`).join(', ') : 'n/a'} |`)
+    }
+    if (texts.sidereal) {
+      const modal = lastSection(checkedText('sidereal')).split(/(?<=[.!?])\s+/).filter(x => /\b(?:may|might|could)\b/i.test(x))
+      log(`\nSidereal chapter sentences with may/might/could: ${modal.length}`)
+      for (const x of modal) log(`  · ${x.replace(/\s+/g, ' ')}`)
     }
 
     if (texts.sidereal) log(`\n══════ THE LETTER'S SIDEREAL CHAPTER (in full) ══════\n\n${lastSection(checkedText('sidereal'))}`)
