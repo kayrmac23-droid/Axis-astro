@@ -8,7 +8,9 @@
 import type Anthropic from '@anthropic-ai/sdk'
 import { priceUsd } from '@/lib/model-pricing'
 
-export const SPEND_CEILING_USD = 2.2
+// Kay's credit is about $6 and the ledger (tmp/comparison/spend.json) holds $1.80 from
+// the first runs: 3.80 leaves the rest of the credit untouched. Never raise it further.
+export const SPEND_CEILING_USD = 3.8
 
 /** The dollar cost of one [AXIS_USAGE] line, or null for any other line. */
 export function usageLineUsd(line: string): { model: string; usd: number } | null {

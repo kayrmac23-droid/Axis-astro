@@ -36,19 +36,19 @@ describe('LETTER_STYLE_BRIEF', () => {
 
   it('covers every instruction the letter needs', () => {
     const covers: [string, RegExp][] = [
-      ['second person, present tense, throughout, The Divergence included', /"you", in the present tense[^\n]*The Divergence included/],
+      ['second person, present tense, throughout, The Divergence included', /"you" from the first line of the letter to the last, The Divergence included/],
       ['plain words', /plain words/i],
       ['the chart reason inside the sentence', /chart reason inside the sentence/i],
-      ['definite about how the reader is made; conditionals for what may happen', /definite about how your reader is made[^\n]*"may", "can" and "if" for what may happen/],
+      ['everything about the reader in the present tense and the indicative', /Write everything about your reader in the present tense and the indicative: how they are made, what they do, and what the current chapter brings to the foreground\./],
       ['at most one image per theme, used briefly; the theme is the reader\'s life', /Use at most one image per theme, in a sentence or two, then return to the reader's life/],
       ['each aspect worked in the theme that owns it (ledger), a short handle elsewhere', /theme that owns it in the plan's aspect ledger[^\n]*short handle/],
       ['a theme ends where its evidence points: possible, cost, or both', /End each theme where its evidence points: on what the pattern makes possible, on what it costs, or on both/],
       ['the gift is the cost seen from its working side', /gift as the cost's own pattern seen from its working side/],
       ['headings are the plan theme titles', /Head each theme "## " followed by its title from the plan/],
       ['British spelling', /Spell the British way/],
-      ['a house named through what happens there', /Name a house through what happens there in the reader's life\./],
+      ['a house called by its number', /Call a house by its number, "your tenth house", and let the rest of the sentence say what it holds in the reader's life\./],
       ['each part opens on the reader; the method stays in the reasoning', /Open each part on the reader; the method stays inside your reasoning\./],
-      ['a ruler arrives inside a sentence about the reader\'s life', /Let a ruler arrive inside a sentence about the reader's life, as the reason for it\./],
+      ['a lordship by house number, inside a sentence about the reader', /Give a lordship by house number, "Jupiter, ruler of your second and seventh", inside a sentence whose subject is your reader\./],
       ['the mahadasha and antardasha read through natal condition, ending on the question', /lords through their natal condition[^\n]*question the sub-period asks/],
     ]
     for (const [name, re] of covers) expect(LETTER_STYLE_BRIEF, name).toMatch(re)
@@ -61,5 +61,10 @@ describe('LETTER_STYLE_BRIEF', () => {
     expect(law[0]).toMatch(/at the same level and at equal weight/)
     expect(law[0]).toMatch(/its own technique and its own terms/)
     expect(law[0]).toMatch(/kept whole and distinct/)
+  })
+
+  it('the handle example is "the second look", and the old example is gone', () => {
+    expect(LETTER_STYLE_BRIEF).toContain('"the second look"')
+    expect(LETTER_STYLE_BRIEF).not.toContain('open harbour mouth')
   })
 })
