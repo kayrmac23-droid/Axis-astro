@@ -24,10 +24,12 @@ import { assertNotRefusal } from '@/lib/reading-stream'
 import { logUsage } from '@/lib/usage-log'
 import { LETTER_ANALYSIS_INSTRUCTIONS, retryClause } from '@/lib/letter/analysis-prompt'
 import { validatePlan } from '@/lib/letter/validate-plan'
+import { filterLetterContext } from '@/lib/letter/context-filter'
+import { formatSectBlock } from '@/lib/letter/sect'
 
 // Bump on any change to LETTER_ANALYSIS_INSTRUCTIONS, the plan shapes or the
 // validation rules: it is in every plan's cache key.
-export const LETTER_PROMPT_VERSION = 'letter-v1'
+export const LETTER_PROMPT_VERSION = 'letter-v2'
 
 export type LetterFrame = 'tropical' | 'sidereal'
 
@@ -123,8 +125,17 @@ export interface LetterContextOptions {
  * see the whole frame to choose themes across it.
  */
 export function buildLetterContext(chartData: DualChartData, frame: LetterFrame, options: LetterContextOptions = {}): string {
+  // The facts without the section pipeline's stock glosses (context-filter.ts).
+  return filterLetterContext(buildRawLetterContext(chartData, frame, options))
+}
+
+/** The frame's context as the section pipeline formats it, glosses and all. Exported for the filter's tests. */
+export function buildRawLetterContext(chartData: DualChartData, frame: LetterFrame, options: LetterContextOptions = {}): string {
   const now = options.now ?? Date.now()
   const parts = [formatEliteChartBlock(chartData[frame], frame)]
+  // Sect is Hellenistic technique: Tropical frame only (lib/letter/sect.ts).
+  const sect = frame === 'tropical' ? formatSectBlock(chartData) : ''
+  if (sect) parts.push(`\n${sect}`)
   for (const planetSection of NATAL_SECTION_ORDER[frame]) {
     parts.push(`\n### CONTEXT — ${frame}/${planetSection}\n${buildInterpretationContext(chartData, frame, planetSection, { now })}`)
   }

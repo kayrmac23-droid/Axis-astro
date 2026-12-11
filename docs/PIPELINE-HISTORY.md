@@ -611,3 +611,24 @@ No model calls were made for this change; nothing below is newly measured. `LETT
 - **`[AXIS_LETTER_CHECK]` carries counts**: `working-leak×4[house-gloss:2,reason-sentence:2]`, `future-habitual×3`, `rubric:the_law`. Production logs now say which fault to work on next without a model call.
 
 **Not measured.** Whether letters now cache in production is unknown until the next one is written: grep `[AXIS_LETTER_CHECK]` for `outcome=cached`. The remaining measured faults (house glosses and "That's why" reason sentences) are not mechanical and are untouched.
+
+## 2026-12-11 — letter-v2 / letter-writer-v5: plan from facts, not glosses; sect, age, frame guards, no template
+
+Read from the reference chart's production letter of 2026-12-11 (8,166 words; read by hand, then the new checks run over it). Its Sidereal technique was right throughout (lordships, both neecha bhangas, the Sarala yoga, drishti, the dasha). What held it back:
+
+- **Stock glosses became prose.** The plan quotes its evidence verbatim from `buildLetterContext`, which was the section pipeline's context: one stock sentence per aspect type, a gloss per house, the Moon attachment block. They reached the reader near-verbatim ("can't survive being shut in", "has to work hardest for results that come more naturally", "coordinate without friction"). The 9th-house Moon gloss reached **both** frames, and The Divergence then called the two accounts "similar", an agreement the chart did not make.
+- **A template.** 7 of 9 themes closed on "one pattern, two sides"; 16 scenes opened "you'll know the moment"; nearly every theme carried a simile. Each traces to the brief (the scene formula, "the gift as the cost's own pattern seen from its working side", one image per theme) and to Example A's close.
+- **Two doctrine breaches in The Divergence**, neither guarded for the letter: a shared house as common ground ("Both accounts put your brightest self in the fifth house"; Mars "still in your eighth house", FRAME TECHNIQUE 2) and a boundary qualifier ("only just across the boundary … a narrow one", cusps deregistered). The section instructions that forbid both never reach the letter's writer.
+- **Coverage over selection.** Every moderate aspect had to have an owner, so themes walked six aspects in sequence.
+- **No sect, no age.** Saturn, malefic contrary to sect in this night chart, was written as "a real gift for patient accumulation"; scenes assumed a spouse, children and a renovated house for a 27-year-old.
+- **17 "you'll"** despite the stream repair: most likely a part cached before #308, which kept `letter-writer-v4`. This bump clears it.
+
+Changes:
+
+- **`context-filter.ts`**: `buildLetterContext` now returns the frame's facts minus the stock glosses (keyword lists, house topics, "core need", dignity descriptions, the Moon gloss block, strengths/tensions, situational frame, cross-chart and frame-shift lines), each repeated block once. Reference chart: Tropical 5,244 → ~1,400 words, Sidereal 4,826 → ~2,000. `letter-context-filter.test.ts` pins, on all 13 charts, that the aspect set and orb classes are unchanged and no stock phrase survives.
+- **`sect.ts`**: sect from the real horizon; a SECT block in the Tropical plan context and writer facts (none with an unknown time; never Sidereal). The reader's age heads every part's evidence.
+- **Plan** (`analysis-prompt.ts`, `validate-plan.ts`): WEIGHT (prominence, condition, responsibility, judged separately; overlapping testimony counts once), sect read first, 3 or 4 themes (was 3–5), and a moderate or wide aspect may be left out (owner `none`); tight and close still belong to a theme. Source: `docs/research/whole-chart-synthesis.md`.
+- **Brief**: varied theme shapes, a moment started inside the action, images only where plain words fall short, gift and cost each with its own sentence, leave choices to the reader, the reader's age, sect first, a shared house is arithmetic, a sign's first or last degrees carry its full weight. 595 words, positive form, zero scan findings. Example A loses its "one pattern, seen from two sides" close and its "you notice later" beat.
+- **Checks**: `matching-house` and `sign-boundary` are doctrine findings, so a part carrying one is not cached. Over the 2026-12-11 letter they find exactly the three sentences above; over the 2026-12-02 reading (15k words), none.
+
+**Not measured.** No API key in this session: no plan or letter was generated. Next: `npm run letter:compare -- --regenerate` on the reference chart, then on two eval charts, reading for the template counts above, the stock phrases, and whether the plan keeps 3–4 themes with fewer aspects walked.

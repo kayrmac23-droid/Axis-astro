@@ -5,12 +5,14 @@
 // model on the retry and thrown to the caller on a second failure.
 //
 // What is checked, and why:
-//  - shape: 3 to 5 themes, the fields each plan shape requires, unique theme ids;
+//  - shape: 3 or 4 themes (selection over coverage: a master reading keeps the
+//    few consequential patterns, docs/research/whole-chart-synthesis.md), the fields each plan shape requires, unique theme ids;
 //  - every evidence string appears in the context the plan was built from, so a
 //    plan cannot carry a placement, degree or aspect the engine did not compute;
 //  - the Tropical ledger covers every major aspect the context lists, once, and
-//    each owner it names is a theme ("none" only for a wide aspect, or one
-//    between two outer planets, which LENGTH (1) drops as generational);
+//    each owner it names is a theme ("none" for a moderate or wide aspect the
+//    plan leaves out, or one between two outer planets, which LENGTH (1) drops
+//    as generational; a tight or close aspect always belongs to a theme);
 //  - the Sidereal plan uses Jyotish technique only (FRAME TECHNIQUE 4): no
 //    Western aspect names, no orb words, no domicile, detriment, fall or
 //    peregrine, no Uranus, Neptune or Pluto;
@@ -213,7 +215,7 @@ function strings(v: unknown, path: string, out: Array<{ path: string; text: stri
 
 function checkThemes(c: Ctx, themes: unknown): string[] {
   if (!Array.isArray(themes)) { c.failures.push('themes is missing'); return [] }
-  if (themes.length < 3 || themes.length > 5) c.failures.push(`themes has ${themes.length} entries; it needs 3 to 5`)
+  if (themes.length < 3 || themes.length > 4) c.failures.push(`themes has ${themes.length} entries; it needs 3 or 4`)
   const ids: string[] = []
   themes.forEach((t, i) => {
     const w = `themes[${i}]`
@@ -253,7 +255,8 @@ function checkLedger(c: Ctx, ledger: unknown, ids: string[], context: string) {
     seen.set(key, owner)
     if (owner.toLowerCase() === 'none') {
       const generational = OUTER.has(a.bodies[0]) && OUTER.has(a.bodies[1])
-      if (a.orbClass !== 'wide' && !generational) c.failures.push(`${w} "${fmtAspect(a)}" is ${a.orbClass}; only a wide aspect may have the owner "none"`)
+      const minor = a.orbClass === 'wide' || a.orbClass === 'moderate'
+      if (!minor && !generational) c.failures.push(`${w} "${fmtAspect(a)}" is ${a.orbClass}; a tight or close aspect belongs to a theme, and only a moderate or wide one may have the owner "none"`)
     } else if (!ids.includes(owner)) {
       c.failures.push(`${w} "${e.aspect}" names the owner "${owner}", which is not a theme id`)
     }

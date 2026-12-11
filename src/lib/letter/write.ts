@@ -18,13 +18,14 @@ import { LETTER_STYLE_BRIEF } from '@/lib/letter/brief'
 import { LETTER_EXAMPLES } from '@/lib/letter/examples'
 import { buildLetterPlan, type LetterPlan, type BuildLetterPlanOptions } from '@/lib/letter/plan'
 import { repairFutureHabitual, futureHabitualRepairer } from '@/lib/letter/tense-repair'
+import { formatSectBlock, readerAge } from '@/lib/letter/sect'
 
 export type LetterPart = 'tropical' | 'sidereal' | 'divergence'
 
 // Bump on any change to the writer's inputs (brief, examples, facts, plan
 // cleaning, part shapes, length): it binds the stored parts (thread.ts), so a
 // later part is never written after a part from an older writer.
-export const LETTER_WRITER_VERSION = 'letter-writer-v4'
+export const LETTER_WRITER_VERSION = 'letter-writer-v5'
 export const LETTER_PARTS: readonly LetterPart[] = ['tropical', 'sidereal', 'divergence']
 
 export interface PriorPart { part: LetterPart; text: string }
@@ -128,6 +129,14 @@ export interface LetterRequestInput {
   // each in plain words. The attempt itself is never included (v10.41: the
   // failed draft in the prompt outranks the instruction to leave it behind).
   revision?:  string[]
+  // The clock the reader's age is computed at. Defaults to now.
+  now?:       number
+}
+
+/** The reader block: their age, so every moment is set in a life of that age. Empty if the date is unusable. */
+export function readerBlock(chartData: DualChartData, now: number = Date.now()): string {
+  const age = readerAge(chartData, now)
+  return age === null ? '' : `YOUR READER: ${age} years old.`
 }
 
 /** The rewrite turn: faults named in plain words, no draft, no rubric. */
@@ -142,7 +151,7 @@ export function letterSystemBlocks(): Anthropic.TextBlockParam[] {
 }
 
 /** The user content for one part. Pure: no model call. */
-export function letterUserBlocks({ part, chartData, priorParts, plan, revision }: LetterRequestInput): Anthropic.TextBlockParam[] {
+export function letterUserBlocks({ part, chartData, priorParts, plan, revision, now }: LetterRequestInput): Anthropic.TextBlockParam[] {
   const blocks: Anthropic.TextBlockParam[] = []
 
   // The letter so far, first and cached, so a later part reuses the prefix.
@@ -162,14 +171,19 @@ export function letterUserBlocks({ part, chartData, priorParts, plan, revision }
     ].join('\n')
   } else {
     if (!plan || plan.frame !== part) throw new Error(`writeLetterPart(${part}): a ${part} plan is required`)
+    // Sect is Hellenistic technique: the Tropical facts only (lib/letter/sect.ts).
+    const sect = part === 'tropical' ? formatSectBlock(chartData) : ''
     evidence = [
       `THE ${part.toUpperCase()} PLAN (the themes, their order and the aspect ledger; the reader never sees it)`,
       JSON.stringify(planForWriter(plan), null, 2),
       '',
       `EXACT CHART FACTS — ${part.toUpperCase()}`,
       formatWriterFactsBlock(chartData[part], part),
+      ...(sect ? ['', sect] : []),
     ].join('\n')
   }
+  const reader = readerBlock(chartData, now)
+  if (reader) evidence = `${reader}\n\n${evidence}`
   blocks.push({ type: 'text', text: evidence })
 
   const { target, min, max } = letterWordBand(part)
@@ -243,7 +257,7 @@ export async function writeLetterPart(
       thinking:      THINKING,
       output_config: { effort: EFFORT },
       system:        letterSystemBlocks(),
-      messages:      [{ role: 'user', content: letterUserBlocks({ part, chartData, priorParts, plan, revision: options.revision }) }],
+      messages:      [{ role: 'user', content: letterUserBlocks({ part, chartData, priorParts, plan, revision: options.revision, now }) }],
     }, options.requestOptions)
     let raw = ''
     // Model text → present-tense repair → heading normaliser → the reader. The

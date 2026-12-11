@@ -145,16 +145,16 @@ describe('a valid plan passes', () => {
 
 // ── Theme count ─────────────────────────────────────────────────────────────
 
-describe('3 to 5 themes per frame', () => {
+describe('3 or 4 themes per frame', () => {
   it('fails on 2', () => {
     const p = clone(TROPICAL); p.themes = p.themes.slice(0, 2)
     p.aspectLedger = p.aspectLedger.map(e => ({ ...e, owner: e.owner === 'none' ? 'none' : 'centre' }))
-    expect(vTrop(p)).toContainEqual(expect.stringMatching(/themes has 2 entries; it needs 3 to 5/))
+    expect(vTrop(p)).toContainEqual(expect.stringMatching(/themes has 2 entries; it needs 3 or 4/))
   })
-  it('fails on 6', () => {
+  it('fails on 5', () => {
     const p = clone(SIDEREAL)
-    for (let i = 0; i < 3; i++) p.themes.push({ ...p.themes[0], id: `extra-${i}` })
-    expect(vSid(p)).toContainEqual(expect.stringMatching(/themes has 6 entries/))
+    for (let i = 0, n = 5 - p.themes.length; i < n; i++) p.themes.push({ ...p.themes[0], id: `extra-${i}` })
+    expect(vSid(p)).toContainEqual(expect.stringMatching(/themes has 5 entries/))
   })
   it('fails on a repeated theme id', () => {
     const p = clone(TROPICAL); p.themes[1].id = 'centre'
@@ -215,7 +215,13 @@ describe('the Tropical ledger covers every major aspect, each owned by a theme t
   })
   it('fails when a tight or close aspect is left to "none"', () => {
     const p = clone(TROPICAL); p.aspectLedger[0].owner = 'none'
-    expect(vTrop(p)).toContainEqual(expect.stringMatching(/"Mercury trine Moon" is tight; only a wide aspect may have the owner "none"/))
+    expect(vTrop(p)).toContainEqual(expect.stringMatching(/"Mercury trine Moon" is tight; a tight or close aspect belongs to a theme/))
+  })
+  it('allows "none" for a moderate aspect the plan leaves out', () => {
+    const moderate = TROPICAL.aspectLedger.findIndex(e => e.aspect === 'Moon trine Sun')
+    expect(moderate).toBeGreaterThanOrEqual(0)
+    const p = clone(TROPICAL); p.aspectLedger[moderate].owner = 'none'
+    expect(vTrop(p)).toEqual([])
   })
   it('allows "none" for a generational aspect between two outer planets', () => {
     const ctx = `${TROP_CTX}\n  Uranus conjunction Neptune (orb 1.2°, tight, separating, Uranus H11, Neptune H11)`
@@ -415,7 +421,7 @@ describe('buildLetterPlan', () => {
 
 describe('the plan cache key', () => {
   it('carries the letter version and differs by frame', () => {
-    expect(LETTER_PROMPT_VERSION).toBe('letter-v1')
+    expect(LETTER_PROMPT_VERSION).toBe('letter-v2')
     expect(letterPlanCacheKey(kay, 'tropical', NOW)).toMatch(/^axis:letter-plan:[0-9a-f]{40}$/)
     expect(letterPlanCacheKey(kay, 'tropical', NOW)).not.toBe(letterPlanCacheKey(kay, 'sidereal', NOW))
   })
