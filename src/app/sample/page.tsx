@@ -4,7 +4,7 @@ import styles from './sample.module.css'
 
 export const metadata: Metadata = {
   title: 'Sample Reading — AXIS',
-  description: 'An excerpt of what AXIS surfaces: not traits, but the tension between two charts.',
+  description: 'An excerpt of an AXIS reading: not traits, but the tension between two accounts of one chart.',
 }
 
 const V = '︎'
@@ -27,7 +27,7 @@ export default function SamplePage() {
         </div>
         <div className={styles.heroMeta}>
           ILLUSTRATIVE CHART · COMPOSED TO SHOW THE FORMAT · NOT A REAL BIRTH<br />
-          <span className={styles.heroMetaDim}>EXCERPT ONLY. A FULL DOSSIER RUNS 9 TROPICAL SECTIONS, 8 SIDEREAL AND THE DIVERGENCE.</span>
+          <span className={styles.heroMetaDim}>EXCERPT ONLY. A FULL READING IS ONE DOCUMENT IN THREE PARTS: TROPICAL, SIDEREAL, THE DIVERGENCE.</span>
         </div>
       </section>
 
@@ -36,15 +36,15 @@ export default function SamplePage() {
         <div>
           <div className={styles.ritualRule} />
           <div className={styles.axisTension}>AXIS TENSION</div>
-          <h2 className={styles.h2}>The Tropical chart performs coherence. The Sidereal chart keeps interrupting it with a hunger for rupture, depth and private truth.</h2>
+          <h2 className={styles.h2}>The Tropical account builds a self for the stage. The Sidereal account builds one for the shell. Neither gives way to the other.</h2>
           <dl className={styles.defList}>
             <div className={styles.defRow}>
-              <dt className={styles.defTermWhite}>CONCORDANCE</dt>
-              <dd className={styles.defDesc}>Both maps intensify fixed emotional patterning. The Moon holds Scorpio in either frame.</dd>
+              <dt className={styles.defTermWhite}>ONE SIGN, TWO READINGS</dt>
+              <dd className={styles.defDesc}>The Moon holds Scorpio in both frames. Each frame reads it in its own terms, and the shared sign adds no certainty.</dd>
             </div>
             <div className={`${styles.defRow} ${styles.defRowRules}`}>
               <dt className={styles.defTermViolet}><span className={styles.dot} />DIVERGENCE</dt>
-              <dd className={styles.defDesc}>Public identity and private instinct operate at different temperatures. The Sun leaves Leo for Cancer and drops from the tenth house to the ninth.</dd>
+              <dd className={styles.defDesc}>Public identity and private instinct operate at different temperatures. The Sun leaves Leo for Cancer and moves from the tenth house to the ninth.</dd>
             </div>
           </dl>
         </div>
@@ -74,22 +74,21 @@ export default function SamplePage() {
         <div className={styles.divInner}>
           <div className={styles.divHeadRow}>
             <span>{'// THE DIVERGENCE · EXCERPT'}</span>
-            <span>CENTRAL TENSION · SECTION 3 OF 4</span>
+            <span>PART 3 OF 3</span>
           </div>
           <div className={styles.divBody}>
             <div className={styles.prose}>
-              <div className={styles.proseKicker}>CENTRAL TENSION</div>
-              <p className={styles.para}>The Tropical Sun in Leo in the tenth house builds a public self that is legible from across a room: warm, composed, visibly in charge of its own story. The Sidereal Sun in Cancer in the ninth is doing something else. It is protecting a belief system, and it protects it by withdrawing rather than performing. Both are true at once. This person is most visible exactly when they are most defended.</p>
-              <p className={styles.para}>The Scorpio Moon, which holds its sign in both frames, is the fixed point the two Suns argue over. It wants depth and it wants it privately. The Leo Sun offers it a stage; the Cancer Sun offers it a shell. The event this produces is specific: a confident public statement followed, within hours, by the private conviction that too much was said. AXIS does not resolve this into balance. The stage and the shell are the terrain.</p>
+              <div className={styles.proseKicker}>THE STAGE AND THE SHELL</div>
+              <p className={styles.para}>Your Tropical Sun in Leo in the tenth house builds a self that&apos;s legible from across a room: warm, composed, visibly in charge of its own story. Your Sidereal Sun in Cancer in the ninth is doing something else. It&apos;s guarding what you believe, and it guards it by going quiet. Both accounts stand at once, and they meet at one moment in your life: you&apos;re most visible exactly when you&apos;re most defended.</p>
+              <p className={styles.para}>Your Moon holds Scorpio in both frames, and each frame reads it separately; the shared sign settles nothing between them. What it does in this tension is concrete. The Leo Sun offers it a stage and the Cancer Sun offers it a shell, and you feel both pulls in a single evening: a confident public statement, then, within hours, the private conviction that you said too much. The reading leaves both accounts standing. The stage and the shell are where you live.</p>
             </div>
-            {/* Prose left, narrow index right: the same frame as a real dossier's
-                Divergence band, which carries no placement card. */}
+            {/* Prose left, the reading's three parts right. The Divergence is
+                the last part of the one document and is read after both. */}
             <aside className={styles.rail}>
-              <div className={styles.railHead}>MOVEMENTS</div>
-              <div className={styles.railWhite}>CONCORDANCE</div>
-              <div className={styles.railViolet}>WHERE THEY PART</div>
-              <div className={styles.railViolet}>CENTRAL TENSION</div>
-              <div>LIVING THE DIVERGENCE</div>
+              <div className={styles.railHead}>THE READING</div>
+              <div className={styles.railWhite}>PART 1 · TROPICAL</div>
+              <div className={styles.railWhite}>PART 2 · SIDEREAL</div>
+              <div className={styles.railViolet}>PART 3 · THE DIVERGENCE</div>
             </aside>
           </div>
         </div>

@@ -112,8 +112,8 @@ export default function SynastryPage() {
               <h1 className={styles.h1}>Two charts. One field.</h1>
             </div>
             <div>
-              <p className={styles.heroBody}>Synastry maps the live field between two charts: the inter-chart aspects, the composite entity, and what each person activates in the other. Both charts are cast in both frames.</p>
-              <div className={styles.heroDetail}>INTER-CHART ASPECTS · COMPOSITE CHART · RELATIONSHIP READING</div>
+              <p className={styles.heroBody}>Synastry reads the field between two charts: the aspects one chart makes to the other, the composite the two make together, and what each of you sets moving in the other. Both charts are cast in both frames. The reading follows the Tropical contacts and composite, and wherever one of you changes sign in the Sidereal frame it names what that shift does to the contact, leaving the two framings side by side.</p>
+              <div className={styles.heroDetail}>INTER-CHART ASPECTS · SIDEREAL SIGN-SHIFTS · TROPICAL COMPOSITE</div>
             </div>
           </section>
 
