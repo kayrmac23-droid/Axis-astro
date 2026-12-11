@@ -632,3 +632,9 @@ Changes:
 - **Checks**: `matching-house` and `sign-boundary` are doctrine findings, so a part carrying one is not cached. Over the 2026-12-11 letter they find exactly the three sentences above; over the 2026-12-02 reading (15k words), none.
 
 **Not measured.** No API key in this session: no plan or letter was generated. Next: `npm run letter:compare -- --regenerate` on the reference chart, then on two eval charts, reading for the template counts above, the stock phrases, and whether the plan keeps 3–4 themes with fewer aspects walked.
+
+## 2026-12-11 — the letter's paragraph marks
+
+Every finished paragraph of the letter gets THAT'S ME / NOT ME (`lib/letter-marks.ts`, `LetterPanel`). A mark is a PostHog `letter_mark` event carrying the part, theme, paragraph index, verdict, the paragraph's text (capped at 1,600 characters) and the writer version from the new `X-Axis-Writer` response header, so marks can be grouped by prompt version. No birth data is sent. The buttons render only where analytics would actually record them (`analyticsActive`: browser, `NEXT_PUBLIC_POSTHOG_KEY` set, Do Not Track off); they and their note are hidden in print. The privacy page says so.
+
+Why: the evaluator has never been checked against a human rating (see *Known state*), and the one human reading on record overturned it. The marks are the first per-claim human signal AXIS collects; read them before changing the brief again. Not yet measured: no marks exist.

@@ -34,7 +34,7 @@ import { countWords } from '@/lib/reading-quality-gate'
 import { classifyGenerationError, streamErrorSentinel } from '@/lib/reading-stream'
 import { getAnthropicKey, isAnthropicKeyConfigured, intEnv } from '@/lib/env'
 import { paywallEnabled, PAYWALL_HEADER, PAYWALL_STATUS } from '@/lib/paywall'
-import { writeLetterPart, LETTER_PARTS, type LetterPart } from '@/lib/letter/write'
+import { writeLetterPart, LETTER_PARTS, LETTER_WRITER_VERSION, type LetterPart } from '@/lib/letter/write'
 import type { LetterPlan } from '@/lib/letter/plan'
 import { loadLetterParts, storeLetterPart } from '@/lib/letter/thread'
 import { getCheckedLetterPart, setCheckedLetterPart } from '@/lib/letter/cache'
@@ -143,7 +143,7 @@ export async function POST(req: NextRequest) {
       await storeLetterPart(scope, letterPart, cached)
       console.log(`[AXIS_LETTER_CHECK] part=${letterPart} outcome=cache-hit`)
       return new Response(cached, {
-        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Axis-Delivery': 'cached' },
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Axis-Delivery': 'cached', 'X-Axis-Writer': LETTER_WRITER_VERSION },
       })
     }
 
@@ -288,6 +288,9 @@ export async function POST(req: NextRequest) {
         'Content-Type': 'text/plain; charset=utf-8',
         'Transfer-Encoding': 'chunked',
         'X-Axis-Delivery': 'stream',
+        // Which writer produced the part: the reader's paragraph marks carry it
+        // (lib/letter-marks.ts), so a version is judged by its own marks.
+        'X-Axis-Writer': LETTER_WRITER_VERSION,
       },
     })
   } catch (error: unknown) {
