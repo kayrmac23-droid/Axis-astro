@@ -40,10 +40,18 @@ describe('LETTER_STYLE_BRIEF', () => {
       ['plain words', /plain words/i],
       ['the chart reason inside the sentence', /chart reason inside the sentence/i],
       ['everything about the reader in the present tense and the indicative', /Write everything about your reader in the present tense and the indicative: how they are made, what they do, and what the current chapter brings to the foreground\./],
-      ['at most one image per theme, used briefly; the theme is the reader\'s life', /Use at most one image per theme, in a sentence or two, then return to the reader's life/],
+      ['images kept for where a plain sentence falls short', /Keep images for where a plain sentence falls short\./],
+      ['each theme its own shape (no shared template)', /Vary each theme's shape: open one on a moment, one on a plain claim, one on the chart\./],
+      ['a moment starts inside the action, unannounced', /Start a moment inside the action:/],
+      ['the reader\'s age sets the scenes', /Set every moment in the life of a person your reader's age\./],
+      ['description, with the choices left to the reader', /Leave the choices to your reader\./],
+      ['an aspect the ledger leaves out stays out', /Mention only the aspects the ledger gives to a theme\./],
+      ['sect first in the Tropical part', /Hellenistic technique, sect first/],
+      ['a shared house number is arithmetic, read in each frame', /A house number both frames share is arithmetic: read each frame's house in its own sentence, from that frame's sign and condition\./],
+      ['a placement near a sign edge carries the sign\'s full weight', /A placement in the first or last degrees of a sign carries that sign's full weight\./],
       ['each aspect worked in the theme that owns it (ledger), a short handle elsewhere', /theme that owns it in the plan's aspect ledger[^\n]*short handle/],
       ['a theme ends where its evidence points: possible, cost, or both', /End each theme where its evidence points: on what the pattern makes possible, on what it costs, or on both/],
-      ['the gift is the cost seen from its working side', /gift as the cost's own pattern seen from its working side/],
+      ['gift and cost each get their own sentence and evidence; the theme closes on its most specific line', /each with its own sentence and evidence\. Close on the theme's most specific line\./],
       ['headings are the plan theme titles', /Head each theme "## " followed by its title from the plan/],
       ['contractions in the present tense, shown by form', /Use contractions in the present tense: you're, you've, it's\./],
       ['British spelling', /Spell the British way/],
@@ -67,6 +75,12 @@ describe('LETTER_STYLE_BRIEF', () => {
   it('asks for present-tense contractions by form, and the open-ended licence is gone', () => {
     expect(LETTER_STYLE_BRIEF).toContain("- Use contractions in the present tense: you're, you've, it's.")
     expect(LETTER_STYLE_BRIEF).not.toContain('where speech would use them')
+  })
+
+  it('the old template lines are gone: one image per theme, the scene formula, the gift as the cost seen from its working side', () => {
+    expect(LETTER_STYLE_BRIEF).not.toContain('at most one image per theme')
+    expect(LETTER_STYLE_BRIEF).not.toContain('what you notice afterwards')
+    expect(LETTER_STYLE_BRIEF).not.toContain('seen from its working side')
   })
 
   it('the handle example is "the second look", and the old example is gone', () => {

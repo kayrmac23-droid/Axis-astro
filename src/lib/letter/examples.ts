@@ -39,11 +39,11 @@ export const EXAMPLE_TROPICAL_THEME = `## You Look After People by Talking to Th
 
 Your Moon is in Cancer, its own sign, and answers to no other planet in your chart, so the steadiness you give people doesn't depend on anyone giving it to you first. It works through your third house: you look after people in small, daily ways, like the call on the way home, the joke only the two of you get, the message sent before breakfast. People near you feel held and often couldn't say why.
 
-Neptune and Uranus sit opposite your Moon, so that steadiness is never sealed off. You take on a room's mood before anyone speaks, and a friend's bad day is in your own chest by lunchtime. Then you go quiet and pull away, sometimes from people you love, because something new has your attention for an afternoon. You usually notice later, and can't always say what moved you.
+Neptune and Uranus sit opposite your Moon, so that steadiness is never sealed off. You take on a room's mood before anyone speaks, and a friend's bad day is in your own chest by lunchtime. Then you go quiet and pull away, sometimes from people you love, because something new has your attention for an afternoon.
 
-Pluto in your seventh house trines your Moon, so what reaches you stays. You don't hold people lightly, and the people you pair with change you more than anyone else does.
+Pluto in your seventh house trines your Moon, so what reaches you stays. You don't hold people lightly, and the people you pair with change you more than anyone else does. When a partner has a hard year, it becomes your hard year too, and you stay.
 
-This openness is one pattern, seen from two sides. It lets in people and ideas a more guarded person never meets, so your care reaches well past your own circle. It also means the calm you give others is work you redo every day, mostly where no one sees it.`
+The openness lets in people and ideas a more guarded person never meets, so your care reaches well past your own circle. It also means the calm you give others is work you redo every day, mostly where no one sees it.`
 
 /**
  * Example B: the close of the Sidereal part, the chapter. The mahadasha and
@@ -68,7 +68,7 @@ export const LETTER_EXAMPLE_PLACEMENTS: readonly { frame: 'tropical' | 'sidereal
 ] as const
 
 /** What the writer receives: the instruction outside the fence, then both examples fenced. */
-export const LETTER_EXAMPLES = `Two worked examples follow, written for a different chart from the one you are reading. Take the method, leave the facts: the voice, the reason inside the sentence and the close. Every placement in your letter comes from your own chart block and plan.
+export const LETTER_EXAMPLES = `Two worked examples follow, written for a different chart from the one you are reading. Take the method, leave the facts: the voice and the reason inside the sentence. Give your own themes their own shapes and closes. Every placement in your letter comes from your own chart block and plan.
 
 <worked_example>
 ${EXAMPLE_TROPICAL_THEME}

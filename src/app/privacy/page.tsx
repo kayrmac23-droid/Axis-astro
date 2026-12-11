@@ -107,6 +107,12 @@ export default function PrivacyPage() {
               does not track clicks automatically. If your browser sends Do Not Track, PostHog is
               not used.
             </p>
+            <p className={styles.para}>
+              <strong>Your marks on your reading.</strong> If you mark a paragraph &ldquo;that&rsquo;s
+              me&rdquo; or &ldquo;not me&rdquo;, that mark is sent to PostHog as one of those named
+              events, with the text of that paragraph, so AXIS can learn which readings land. It is
+              never sent with your birth details. The marks appear only where PostHog is in use.
+            </p>
           </div>
 
           <div className={styles.ctas}>

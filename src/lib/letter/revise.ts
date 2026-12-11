@@ -52,9 +52,14 @@ export function letterRubricEnabled(env: Record<string, string | undefined> = pr
   return env.AXIS_LETTER_RUBRIC === 'true'
 }
 
-/** A finding the cache must not keep: a doctrine breach (THE LAW, a banned phrasing) or a gendered pronoun for the reader. */
+/**
+ * A finding the cache must not keep: a doctrine breach (THE LAW, a banned
+ * phrasing, a shared house read as agreement, a placement weakened by a sign
+ * boundary) or a gendered pronoun for the reader.
+ */
 export function isDoctrineFinding(f: LetterFinding): boolean {
   return f.check === 'banned-phrasing' || f.check === 'gendered-pronoun' ||
+    f.check === 'matching-house' || f.check === 'sign-boundary' ||
     (f.check === 'rubric' && f.criterion === 'the_law')
 }
 

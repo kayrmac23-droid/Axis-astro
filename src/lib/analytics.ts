@@ -37,3 +37,18 @@ export function capture(event: string, properties?: Record<string, unknown>): vo
   if (!_initialised) return
   posthog.capture(event, properties)
 }
+
+/**
+ * Whether a capture() call can reach PostHog in this browser: a key is set and
+ * the browser does not ask not to be tracked (the init option respect_dnt makes
+ * PostHog drop events then). A control whose only effect is an event (the
+ * letter's paragraph marks) is shown only when this is true, so the page never
+ * asks for input it would throw away. False on the server.
+ */
+export function analyticsActive(): boolean {
+  if (typeof window === 'undefined' || !process.env.NEXT_PUBLIC_POSTHOG_KEY) return false
+  const nav = typeof navigator === 'undefined' ? undefined : navigator as Navigator & { msDoNotTrack?: string }
+  const w = window as Window & { doNotTrack?: string }
+  const dnt = nav?.doNotTrack ?? w.doNotTrack ?? nav?.msDoNotTrack
+  return !(dnt === '1' || dnt === 'yes')
+}

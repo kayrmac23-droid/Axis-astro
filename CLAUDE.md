@@ -119,10 +119,10 @@ One greppable line each: `[AXIS_USAGE]` (every model call: tokens, cache read/wr
 
 The natal reading when `AXIS_LETTER` is on (DOCTRINE: THE READING AS ONE DOCUMENT): three parts (`tropical`, `sidereal`, `divergence`), about 7,500 words (`LETTER_PART_TARGET_WORDS`, ±10%), one request per part in that order. A missing prior part is a 409.
 
-- **Plan** (`plan.ts`): Tropical and Sidereal each get one analysis call (`medium`) returning themes, evidence and an aspect ledger; `validatePlan` rejects evidence not copied from the context. Cached 30 days. The Divergence uses `buildDivergencePlan` instead.
-- **Writer** (`write.ts`): `MODEL`, adaptive thinking, `EFFORT`, streamed. It gets `LETTER_STYLE_BRIEF` (at most 600 words, **positive instruction only**), two worked examples, the plan (`planForWriter`) and the facts block. **Never `SHARED_RULES`, never the rubric**: a test asserts no writer block contains a line of the rubric, which lives only in `critique.ts`. Prompt rule 2 applies to the brief and examples.
-- **Checking** runs in `after()`, deterministic only (`revise.ts`: working leaks, banned phrasings, gendered pronoun, length, a re-derived aspect). The reader keeps the first pass; it is cached 30 days unless truncated or carrying a banned phrasing or gendered pronoun (`cacheable`). `AXIS_LETTER_RUBRIC` and `AXIS_LETTER_REVISE` are off. A habitual "you'll" is rewritten on the stream (`tense-repair.ts`), so reader, thread and cache agree.
-- **Guards** are `/api/reading`'s, in its order and buckets; a counting client reserves and prices every call. An uncached letter is 2 plans + 3 writes; a cache hit is free and bypasses every limit. Failure uses the same sentinels. The paywall locks the whole letter. `thread.ts` holds earlier parts 24h, bound to the chart, dasha and both versions.
+- **Plan** (`plan.ts`): Tropical and Sidereal each get one call (`medium`) returning 3–4 themes, evidence and an aspect ledger. Its context is the frame's facts minus the section pipeline's stock glosses (`context-filter.ts`), plus sect for Tropical (`sect.ts`). `validatePlan` rejects evidence not in it; a moderate or wide aspect may go unused (owner `none`). Cached 30 days. Divergence: `buildDivergencePlan`.
+- **Writer** (`write.ts`): `MODEL`, adaptive thinking, `EFFORT`, streamed. It gets `LETTER_STYLE_BRIEF` (at most 600 words, **positive instruction only**), two worked examples, the plan (`planForWriter`), the facts block (with sect, Tropical) and the reader's age. **Never `SHARED_RULES` or the rubric** (tested; the rubric lives only in `critique.ts`). Prompt rule 2 applies to the brief and examples.
+- **Checking** runs in `after()`, deterministic only (`critique.ts`: working leaks, banned phrasings, gendered pronoun, length, a re-derived aspect, a shared house as agreement, a boundary qualifier). The reader keeps the first pass; it is cached 30 days unless truncated or carrying a doctrine finding (`isDoctrineFinding`). A habitual "you'll" is rewritten on the stream (`tense-repair.ts`), so reader, thread and cache agree.
+- **Guards** are `/api/reading`'s, in its order and buckets; a counting client reserves and prices every call. An uncached letter is 2 plans + 3 writes; a cache hit is free and bypasses every limit. Same failure sentinels. The paywall locks the whole letter. `thread.ts` holds earlier parts 24h, bound to the chart, dasha and both versions.
 - **Versions:** bump `LETTER_WRITER_VERSION` on any change to the writer's inputs and `LETTER_PROMPT_VERSION` on the plan prompt, shapes or validation.
 - **`/api/entry`** (`lib/entries/`): on a tap, a Tropical and a Sidereal account of one body (Ascendant, Sun to Saturn, the nodes), about 180 words each, one call, cached 30 days (`ENTRY_PROMPT_VERSION`). The Chart tab is the only place technique is shown (NO SHOWN WORKING). No houses or lordships with an unknown birth time.
 
@@ -130,7 +130,7 @@ The natal reading when `AXIS_LETTER` is on (DOCTRINE: THE READING AS ONE DOCUMEN
 
 The section pipeline's `SHARED_RULES` (cached) is a persona, THE VOICE, five numbered PRIORITIES, then eight PARTs: 1 THE SCENE REQUIREMENT (with `SCENE_EXEMPLAR` inside `<worked_example>`), 2 EVIDENCE, 3 HONESTY, 4 VOICE, 5 PROSE FAILURE MODES, 6 ONE CONTINUOUS READING, 7 DEPTH AND LENGTH, 8 FORMATTING, then the AXIS INTERPRETIVE STANCES appendix. Precedence follows the PRIORITY numbers, not the PART numbers. Frame prompts (`TROPICAL_`/`SIDEREAL_`/`SYNTHESIS_`/`SYNASTRY_SYSTEM_PROMPT`) carry only what is specific to the frame. The letter writes from `lib/letter/brief.ts` instead.
 
-**Rules for editing prompts.** Each was learned by breaking it; the record is in `docs/PIPELINE-HISTORY.md`.
+**Rules for editing prompts.** Each was learned by breaking it (`docs/PIPELINE-HISTORY.md`).
 
 1. **Bump `READING_PROMPT_VERSION`** after any change to prompt text or context format. `SYNASTRY_PROMPT_REVISION` invalidates synastry rows only.
 2. **The prompt must not demonstrate what it bans.** Example outranks rule on this model. Rule prose is written in the register it requires (second person, present tense) and does not use the capped antithesis construction or a `BANNED_META_PHRASINGS` collocation — in the frame prompts, section instructions and scene clauses as well as `SHARED_RULES`. Tests enforce it.
@@ -172,7 +172,7 @@ The section pipeline's `SHARED_RULES` (cached) is a persona, THE VOICE, five num
 
 - **`BirthForm.tsx`**: geocode search, `birthTimeUnknown` toggle, AM/PM → 24h.
 - **`DossierView.tsx`** (`app/page.tsx` renders it): `DossierHeader` → `FrameControl` → `FrameShiftWheel` + `ReadoutRail` → the reading → actions row; frame and selection are page state. Letter on, CHART opens first and the zodiac turns once (`ROTATION_DELAY_MS`); READING mounts `LetterPanel` the first time it opens and **keeps it mounted**, so the print carries it. Selecting a body opens `BodyEntryPanel`.
-- **`LetterPanel.tsx`**: the three parts in order, one retry each, stopping at the first failure; a quota or fatal sentinel ends the run. `PART_TIMEOUT_MS` must stay above the route's `maxDuration`. The Divergence ends the document with a link back to the chart.
+- **`LetterPanel.tsx`**: the three parts in order, one retry each, stopping at the first failure; a quota or fatal sentinel ends the run. `PART_TIMEOUT_MS` must stay above the route's `maxDuration`. The Divergence ends with a link back to the chart. Done paragraphs carry THAT'S ME / NOT ME marks (`lib/letter-marks.ts`) when analytics is on.
 - **`ReadingPanel.tsx`** (letter off): sequential fetch per section with one retry; `SECTION_TIMEOUT_MS` must stay above the route's `maxDuration`. The prose is **stacked in reading order** (PART 1 Tropical, PART 2 Sidereal, collapsed by default, PART 3 The Divergence), each part written assuming the earlier ones were read. **PART 2 is always in the DOM and collapsed with CSS**, never `hidden` or a conditional render: SAVE DOSSIER · PDF is `window.print()`, and anything absent from the DOM is absent from it.
 - **`FrameShiftWheel.tsx`**, **`ReadoutRail.tsx`**: the instrument and the both-frames readout; no angles or houses with an unknown birth time. Close glyphs are fanned apart (`lib/wheel-layout.ts`); the pointer line marks the true longitude.
 - **Print** (SAVE DOSSIER · PDF) is DOCTRINE's *PRINT SURFACE*: `globals.css` `@media print` remaps the tokens to ink on white. Wheel paint is inline-CSS tokens via `mk()`, never SVG presentation attributes (`var()` there is unreliable). Verify by rendering a PDF.
@@ -212,7 +212,7 @@ One fact, one home.
 | `AUDIT.md`, `BENCHMARK.md`, `docs/PROMPT-REVIEW-*.md` | Dated snapshots |
 | `DESIGN.md` | Design direction |
 
-`AGENTS.md` is a stub, never a symlink (Windows checkouts break it) or a copy (it drifts). The `nextjs-agent-rules` block stays **only** in this file; keep its markers out of `AGENTS.md` or `next dev` will write the block there instead.
+`AGENTS.md` is a stub, never a symlink (Windows checkouts break it) or a copy (drifts). The `nextjs-agent-rules` block stays **only** in this file; keep its markers out of `AGENTS.md` or `next dev` will write the block there instead.
 
 ## Project skills
 

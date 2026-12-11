@@ -33,6 +33,7 @@ import { LETTER_PART_TARGET_WORDS, type LetterPart } from '@/lib/letter/write'
 export type LetterCheck =
   | 'working-leak' | 'banned-phrasing' | 'gendered-pronoun' | 'future-habitual'
   | 'length' | 'rederived-aspect' | 'rubric'
+  | 'matching-house' | 'sign-boundary'
 
 export interface LetterFinding {
   check:  LetterCheck
@@ -148,6 +149,51 @@ export function rederivedAspects(text: string, plan: TropicalPlan): Array<{ sect
   return out
 }
 
+// ── Frame technique (DOCTRINE: FRAME TECHNIQUE 2; SIGN-BOUNDARY CUSPS) ───────
+//
+// Two breaches the reference chart's letter made on 2026-12-11, both in The
+// Divergence, which the section pipeline's instructions guard and the letter's
+// writer never received: a house number shared by both frames read as common
+// ground ("Both accounts put your brightest self in the fifth house"; Mars
+// "still in your eighth house"), and a placement near a sign boundary given
+// less weight ("only just across the boundary … a narrow one"). Each check is a
+// sentence-level conjunction of two conditions, so a single ordinary word never
+// fires it: a false positive here costs the cache.
+
+// A sentence that is about the two frames.
+const FRAMES_RE = /\b(?:both (?:accounts|frames|charts|readings|systems)|each account|either account|in both|Tropical|Sidereal)\b/i
+// A house number carried across the frames as shared or unchanged.
+const SHARED_HOUSE_RES: readonly RegExp[] = [
+  /\bsame house\b/i,
+  /\bboth (?:accounts|frames|charts|readings|systems)\b[^.!?]{0,80}\b(?:put|puts|place|places|keep|keeps|give|gives|set|sets|locate|locates|have|has|hold|holds)\b[^.!?]{0,60}\b\w+(?:th|st|nd|rd)?[- ]house\b/i,
+  /\bstill in (?:your|the) \w+ house\b/i,
+  /\b(?:keeps|keep|holds|hold) (?:its|the same|your) (?:\w+ )?house\b/i,
+  // "the house stays", never "the second house holds the Lagna together".
+  /\bhouse (?:stays the same|stays put|is unchanged|is the same|does not move|doesn['’]t move)\b/i,
+]
+// A sign boundary, and a qualifier that weakens a placement for being near it.
+// All three must meet in one sentence: a boundary term, a placement (a sign,
+// body, degree or angle) and a qualifier. Boundaries between people ("someone
+// crosses a boundary", "you set boundaries") are removed first, and a bare
+// "a boundary" never counts, so a letter about relationships stays cacheable.
+const BOUNDARY_RE  = /\b(?:the (?:sign )?boundary|sign boundary|boundaries between (?:the )?signs|cusps?|edge of (?:the|its|a|that) sign|just across|barely into|only just)\b/i
+const PEOPLE_BOUNDARY_RE = /\b(?:cross\w*|set\w*|hold\w*|keep\w*|kept|draw\w*|drew|respect\w*|push\w*|test\w*|guard\w*|defend\w*|enforce\w*)\s+(?:(?:a|the|your|their|my|his|her|its|those|these|any|every|own)\s+){0,2}boundar(?:y|ies)\b/gi
+const PLACEMENT_RE = /°|\b(?:Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittari\w*|Capricorn\w*|Aquari\w*|Pisce\w*|signs?|degrees?|placements?|Sun|Moon|Mercury|Venus|Mars|Jupiter|Saturn|Uranus|Neptune|Pluto|Rahu|Ketu|Lagna|Ascendant|rising)\b/
+const QUALIFIER_RE = /\b(?:narrow|weak|weaker|weakened|less (?:certain|secure|stable|reliable|firm)|fragile|unstable|tentative|shaky|borderline|not the place|wider claims|widest claims|loosely|on the fence|half in)\b/i
+
+/** Sentences that read a house number both frames share as agreement or continuity. */
+export function sharedHouseSentences(text: string): string[] {
+  return sentencesOf(text).filter(s => FRAMES_RE.test(s) && SHARED_HOUSE_RES.some(re => re.test(s)))
+}
+
+/** Sentences that give a placement less weight for sitting near a sign boundary. */
+export function boundaryQualifierSentences(text: string): string[] {
+  return sentencesOf(text).filter(s => {
+    const signs = s.replace(PEOPLE_BOUNDARY_RE, ' ')
+    return BOUNDARY_RE.test(signs) && PLACEMENT_RE.test(signs) && QUALIFIER_RE.test(signs)
+  })
+}
+
 // ── The deterministic checks ─────────────────────────────────────────────────
 
 export function deterministicLetterFindings(part: LetterPart, text: string, plan?: LetterPlan): LetterFinding[] {
@@ -175,6 +221,22 @@ export function deterministicLetterFindings(part: LetterPart, text: string, plan
     check: 'gendered-pronoun',
     detail: pronouns[0].match,
     fault: 'The part uses a gendered pronoun for the reader. Nothing in the chart states their gender: address the reader as "you" throughout.',
+  })
+
+  const shared = sharedHouseSentences(text)
+  if (shared.length > 0) out.push({
+    check: 'matching-house',
+    count: shared.length,
+    detail: `shared house read as agreement: ${shared.slice(0, 3).map(x => `"${x.slice(0, 140)}"`).join(' | ')}`,
+    fault: 'The part reads a house number the two frames share as common ground. A matching house number comes from the arithmetic of the shift: read each frame\'s house in its own sentence, from that frame\'s sign and condition.',
+  })
+
+  const boundary = boundaryQualifierSentences(text)
+  if (boundary.length > 0) out.push({
+    check: 'sign-boundary',
+    count: boundary.length,
+    detail: `placement weakened for its distance from a sign boundary: ${boundary.slice(0, 3).map(x => `"${x.slice(0, 140)}"`).join(' | ')}`,
+    fault: 'The part gives a placement less weight because it sits near the edge of its sign. A placement in the first or last degrees of a sign carries that sign\'s full weight.',
   })
 
   const contractions = text.match(/\byou(?:'|’)ll\b/gi) ?? []

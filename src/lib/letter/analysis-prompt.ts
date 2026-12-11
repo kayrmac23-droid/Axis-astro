@@ -15,7 +15,9 @@ Read the whole context first. It is one frame of one chart: the chart block, the
 
 EVIDENCE. Every "evidence" entry is a fact copied from the context word for word: a whole line or a contiguous part of one, with its degrees, house numbers and labels exactly as written. Do not paraphrase, abbreviate, join two lines, or add a fact the context does not state. A claim with no fact in the context to quote is left out of the plan. Keep each entry short: the fact that carries the claim, not the paragraph around it.
 
-THEMES. Choose three to five. A theme is a pattern of behaviour or experience that several facts in the chart produce together, and that this chart has where a neighbouring chart would not. Each theme has:
+WEIGHT. Choose by weight before you choose themes. A factor earns its place three ways, and you judge each one separately: how prominent it is (the chart ruler or Lagna lord, a luminary, a tight aspect, a planet with several houses to rule), what condition it is in (its sign status, its sect where the context gives one, its motion), and what it is responsible for in this chart (the houses it rules and the house it occupies). Several facts that describe one feature count as one testimony: give them to one theme and let them make one claim. Keep supporting and straining testimony side by side; each keeps its own evidence.
+
+THEMES. Choose three or four: the patterns that carry the most weight, each a reading the person could not mistake for someone else's. A theme is a pattern of behaviour or experience that several facts in the chart produce together, and that this chart has where a neighbouring chart would not. Each theme has:
 - id: a short lowercase slug, unique in the plan.
 - title: plain words a reader would use about their own life. A title names no planet, sign, house, nakshatra or aspect.
 - claim: one sentence stating the pattern.
@@ -35,11 +37,9 @@ THIS FRAME: TROPICAL. The Tropical part of the reading opens on the shape of the
 
 centralSentence: one plain sentence the whole Tropical part is a variation on. Every theme is a version of it.
 
-shape: the two or three structures that run this chart, read from the CHART SHAPE facts: where the dispositor chains end, the chart ruler's chain, a mutual reception, a dignified or debilitated planet the chains run to, an element or modality emphasis, a stellium. Name a structure only where the facts show it does work in this chart. Each has a "structure" sentence and its evidence.
+shape: the two or three structures that run this chart, read from the SECT and CHART SHAPE facts: the light of the sect and the benefic and malefic of the sect and contrary to it, where the dispositor chains end, the chart ruler's chain, a mutual reception, a dignified or debilitated planet the chains run to, an element or modality emphasis, a stellium. Read sect first where the context gives it: it decides which malefic is the chart's harder one and which benefic gives most. Name a structure only where the facts show it does work in this chart. Each has a "structure" sentence and its evidence.
 
-aspectLedger: one entry for every aspect the context lists anywhere in it (planet blocks, the chart shape, the Ascendant block), including the wide ones, each once. Write the aspect as "<body> <type> <body>", with type one of conjunction, sextile, square, trine, opposition (for example "Moon trine Mercury"). Its owner is the id of the one theme that interprets it; every other theme refers to it by a short handle and never derives it again. The owner is "none" only for a wide aspect no theme needs, or for an aspect between two of Uranus, Neptune and Pluto, which is generational and excludes almost no one. Tight and close aspects belong to a theme.
-
-Ignore the CROSS-CHART lines: they describe the other frame.
+aspectLedger: one entry for every aspect the context lists anywhere in it (planet blocks, the chart shape, the Ascendant block), including the wide ones, each once. Write the aspect as "<body> <type> <body>", with type one of conjunction, sextile, square, trine, opposition (for example "Moon trine Mercury"). Its owner is the id of the one theme that interprets it; every other theme refers to it by a short handle and never derives it again. Tight and close aspects belong to a theme. A moderate or wide aspect belongs to a theme only where it changes what that theme says; otherwise its owner is "none" and the letter leaves it out. An aspect between two of Uranus, Neptune and Pluto is generational and excludes almost no one: its owner is "none".
 
 {
   "frame": "tropical",
@@ -53,7 +53,7 @@ Ignore the CROSS-CHART lines: they describe the other frame.
 
 THIS FRAME: SIDEREAL (Jyotish). The Sidereal part of the reading is organised by its own technique: the Lagna lord as the spine, the house lords, and whether the strongest indications point the same way or tilt. It ends on the current chapter.
 
-Use Jyotish technique only: Jyotish sign status (exalted, moolatrikona, own, friend's, neutral, enemy's, debilitated), neecha bhanga, house lordship from the Lagna, whole-sign graha drishti, same-sign conjunction, nakshatra lord and deity, and the yogas the context lists. Every string in this plan, evidence included, avoids Western aspect names (sextile, square, trine, opposition and the rest), orbs and degree aspects, the words domicile, detriment, fall and peregrine, and Uranus, Neptune and Pluto. Ignore the FRAME SHIFT and CROSS-CHART lines: they describe the other frame.
+Use Jyotish technique only: Jyotish sign status (exalted, moolatrikona, own, friend's, neutral, enemy's, debilitated), neecha bhanga, house lordship from the Lagna, whole-sign graha drishti, same-sign conjunction, nakshatra lord and deity, and the yogas the context lists. Every string in this plan, evidence included, avoids Western aspect names (sextile, square, trine, opposition and the rest), orbs and degree aspects, the words domicile, detriment, fall and peregrine, and Uranus, Neptune and Pluto.
 
 centralSentence: one plain sentence the whole Sidereal part is a variation on.
 

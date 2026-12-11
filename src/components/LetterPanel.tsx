@@ -7,12 +7,13 @@
 // Failure handling is /api/reading's, reused from lib/reading-stream.ts: a
 // sentinel in the body is retryable once, a fatal one (billing, auth) or a
 // quota refusal ends the run, and nothing already shown is thrown away.
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { BirthData } from '@/lib/astro-calc'
 import { detectStreamError, quotaFailure, retryDelayForStatus, ReadingUnavailableError } from '@/lib/reading-stream'
 import { isPaywallResponse } from '@/lib/paywall'
 import { letterFixtureEnabled } from '@/lib/letter-flag'
-import { capture } from '@/lib/analytics'
+import { capture, analyticsActive } from '@/lib/analytics'
+import { markTargets, recordLetterMark, type MarkVerdict } from '@/lib/letter-marks'
 import styles from './LetterPanel.module.css'
 
 export type LetterPartId = 'tropical' | 'sidereal' | 'divergence'
@@ -27,7 +28,7 @@ const LABEL: Record<LetterPartId, { kicker: string; title: string }> = {
 const PART_TIMEOUT_MS = 305_000
 
 type Status = 'queued' | 'streaming' | 'done' | 'failed'
-interface PartState { text: string; status: Status; error?: string }
+interface PartState { text: string; status: Status; error?: string; writer?: string }
 const INITIAL: Record<LetterPartId, PartState> = {
   tropical: { text: '', status: 'queued' },
   sidereal: { text: '', status: 'queued' },
@@ -47,6 +48,9 @@ export function parseLetterBlocks(text: string): Block[] {
       : { kind: 'paragraph' as const, text: s }))
 }
 
+const noSubscribe = () => () => {}
+const serverFalse = () => false
+
 interface Props {
   birthData: BirthData
   /** The Divergence ends the document and links back to the chart. */
@@ -59,6 +63,19 @@ export default function LetterPanel({ birthData, onSeeRotation }: Props) {
   const alive = useRef(true)
   const started = useRef(false)
   const running = useRef(false)
+  // The writer version each part came from (X-Axis-Writer), for the marks.
+  const writers = useRef<Partial<Record<LetterPartId, string>>>({})
+  // Marks are shown only where an event can be recorded (lib/analytics.ts).
+  // False in the server render, so hydration agrees; it never changes after.
+  const marksOn = useSyncExternalStore(noSubscribe, analyticsActive, serverFalse)
+  const [marks, setMarks] = useState<Record<string, MarkVerdict>>({})
+
+  const mark = (id: LetterPartId, theme: string, paragraph: number, text: string, verdict: MarkVerdict) => {
+    const key = `${id}:${paragraph}`
+    if (marks[key] === verdict) return
+    setMarks(prev => ({ ...prev, [key]: verdict }))
+    recordLetterMark({ part: id, theme, paragraph, verdict, text, writer: writers.current[id] ?? '' })
+  }
 
   const patch = useCallback((id: LetterPartId, next: Partial<PartState>) => {
     if (!alive.current) return
@@ -68,6 +85,7 @@ export default function LetterPanel({ birthData, onSeeRotation }: Props) {
   const fetchPart = useCallback(async (id: LetterPartId): Promise<string> => {
     if (letterFixtureEnabled()) {
       const { LETTER_FIXTURE } = await import('@/lib/__tests__/fixtures/letter-placeholder')
+      writers.current[id] = 'fixture'
       return LETTER_FIXTURE[id]
     }
     let lastError = 'This part could not be written. Please try again.'
@@ -96,6 +114,7 @@ export default function LetterPanel({ birthData, onSeeRotation }: Props) {
           continue
         }
         if (!res.body) { lastError = 'No response body.'; break }
+        writers.current[id] = res.headers.get('X-Axis-Writer') ?? ''
         const reader = res.body.getReader()
         const decoder = new TextDecoder()
         let text = ''
@@ -186,10 +205,17 @@ export default function LetterPanel({ birthData, onSeeRotation }: Props) {
               {writing ? `WRITING ${LABEL[writing].kicker} · ${LABEL[writing].title}` : ''}
             </span>
           </div>
+          {marksOn && (
+            <p className={styles.markNote}>
+              Under each paragraph, mark whether it describes you. Your marks are how AXIS learns which readings land.
+            </p>
+          )}
 
           {PARTS.map(id => {
             const s = parts[id]
             const blocks = parseLetterBlocks(s.text)
+            const targets = markTargets(blocks)
+            const markable = marksOn && s.status === 'done'
             const hidden = s.status === 'queued' && !s.text
             return (
               <article key={id} className={styles.part} data-part={id} hidden={hidden && !!fatal}>
@@ -198,9 +224,30 @@ export default function LetterPanel({ birthData, onSeeRotation }: Props) {
                   <h2 className={styles.partTitle}>{LABEL[id].title}</h2>
                 </header>
                 <div className={styles.body}>
-                  {blocks.map((b, i) => b.kind === 'heading'
-                    ? <h3 key={i} className={styles.theme}>{b.text}</h3>
-                    : <p key={i} className={styles.paragraph}>{b.text}</p>)}
+                  {blocks.map((b, i) => {
+                    if (b.kind === 'heading') return <h3 key={i} className={styles.theme}>{b.text}</h3>
+                    const t = targets[i]
+                    if (!markable || !t) return <p key={i} className={styles.paragraph}>{b.text}</p>
+                    const current = marks[`${id}:${t.paragraph}`]
+                    return (
+                      <div key={i} className={styles.markable}>
+                        <p className={styles.paragraph}>{b.text}</p>
+                        <div className={styles.marks} role="group" aria-label="Does this paragraph describe you?">
+                          {(['yes', 'no'] as const).map(v => (
+                            <button
+                              key={v}
+                              type="button"
+                              className={styles.markBtn}
+                              aria-pressed={current === v}
+                              onClick={() => mark(id, t.theme, t.paragraph, b.text, v)}
+                            >
+                              {v === 'yes' ? "THAT'S ME" : 'NOT ME'}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )
+                  })}
                   {s.status === 'streaming' && <span className={styles.cursor} aria-hidden="true" />}
                   {s.status === 'queued' && !fatal && <p className={styles.queued}>QUEUED</p>}
                   {s.status === 'failed' && (

@@ -169,7 +169,41 @@
 
 /* Paper edition (DOCTRINE.md: PRINT SURFACE). Tokens remap in globals.css;
    buttons are hidden there. Small copper type takes the muted copper. */
+/* The reader's marks (lib/letter-marks.ts): quiet until used. */
+.markNote {
+  max-width: 65ch;
+  margin: 20px auto 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+}
+.markable > .paragraph { margin-bottom: 0.5em; }
+.marks {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0 0 1.5em;
+}
+.markBtn {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--text-4);
+  background: none;
+  border: 1px solid var(--hairline);
+  border-radius: 0;
+  padding: 6px 10px;
+  min-height: 32px;
+  cursor: pointer;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+.markBtn:hover, .markBtn:focus-visible { color: var(--text-2); border-color: var(--border-2); }
+.markBtn[aria-pressed='true'] { color: var(--copper); border-color: var(--copper-border); }
+
 @media print {
+  .marks, .markNote { display: none; }
   .surface::before { display: none; }
   .inner { padding: 0; }
   .partTitle { color: var(--copper-muted); }
