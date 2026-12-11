@@ -51,6 +51,12 @@ describe('a placement weakened for its distance from a sign boundary', () => {
     'The difference between the two accounts is narrow here.',
     // "boundary" about people, not signs, with no qualifier.
     'You hold a boundary with people long after it has been crossed.',
+    // Boundaries between people, with a qualifier (PR #311 review).
+    'You feel fragile when someone crosses a boundary.',
+    'Your Moon in Cancer makes you fragile when someone crosses the boundary you set.',
+    'You set firm boundaries with your family, and they feel less secure for a while.',
+    // "only just" about time, with a qualifier and no placement.
+    'You are only just beginning to trust people when the connection starts to feel unstable.',
   ])('stays quiet on: %s', s => {
     expect(boundaryQualifierSentences(s)).toEqual([])
   })

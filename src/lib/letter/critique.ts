@@ -172,7 +172,13 @@ const SHARED_HOUSE_RES: readonly RegExp[] = [
   /\bhouse (?:stays the same|stays put|is unchanged|is the same|does not move|doesn['’]t move)\b/i,
 ]
 // A sign boundary, and a qualifier that weakens a placement for being near it.
-const BOUNDARY_RE  = /\b(?:boundary|boundaries|cusp|cusps|edge of (?:the|its|a|that) sign|just across|barely into|only just)\b/i
+// All three must meet in one sentence: a boundary term, a placement (a sign,
+// body, degree or angle) and a qualifier. Boundaries between people ("someone
+// crosses a boundary", "you set boundaries") are removed first, and a bare
+// "a boundary" never counts, so a letter about relationships stays cacheable.
+const BOUNDARY_RE  = /\b(?:the (?:sign )?boundary|sign boundary|boundaries between (?:the )?signs|cusps?|edge of (?:the|its|a|that) sign|just across|barely into|only just)\b/i
+const PEOPLE_BOUNDARY_RE = /\b(?:cross\w*|set\w*|hold\w*|keep\w*|kept|draw\w*|drew|respect\w*|push\w*|test\w*|guard\w*|defend\w*|enforce\w*)\s+(?:(?:a|the|your|their|my|his|her|its|those|these|any|every|own)\s+){0,2}boundar(?:y|ies)\b/gi
+const PLACEMENT_RE = /°|\b(?:Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittari\w*|Capricorn\w*|Aquari\w*|Pisce\w*|signs?|degrees?|placements?|Sun|Moon|Mercury|Venus|Mars|Jupiter|Saturn|Uranus|Neptune|Pluto|Rahu|Ketu|Lagna|Ascendant|rising)\b/
 const QUALIFIER_RE = /\b(?:narrow|weak|weaker|weakened|less (?:certain|secure|stable|reliable|firm)|fragile|unstable|tentative|shaky|borderline|not the place|wider claims|widest claims|loosely|on the fence|half in)\b/i
 
 /** Sentences that read a house number both frames share as agreement or continuity. */
@@ -182,7 +188,10 @@ export function sharedHouseSentences(text: string): string[] {
 
 /** Sentences that give a placement less weight for sitting near a sign boundary. */
 export function boundaryQualifierSentences(text: string): string[] {
-  return sentencesOf(text).filter(s => BOUNDARY_RE.test(s) && QUALIFIER_RE.test(s))
+  return sentencesOf(text).filter(s => {
+    const signs = s.replace(PEOPLE_BOUNDARY_RE, ' ')
+    return BOUNDARY_RE.test(signs) && PLACEMENT_RE.test(signs) && QUALIFIER_RE.test(signs)
+  })
 }
 
 // ── The deterministic checks ─────────────────────────────────────────────────
