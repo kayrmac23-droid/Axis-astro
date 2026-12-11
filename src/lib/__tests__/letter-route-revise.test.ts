@@ -1,4 +1,5 @@
-// /api/letter runs revision only when AXIS_LETTER_REVISE=true (default off).
+// /api/letter runs revision only when AXIS_LETTER_REVISE=true and the rubric
+// only when AXIS_LETTER_RUBRIC=true (both default off).
 // Evidence: docs/PIPELINE-HISTORY.md, 2026-12-10. The route is driven end to
 // end with the writer and the checker stubbed; nothing here spends money.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
@@ -81,5 +82,31 @@ describe('/api/letter revision flag', () => {
     vi.stubEnv('AXIS_LETTER_REVISE', 'true')
     await runPart()
     expect(vi.mocked(checkLetterPart).mock.calls[0][0].revise).toBe(true)
+  })
+
+  it('runs no rubric by default: the cache is decided by the deterministic checks', async () => {
+    vi.stubEnv('AXIS_LETTER_RUBRIC', '')
+    await runPart()
+    expect(checkLetterPart).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(checkLetterPart).mock.calls[0][0].rubric).toBe(false)
+  })
+
+  it('runs the rubric only when AXIS_LETTER_RUBRIC=true', async () => {
+    vi.stubEnv('AXIS_LETTER_RUBRIC', 'true')
+    await runPart()
+    expect(vi.mocked(checkLetterPart).mock.calls[0][0].rubric).toBe(true)
+  })
+
+  it('a part that finishes after the check deadline is still checked and cached, with no model call', async () => {
+    vi.stubEnv('AXIS_LETTER_RUBRIC', 'true')
+    vi.stubEnv('AXIS_LETTER_REVISE', 'true')
+    const realNow = Date.now
+    const t0 = realNow()
+    let calls = 0
+    // The first reading of the clock is the request's start; every later one is 250s on.
+    vi.spyOn(Date, 'now').mockImplementation(() => (calls++ === 0 ? t0 : t0 + 250_000))
+    try { await runPart() } finally { vi.mocked(Date.now).mockRestore() }
+    expect(checkLetterPart).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(checkLetterPart).mock.calls[0][0]).toMatchObject({ rubric: false, revise: false })
   })
 })

@@ -9,7 +9,7 @@ import {
   mostRepeatedAspect, aspectRefFromKey, parseRubricReply, rubricFindings, criteriaFor, evaluateLetterPart,
   LETTER_RUBRIC, type LetterFinding,
 } from '@/lib/letter/critique'
-import { faultsFor, pickFewerFindings, cacheable, checkLetterPart, whyKept, letterReviseEnabled } from '@/lib/letter/revise'
+import { faultsFor, pickFewerFindings, cacheable, checkLetterPart, whyKept, letterReviseEnabled, letterRubricEnabled, formatLetterCheckLog } from '@/lib/letter/revise'
 import { letterPartCacheKey } from '@/lib/letter/cache'
 import {
   letterSystemBlocks, letterUserBlocks, letterRevisionBlock, LETTER_PART_TARGET_WORDS, LETTER_WRITER_VERSION,
@@ -310,6 +310,21 @@ describe('checkLetterPart (critique, then at most one revision)', () => {
     expect(rt).toMatchObject({ skipped: 'truncated', cacheable: false })
   })
 
+  it('rubric:false makes no model call, reserves nothing, and decides the cache deterministically', async () => {
+    const before: string[] = []
+    const { client, calls } = stub([])
+    const ok = await checkLetterPart({ ...base, text: first, truncated: false, client, rubric: false, revise: false, beforeCall: k => before.push(k) })
+    expect(calls).toHaveLength(0)
+    expect(before).toEqual([])
+    expect(ok).toMatchObject({ kept: 'first', cacheable: true })
+    expect(ok.first.rubric).toBeNull()
+    // A deterministic doctrine finding still blocks the cache without the rubric.
+    const banned = first + ' Your Sidereal chart is the deeper truth beneath the Tropical one.'
+    const bad = await checkLetterPart({ ...base, text: banned, truncated: false, client, rubric: false, revise: false })
+    expect(calls).toHaveLength(0)
+    expect(bad.cacheable).toBe(false)
+  })
+
   it('reports each call to the caller, before and after', async () => {
     const before: string[] = [], after: string[] = []
     const { client } = stub([FAIL, better, PASS])
@@ -362,6 +377,9 @@ describe('what is kept and cached', () => {
     expect(letterReviseEnabled({ AXIS_LETTER_REVISE: '1' })).toBe(false)
     expect(letterReviseEnabled({ AXIS_LETTER_REVISE: 'TRUE' })).toBe(false)
     expect(letterReviseEnabled({ AXIS_LETTER_REVISE: 'true' })).toBe(true)
+    expect(letterRubricEnabled({})).toBe(false)
+    expect(letterRubricEnabled({ AXIS_LETTER_RUBRIC: '1' })).toBe(false)
+    expect(letterRubricEnabled({ AXIS_LETTER_RUBRIC: 'true' })).toBe(true)
   })
   it('faults are de-duplicated', () => {
     expect(faultsFor([f('rubric', 'a'), f('length', 'a'), f('rubric', 'b')])).toEqual(['a', 'b'])
@@ -403,5 +421,29 @@ describe('the checked-part cache key', () => {
   it('is bound to the prompt and writer versions', () => {
     expect(LETTER_WRITER_VERSION).toBeTruthy()
     expect(letterPartCacheKey(scope, 'tropical')).not.toContain('letter-v1')
+  })
+})
+
+describe('[AXIS_LETTER_CHECK] log line', () => {
+  it('carries counts, leak patterns and the rubric criterion, so the logs say what to fix next', () => {
+    const findings: LetterFinding[] = [
+      { check: 'working-leak', detail: 'd', fault: 'f', count: 3, patterns: { 'house-gloss': 2, 'reason-sentence': 1 } },
+      { check: 'future-habitual', detail: 'd', fault: 'f', count: 1 },
+      { check: 'rubric', criterion: 'the_law', detail: 'd', fault: 'f' },
+    ]
+    const line = formatLetterCheckLog('sidereal', {
+      text: 't', kept: 'first', cacheable: false, skipped: 'disabled',
+      first: { part: 'sidereal', words: 1, findings, rubric: null, usage: null },
+    }, 'uncached')
+    expect(line).toBe('[AXIS_LETTER_CHECK] part=sidereal outcome=uncached kept=first first=3(working-leak×3[house-gloss:2,reason-sentence:1],future-habitual,rubric:the_law) skipped=disabled')
+  })
+
+  it('the deterministic findings carry the counts the line prints', () => {
+    const text = clean() + "\n\nThat's why you'll go quiet. The house of money and values matters, and you'll be fine."
+    const fs = deterministicLetterFindings('divergence', text)
+    expect(fs.find(f => f.check === 'future-habitual')?.count).toBe(2)
+    const leak = fs.find(f => f.check === 'working-leak')
+    expect(leak?.count).toBeGreaterThan(0)
+    expect(Object.values(leak?.patterns ?? {}).reduce((a, b) => a + b, 0)).toBe(leak?.count)
   })
 })

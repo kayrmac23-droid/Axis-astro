@@ -42,6 +42,11 @@ export interface LetterFinding {
   detail: string
   // For the rewrite turn: the fault in plain words. Never a quote of the draft.
   fault:  string
+  // How many instances, where the check counts them (working leaks, "you'll"),
+  // and for working leaks how many of each pattern: the log line carries both,
+  // so production logs show which fault to work on next without a model call.
+  count?: number
+  patterns?: Record<string, number>
 }
 
 /** Fraction of the part's target the length may miss by. */
@@ -151,6 +156,8 @@ export function deterministicLetterFindings(part: LetterPart, text: string, plan
   const leaks = detectWorkingLeaks(text)
   if (leaks.length > 0) out.push({
     check: 'working-leak',
+    count: leaks.length,
+    patterns: leaks.reduce<Record<string, number>>((acc, l) => { acc[l.pattern] = (acc[l.pattern] ?? 0) + 1; return acc }, {}),
     detail: `${leaks.length} working leak(s): ${leaks.slice(0, 6).map(l => `${l.pattern}: ${l.match}`).join(' | ')}`,
     fault: 'The part shows the astrologer\'s working: orb sizes, how close or wide an aspect is, whether it is applying or separating, or a lordship or nakshatra aside hung on a name. Say what each placement does in the reader\'s life and leave the working with the analysis.',
   })
@@ -173,6 +180,7 @@ export function deterministicLetterFindings(part: LetterPart, text: string, plan
   const contractions = text.match(/\byou(?:'|’)ll\b/gi) ?? []
   if (contractions.length > 0) out.push({
     check: 'future-habitual',
+    count: contractions.length,
     detail: `${contractions.length} × "you'll"`,
     fault: 'The part uses the future contraction for habits. Habits take the simple present: "you go quiet when the plan changes".',
   })

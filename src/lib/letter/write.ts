@@ -17,6 +17,7 @@ import { logUsage } from '@/lib/usage-log'
 import { LETTER_STYLE_BRIEF } from '@/lib/letter/brief'
 import { LETTER_EXAMPLES } from '@/lib/letter/examples'
 import { buildLetterPlan, type LetterPlan, type BuildLetterPlanOptions } from '@/lib/letter/plan'
+import { repairFutureHabitual, futureHabitualRepairer } from '@/lib/letter/tense-repair'
 
 export type LetterPart = 'tropical' | 'sidereal' | 'divergence'
 
@@ -195,7 +196,8 @@ export interface WriteLetterPartOptions {
   plan?: LetterPlan
   // Passed to buildLetterPlan (useCache etc.).
   planOptions?: Omit<BuildLetterPlanOptions, 'client' | 'now'>
-  // Called with each text delta as it arrives, headings already normalised.
+  // Called with each text delta as it arrives, headings already normalised and
+  // "you'll" already in the present (tense-repair.ts).
   onText?: (delta: string) => void
   // Called with the frame's plan once it is in hand (tropical and sidereal).
   onPlan?: (plan: LetterPlan) => void
@@ -244,7 +246,11 @@ export async function writeLetterPart(
       messages:      [{ role: 'user', content: letterUserBlocks({ part, chartData, priorParts, plan, revision: options.revision }) }],
     }, options.requestOptions)
     let raw = ''
-    const out = headingNormaliser(t => options.onText?.(t))
+    // Model text → present-tense repair → heading normaliser → the reader. The
+    // returned text is the same pipeline applied whole, so the reader, the
+    // thread and the cache hold the same words.
+    const headings = headingNormaliser(t => options.onText?.(t))
+    const out = futureHabitualRepairer(t => headings.push(t))
     for await (const event of stream) {
       if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
         raw += event.delta.text
@@ -252,7 +258,8 @@ export async function writeLetterPart(
       }
     }
     out.flush()
-    const text = normaliseHeadings(raw)
+    headings.flush()
+    const text = normaliseHeadings(repairFutureHabitual(raw))
     const message = await stream.finalMessage()
     usage = message.usage
     logUsage(`letter/${part}`, options.revision ? 'letter-revise' : 'letter-write', MODEL, message.usage, {
