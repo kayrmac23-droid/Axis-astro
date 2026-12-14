@@ -65,8 +65,8 @@ function computeAspects(lonOf: Record<string, number>): [string, string, AspectK
   }
   return out
 }
-// Wheel paint is tokens, so the paper edition's remap reaches it (globals.css,
-// @media print). Each value equals the literal it replaced: ink(a) is --text at
+// Wheel paint is tokens, so it follows any change to them (globals.css).
+// Each value equals the literal it replaced: ink(a) is --text at
 // alpha a, exactly rgba(234,232,248,a) on screen. mk() writes fill and stroke as
 // inline CSS rather than as presentation attributes, because var() inside an SVG
 // presentation attribute is not reliable across engines.

@@ -31,7 +31,7 @@
   padding: 40px 0 0;
 }
 
-/* Paper edition (DOCTRINE.md: PRINT SURFACE): the readout table first, then the
+/* Saved edition (DOCTRINE.md: PRINT SURFACE): the readout table first, then the
    letter. Tabs, the wheel and every control stay on screen. A pane that is
    hidden on screen prints. */
 @media print {

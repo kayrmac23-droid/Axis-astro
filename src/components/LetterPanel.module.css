@@ -167,8 +167,8 @@
   .part { padding-top: 40px; }
 }
 
-/* Paper edition (DOCTRINE.md: PRINT SURFACE). Tokens remap in globals.css;
-   buttons are hidden there. Small copper type takes the muted copper. */
+/* Saved edition (DOCTRINE.md: PRINT SURFACE): screen colours; buttons are
+   hidden in globals.css. */
 /* The reader's marks (lib/letter-marks.ts): quiet until used. */
 .markNote {
   max-width: 65ch;
@@ -206,7 +206,6 @@
   .marks, .markNote { display: none; }
   .surface::before { display: none; }
   .inner { padding: 0; }
-  .partTitle { color: var(--copper-muted); }
   .part { break-inside: auto; }
   .partHead, .theme { break-after: avoid; }
   .paragraph { orphans: 3; widows: 3; }

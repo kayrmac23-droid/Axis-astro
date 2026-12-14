@@ -133,7 +133,7 @@ export default function ReadoutRail({ rows, frame, ayanamsa, selected, onSelect,
       </div>
 
       <div className={styles.foot}>
-        {/* An instruction to click: paper has nothing to select. */}
+        {/* An instruction to click: a saved copy has nothing to select. */}
         <span className={styles.screenOnly}>SELECT A BODY TO ISOLATE ITS ASPECTS · </span>{flipCount} OF {bodyCount} BODIES CHANGE SIGN BETWEEN FRAMES{unfixedNote(unfixed)}
         {polarAscendant && <><br />POLAR LATITUDE · THE ASCENDANT IS TAKEN AS THE EASTERN HORIZON POINT</>}
       </div>

@@ -181,21 +181,11 @@
 @media print {
   .expandBtn { display: none !important; }
 
-  /* The paper edition (DOCTRINE.md: PRINT SURFACE). The wheel's paint is
-     tokens, so its linework is already ink on white and its glyphs copper.
-     What is left is type and glow. Paint is inline CSS (see the component),
-     so these need !important. */
+  /* The saved edition (DOCTRINE.md: PRINT SURFACE) keeps the screen paint.
+     Paint is inline CSS (see the component), so this needs !important. */
   .root { break-inside: avoid; }
-  .wheel * { filter: none !important; }   /* the selection ring's glow */
-  .wheel text { opacity: 1; }
-  /* Secondary labels are ink at 50–85% on screen. On white that falls to
-     3.5:1, under the 4.5:1 bar, so paper gets solid text tokens. */
-  .microLabel,
-  .angleLabel { fill: var(--text-2) !important; }
-  .nakLabels text { fill: var(--text-3) !important; }
-  .fiducials text { fill: var(--copper-light) !important; }   /* the Δ arc's labels stay copper */
-  /* The alternate-sign wash is a blue tint with no token; on paper, an ink one. */
-  .bandTint { fill: color-mix(in srgb, var(--text) 4%, transparent) !important; }
-  /* Backgrounds do not print by default: draw the legend's solid line as a border. */
+  .wheel * { filter: none !important; }   /* the selection ring's glow: nothing is selected in a kept copy */
+  /* The legend's solid line as a border, so it holds even where a browser
+     drops backgrounds. */
   .lineHard { height: 0; background: none; border-top: 1px solid color-mix(in srgb, var(--text) 60%, transparent); }
 }

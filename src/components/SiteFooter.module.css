@@ -41,7 +41,7 @@
 
 .brand { color: var(--copper-kicker); }
 
-/* ─── Print — the paper edition (DOCTRINE.md: PRINT SURFACE) ───
+/* ─── Print — the saved edition (DOCTRINE.md: PRINT SURFACE) ───
    The identity and methodology lines print; the links do not. */
 @media print {
   .links { display: none; }

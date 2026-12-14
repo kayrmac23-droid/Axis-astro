@@ -94,9 +94,9 @@ stay base `--copper`.
 
 No gradient may blend two accent colors (e.g. copper→cyan). Use a single-accent treatment.
 
-## PRINT SURFACE — PAPER EDITION (ratified November 2026)
+## PRINT SURFACE — SAVED EDITION (December 2026, Kay's ruling; replaces the November paper edition)
 
-The saved dossier is a paper edition: dark ink on white. The void and every lifted surface print as white paper; no background is forced. Copper stays the identity accent: base copper (#B87333) is used only for large headings and rules, and every small copper label, kicker and Δ value prints in copper-muted (#8A5626). Cyan means "live or selected", and nothing on paper is live, so it prints as cyan-dim (#0A4845). Violet is unchanged. Contrast against white: body text at least 7:1, all other text at least 4.5:1, large headings at least 3:1. The screen palette is unchanged. Interactive controls do not print.
+SAVE DOSSIER · PDF makes a copy to keep, not to print, so it stays dark like the site. The saved PDF keeps the screen theme as it is: the void and the screen palette, with no remap for paper. Backgrounds are forced, so the dark ground and the light text always print together, page margins included. Interactive controls do not print, nor do the starfield and the noise grain. The whole reading prints in reading order, whatever was open on screen.
 
 ## MOOD (live telemetry, not antique)
 
@@ -326,7 +326,7 @@ Kay's rulings on the three questions the 2026-12 prompt audit left open (PR #283
 
 ## SUPERSEDED / NON-BINDING DRAFTS
 
-**Nothing below this line is law.** It is kept so the history of each ruling stays in the record. A1 is retired: the ruling that replaced it is above. A2 is a draft written by an agent and has not been ratified. If an agent finds a rule only here, it does not apply.
+**Nothing below this line is law.** It is kept so the history of each ruling stays in the record. A1 and A3 are retired: the rulings that replaced them are above. A2 is a draft written by an agent and has not been ratified. If an agent finds a rule only here, it does not apply.
 
 ### A1. WHEEL DIRECTION — SUPERSEDED (July 2026)
 
@@ -372,3 +372,9 @@ NOTE ON PROVENANCE: the first version of this section was written and dated by a
 agent inside a feature PR, and also changed the product thesis. Product law is ratified
 by Kay, not by an agent. Agents may draft a section here; it is marked NOT YET RATIFIED
 until she says otherwise.
+
+### A3. PRINT SURFACE — PAPER EDITION — SUPERSEDED (December 2026)
+
+*Retired by PRINT SURFACE — SAVED EDITION (December 2026): Kay asked for the saved PDF to stay dark, since it is kept, not printed. It is kept for history only. Do not implement it.*
+
+The saved dossier is a paper edition: dark ink on white. The void and every lifted surface print as white paper; no background is forced. Copper stays the identity accent: base copper (#B87333) is used only for large headings and rules, and every small copper label, kicker and Δ value prints in copper-muted (#8A5626). Cyan means "live or selected", and nothing on paper is live, so it prints as cyan-dim (#0A4845). Violet is unchanged. Contrast against white: body text at least 7:1, all other text at least 4.5:1, large headings at least 3:1. The screen palette is unchanged. Interactive controls do not print.

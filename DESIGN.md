@@ -337,7 +337,7 @@ This is the most important AXIS screen.
 4. **The reading, stacked in order**
    - One reading column, not two side-by-side reading columns.
    - PART 1 Tropical, then PART 2 Sidereal, then PART 3 The Divergence.
-   - PART 2 is collapsed behind a stated heading by default, so a reader who skips it knows they skipped it. It is collapsed with CSS and stays in the DOM: SAVE DOSSIER · PDF prints the DOM, and anything absent from it is absent from the paper edition.
+   - PART 2 is collapsed behind a stated heading by default, so a reader who skips it knows they skipped it. It is collapsed with CSS and stays in the DOM: SAVE DOSSIER · PDF prints the DOM, and anything absent from it is absent from the saved PDF.
    - Selecting SIDEREAL on the frame toggle opens PART 2; it never hides PART 1.
    - Use the raised reading surface and editorial typography.
 
@@ -580,10 +580,9 @@ The Divergence is the conceptual culmination.
 
 ### Print surface (SAVE DOSSIER · PDF)
 
-- The dossier has a paper edition: `@media print` remaps the tokens to ink on white (DOCTRINE: PRINT SURFACE).
-- Glows, tints and focus rings become transparent; fine copper becomes a single darker copper that holds contrast on paper; violet signals take base violet.
-- Navigation, CTAs and the hero wheel do not print; the wordmark does.
-- Wheel paint uses inline CSS tokens, never SVG presentation attributes, so the remap reaches it. Verify any change by rendering a PDF.
+- The saved PDF keeps the screen theme (DOCTRINE: PRINT SURFACE): `@media print` forces backgrounds (`print-color-adjust: exact`) and paints `@page` with the void, so margins stay dark. No token is remapped.
+- Navigation, CTAs, the hero wheel, the starfield and the noise grain do not print; the wordmark does.
+- Wheel paint uses inline CSS tokens, never SVG presentation attributes. Verify any change by rendering a PDF.
 
 ### Footer
 
