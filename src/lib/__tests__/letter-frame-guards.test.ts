@@ -40,6 +40,11 @@ describe('a placement weakened for its distance from a sign boundary', () => {
     "Your Sun sits at Leo 0°17', only just across the boundary from Cancer, so this placement is a narrow one in its own frame.",
     'Because your Moon is on the cusp, its Sagittarian side is weaker than most.',
     'With Venus barely into Virgo, the placement holds only loosely.',
+    'Mars at 29° Leo sits close to the boundary, so you read it as weaker.',
+    'Your Moon sits near the boundary between Gemini and Cancer, so it reads as unstable.',
+    'Your Sun is only just in Leo, so its fire is weaker than it looks.',
+    'Jupiter at the edge of the sign is a tentative placement.',
+    'Your Mars is on the cusp of Scorpio, and its force is weakened.',
   ])('fires on: %s', s => {
     expect(boundaryQualifierSentences(s)).toHaveLength(1)
   })
@@ -57,6 +62,12 @@ describe('a placement weakened for its distance from a sign boundary', () => {
     'You set firm boundaries with your family, and they feel less secure for a while.',
     // "only just" about time, with a qualifier and no placement.
     'You are only just beginning to trust people when the connection starts to feel unstable.',
+    // A body in the sentence, a qualifier, and a boundary that is not a sign's.
+    'Your Moon feels fragile at the boundary of what you can tolerate.',
+    'Saturn in your seventh makes you tentative at the boundary between work and home.',
+    'Your Mars is on the cusp of a decision, and your confidence feels shaky.',
+    'With Venus in Libra, you feel less secure at the edge of a crowd.',
+    'Your Sun is only just learning to rest, and the old drive still feels unstable.',
   ])('stays quiet on: %s', s => {
     expect(boundaryQualifierSentences(s)).toEqual([])
   })
