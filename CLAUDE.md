@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-> **Canonical for:** commands, architecture, API routes, core libs, the reading pipeline (models, gate, cost), tests, deployment — **as they are now**. **Lives elsewhere:** product law → `DOCTRINE.md` (binding; it wins on what the product may say or do); human-facing overview, methodology and accuracy → `README.md`; why each rule exists and what was measured when it landed → `docs/PIPELINE-HISTORY.md`; `AGENTS.md` is only a pointer to this file — edit here, never there. See *Docs map*.
+> **Canonical for:** commands, architecture, API routes, core libs, the reading pipeline (models, gate, cost), tests, deployment — **as they are now**. **Lives elsewhere:** product law → `DOCTRINE.md` (binding; it wins on what the product may say or do); human-facing overview, methodology and accuracy → `README.md`; why each rule exists and what was measured when it landed → `docs/PIPELINE-HISTORY.md`; `AGENTS.md` is a pointer here. See *Docs map*.
 
 **Keep this file to current state** (`claude-md-size.test.ts` fails above 30 KB): it is loaded into every agent session. State what the code does and the constraint an editor must not break, in a sentence or two. How a rule was arrived at, eval numbers and version narrative go in `docs/PIPELINE-HISTORY.md` (append a dated entry) or a comment beside the code. Do not restate the prompt version here (`READING_PROMPT_VERSION`, `lib/reading-cache.ts`).
 
@@ -12,7 +12,7 @@ npm run build        # Production build
 npm start            # Production server on port 5000
 npm run lint         # ESLint (eslint.config.mjs)
 npm run test         # Vitest unit tests (src/lib/__tests__/) — no API calls
-npm run test:smoke   # ONE real, billable generation call (needs AXIS_LIVE_SMOKE=1 + a real key)
+npm run test:smoke   # ONE real, billable generation call (needs a real key)
 npm run eval         # Batch eval harness over scripts/eval-charts.json — real spend
 npm run openers      # Cross-chart opener diversity for one section — real spend
 npm run rescore      # Re-score the 20 frozen sections in fixtures/rater-bench/ (evaluator calls only)
@@ -58,6 +58,7 @@ Page routes: `/` (main app), `/method`, `/guides`, `/sample`, `/synastry`, `/pri
 - **`/api/synastry`** (`maxDuration=30`): 20/60s. Two natal charts, inter-aspects, midpoint composite.
 - **`/api/geocode`**: two upstreams, both cached 30 days. `mode=suggest` is type-ahead via Photon (`lib/place-suggest.ts`), 90/60s per IP, debounced in `BirthForm`. The default is Nominatim, 30/60s per IP plus one app-wide 1 req/s gate, reached only on Enter or the SEARCH button: **Nominatim forbids autocomplete, so type-ahead must never be routed to it.**
 - **`/api/timezone`**: `tz-lookup`, offline. 60/60s.
+- **`/api/sky-now`** (GET, no input): the landing wheel's sky, cast for Greenwich on the hour, CDN-cached 1h.
 - **`/api/reading`** (`maxDuration=120`): see *The reading pipeline*.
 - **`/api/letter`** (`maxDuration=300`) and **`/api/entry`** (`maxDuration=60`), both 404 unless `AXIS_LETTER=true`: see *The letter*.
 
@@ -206,7 +207,6 @@ One fact, one home.
 |---|---|
 | `CLAUDE.md` | How the code works now (this file); hosts the `next dev` agent-rules block |
 | `docs/PIPELINE-HISTORY.md` | Why each rule, clamp and band exists; dated measurements. Not loaded by default |
-| `AGENTS.md` | Nothing: a pointer stub to this file |
 | `DOCTRINE.md` | Product law. Binding sections end at its *SUPERSEDED / NON-BINDING DRAFTS* appendix; only Kay ratifies law |
 | `README.md` | What AXIS is, methodology, accuracy, design tokens, setup |
 | `AUDIT.md`, `BENCHMARK.md`, `docs/PROMPT-REVIEW-*.md` | Dated snapshots |

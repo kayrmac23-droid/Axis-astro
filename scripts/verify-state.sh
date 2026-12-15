@@ -159,7 +159,9 @@ else
   pass "synthesis-identifier-exempted (identifier not present in code; nothing to exempt)"
 fi
 
-# `integration` synastry key — UNRESOLVED. INFO only, never affects exit code.
+# `integration` synastry key. The section was renamed to `central_dynamic`;
+# the old identifier must not come back unless DOCTRINE exempts it as it does
+# `synthesis`. Absent from code = PASS; present without an exemption = INFO.
 INTEGRATION_FILES=""
 for f in src/components/SynastryReadingPanel.tsx src/lib/prompts.ts src/lib/synastry-calc.ts; do
   if [ -f "$f" ] && grep -qE 'integration' "$f"; then
@@ -167,28 +169,42 @@ for f in src/components/SynastryReadingPanel.tsx src/lib/prompts.ts src/lib/syna
   fi
 done
 DOCTRINE_INTEGRATION_EXEMPT="no"
-# An explicit exemption parallel to synthesis would name "integration" alongside
-# exemption language. Currently DOCTRINE only banned-lists it (line ~21).
 if [ -f "DOCTRINE.md" ] \
-  && grep -qiE 'integration' DOCTRINE.md \
   && grep -qiE 'integration.*exempt|exempt.*integration' DOCTRINE.md; then
   DOCTRINE_INTEGRATION_EXEMPT="yes"
 fi
-info "integration-identifier-unresolved" \
-  "live in code (${INTEGRATION_FILES:- none}), display label 'Central Dynamic'; DOCTRINE exemption parallel to synthesis: ${DOCTRINE_INTEGRATION_EXEMPT}. integration identifier live in code but banned-listed in DOCTRINE without exemption — ruling required: rename to central_dynamic OR add DOCTRINE exemption."
+if [ -z "$INTEGRATION_FILES" ]; then
+  pass "integration-identifier-absent (renamed to central_dynamic)"
+elif [ "$DOCTRINE_INTEGRATION_EXEMPT" = "yes" ]; then
+  pass "integration-identifier-exempted"
+else
+  info "integration-identifier-unresolved" \
+    "'integration' is back in${INTEGRATION_FILES} and DOCTRINE has no exemption for it — rename to central_dynamic OR add a DOCTRINE exemption."
+fi
 
 # ---------------------------------------------------------------------------
 # TIMEOUT
 # ---------------------------------------------------------------------------
 header TIMEOUT
 
-if [ -f "$READING_ROUTE" ] && grep -qE 'maxDuration = 60' "$READING_ROUTE"; then
-  pass "reading-maxduration-60"
-else
-  ACTUAL="$(grep -niE 'maxDuration' "$READING_ROUTE" 2>/dev/null | grep -iE '=' | head -1)"
-  info "reading-maxduration-60" \
-    "expected 'maxDuration = 60' in $READING_ROUTE; found: ${ACTUAL:-<no maxDuration assignment>} (plan-dependent, not a regression per se)"
-fi
+# A client must wait longer than the route it calls may run (CLAUDE.md:
+# SECTION_TIMEOUT_MS / PART_TIMEOUT_MS stay above maxDuration), or it abandons
+# a request the server is still paying for and retries it.
+check_client_timeout() {
+  local name="$1" route="$2" client="$3" const="$4" secs ms
+  secs="$(grep -oE 'export const maxDuration = [0-9]+' "$route" 2>/dev/null | grep -oE '[0-9]+$')"
+  ms="$(grep -oE "const $const = [0-9_]+" "$client" 2>/dev/null | grep -oE '[0-9_]+$' | tr -d _)"
+  if [ -z "$secs" ] || [ -z "$ms" ]; then
+    fail "$name" "could not read maxDuration from $route or $const from $client"
+  elif [ "$ms" -gt $((secs * 1000)) ]; then
+    pass "$name ($const ${ms}ms > maxDuration ${secs}s)"
+  else
+    fail "$name" "$const ${ms}ms in $client does not exceed maxDuration ${secs}s in $route"
+  fi
+}
+check_client_timeout "reading-client-timeout"   "$READING_ROUTE"               src/components/ReadingPanel.tsx          SECTION_TIMEOUT_MS
+check_client_timeout "synastry-client-timeout"  "$READING_ROUTE"               src/components/SynastryReadingPanel.tsx  SECTION_TIMEOUT_MS
+check_client_timeout "letter-client-timeout"    src/app/api/letter/route.ts    src/components/LetterPanel.tsx           PART_TIMEOUT_MS
 
 # ---------------------------------------------------------------------------
 printf '\n'
