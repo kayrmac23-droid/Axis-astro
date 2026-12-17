@@ -172,11 +172,30 @@ const SHARED_HOUSE_RES: readonly RegExp[] = [
   /\bhouse (?:stays the same|stays put|is unchanged|is the same|does not move|doesn['’]t move)\b/i,
 ]
 // A sign boundary, and a qualifier that weakens a placement for being near it.
-// All three must meet in one sentence: a boundary term, a placement (a sign,
+// All three must meet in one sentence: a sign boundary, a placement (a sign,
 // body, degree or angle) and a qualifier. Boundaries between people ("someone
-// crosses a boundary", "you set boundaries") are removed first, and a bare
-// "a boundary" never counts, so a letter about relationships stays cacheable.
-const BOUNDARY_RE  = /\b(?:the (?:sign )?boundary|sign boundary|boundaries between (?:the )?signs|cusps?|edge of (?:the|its|a|that) sign|just across|barely into|only just)\b/i
+// crosses a boundary", "you set boundaries") are removed first.
+//
+// The boundary term must itself be about signs: a sign named or "sign" beside
+// it, a degree just before it, or a placement crossing it ("only just across
+// the boundary"). A body elsewhere in the sentence is not enough, so "your Moon
+// feels fragile at the boundary of what you can tolerate" and "the cusp of a
+// decision" stay cacheable.
+const SIGN_NAME = String.raw`(?:Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittari\w*|Capricorn\w*|Aquari\w*|Pisce\w*)`
+const SIGN_REF  = String.raw`(?:${SIGN_NAME}|(?:the |its |a |that |one |two |next |previous )*signs?\b)`
+const BOUNDARY_RES: readonly RegExp[] = [
+  // Named as a boundary of signs.
+  /\bsign boundar(?:y|ies)\b/i,
+  new RegExp(String.raw`\bboundar(?:y|ies) (?:from|into|with|between|of) (?:the )?(?:next |previous )?${SIGN_REF}`, 'i'),
+  new RegExp(String.raw`\bedge of ${SIGN_REF}`, 'i'),
+  // A cusp, unless it is the cusp of something that is not a sign.
+  new RegExp(String.raw`\bcusps?\b(?!\s+of\s+(?!${SIGN_REF}))`, 'i'),
+  // A placement only just over the line.
+  new RegExp(String.raw`\b(?:only just|just|barely) (?:into|in|inside|past) (?:the sign of )?${SIGN_NAME}\b`, 'i'),
+  /\b(?:only just|just|barely) (?:across|over|past) the (?:sign )?(?:boundary|line|border)\b/i,
+  // "the boundary" right after a degree or a sign: "29° Leo, close to the boundary".
+  new RegExp(String.raw`(?:°|\b${SIGN_NAME}\b)[^.!?;]{0,30}\bthe boundary\b`, 'i'),
+]
 const PEOPLE_BOUNDARY_RE = /\b(?:cross\w*|set\w*|hold\w*|keep\w*|kept|draw\w*|drew|respect\w*|push\w*|test\w*|guard\w*|defend\w*|enforce\w*)\s+(?:(?:a|the|your|their|my|his|her|its|those|these|any|every|own)\s+){0,2}boundar(?:y|ies)\b/gi
 const PLACEMENT_RE = /°|\b(?:Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittari\w*|Capricorn\w*|Aquari\w*|Pisce\w*|signs?|degrees?|placements?|Sun|Moon|Mercury|Venus|Mars|Jupiter|Saturn|Uranus|Neptune|Pluto|Rahu|Ketu|Lagna|Ascendant|rising)\b/
 const QUALIFIER_RE = /\b(?:narrow|weak|weaker|weakened|less (?:certain|secure|stable|reliable|firm)|fragile|unstable|tentative|shaky|borderline|not the place|wider claims|widest claims|loosely|on the fence|half in)\b/i
@@ -190,7 +209,7 @@ export function sharedHouseSentences(text: string): string[] {
 export function boundaryQualifierSentences(text: string): string[] {
   return sentencesOf(text).filter(s => {
     const signs = s.replace(PEOPLE_BOUNDARY_RE, ' ')
-    return BOUNDARY_RE.test(signs) && PLACEMENT_RE.test(signs) && QUALIFIER_RE.test(signs)
+    return BOUNDARY_RES.some(re => re.test(signs)) && PLACEMENT_RE.test(signs) && QUALIFIER_RE.test(signs)
   })
 }
 
