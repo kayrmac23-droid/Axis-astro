@@ -119,7 +119,7 @@
   .logoSub { display: none; }
 }
 
-/* ─── Print — the paper edition (DOCTRINE.md: PRINT SURFACE) ───
+/* ─── Print — the saved edition (DOCTRINE.md: PRINT SURFACE) ───
    The wordmark prints; the navigation and the CTA do not. */
 @media print {
   .header { position: static; }

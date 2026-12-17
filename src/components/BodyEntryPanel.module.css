@@ -88,5 +88,5 @@
   .cols { grid-template-columns: minmax(0, 1fr); gap: 32px; }
 }
 
-/* The paper edition carries the readout and the letter; an entry is a tap. */
+/* The saved edition carries the readout and the letter; an entry is a tap. */
 @media print { .entry { display: none; } }

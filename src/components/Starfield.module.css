@@ -14,5 +14,5 @@
 }
 
 @media print {
-  .field { display: none; }   /* paper edition: no starfield */
+  .field { display: none; }   /* saved edition: the starfield is a fixed layer that would repeat on every page */
 }
