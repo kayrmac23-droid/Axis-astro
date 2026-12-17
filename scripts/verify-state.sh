@@ -69,8 +69,11 @@ fi
 
 # No named-cusp strings anywhere in src/. These are the deregistered concept,
 # NOT house-cusp geometry (which uses the bare word "cusp" — deliberately not
-# grepped here).
-NAMED_CUSP_HITS="$(grep -rniE 'Cusp of Oscillation|Cusp of|CUSP RULE|CUSP NOTE' src/ 2>/dev/null)"
+# grepped here). Exempt: the letter's sign-boundary guard and its test, which
+# name the concept only to catch it in generated prose (critique.ts BOUNDARY_RES,
+# a doctrine finding). They enforce the ruling; they do not reintroduce it.
+CUSP_DETECTORS='^src/lib/letter/critique\.ts:|^src/lib/__tests__/letter-frame-guards\.test\.ts:'
+NAMED_CUSP_HITS="$(grep -rniE 'Cusp of Oscillation|Cusp of|CUSP RULE|CUSP NOTE' src/ 2>/dev/null | grep -vE "$CUSP_DETECTORS")"
 if [ -z "$NAMED_CUSP_HITS" ]; then
   pass "named-cusp-strings-absent"
 else

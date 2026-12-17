@@ -100,6 +100,17 @@ describe('consumeDailyQuota (in-memory fallback)', () => {
     expect((await consumeDailyQuota('ip', 'q-c', 1)).allowed).toBe(true)
     expect((await consumeDailyQuota('chart', 'q-b', 1)).allowed).toBe(true)
   })
+
+  it('falls back to the local count when Redis errors, rather than allowing everything', async () => {
+    const broken = { eval: async () => { throw new Error('down') } }
+    vi.spyOn(readingCache, 'getRedis').mockReturnValue(broken as never)
+    try {
+      expect((await consumeDailyQuota('ip', 'q-d', 1)).allowed).toBe(true)
+      expect((await consumeDailyQuota('ip', 'q-d', 1)).allowed).toBe(false)
+    } finally {
+      vi.restoreAllMocks()
+    }
+  })
 })
 
 describe('checkRateLimit (in-memory fallback)', () => {
@@ -144,17 +155,50 @@ describe('checkRateLimit (in-memory fallback)', () => {
   })
 })
 
-describe('readGlobalDailyBudget (fail-open without Redis)', () => {
+describe('readGlobalDailyBudget without Redis (per-instance count)', () => {
   // Snapshot and clear the cap override before each test so a value already
   // present in the runner/shell can't make the default-cap assertion flaky;
   // restore the original afterwards.
   const savedCap = process.env.AXIS_DAILY_READING_CALL_CAP
+  const savedCeiling = process.env.AXIS_DAILY_SPEND_CEILING_USD
   beforeEach(() => {
     delete process.env.AXIS_DAILY_READING_CALL_CAP
+    delete process.env.AXIS_DAILY_SPEND_CEILING_USD
+    _resetQuotaMemoryForTests()
   })
   afterEach(() => {
+    vi.restoreAllMocks()
     if (savedCap === undefined) delete process.env.AXIS_DAILY_READING_CALL_CAP
     else process.env.AXIS_DAILY_READING_CALL_CAP = savedCap
+    if (savedCeiling === undefined) delete process.env.AXIS_DAILY_SPEND_CEILING_USD
+    else process.env.AXIS_DAILY_SPEND_CEILING_USD = savedCeiling
+  })
+
+  it('still holds the call cap: calls recorded on this instance count', async () => {
+    process.env.AXIS_DAILY_READING_CALL_CAP = '3'
+    await recordModelCalls(2)
+    expect((await readGlobalDailyBudget())).toMatchObject({ allowed: true, used: 2 })
+    await recordModelCalls(1)
+    expect((await readGlobalDailyBudget())).toMatchObject({ allowed: false, used: 3, reason: 'calls' })
+  })
+
+  it('still holds the dollar ceiling: spend recorded on this instance counts', async () => {
+    process.env.AXIS_DAILY_SPEND_CEILING_USD = '1'
+    await recordModelSpend(600_000)
+    expect((await readGlobalDailyBudget()).allowed).toBe(true)
+    await recordModelSpend(400_000)
+    expect((await readGlobalDailyBudget())).toMatchObject({ allowed: false, reason: 'spend' })
+  })
+
+  it('counts locally when Redis errors, rather than allowing everything', async () => {
+    process.env.AXIS_DAILY_READING_CALL_CAP = '2'
+    const broken = {
+      get: async () => { throw new Error('down') },
+      eval: async () => { throw new Error('down') },
+    }
+    vi.spyOn(readingCache, 'getRedis').mockReturnValue(broken as never)
+    await recordModelCalls(2)
+    expect((await readGlobalDailyBudget())).toMatchObject({ allowed: false, used: 2 })
   })
 
   it('allows and reports the default cap when Redis is unconfigured', async () => {
@@ -274,7 +318,7 @@ describe('recordModelCalls', () => {
   })
 
   it('never throws when Redis is unconfigured', async () => {
-    // getRedis returns null (no env vars) → recordModelCalls silently no-ops.
+    // getRedis returns null (no env vars) → counted on this instance only.
     await expect(recordModelCalls(2)).resolves.toBeUndefined()
   })
 })

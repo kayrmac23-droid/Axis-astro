@@ -133,8 +133,9 @@ export function clientBucket(ip: string): string {
 // ── Global daily spend cap ───────────────────────────────────────────────────
 // Atomically counts AI-backed reading calls per calendar day (Australia/
 // Melbourne) across all instances via a single Redis key. Guards against a
-// runaway spend event. Fails open: when Redis is unconfigured or errors, calls
-// are allowed so a Redis outage never takes readings down globally.
+// runaway spend event. Without Redis (unconfigured or erroring) it counts per
+// instance instead (budgetFallback below), so an outage neither takes readings
+// down globally nor removes the cap.
 const DEFAULT_DAILY_CAP = 2000
 const BUDGET_TTL_SECS    = 48 * 60 * 60  // 48h — comfortably outlives one day
 
@@ -174,9 +175,9 @@ export function dailySpendCeilingUsd(): number {
 }
 
 // Read-only preflight: reports the current daily count without incrementing.
-// `allowed` uses `used < cap` (strict) because the caller is about to add calls;
-// fails open exactly like the recorder — a Redis outage never takes readings
-// down globally.
+// `allowed` uses `used < cap` (strict) because the caller is about to add calls.
+// Without Redis it reads this instance's own count (budgetFallback), so a Redis
+// outage neither takes readings down globally nor lifts the cap.
 //
 // Two limits, either of which refuses: the call cap, and — when
 // AXIS_DAILY_SPEND_CEILING_USD is set — the dollars actually billed today
@@ -190,25 +191,39 @@ export interface DailyBudget {
   reason?: 'calls' | 'spend'
 }
 
+// Without Redis (unconfigured, or erroring) the budget falls back to this
+// instance's own count for the day rather than to no limit at all: every call
+// this instance made, and what it cost. Each instance then holds to the cap on
+// its own, so an outage loosens the site-wide bound by the instance count
+// instead of removing it. It never refuses more than Redis would.
+let _budgetFallback = { day: '', calls: 0, microUsd: 0 }
+function budgetFallback() {
+  const day = dayStamp()
+  if (_budgetFallback.day !== day) _budgetFallback = { day, calls: 0, microUsd: 0 }
+  return _budgetFallback
+}
+
+function decideBudget(used: number, spentUsd: number, cap: number, ceilingUsd: number): DailyBudget {
+  const reason = used >= cap ? 'calls' : ceilingUsd > 0 && spentUsd >= ceilingUsd ? 'spend' : undefined
+  return { allowed: !reason, used, cap, spentUsd, ceilingUsd, reason }
+}
+
 export async function readGlobalDailyBudget(): Promise<DailyBudget> {
   const cap        = intEnv('AXIS_DAILY_READING_CALL_CAP', DEFAULT_DAILY_CAP)
   const ceilingUsd = dailySpendCeilingUsd()
-  const open: DailyBudget = { allowed: true, used: 0, cap, spentUsd: 0, ceilingUsd }
+  const local = () => { const f = budgetFallback(); return decideBudget(f.calls, f.microUsd / 1e6, cap, ceilingUsd) }
 
   const redis = getRedis()
-  if (!redis) return open
+  if (!redis) return local()
 
   try {
     const [rawCalls, rawSpend] = await Promise.all([
       redis.get<string | number | null>(budgetKey()),
       ceilingUsd > 0 ? redis.get<string | number | null>(spendKey()) : Promise.resolve(null),
     ])
-    const used     = Number(rawCalls ?? 0)
-    const spentUsd = Number(rawSpend ?? 0) / 1e6
-    const reason   = used >= cap ? 'calls' : ceilingUsd > 0 && spentUsd >= ceilingUsd ? 'spend' : undefined
-    return { allowed: !reason, used, cap, spentUsd, ceilingUsd, reason }
+    return decideBudget(Number(rawCalls ?? 0), Number(rawSpend ?? 0) / 1e6, cap, ceilingUsd)
   } catch {
-    return open
+    return local()
   }
 }
 
@@ -220,12 +235,13 @@ export async function recordModelSpend(microUsd: number): Promise<void> {
   if (!Number.isFinite(microUsd) || microUsd <= 0) return
 
   const redis = getRedis()
-  if (!redis) return
+  if (!redis) { budgetFallback().microUsd += Math.ceil(microUsd); return }
 
   try {
     await redis.eval(_BUDGET_INCRBY_SCRIPT, [spendKey()], [String(Math.ceil(microUsd)), String(BUDGET_TTL_SECS)])
   } catch {
-    // Spend recording is best-effort; never throw into the request path.
+    // Best-effort; never throw into the request path. Counted locally instead.
+    budgetFallback().microUsd += Math.ceil(microUsd)
   }
 }
 
@@ -236,12 +252,13 @@ export async function recordModelCalls(n: number): Promise<void> {
   if (!Number.isFinite(n) || n <= 0) return
 
   const redis = getRedis()
-  if (!redis) return
+  if (!redis) { budgetFallback().calls += n; return }
 
   try {
     await redis.eval(_BUDGET_INCRBY_SCRIPT, [budgetKey()], [String(n), String(BUDGET_TTL_SECS)])
   } catch {
-    // Spend recording is best-effort; never throw into the request path.
+    // Best-effort; never throw into the request path. Counted locally instead.
+    budgetFallback().calls += n
   }
 }
 
@@ -254,9 +271,9 @@ export async function recordModelCalls(n: number): Promise<void> {
 //
 // Counted per uncached, model-calling request (cache hits never reach here).
 // INCR-then-compare, so a refused request is counted too — a source that keeps
-// hammering after its quota stays refused. Fails open when Redis is absent or
-// errors, exactly like the global cap: a Redis outage must not take readings
-// down. When Redis is absent, quotas are per-instance memory, bounded.
+// hammering after its quota stays refused. Without Redis (absent or erroring)
+// quotas are per-instance memory, bounded, as the global cap is: a Redis outage
+// must not take readings down, and must not lift the limits either.
 const QUOTA_TTL_SECS = 48 * 60 * 60
 const _quotaFallback = new Map<string, number>()
 const MAX_QUOTA_FALLBACK_ENTRIES = 2000
@@ -265,8 +282,7 @@ export async function consumeDailyQuota(
   name: string, id: string, max: number,
 ): Promise<{ allowed: boolean; used: number; max: number }> {
   const key = `axis:quota:${name}:${dayStamp()}:${id}`
-  const redis = getRedis()
-  if (!redis) {
+  const local = () => {
     if (!_quotaFallback.has(key) && _quotaFallback.size >= MAX_QUOTA_FALLBACK_ENTRIES) {
       const oldest = _quotaFallback.keys().next().value
       if (oldest !== undefined) _quotaFallback.delete(oldest)
@@ -275,15 +291,18 @@ export async function consumeDailyQuota(
     _quotaFallback.set(key, used)
     return { allowed: used <= max, used, max }
   }
+  const redis = getRedis()
+  if (!redis) return local()
   try {
     const used = await redis.eval(_RL_SCRIPT, [key], [String(QUOTA_TTL_SECS)]) as number
     return { allowed: used <= max, used, max }
   } catch {
-    return { allowed: true, used: 0, max }
+    return local()
   }
 }
 
 // Test hook — the fallback store is module state.
 export function _resetQuotaMemoryForTests(): void {
   _quotaFallback.clear()
+  _budgetFallback = { day: '', calls: 0, microUsd: 0 }
 }
