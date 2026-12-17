@@ -73,7 +73,7 @@ All routes parse bodies through `lib/request-security.ts` (16 KB cap, content-ty
 2. Load the reading thread (earlier sections) — it is part of the cache key.
 3. Deterministic notices, no model call: unknown birth time + `ascendant`/`lagna` (`lib/unknown-time-notice.ts`); `agree` when no body holds its sign (`lib/concordance-notice.ts`).
 4. Cache check. A hit is free and bypasses every limit.
-5. Per-minute IP limit → per-chart daily quota → per-IP daily quota → global daily budget, **in that order** (a source over its own allowance is stopped before it counts against the shared cap). Refusals carry `X-Axis-Quota: chart|ip|global`, fatal for the run (`quotaFailure`). All fail open without Redis.
+5. Per-minute IP limit → per-chart daily quota → per-IP daily quota → global daily budget, **in that order** (a source over its own allowance is stopped before it counts against the shared cap). Refusals carry `X-Axis-Quota: chart|ip|global`, fatal for the run (`quotaFailure`). Per-instance without Redis.
 6. Build the request with `buildSectionRequest` (`lib/reading-request.ts`, also the eval harness's builder; synastry is assembled inline).
 7. Generate, deliver, store in the thread, close the stream, then scan and cache under `after()`.
 

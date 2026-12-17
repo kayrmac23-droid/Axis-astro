@@ -642,3 +642,9 @@ Why: the evaluator has never been checked against a human rating (see *Known sta
 ## 2026-12-15 — the letter's sign-boundary guard needs a boundary of signs
 
 `boundaryQualifierSentences` (`lib/letter/critique.ts`) fired on "Your Moon feels fragile at the boundary of what you can tolerate": "the boundary", a body anywhere in the sentence and a qualifier were enough. Because sign-boundary is a doctrine finding, a false positive leaves the part uncached, and every later visit pays for the write again. The boundary term must now be a boundary of signs: a sign named or "sign" beside it ("the boundary between Gemini and Cancer", "the edge of the sign", "the cusp of Scorpio"), a degree or sign just before it ("29° Leo, close to the boundary"), or a placement crossing it ("only just across the boundary", "only just in Leo"). "The cusp of a decision", "the boundary between work and home" and "only just learning to rest" no longer count. Over the prose in the repo the 2026-12-11 breach is still the one hit; an audit-doc sentence the old rule caught no longer is. A check only, so no version bump.
+
+## 2026-12-17 — the spend guards hold without Redis
+
+The 2026-12-15 audit found that with Redis unconfigured or erroring, `readGlobalDailyBudget` allowed every call and `recordModelCalls`/`recordModelSpend` recorded nothing, so the daily call cap and the dollar ceiling did nothing; a Redis error also let every daily quota through. Now each falls back to a per-instance count for the day (`budgetFallback`, and `consumeDailyQuota`'s existing memory map, used on errors too). An outage still never takes readings down, and the bound loosens by the instance count instead of disappearing. No API calls change, so no version bump.
+
+Not changed: a letter part spends one quota unit for up to two calls (plan + write). `/api/reading` has the same ratio (a section is two calls on a scan finding), and the global cap counts every call, so the quota stays per request.
