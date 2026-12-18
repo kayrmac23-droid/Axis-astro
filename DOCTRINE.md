@@ -387,7 +387,7 @@ Status: ratified and implemented (`computeVimshottariTimeline`, `components/Dash
 
 ## SUPERSEDED / NON-BINDING DRAFTS
 
-**Nothing below this line is law.** It is kept so the history of each ruling stays in the record. A1, A3 and A4 are retired: the rulings that replaced them are above. A2 is a draft written by an agent and has not been ratified. If an agent finds a rule only here, it does not apply.
+**Nothing below this line is law.** It is kept so the history of each ruling stays in the record. A1, A3 and A4 are retired: the rulings that replaced them are above. A2 and A5–A8 are drafts written by an agent and have not been ratified. If an agent finds a rule only here, it does not apply.
 
 ### A1. WHEEL DIRECTION — SUPERSEDED (July 2026)
 
@@ -473,3 +473,61 @@ not a missing feature; agents must not "complete" it by inventing the undefined
 object.
 
 VOCABULARY: Synastry closing section identifier is `central_dynamic` (renamed from `integration`, Aug 2026) to comply with the inter-system vocabulary ban.
+
+### A5. THE READING WITHOUT A BIRTH TIME — UNRATIFIED DRAFT (December 2026)
+
+*Non-binding and awaiting Kay's ratification. Drafted by an agent on 18 December 2026. Do not cite it as law, and do not ratify it on her behalf.*
+
+Amends THE READING AS ONE DOCUMENT for a chart with no birth time. That ruling makes the Lagna lord the Sidereal part's spine and ends the part on the current chapter; with no birth time there is no Lagna and no dasha (DASHA TIMELINE 5), so as written the ruling cannot be met. The code already follows points 1–4 (PR #320); this draft makes the law match it, so no agent "restores" a Lagna lord cast from a noon chart.
+
+1. **Nothing is read from a noon chart.** No Ascendant, Midheaven, house, chart ruler, Lagna, Lagna lord, house lordship, dasha or Lagna-derived yoga computed from the noon fallback reaches the writer or the reader, and the plan is built without them.
+2. **The Tropical part** opens on the shape of the chart as the time-free facts give it (sign balance, dispositor endings, receptions, stelliums, aspects) and is organised by its themes as before.
+3. **The Sidereal part** has no Lagna lord, no house lords and no houses. Its spine is the plan's central claim, built from what holds without a time: Jyotish sign status, whole-sign graha drishti and same-sign conjunction, nakshatras, and yogas that do not depend on the Lagna. It has no chapter, so it closes on its last theme.
+4. **Each of the two parts says once, in its opening, that the birth time is unknown** and what that leaves out. A body whose sign changes during the birth day is named in both signs, or left out, in every part (FRAME TECHNIQUE 6).
+5. **Length follows the removed requirements** (LENGTH 4; A6 point 4).
+
+### A6. LENGTH FOLLOWS EVIDENCE — UNRATIFIED DRAFT (December 2026)
+
+*Non-binding and awaiting Kay's ratification. Drafted by an agent on 18 December 2026. Do not cite it as law, and do not ratify it on her behalf.*
+
+Amends LENGTH and THE READING AS ONE DOCUMENT. Both fix a natal reading at about 8,000 words whatever the chart holds; the letter's code targets 7,500 (Tropical 3,000, Sidereal 2,800, The Divergence 1,700, each ±10%) on every chart. VALENCE FOLLOWS EVIDENCE lets the evidence decide what a section says; nothing yet lets it decide how long the section is. A fixed length on a chart with little to say is filled, and filling is visible: the one production letter measured by hand (2026-12-11, 8,166 words) opened 16 scenes the same way and closed 7 of its 9 themes on the same figure.
+
+1. **About 8,000 words is a ceiling, not a quota.** A reading is as long as its evidence supports, up to that ceiling.
+2. **A part's band is set by the requirements its chart can meet.** Where a chart cannot meet a requirement, the part's band drops by what that requirement would have used, in the same change (LENGTH 4, applied to the letter).
+3. **The Divergence scales with its evidence:** a base for the held signs and the divergences named in one clause, plus an allowance for each divergence read in depth (at most four). A chart with no ranked divergence gets the base alone. Starting values: 500 words, plus 300 for each divergence read in depth (1,700 at four, today's figure).
+4. **Without a birth time** (A5), the Tropical part loses its angles, houses and chart ruler, and the Sidereal part loses its spine, its house lords and its chapter. Starting values: Tropical 2,600, Sidereal 1,800.
+5. **The band's floor catches a part cut short.** It is set below the scaled target, never above it, and a part that meets its evidence below the target is complete.
+6. **The figures live in code** (`LETTER_PART_TARGET_WORDS` and the scaling beside it) and move with measurement without a new ruling. The principle in points 1–5 is the law. LENGTH 5 is unchanged: the landing copy states the measured length, never the target.
+
+Open for Kay: the starting values in points 3 and 4.
+
+### A7. SENSITIVE SUBJECTS — UNRATIFIED DRAFT (December 2026)
+
+*Non-binding and awaiting Kay's ratification. Drafted by an agent on 18 December 2026. Do not cite it as law, and do not ratify it on her behalf.*
+
+Nothing in this file, the letter's brief, the plan prompt or SHARED_RULES governs illness, death or harm. FRAME TECHNIQUE 4's "no events, no forecasts" covers the dasha only. A reading of several thousand personal words goes to strangers, some of whom are ill, grieving or in crisis, and the 6th, 8th and 12th houses, Saturn, Mars and the nodes invite exactly these subjects.
+
+1. **Temperament, never events.** The reading describes temperament, motive and how a life is lived. It never states or implies that the reader, or anyone in their life, has had or will have an illness, injury, accident, death, pregnancy or its loss, abuse, violence, addiction, legal case or financial loss. A placement traditionally tied to such matters is read through how the reader lives with it.
+2. **No diagnosis.** No clinical or psychological label (for example depression, anxiety disorder, ADHD, narcissism, a trauma response) is given to the reader or to anyone else, as fact or as likelihood.
+3. **No instruction in a licensed field.** The reading gives no medical, psychological, legal or financial direction. Choices stay with the reader.
+4. **No inferred past.** The reading never tells the reader what they have suffered. A cost the evidence establishes is named as a pattern of living (VALENCE FOLLOWS EVIDENCE), never as an event behind it.
+5. **No forecast of harm, in any part or frame.** FRAME TECHNIQUE 4's rule for the dasha holds for the whole reading.
+6. **Compatibility:** the same rules hold for both people and for the pair. No separation, divorce, infidelity or harm is foretold.
+7. **Enforcement** follows the prompt rules in CLAUDE.md: the brief and the frame prompts state the rule in positive form ("describe how your reader lives with…"); the list of subjects lives in a deterministic scan, never in a prompt (prompt rule 3). A hit is a doctrine finding: the reader keeps what they saw, and the part is not cached.
+
+Open for Kay: whether a reader in crisis is pointed anywhere (a line on /privacy or /method, never inside the reading).
+
+### A8. BIRTH-TIME PRECISION — UNRATIFIED DRAFT (December 2026)
+
+*Non-binding and awaiting Kay's ratification. Drafted by an agent on 18 December 2026. Do not cite it as law, and do not ratify it on her behalf.*
+
+Extends FRAME TECHNIQUE 6 from an unknown birth time to a known but imprecise one. SIGN-BOUNDARY CUSPS stands as ratified: this concerns the precision of a measurement, not the meaning of a boundary, and it names no cusp.
+
+The Ascendant's sign sets every Whole Sign house in both frames and the Lagna lord that THE READING AS ONE DOCUMENT makes the Sidereal spine. Measured on 1,500 random births in each of three latitude bands (2026-12-18, `calculateDualChart`), the Ascendant changes sign in at least one frame within 5 minutes either side of the stated time for about 17% of births, within 15 minutes for about 46%, and within 30 minutes for about 70%. Recorded birth times are often rounded to the nearest 5, 15 or 30 minutes.
+
+1. **Time-sensitive Ascendant.** The chart is also cast at a set number of minutes either side of the stated time. If the Ascendant's sign differs in either frame, that frame's Ascendant is time-sensitive.
+2. **The readout** marks a time-sensitive Ascendant with the neighbouring sign and how many minutes away it is. Data only, as the polar-circle flag is.
+3. **The reading** is written from the stated time. Where a part first relies on the Ascendant, the houses or the Lagna lord, it says once, in one sentence, that these depend on the birth time being accurate to within that many minutes. It never reads the neighbouring sign, never reads the chart from two Ascendants, and never calls the reader "between" signs.
+4. **An unknown time** remains FRAME TECHNIQUE 6 and A5.
+
+Open for Kay: the window (5 minutes flags about one chart in six; 15 about one in two); whether the birth form asks how exact the time is and widens the window to match; and whether point 3's sentence belongs in the reading or the readout alone.
