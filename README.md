@@ -258,6 +258,6 @@ This section describes what is hardened now and what requires distributed infras
 - [x] Synastry reading — inter-aspects + midpoint composite chart for two people
 - [ ] Swiss Ephemeris for Pluto (requires dedicated compute layer outside Vercel)
 - [ ] Monetisation gate — the cut and its server-side enforcement exist behind `AXIS_PAYWALL_ENABLED` (off; `src/lib/paywall.ts`). Checkout, durable storage, re-access, deletion and export are not built
-- [ ] Dasha timeline view — visualise active Jyotish planetary periods
+- [x] Dasha timeline view — the Sidereal Vimshottari periods in the Chart tab, lords and months only (DOCTRINE.md: DASHA TIMELINE)
 - [x] One-document reading — the letter, with Chart and Reading tabs and per-body entries
 - [ ] Save / share reading — persistent URL for generated readings. Today the last chart is kept in the browser for 30 days and SAVE DOSSIER · PDF prints the dossier; there is no server-side saved reading or share link

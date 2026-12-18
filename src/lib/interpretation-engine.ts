@@ -356,7 +356,15 @@ export interface DashaInfo {
 // sub-period as transitional so the reading names it as such.
 export const DASHA_TRANSITION_DAYS = 60
 
-export function computeVimshottariDasha(chartData: DualChartData, now: number = Date.now()): DashaInfo | null {
+// Where the Vimshottari cycle starts for this chart: the lord of the Moon's
+// nakshatra and the instant that lord's mahadasha began (before birth, by the
+// share of the nakshatra the Moon has already crossed). Shared by the current
+// period and the timeline, so the two can never disagree.
+interface DashaCycle { birthMS: number; firstStartMS: number; firstLordIdx: number }
+
+const DASHA_MS_PER_YEAR = 365.25 * 24 * 3600 * 1000
+
+function dashaCycle(chartData: DualChartData): DashaCycle | null {
   // No birth time, no dasha. The Moon is cast for noon and can sit ~6° from its
   // true position, which moves the nakshatra — and with it the whole Vimshottari
   // timeline — by years. The Divergence plan already excluded it; the Sidereal
@@ -377,7 +385,7 @@ export function computeVimshottariDasha(chartData: DualChartData, now: number = 
   const startDashaYears = DASHA_YEARS_MAP[DASHA_LORDS_ORDER[dashaLordIdx]]
   const elapsedYears    = fractionElapsed * startDashaYears
 
-  const MS_PER_YEAR = 365.25 * 24 * 3600 * 1000
+  const MS_PER_YEAR = DASHA_MS_PER_YEAR
   const bd = chartData.birthData
 
   // Birth time in UTC milliseconds. Uses birthToUtcMs (setUTCFullYear-based) rather
@@ -389,8 +397,16 @@ export function computeVimshottariDasha(chartData: DualChartData, now: number = 
   // When the starting dasha actually began (before birth by elapsedYears)
   const firstDashaStartMS = birthMS - elapsedYears * MS_PER_YEAR
 
-  let t      = firstDashaStartMS
-  let lordI  = dashaLordIdx
+  return { birthMS, firstStartMS: firstDashaStartMS, firstLordIdx: dashaLordIdx }
+}
+
+export function computeVimshottariDasha(chartData: DualChartData, now: number = Date.now()): DashaInfo | null {
+  const cycle = dashaCycle(chartData)
+  if (!cycle) return null
+  const MS_PER_YEAR = DASHA_MS_PER_YEAR
+
+  let t      = cycle.firstStartMS
+  let lordI  = cycle.firstLordIdx
   let mahadasha      = ''
   let mahaDashaEndMS = 0
 
@@ -434,10 +450,7 @@ export function computeVimshottariDasha(chartData: DualChartData, now: number = 
   // UTC, like every other instant here: local getters made the boundary month
   // depend on the TZ of whichever machine ran it (UTC on Vercel, AEST in a
   // local eval run), so the same chart could name different months.
-  const fmtDate = (ms: number) => {
-    const d = new Date(ms)
-    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`
-  }
+  const fmtDate = fmtDashaMonth
 
   const MS_PER_DAY = 24 * 3600 * 1000
   return {
@@ -449,6 +462,89 @@ export function computeVimshottariDasha(chartData: DualChartData, now: number = 
     daysSinceAntarStart: Math.floor((now - at) / MS_PER_DAY),
     daysToAntarEnd:      Math.floor((antarEndMS - now) / MS_PER_DAY),
   }
+}
+
+const fmtDashaMonth = (ms: number) => {
+  const d = new Date(ms)
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`
+}
+
+// ── DASHA TIMELINE (DOCTRINE.md: DASHA TIMELINE) ─────────────────────────────
+// The whole sequence for the Chart tab: data only, never prose. Months only
+// (YYYY-MM, UTC), the same precision as the reading's dasha block.
+
+export interface DashaPeriod {
+  lord: string
+  start: string        // YYYY-MM
+  end: string          // YYYY-MM
+  startMS: number
+  endMS: number
+  /** The period was already running at birth; start/startMS are the birth instant. */
+  fromBirth: boolean
+}
+
+export interface DashaTimeline {
+  /** The nine mahadashas from birth, in order. */
+  mahadashas: DashaPeriod[]
+  /** The antardashas of the mahadasha in effect (empty when none is). */
+  antardashas: DashaPeriod[]
+  /** Index into mahadashas / antardashas of the period in effect, or -1. */
+  currentMaha: number
+  currentAntar: number
+  /** Set when the antardasha in effect began or ends within DASHA_TRANSITION_DAYS. */
+  transition: 'began' | 'ending' | null
+}
+
+function period(lord: string, startMS: number, endMS: number, birthMS: number): DashaPeriod {
+  const fromBirth = startMS < birthMS
+  const s = fromBirth ? birthMS : startMS
+  return { lord, start: fmtDashaMonth(s), end: fmtDashaMonth(endMS), startMS: s, endMS, fromBirth }
+}
+
+export function computeVimshottariTimeline(chartData: DualChartData, now: number = Date.now()): DashaTimeline | null {
+  const cycle = dashaCycle(chartData)
+  if (!cycle) return null
+  const { birthMS } = cycle
+
+  const mahadashas: DashaPeriod[] = []
+  let currentMaha = -1
+  let t = cycle.firstStartMS
+  for (let i = 0; i < 9; i++) {
+    const lord  = DASHA_LORDS_ORDER[(cycle.firstLordIdx + i) % 9]
+    const endMS = t + DASHA_YEARS_MAP[lord] * DASHA_MS_PER_YEAR
+    mahadashas.push(period(lord, t, endMS, birthMS))
+    // Same boundary rule as computeVimshottariDasha: a period runs up to and
+    // including its end instant.
+    if (currentMaha < 0 && now >= t && now <= endMS) currentMaha = i
+    t = endMS
+  }
+
+  const antardashas: DashaPeriod[] = []
+  let currentAntar = -1
+  let transition: DashaTimeline['transition'] = null
+  if (currentMaha >= 0) {
+    const maha      = mahadashas[currentMaha]
+    const mahaStart = maha.fromBirth ? cycle.firstStartMS : maha.startMS
+    const mahaYears = DASHA_YEARS_MAP[maha.lord]
+    const first     = DASHA_LORDS_ORDER.indexOf(maha.lord)
+    let at = mahaStart
+    for (let i = 0; i < 9; i++) {
+      const lord = DASHA_LORDS_ORDER[(first + i) % 9]
+      const end  = at + (DASHA_YEARS_MAP[lord] / 120) * mahaYears * DASHA_MS_PER_YEAR
+      if (end > birthMS) {
+        if (currentAntar < 0 && now >= at && now <= end) {
+          currentAntar = antardashas.length
+          const MS_PER_DAY = 24 * 3600 * 1000
+          if (Math.floor((now - at) / MS_PER_DAY) <= DASHA_TRANSITION_DAYS) transition = 'began'
+          else if (Math.floor((end - now) / MS_PER_DAY) <= DASHA_TRANSITION_DAYS) transition = 'ending'
+        }
+        antardashas.push(period(lord, at, end, birthMS))
+      }
+      at = end
+    }
+  }
+
+  return { mahadashas, antardashas, currentMaha, currentAntar, transition }
 }
 
 // The dasha context block, shared by every sidereal section that carries it.
