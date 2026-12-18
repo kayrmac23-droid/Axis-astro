@@ -1242,17 +1242,67 @@ export function formatEliteChartBlock(chart: ChartData, system: 'tropical' | 'si
   return lines.join('\n')
 }
 
+export interface WriterFactsOptions {
+  /** False when the birth time is unknown. Defaults to true. */
+  timeKnown?: boolean
+  /** The bodies whose sign changes during the birth day (lib/sign-range.ts), this frame's only. */
+  uncertain?: ReadonlyArray<{ name: string; signs: readonly [string, string] }>
+}
+
 /**
- * The letter writer's facts (lib/letter/write.ts): the chart block's placements,
- * signs, houses, dignities and chart ruler, and for the Tropical frame the
- * aspects by name, strongest first. No orb figure, orb class or
- * applying/separating: the writer states what an aspect does, and the working
- * that weighed it stays with the analysis pass, which keeps the full context.
+ * The letter writer's facts (lib/letter/write.ts): placements, signs, houses,
+ * dignities and the chart ruler, and for the Tropical frame the aspects by
+ * name, strongest first. No orb figure, orb class or applying/separating: the
+ * writer states what an aspect does, and the working that weighed it stays
+ * with the analysis pass, which keeps the full context. The Midheaven carries
+ * no topic gloss: the writer is handed positions, never a topic to copy.
+ *
+ * With no birth time (DOCTRINE, FRAME TECHNIQUE 6) the Ascendant, Midheaven,
+ * houses and chart ruler come from a noon placeholder, so they are left out,
+ * not caveated: a writer handed "House 10" with a warning still writes it. A
+ * body whose sign changes during the day shows both signs and nothing that
+ * depends on which (dignity, nakshatra, its aspects).
  */
-export function formatWriterFactsBlock(chart: ChartData, system: 'tropical' | 'sidereal'): string {
-  const block = formatEliteChartBlock(chart, system)
-  if (system === 'sidereal') return block
+export function formatWriterFactsBlock(chart: ChartData, system: 'tropical' | 'sidereal', options: WriterFactsOptions = {}): string {
+  const vedic = system === 'sidereal'
+  const timeKnown = options.timeKnown !== false
+  const uncertain = new Map((options.uncertain ?? []).map(u => [u.name, u.signs]))
+  const lines: string[] = [`${system.toUpperCase()} CHART`]
+
+  if (timeKnown) {
+    lines.push(`Ascendant: ${chart.ascendantSign} ${fmtDeg(chart.ascendantDegree)} · House 1`)
+    lines.push(`MC (Midheaven): ${chart.midheavenSign} ${fmtDeg(chart.midheavenDegree)} · a point of its own, separate from the Whole Sign tenth house`)
+  } else {
+    lines.push(vedic
+      ? 'Birth time unknown: the Lagna, the houses and the Lagna lord depend on it and are left out.'
+      : 'Birth time unknown: the Ascendant, the Midheaven, the houses and the chart ruler depend on it and are left out.')
+  }
+  lines.push('')
+
+  for (const p of chart.planets) {
+    if (vedic && OUTER_PLANETS.has(p.name)) continue
+    const signs = uncertain.get(p.name)
+    if (signs) { lines.push(`${p.name}: ${signs[0]} or ${signs[1]} · sign uncertain without a birth time`); continue }
+    const dig = vedic ? jyotishStatusShort(p.name, p.sign, p.degree) : dignityLabel(p.name, p.sign)
+    let line = `${p.name}: ${p.sign} ${fmtDeg(p.degree)}${timeKnown ? ` · House ${p.house}` : ''} · ${dig} · ${p.retrograde ? 'retrograde ℞' : 'direct'}`
+    if (isNearStation(p)) line += ' · near station (barely moving)'
+    if (vedic && p.nakshatra) line += ` · ${p.nakshatra} Pada ${p.nakshatraPada}`
+    lines.push(line)
+  }
+
+  if (timeKnown) {
+    const rulerName = (vedic ? SIGN_RULERS_VEDIC : SIGN_RULERS_TRADITIONAL)[chart.ascendantSign]
+    const rulerP = chart.planets.find(p => p.name === rulerName)
+    if (rulerP) {
+      const rulerDig = vedic ? jyotishStatusShort(rulerName, rulerP.sign, rulerP.degree) : dignityLabel(rulerName, rulerP.sign)
+      lines.push('', `${vedic ? 'LAGNA LORD' : 'CHART RULER'}: Ascendant ${chart.ascendantSign} · Ruler: ${rulerName} · ${rulerName} in House ${rulerP.house}, ${rulerP.sign}, ${rulerDig}`)
+    }
+  }
+
+  const block = lines.join('\n')
+  if (vedic) return block
   const names = computeAspects(chart.planets)
+    .filter(a => !uncertain.has(a.planet1) && !uncertain.has(a.planet2))
     .sort((a, b) => a.orb - b.orb)
     .map(a => `${a.planet1} ${a.aspectName.toLowerCase()} ${a.planet2}`)
   return names.length ? `${block}\n\nASPECTS (strongest first): ${names.join('; ')}` : block

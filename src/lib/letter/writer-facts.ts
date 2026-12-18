@@ -12,10 +12,28 @@
 // evidence string against it, so the plan is cleaned only on its way to the
 // writer, never before validation or caching.
 import type { DualChartData } from '@/lib/astro-calc'
-import { formatSynthesisBlock, formatWriterFactsBlock } from '@/lib/interpretation-engine'
+import { buildDivergencePlan, formatWriterFactsBlock } from '@/lib/interpretation-engine'
+import { uncertainSigns } from '@/lib/sign-range'
 import type { LetterPlan } from '@/lib/letter/plan'
 
 export { formatWriterFactsBlock }
+
+/** Whether the reader gave a birth time. */
+export function timeKnownFor(chartData: DualChartData): boolean {
+  return chartData.birthData.birthTimeUnknown !== true
+}
+
+/**
+ * One frame's facts for the writer. With no birth time the Ascendant, the
+ * Midheaven, the houses and the chart ruler are left out, and a body whose sign
+ * changes during the day shows both signs (formatWriterFactsBlock).
+ */
+export function writerFactsFor(chartData: DualChartData, frame: 'tropical' | 'sidereal'): string {
+  return formatWriterFactsBlock(chartData[frame], frame, {
+    timeKnown: timeKnownFor(chartData),
+    uncertain: uncertainSigns(chartData).filter(u => u.frame === frame),
+  })
+}
 
 const ORB_CLASS = '(?:tight|close|moderate|wide)'
 const MOTION    = '(?:applying|separating)'
@@ -71,17 +89,84 @@ export function stripHouseGloss(text: string): string {
   return text.replace(HOUSE_GLOSS, (_m, head: string) => /^the\s+house$/i.test(head.trim()) ? 'that house' : head)
 }
 
-/** A copy of the plan with every string cleaned of orb working and house glosses. */
-export function planForWriter<T extends LetterPlan>(plan: T): T {
+/**
+ * Remove the structured house numbers the plan quotes from its context
+ * ("· House 10", "Jupiter H2", "(H5)", "in House 8"), for a chart with no birth
+ * time: they come from the noon placeholder. A house in running prose is left
+ * to the critique (critique.ts, unknown-time-house).
+ */
+export function stripHouseNumbers(text: string): string {
+  return text
+    .replace(/\s*[·|,]\s*House \d{1,2}\b/g, '')
+    .replace(/\s+in House \d{1,2}\b/g, '')
+    .replace(/\s*\(H\d{1,2}\)/g, '')
+    .replace(/\b([A-Z][a-z]+) H\d{1,2}\b/g, '$1')
+}
+
+/**
+ * A copy of the plan with every string cleaned of orb working and house
+ * glosses, and with no birth time, of house numbers.
+ */
+export function planForWriter<T extends LetterPlan>(plan: T, options: { timeKnown?: boolean } = {}): T {
+  const timeKnown = options.timeKnown !== false
+  const clean = (s: string) => {
+    const out = stripHouseGloss(stripOrbWorking(s))
+    return timeKnown ? out : stripHouseNumbers(out)
+  }
   const walk = (v: unknown): unknown =>
-    typeof v === 'string' ? stripHouseGloss(stripOrbWorking(v))
+    typeof v === 'string' ? clean(v)
       : Array.isArray(v) ? v.map(walk)
         : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)]))
           : v
   return walk(plan) as T
 }
 
-/** The Divergence plan block, cleaned of orb working. */
+// Sentences buildDivergencePlan repeats on every entry of a kind, and the
+// "core need" gloss on an angle. Each sentence is a rule, and the writer gets
+// the rules once, in the Divergence task (write.ts DIVERGENCE_RULES); repeated
+// on 30-odd entries they cost about a thousand uncached tokens a letter and set
+// "conflict", "suffering" and "coping" in front of the writer as the words to
+// avoid. letter-write.test.ts fails if the engine's wording drifts past these.
+const DIVERGENCE_BOILERPLATE: readonly RegExp[] = [
+  /\s*This is a divergence to be held open, not proof of conflict, suffering, or a coping history\./g,
+  /\s*Tropical evidence only — part of the Tropical account; the Sidereal account does not use degree aspects\./g,
+  /\s*Sidereal evidence only — part of the Sidereal account\./g,
+  /\s*Each frame reads it in its own terms; agreement adds no certainty\./g,
+  /\s*Birth time is known, so this angular sign change is available for comparison\./g,
+]
+
+/** One Divergence evidence summary without the repeated rule sentences or a sign's "core need" gloss. */
+export function trimDivergenceSummary(summary: string): string {
+  let out = summary
+  for (const re of DIVERGENCE_BOILERPLATE) out = out.replace(re, '')
+  return out.replace(/,\s*core need:[^)]*\)/g, ')').trim()
+}
+
+/**
+ * The Divergence evidence the writer reads: the ranked divergences, the
+ * evidence, and what each stretch of the part works from, in plain labels. Built
+ * from buildDivergencePlan, the one evidence source, without the section
+ * pipeline's per-section instructions (formatSynthesisBlock, still the
+ * sections' block). The dasha is left out: the Sidereal part ends on it, and
+ * the Divergence leaves it there. Cleaned of orb working.
+ */
 export function divergenceFactsForWriter(chartData: DualChartData): string {
-  return stripOrbWorking(formatSynthesisBlock(chartData))
+  const plan = buildDivergencePlan(chartData)
+  const isTiming = new Set(plan.evidence.filter(e => e.kind === 'timing').map(e => e.id))
+  const ids = (xs: string[]) => xs.filter(id => !isTiming.has(id)).join(', ') || 'none'
+  const subjectOf = (id: string) => plan.candidates.find(c => c.id === id)?.subject ?? id
+  const lines: string[] = ['RANKED DIVERGENCES (by the weight of the body and the size of the shift; the first carries the most):']
+  if (!plan.candidates.length) lines.push('  None: every compared body keeps its placement and condition in both frames, and they differ by degree only.')
+  plan.candidates.forEach((c, i) => lines.push(`  ${i + 1}. [${c.id}] ${c.subject} — ${c.reasons.join('; ')}. Evidence: ${ids(c.evidenceIds)}`))
+  lines.push('', 'EVIDENCE:')
+  for (const e of plan.evidence) if (!isTiming.has(e.id)) lines.push(`  [${e.id}] (${e.kind}/${e.role}) ${trimDivergenceSummary(e.summary)}`)
+  lines.push(
+    '',
+    `HELD SIGNS: ${ids(plan.allocation.agree)}`,
+    `IN DEPTH, in rank order: ${ids(plan.allocation.diverge)}`,
+    `THE TENSION: ${ids(plan.allocation.tension)}`,
+    `FOR THE CLOSE: ${ids(plan.allocation.closing)}`,
+  )
+  if (plan.remaining.length) lines.push(`NAMED IN ONE CLAUSE: ${plan.remaining.map(id => `${subjectOf(id)} [${id}]`).join(', ')}`)
+  return stripOrbWorking(lines.join('\n'))
 }

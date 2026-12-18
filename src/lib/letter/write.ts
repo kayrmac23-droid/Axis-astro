@@ -8,15 +8,14 @@
 // (app/api/letter/route.ts); the section pipeline stays live.
 import Anthropic from '@anthropic-ai/sdk'
 import type { DualChartData } from '@/lib/astro-calc'
-import { formatWriterFactsBlock, planForWriter, divergenceFactsForWriter } from '@/lib/letter/writer-facts'
-import { SYNTHESIS_SYSTEM_PROMPT } from '@/lib/prompts'
+import { writerFactsFor, planForWriter, divergenceFactsForWriter, timeKnownFor } from '@/lib/letter/writer-facts'
 import { MODEL, THINKING, EFFORT, THINKING_HEADROOM_TOKENS } from '@/lib/reading-model-config'
 import { getAnthropicKey } from '@/lib/env'
 import { assertNotRefusal } from '@/lib/reading-stream'
 import { logUsage } from '@/lib/usage-log'
 import { LETTER_STYLE_BRIEF } from '@/lib/letter/brief'
 import { LETTER_EXAMPLES } from '@/lib/letter/examples'
-import { buildLetterPlan, type LetterPlan, type BuildLetterPlanOptions } from '@/lib/letter/plan'
+import { buildLetterPlan, type LetterPlan, type SiderealPlan, type BuildLetterPlanOptions } from '@/lib/letter/plan'
 import { repairFutureHabitual, futureHabitualRepairer } from '@/lib/letter/tense-repair'
 import { formatSectBlock, readerAge } from '@/lib/letter/sect'
 
@@ -25,7 +24,7 @@ export type LetterPart = 'tropical' | 'sidereal' | 'divergence'
 // Bump on any change to the writer's inputs (brief, examples, facts, plan
 // cleaning, part shapes, length): it binds the stored parts (thread.ts), so a
 // later part is never written after a part from an older writer.
-export const LETTER_WRITER_VERSION = 'letter-writer-v5'
+export const LETTER_WRITER_VERSION = 'letter-writer-v6'
 export const LETTER_PARTS: readonly LetterPart[] = ['tropical', 'sidereal', 'divergence']
 
 export interface PriorPart { part: LetterPart; text: string }
@@ -96,26 +95,61 @@ export function headingNormaliser(emit: (text: string) => void) {
   }
 }
 
-// What each part opens and closes on. Plain positive form, as the brief is.
-const PART_SHAPE: Record<LetterPart, string> = {
-  tropical:
-    'Write the Tropical part. Open on the shape of the whole chart, about 500 words, under a plain-language heading of your own: the plan\'s central sentence and its shape structures, read as one system. Then write one theme per entry in the plan, in the plan\'s order, each under "## " and its title word for word.',
-  sidereal:
-    'Write the Sidereal part. Open on the Lagna lord, under a plain-language heading of your own: where it sits, its condition, and what it carries through the chart. Then write one theme per entry in the plan, in the plan\'s order, each under "## " and its title word for word, using the plan\'s indications and the nakshatra image where they belong. End on the chapter, under a plain-language heading of your own: the dasha read through its lords, with its dates given once, closing on the question the plan gives for the sub-period.',
-  divergence:
-    'Write The Divergence: one continuous part, under "## " headings of your own in plain language. Read the signs both frames agree on, then the ranked divergences in their order with the fullest room going to the first, then the tension between the leading ones, and close on how your reader lives with the two accounts side by side.',
+// What each part opens and closes on. Plain positive form, as the brief is. A
+// part's shape follows what its plan and facts hold: with no birth time there
+// is no Lagna lord and no chapter to open or end on (DOCTRINE, FRAME TECHNIQUE
+// 6), and asking for them made the writer reach for the noon placeholder.
+const SHAPE_TROPICAL =
+  'Write the Tropical part. Open on the shape of the whole chart, about 500 words, under a plain-language heading of your own: the plan\'s central sentence and its shape structures, read as one system. Then write one theme per entry in the plan, in the plan\'s order, each under "## " and its title word for word.'
+const TROPICAL_UNKNOWN_TIME =
+  ' Your reader\'s birth time is unknown, so this part reads signs, dignities and the aspects between planets; say so once, in the opening. Name a planet whose sign is uncertain in <chart_facts> with both of its possible signs, and read only what the two signs share.'
+const SIDEREAL_UNKNOWN_TIME =
+  ' Your reader\'s birth time is unknown, so this part reads each graha by its sign, its sign status and the drishti and same-sign conjunctions between signs; say so once, in the opening. Name a graha whose sign is uncertain in <chart_facts> with both of its possible signs, and read only what the two signs share.'
+const SHAPE_DIVERGENCE =
+  'Write The Divergence: one continuous part, under "## " headings of your own in plain language. Read each held sign in <divergence_evidence> once in each frame\'s own terms, or, when every compared body changes sign, say so in one plain sentence. Then read the ranked divergences in their order, with the fullest room going to the first. Then read the one tension <divergence_evidence> gives, where it gives one. Close on how your reader lives with the two accounts side by side.'
+
+// The Divergence's evidence rules, written for the letter. Until v6 the writer
+// was handed a slice of SYNTHESIS_SYSTEM_PROMPT written for four sections (it
+// named "the Lagna section" and "a section"), in negative form ("Do not
+// compute", "NOT … evidence of conflict, suffering"), and it repeated what the
+// evidence entries already said 30-odd times (writer-facts.ts).
+export const DIVERGENCE_RULES = [
+  'EVIDENCE FOR THE DIVERGENCE',
+  '· Everything you say about either frame comes from <divergence_evidence>, exactly as given there: the ranked divergences, the held signs, each placement and its condition, each relationship and each reliability limit.',
+  '· Each relationship belongs to the frame it is listed under: a Tropical aspect sits in the Tropical account, and a drishti or a same-sign conjunction sits in the Sidereal account.',
+  '· A held sign is one sign read twice, once in each frame\'s terms, and the two readings stand side by side at equal weight.',
+  '· A changed placement shows where the two accounts part. Give each divergence the size its evidence gives it: a narrow one takes a sentence or two and stays open, and struggle or inner division enter only where the evidence names them.',
+  '· Read the divergences under IN DEPTH fully, the first with the most room, and give each one under NAMED IN ONE CLAUSE a single clause.',
+  '· The dasha chapter closed the Sidereal part, and it stays there.',
+].join('\n')
+
+/** The part's shape, from what its plan and facts hold. */
+export function partShape(part: LetterPart, plan: LetterPlan | undefined, timeKnown: boolean): string {
+  if (part === 'divergence') return SHAPE_DIVERGENCE
+  if (part === 'tropical') return SHAPE_TROPICAL + (timeKnown ? '' : TROPICAL_UNKNOWN_TIME)
+  const p = plan?.frame === 'sidereal' ? plan as SiderealPlan : undefined
+  const open = p?.lagnaLord
+    ? 'Open on the Lagna lord, under a plain-language heading of your own: where it sits, its condition, and what it carries through the chart.'
+    : 'Open on the plan\'s central sentence, under a plain-language heading of your own.'
+  const uses = p?.nakshatraImage ? 'the plan\'s indications and the nakshatra image' : 'the plan\'s indications'
+  const close = p?.chapter
+    ? 'End on the chapter, under a plain-language heading of your own: the dasha read through its lords, with its dates given once, closing on the question the plan gives for the sub-period.'
+    : 'Close on the theme the plan puts last.'
+  return `Write the Sidereal part. ${open}${timeKnown ? '' : SIDEREAL_UNKNOWN_TIME} Then write one theme per entry in the plan, in the plan's order, each under "## " and its title word for word, using ${uses} where they belong. ${close}`
 }
 
-/** The evidence rules of the Divergence frame prompt, sliced from the one source. */
-export function divergenceEvidenceRules(): string {
-  const start = SYNTHESIS_SYSTEM_PROMPT.indexOf('EVIDENCE DISCIPLINE')
-  const end   = SYNTHESIS_SYSTEM_PROMPT.indexOf('THE DIVERGENCE — VOICE')
-  if (start < 0 || end <= start) throw new Error('SYNTHESIS_SYSTEM_PROMPT: EVIDENCE DISCIPLINE block not found')
-  return SYNTHESIS_SYSTEM_PROMPT.slice(start, end).trim()
+const PART_NAME: Record<LetterPart, string> = {
+  tropical: 'The Tropical part', sidereal: 'The Sidereal part', divergence: 'The Divergence',
 }
 
-const PART_TITLE: Record<LetterPart, string> = {
-  tropical: 'THE TROPICAL PART', sidereal: 'THE SIDEREAL PART', divergence: 'THE DIVERGENCE',
+/**
+ * One earlier part, as its own block. Byte-identical in every later request,
+ * so the Divergence call reads the Tropical part from the cache the Sidereal
+ * call wrote (until v6 the parts shared one block, whose text changed as the
+ * letter grew, and nothing carried over).
+ */
+export function earlierPartBlock(p: PriorPart): string {
+  return `<earlier_part name="${PART_NAME[p.part]}">\n${p.text.trim()}\n</earlier_part>`
 }
 
 export interface LetterRequestInput {
@@ -133,16 +167,23 @@ export interface LetterRequestInput {
   now?:       number
 }
 
-/** The reader block: their age, so every moment is set in a life of that age. Empty if the date is unusable. */
+/**
+ * The reader block: their age, so every moment is set in a life of that age,
+ * and an unknown birth time, so the writer knows why the facts hold no houses.
+ * Empty when there is nothing to say.
+ */
 export function readerBlock(chartData: DualChartData, now: number = Date.now()): string {
   const age = readerAge(chartData, now)
-  return age === null ? '' : `YOUR READER: ${age} years old.`
+  const lines: string[] = []
+  if (age !== null) lines.push(`Age: ${age}.`)
+  if (!timeKnownFor(chartData)) lines.push('Birth time: unknown. The Ascendant, the houses, the lordships and the dasha depend on it, so the facts you are given leave them out.')
+  return lines.length ? `<reader>\n${lines.join('\n')}\n</reader>` : ''
 }
 
 /** The rewrite turn: faults named in plain words, no draft, no rubric. */
 export function letterRevisionBlock(faults: string[]): string {
   const items = faults.map(f => `· ${f}`).join('\n')
-  return `REWRITE REQUIRED\n\nAn earlier attempt at this part fell short in ${faults.length === 1 ? 'one way' : 'these ways'}:\n\n${items}\n\nWrite the part again, in full, from the plan and the chart facts, keeping the plan's order, the voice and the length band, and correcting ${faults.length === 1 ? 'that' : 'each'} fault without adding new ones. Your reply is the part and nothing else: the reader never sees this note, so the prose never mentions a rewrite.`
+  return `REWRITE REQUIRED\n\nAn earlier attempt at this part fell short in ${faults.length === 1 ? 'one way' : 'these ways'}:\n\n${items}\n\nWrite the part again, in full, from the evidence above, keeping the plan's order, the voice and the length band, and correcting ${faults.length === 1 ? 'that' : 'each'} fault without adding new ones. Your reply is the part and nothing else: the reader never sees this note, so the prose never mentions a rewrite.`
 }
 
 /** The system blocks: the brief and the examples, nothing else. Identical for every part. */
@@ -150,48 +191,47 @@ export function letterSystemBlocks(): Anthropic.TextBlockParam[] {
   return [{ type: 'text', text: `${LETTER_STYLE_BRIEF}\n\n${LETTER_EXAMPLES}`, cache_control: { type: 'ephemeral' } }]
 }
 
-/** The user content for one part. Pure: no model call. */
+/**
+ * The user content for one part. Pure: no model call. Data in tags, the task
+ * last: each earlier part (cached, one block each), then <reader>, the
+ * evidence (<plan> and <chart_facts>, or <divergence_evidence>), then <task>.
+ */
 export function letterUserBlocks({ part, chartData, priorParts, plan, revision, now }: LetterRequestInput): Anthropic.TextBlockParam[] {
   const blocks: Anthropic.TextBlockParam[] = []
+  const timeKnown = timeKnownFor(chartData)
 
   // The letter so far, first and cached, so a later part reuses the prefix.
   const prior = priorParts.filter(p => p.part !== part && p.text.trim())
-  if (prior.length > 0) {
-    const text = prior.map(p => `──── ${PART_TITLE[p.part]} (already written; your reader has read it) ────\n\n${p.text.trim()}`).join('\n\n')
-    blocks.push({ type: 'text', text: `THE LETTER SO FAR\n\n${text}\n\n──── END OF THE LETTER SO FAR ────`, cache_control: { type: 'ephemeral' } })
-  }
+  for (const p of prior) blocks.push({ type: 'text', text: earlierPartBlock(p), cache_control: { type: 'ephemeral' } })
 
-  let evidence: string
+  const evidence: string[] = []
+  const reader = readerBlock(chartData, now)
+  if (reader) evidence.push(reader)
   if (part === 'divergence') {
-    evidence = [
-      'EVIDENCE RULES FOR THE DIVERGENCE',
-      divergenceEvidenceRules(),
-      '',
-      divergenceFactsForWriter(chartData),
-    ].join('\n')
+    evidence.push(`<divergence_evidence>\n${divergenceFactsForWriter(chartData)}\n</divergence_evidence>`)
   } else {
     if (!plan || plan.frame !== part) throw new Error(`writeLetterPart(${part}): a ${part} plan is required`)
     // Sect is Hellenistic technique: the Tropical facts only (lib/letter/sect.ts).
     const sect = part === 'tropical' ? formatSectBlock(chartData) : ''
-    evidence = [
-      `THE ${part.toUpperCase()} PLAN (the themes, their order and the aspect ledger; the reader never sees it)`,
-      JSON.stringify(planForWriter(plan), null, 2),
-      '',
-      `EXACT CHART FACTS — ${part.toUpperCase()}`,
-      formatWriterFactsBlock(chartData[part], part),
-      ...(sect ? ['', sect] : []),
-    ].join('\n')
+    evidence.push(
+      `<plan frame="${part}">\nYour working notes for this part, for you alone.\n${JSON.stringify(planForWriter(plan, { timeKnown }), null, 2)}\n</plan>`,
+      `<chart_facts frame="${part}">\n${writerFactsFor(chartData, part)}${sect ? `\n\n${sect}` : ''}\n</chart_facts>`,
+    )
   }
-  const reader = readerBlock(chartData, now)
-  if (reader) evidence = `${reader}\n\n${evidence}`
-  blocks.push({ type: 'text', text: evidence })
+  blocks.push({ type: 'text', text: evidence.join('\n\n') })
 
   const { target, min, max } = letterWordBand(part)
   const n = (x: number) => x.toLocaleString('en-GB')
   const continuity = prior.length > 0
-    ? ' Your reader has read the letter so far: refer back to it by handle and spend your words on what is new.'
+    ? ' Your reader has read each earlier part: refer back to it by a short handle and spend your words on what is new.'
     : ''
-  blocks.push({ type: 'text', text: `${PART_SHAPE[part]}${continuity}\n\nLENGTH, a hard requirement: write ${n(target)} words, and keep the part between ${n(min)} and ${n(max)} words. Give the space to the strongest themes and finish the part inside that band.` })
+  const task = [
+    `${partShape(part, plan, timeKnown)}${continuity}`,
+    ...(part === 'divergence' ? ['', DIVERGENCE_RULES] : []),
+    '',
+    `LENGTH, a hard requirement: write ${n(target)} words, and keep the part between ${n(min)} and ${n(max)} words. Give the space to the strongest themes and finish the part inside that band.`,
+  ].join('\n')
+  blocks.push({ type: 'text', text: `<task>\n${task}\n</task>` })
   if (revision && revision.length > 0) blocks.push({ type: 'text', text: letterRevisionBlock(revision) })
   return blocks
 }

@@ -186,7 +186,10 @@ export const READING_PROMPT_VERSION = 'v10.69'
 // s2: a body (or composite body) that changes sign during an unknown-time
 // birth day is printed as both signs and marked SIGN UNCERTAIN; the caveat no
 // longer calls every sign accurate without a birth time.
-export const SYNASTRY_PROMPT_REVISION = 's2'
+// s3: the frame and section instructions stop asking for orbs in the prose
+// (SHARED_RULES' NO SHOWN WORKING), drop the quoted cliché list and "fated",
+// and state their rules in positive form (prompts.ts, 2026-12-18).
+export const SYNASTRY_PROMPT_REVISION = 's3'
 
 // Readings only change when the prompt version changes, so a 30-day TTL is safe.
 const TTL_SECONDS = 30 * 24 * 60 * 60  // 30 days

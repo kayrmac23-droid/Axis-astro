@@ -447,3 +447,73 @@ describe('[AXIS_LETTER_CHECK] log line', () => {
     expect(Object.values(leak?.patterns ?? {}).reduce((a, b) => a + b, 0)).toBe(leak?.count)
   })
 })
+
+// ── 2026-12-18 review: unknown birth time, leak faults, rubric scope ────────
+import { unknownTimeSentences, workingLeakFault, letterCritiqueContext } from '@/lib/letter/critique'
+import { isDoctrineFinding } from '@/lib/letter/revise'
+import { writerFactsFor } from '@/lib/letter/writer-facts'
+
+describe('unknown birth time: a time-dependent fact stated as the reader\'s', () => {
+  const find = (t: string, timeKnown: boolean) =>
+    deterministicLetterFindings('sidereal', clean('sidereal') + '\n\n' + t, undefined, { timeKnown }).find(f => f.check === 'unknown-time')
+
+  for (const bad of [
+    'You put your effort where people can see it, because Saturn sits in your tenth house.',
+    'Jupiter, your Lagna lord, is in its own sign.',
+    'The Ketu mahadasha asks you to let go.',
+    'Your rising sign is Leo.',
+    'Saturn sits in House 10.',
+  ]) it(`flags: ${bad}`, () => {
+    const f = find(bad, false)
+    expect(f).toBeDefined()
+    expect(isDoctrineFinding(f!)).toBe(true)
+    expect(f!.fault).not.toContain(bad)
+    expect(find(bad, true)).toBeUndefined()
+  })
+
+  for (const ok of [
+    'Your birth time is unknown, so this letter reads your signs and leaves the houses and the Lagna lord aside.',
+    'You still talk about the first house you bought, and the street it stood on.',
+    'Their second house together had a garden you never finished.',
+    'You keep a light on for people who have left.',
+  ]) it(`leaves alone: ${ok}`, () => {
+    expect(unknownTimeSentences(ok)).toEqual([])
+  })
+})
+
+describe('the working-leak fault names the fix for each leak found', () => {
+  it('a house gloss gets the house fix, a reason sentence the reason fix, and neither quotes the draft', () => {
+    const text = clean() + '\n\nYour Mars sits in the house of shared money. That\'s because Saturn is slow.'
+    const f = deterministicLetterFindings('divergence', text).find(x => x.check === 'working-leak')!
+    expect(f.patterns).toMatchObject({ 'house-gloss': 1, 'reason-sentence': 1 })
+    expect(f.fault).toMatch(/Call each house by its number, "your tenth house"/)
+    expect(f.fault).toMatch(/inside the same sentence, after "because" or "since"/)
+    expect(f.fault).not.toMatch(/house of|That's because/)
+  })
+  it('one line per distinct fix', () => {
+    expect(workingLeakFault(['orb-class', 'orb-figure', 'orb-class']).match(/your Moon square Saturn/g)).toHaveLength(1)
+  })
+})
+
+describe('the rubric\'s scope', () => {
+  it('a Sidereal part with no birth time (so no chapter) is not scored on timing', () => {
+    expect(criteriaFor('sidereal', false)).not.toContain('timing')
+    const scores = { specificity: 4, voice: 4, faithfulness: 4, the_law: 4, valence: 4 }
+    expect(parseRubricReply(JSON.stringify({ scores }), 'sidereal', false)?.scores).toEqual(scores)
+    expect(parseRubricReply(JSON.stringify({ scores }), 'sidereal', true)).toBeNull()
+  })
+  it('the request lists the criteria to score', async () => {
+    const calls: Array<{ messages: Array<{ content: string }> }> = []
+    const client = { messages: { stream: (p: never) => { calls.push(p); return { finalMessage: async () => ({ content: [{ type: 'text', text: '{"scores":{}}' }], stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 } }) } } } } as unknown as Anthropic
+    await evaluateLetterPart('sidereal', clean('sidereal'), undefined, 'x', { client, timeKnown: false })
+    expect(calls[0].messages[0].content).toMatch(/Score the part on specificity, voice, faithfulness, the_law, valence, and return/)
+    expect(LETTER_RUBRIC).toMatch(/Score exactly the criteria the request lists/)
+    expect(LETTER_RUBRIC).toMatch(/birth time is unknown, a house[^.]*is an invented fact/)
+  })
+  it('the Divergence critic is given both frames\' facts beside its own evidence', () => {
+    const ctx = letterCritiqueContext(dual, 'divergence')
+    expect(ctx).toContain('RANKED DIVERGENCES')
+    expect(ctx).toContain(writerFactsFor(dual, 'tropical'))
+    expect(ctx).toContain(writerFactsFor(dual, 'sidereal'))
+  })
+})

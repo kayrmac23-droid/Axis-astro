@@ -2,6 +2,8 @@
 
 A dated snapshot, like the 29 Nov review. **Nothing here is measured**: this session has no API key. Every recommendation except V1 is a hypothesis for `npm run letter:compare`.
 
+**Status (same day): applied** on `claude/exciting-faraday-pl59rk` as `letter-writer-v6`, `letter-v3` and synastry `s3`; see the 2026-12-18 entry in `docs/PIPELINE-HISTORY.md` for exactly what changed and what stayed open. Applied: V1 (unknown birth time), the tagged writer turn with one cached block per earlier part (A, C3), the conditional part shapes (B), the letter's own Divergence rules and a Divergence evidence block without the repeated rule sentences (C), the brief's house line and tag referents (F), the analysis prompt's null fields, per-pattern working-leak faults, the unknown-time critique check, the rubric's scope, and the synastry patch (E). Not applied: `ENTRY_BRIEF` and its JSON schema (D, outside the six files reviewed), structured outputs for the plan (a request-shape change needs a smoke call), and anything in `SHARED_RULES`.
+
 **Scope.** The letter is the production reading (DOCTRINE: THE READING AS ONE DOCUMENT, live since December), so this review covers its writer, its plan, the Chart tab's entries, and synastry. The 29 Nov review applied the same four criteria to `SHARED_RULES` and the section pipeline. That pipeline now serves only synastry and the letter-off fallback, so it is covered here only where it reaches a live request.
 
 ## How the review was done

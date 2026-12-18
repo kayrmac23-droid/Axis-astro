@@ -150,3 +150,30 @@ describe('the chart context carries facts, not instructions', () => {
     }
   })
 })
+
+// s3 (2026-12-18). SHARED_RULES, cached ahead of the synastry frame, bans orb
+// figures in the prose (NO SHOWN WORKING); s2 asked for "its houses and orb
+// stated" and "the specific aspects, their orbs". The frame also quoted the
+// clichés it banned and named three smoke-detector words.
+describe('the synastry prompts', () => {
+  const synastry = [
+    SYNASTRY_SYSTEM_PROMPT,
+    ...SECTIONS.filter(([s]) => s === 'synastry').map(([s, p]) => renderSectionInstruction(s, p)!),
+  ].join('\n')
+
+  it('ask for no orb in the prose: the orb sets weight only', () => {
+    expect(synastry).not.toMatch(/\borbs? stated\b|\btheir orbs\b|\baspects and orbs\b|\bsigns and the orb\b/i)
+    expect(SYNASTRY_SYSTEM_PROMPT).toMatch(/The orb sets the weight silently/)
+  })
+
+  it('quote no cliché and name no smoke-detector word', () => {
+    expect(synastry).not.toMatch(/soulmate|twin flame|past-life|\bfated\b/i)
+    expect(synastry).not.toMatch(/\b(?:resolv|reconcil|blend|synthes|integrat|merg|unif|harmoni[sz]|bridg)\w*/i)
+  })
+
+  it('keep the ratified overlay: a tropical spine, a sign-shift note, no sidereal composite', () => {
+    expect(SYNASTRY_SYSTEM_PROMPT).toMatch(/tropical spine/)
+    expect(SYNASTRY_SYSTEM_PROMPT).toMatch(/a sidereal composite is undefined/)
+    expect(SYNASTRY_SYSTEM_PROMPT).toMatch(/Give the note to the listed contacts only/)
+  })
+})
