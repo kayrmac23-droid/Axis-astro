@@ -55,11 +55,12 @@ export function letterRubricEnabled(env: Record<string, string | undefined> = pr
 /**
  * A finding the cache must not keep: a doctrine breach (THE LAW, a banned
  * phrasing, a shared house read as agreement, a placement weakened by a sign
- * boundary) or a gendered pronoun for the reader.
+ * boundary, a house or dasha stated with no birth time) or a gendered pronoun
+ * for the reader.
  */
 export function isDoctrineFinding(f: LetterFinding): boolean {
   return f.check === 'banned-phrasing' || f.check === 'gendered-pronoun' ||
-    f.check === 'matching-house' || f.check === 'sign-boundary' ||
+    f.check === 'matching-house' || f.check === 'sign-boundary' || f.check === 'unknown-time' ||
     (f.check === 'rubric' && f.criterion === 'the_law')
 }
 
@@ -122,18 +123,19 @@ export async function checkLetterPart(input: CheckLetterPartInput): Promise<Chec
   const { part, chartData, plan, priorParts, client } = input
   const now = input.now ?? Date.now()
   const context = letterCritiqueContext(chartData, part, now)
+  const timeKnown = chartData.birthData.birthTimeUnknown !== true
   const run = async (text: string) => {
     // No model call, so nothing to reserve or price.
-    if (input.rubric === false) return evaluateLetterPart(part, text, plan, context, { deterministicOnly: true })
+    if (input.rubric === false) return evaluateLetterPart(part, text, plan, context, { deterministicOnly: true, timeKnown })
     input.beforeCall?.('critique')
     return evaluateLetterPart(part, text, plan, context, {
-      client, ...input.evaluate, onUsage: u => input.afterCall?.('critique', u),
+      client, timeKnown, ...input.evaluate, onUsage: u => input.afterCall?.('critique', u),
     })
   }
 
   // A truncated part is never checked, revised or cached.
   if (input.truncated) {
-    const first = await evaluateLetterPart(part, input.text, plan, context, { deterministicOnly: true })
+    const first = await evaluateLetterPart(part, input.text, plan, context, { deterministicOnly: true, timeKnown })
     return { text: input.text, kept: 'first', first, skipped: 'truncated', cacheable: false }
   }
 

@@ -156,16 +156,16 @@ describe("the reader's age reaches the writer", () => {
     expect(readerAge(kay, NOW)).toBe(27)
     expect(readerAge(kay, Date.UTC(2026, 6, 22))).toBe(26)
     expect(readerAge(kay, Date.UTC(2026, 6, 23))).toBe(27)
-    expect(readerBlock(kay, NOW)).toBe('YOUR READER: 27 years old.')
+    expect(readerBlock(kay, NOW)).toBe('<reader>\nAge: 27.\n</reader>')
   })
 
   it('heads the evidence of every part', () => {
     const plan = { frame: 'tropical' } as never
     const trop = letterUserBlocks({ part: 'tropical', chartData: kay, priorParts: [], plan, now: NOW }).map(b => b.text).join('\n')
-    expect(trop).toMatch(/^YOUR READER: 27 years old\./m)
+    expect(trop).toMatch(/^Age: 27\./m)
     expect(trop).toMatch(/^SECT: night chart/m)
     const div = letterUserBlocks({ part: 'divergence', chartData: kay, priorParts: [], now: NOW }).map(b => b.text).join('\n')
-    expect(div).toMatch(/^YOUR READER: 27 years old\./m)
+    expect(div).toMatch(/^Age: 27\./m)
     expect(div).not.toMatch(/^SECT:/m)
   })
 })

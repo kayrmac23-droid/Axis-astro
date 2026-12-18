@@ -114,7 +114,7 @@ describe.skipIf(!enabled)('compare letter', () => {
           part, text: texts[part]!, truncated: meta[part]?.truncated ?? false, chartData: dual,
           plan: part === 'divergence' ? undefined : plans[part], priorParts: prior, now, client,
           // Revise only a part with a deterministic finding: a part clean there is not rewritten for a rubric score alone.
-          revise: REVISE && deterministicLetterFindings(part, texts[part]!, part === 'divergence' ? undefined : plans[part]).length > 0,
+          revise: REVISE && deterministicLetterFindings(part, texts[part]!, part === 'divergence' ? undefined : plans[part], { timeKnown: dual.birthData.birthTimeUnknown !== true }).length > 0,
         })
         if (results[part]?.revised) save(`${part}.revised.md`, results[part]!.revised!)
       } catch (err) {

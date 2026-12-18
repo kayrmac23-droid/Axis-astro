@@ -11,11 +11,18 @@ import { EVAL_SYSTEM_PROMPT } from '@/lib/reading-quality-gate'
 import { LETTER_STYLE_BRIEF } from '@/lib/letter/brief'
 import { LETTER_EXAMPLES } from '@/lib/letter/examples'
 import {
-  letterSystemBlocks, letterUserBlocks, divergenceEvidenceRules, letterMaxTokens, letterProseTokens, letterWordBand,
-  normaliseHeadings, headingNormaliser, LETTER_PART_TARGET_WORDS,
+  letterSystemBlocks, letterUserBlocks, DIVERGENCE_RULES, letterMaxTokens, letterProseTokens, letterWordBand,
+  LETTER_WRITER_EFFORT, LETTER_THINKING_HEADROOM_TOKENS, writeLetterPart,
+  normaliseHeadings, headingNormaliser, LETTER_PART_TARGET_WORDS, partShape, earlierPartBlock, readerBlock,
 } from '@/lib/letter/write'
-import { formatWriterFactsBlock, stripOrbWorking, planForWriter, divergenceFactsForWriter } from '@/lib/letter/writer-facts'
-import { THINKING_HEADROOM_TOKENS } from '@/lib/reading-model-config'
+import {
+  formatWriterFactsBlock, stripOrbWorking, planForWriter, divergenceFactsForWriter, writerFactsFor, stripHouseNumbers,
+  trimDivergenceSummary,
+} from '@/lib/letter/writer-facts'
+import { SYNTHESIS_SYSTEM_PROMPT } from '@/lib/prompts'
+import { buildDivergencePlan } from '@/lib/interpretation-engine'
+import { THINKING_HEADROOM_TOKENS, EFFORT } from '@/lib/reading-model-config'
+import type Anthropic from '@anthropic-ai/sdk'
 import type { TropicalPlan, SiderealPlan } from '@/lib/letter/plan'
 import { POST } from '@/app/api/letter/route'
 
@@ -81,7 +88,8 @@ describe('letter writer prompt', () => {
     expect(parts.tropical).toContain('PLAN-MARKER-CENTRAL')
     expect(parts.tropical).toContain('"title": "The Lamp Left On"')
     expect(parts.tropical).toContain('Sun trine Moon')
-    expect(parts.tropical).toContain('EXACT CHART FACTS — TROPICAL')
+    expect(parts.tropical).toContain('<chart_facts frame="tropical">')
+    expect(parts.tropical).toContain('<plan frame="tropical">')
     expect(parts.tropical).toContain('write 3,000 words')
   })
 
@@ -92,11 +100,21 @@ describe('letter writer prompt', () => {
     expect(parts.sidereal).toContain('write 2,800 words')
   })
 
-  it('divergence: carries the divergence plan and the evidence rules', () => {
-    expect(parts.divergence).toContain('SHARED DIVERGENCE PLAN')
-    expect(parts.divergence).toContain(divergenceEvidenceRules())
-    expect(divergenceEvidenceRules()).toMatch(/^EVIDENCE DISCIPLINE/)
+  it('divergence: carries the divergence evidence and its own rules, and nothing of the section prompt', () => {
+    expect(parts.divergence).toContain('<divergence_evidence>\nRANKED DIVERGENCES')
+    expect(parts.divergence).toContain(DIVERGENCE_RULES)
     expect(parts.divergence).toContain('write 1,700 words')
+    const synthesis = substantialLines(SYNTHESIS_SYSTEM_PROMPT).filter(l => parts.divergence.includes(l))
+    expect(synthesis).toEqual([])
+    expect(parts.divergence).not.toMatch(/SHARED DIVERGENCE PLAN|SECTION ALLOCATION|PLAN WEIGHT|the Lagna section/)
+  })
+
+  it('data sits in tags and the task comes last', () => {
+    for (const [part, user] of Object.entries(parts)) {
+      expect(user.trimEnd(), part).toMatch(/<\/task>$/)
+      expect(user.indexOf('<task>'), part).toBeGreaterThan(user.indexOf('</reader>'))
+    }
+    expect(parts.sidereal.indexOf('</earlier_part>')).toBeLessThan(parts.sidereal.indexOf('<reader>'))
   })
 
   it('a frame part without its own plan is refused', () => {
@@ -143,7 +161,7 @@ describe('the writer\'s facts', () => {
     const block = divergenceFactsForWriter(dual)
     expect(block).not.toMatch(ORB_WORDS)
     expect(block).not.toMatch(ORB_CLASS_IN_POSITION)
-    expect(block).toContain('[A-JUPITER-NEPTUNE-SQUARE] (aspect/complicating) Tropical aspect: Jupiter □ Neptune. Tropical evidence only')
+    expect(block).toContain('[A-JUPITER-NEPTUNE-SQUARE] (aspect/complicating) Tropical aspect: Jupiter □ Neptune.')
     expect(block).toMatch(/\[D-RAHU\] Rahu — sign changes \(Leo → Cancer\)/)
     expect(block).toMatch(/2 major aspects/)
   })
@@ -167,7 +185,8 @@ describe('the writer\'s facts', () => {
     ])
     expect(plan.themes[0].evidence[0]).toContain('orb 0.3°')
     const prompt = promptText(letterUserBlocks({ part: 'tropical', chartData: dual, priorParts: [], plan }))
-    const facts = prompt.slice(prompt.indexOf('THE TROPICAL PLAN'), prompt.indexOf('LENGTH, a hard requirement'))
+    const facts = prompt.slice(prompt.indexOf('<plan frame="tropical">'), prompt.indexOf('<task>'))
+    expect(facts.length).toBeGreaterThan(100)
     expect(facts).not.toMatch(ORB_WORDS)
     expect(facts).not.toMatch(ORB_CLASS_IN_POSITION)
     expect(facts).not.toMatch(ORB_FIGURE)
@@ -180,6 +199,123 @@ describe('the writer\'s facts', () => {
       'Sun: Leo 0°17\' · House 5 · Domicile ✓ · direct',
       'Mars — sign changes (Scorpio → Libra)',
     ]) expect(stripOrbWorking(line)).toBe(line)
+  })
+})
+
+// ── The Divergence evidence the writer reads ─────────────────────────────────
+const CHARTS = [
+  REFERENCE,
+  { year: 1987, month: 3, day: 2, hour: 6, minute: 10, latitude: 41.88, longitude: -87.63, timezone: -6, tzName: 'America/Chicago' },
+  { year: 1990, month: 6, day: 15, hour: 12, minute: 0, latitude: 41.88, longitude: -87.63, timezone: -5, tzName: 'America/Chicago', birthTimeUnknown: true },
+  { year: 2001, month: 11, day: 30, hour: 18, minute: 5, latitude: 51.5, longitude: -0.12, timezone: 0, tzName: 'Europe/London' },
+].map(b => calculateDualChart(b as never))
+
+describe('the Divergence evidence the writer reads', () => {
+  it('states each rule once, in the task: no entry repeats one, and no sign carries a "core need" gloss', () => {
+    for (const chart of CHARTS) {
+      const block = divergenceFactsForWriter(chart)
+      expect(block).not.toMatch(/evidence only —|not proof of conflict|agreement adds no certainty|available for comparison|core need/i)
+      expect(block).not.toMatch(/\b(?:Do not|NOTHING ALLOCATED|STILL UNRESOLVED|section)\b/)
+    }
+  })
+
+  it('every boilerplate sentence the engine writes is one the trim knows (the wording has not drifted)', () => {
+    for (const chart of CHARTS) for (const e of buildDivergencePlan(chart).evidence) {
+      expect(trimDivergenceSummary(e.summary)).not.toMatch(/evidence only|held open, not proof|adds no certainty|core need/i)
+    }
+  })
+
+  it('keeps every evidence id and the allocation, and leaves the dasha to the Sidereal part', () => {
+    const plan = buildDivergencePlan(dual)
+    const block = divergenceFactsForWriter(dual)
+    for (const e of plan.evidence) {
+      if (e.kind === 'timing') expect(block).not.toContain(`[${e.id}]`)
+      else expect(block).toContain(`[${e.id}]`)
+    }
+    expect(block).not.toMatch(/mahadasha|antardasha/i)
+    expect(block).toMatch(/^IN DEPTH, in rank order: D-MARS, D-ASC, D-SUN, D-MOON$/m)
+    expect(block).toMatch(/^HELD SIGNS: none$/m)
+    expect(block).toMatch(/^NAMED IN ONE CLAUSE: Jupiter \[D-JUPITER\]/m)
+  })
+})
+
+// ── Unknown birth time (DOCTRINE, FRAME TECHNIQUE 6) ─────────────────────────
+const UNKNOWN = calculateDualChart({ ...REFERENCE, birthTimeUnknown: true } as never)
+const NOW = Date.UTC(2026, 11, 9)
+const SIDEREAL_KNOWN: SiderealPlan = {
+  ...SIDEREAL_PLAN,
+  lagnaLord: { lord: 'Jupiter', condition: 'c', carries: 'k', evidence: [] },
+  nakshatraImage: { of: 'Moon', nakshatra: 'Anuradha', image: 'i', evidence: [] },
+  chapter: { mahadasha: 'Ketu', antardasha: 'Rahu', until: '2027-10', reading: 'r', question: 'q', evidence: [] },
+} as unknown as SiderealPlan
+
+describe('unknown birth time', () => {
+  for (const frame of ['tropical', 'sidereal'] as const) {
+    it(`${frame}: the facts carry no Ascendant, Midheaven, house or ruler`, () => {
+      const facts = writerFactsFor(UNKNOWN, frame)
+      expect(facts).not.toMatch(/^Ascendant:|^MC \(Midheaven\)|· House \d|CHART RULER|LAGNA LORD/m)
+      expect(facts).toMatch(/^Birth time unknown:/m)
+      expect(writerFactsFor(dual, frame)).toMatch(/· House \d/)
+    })
+  }
+
+  it('a body whose sign changes during the day shows both signs and nothing that depends on which', () => {
+    const chart = calculateDualChart({ year: 1990, month: 6, day: 15, hour: 12, minute: 0, latitude: 41.88, longitude: -87.63, timezone: -5, tzName: 'America/Chicago', birthTimeUnknown: true } as never)
+    const facts = writerFactsFor(chart, 'sidereal')
+    expect(facts).toMatch(/^Moon: Aquarius or Pisces · sign uncertain without a birth time$/m)
+    // A Tropical body with no fixed sign leaves the aspect list too.
+    const trop = formatWriterFactsBlock(chart.tropical, 'tropical', { timeKnown: false, uncertain: [{ name: 'Moon', signs: ['Pisces', 'Aries'] }] })
+    expect(trop).toMatch(/^Moon: Pisces or Aries · sign uncertain without a birth time$/m)
+    expect(trop).not.toMatch(/ASPECTS[^\n]*\bMoon\b/)
+    expect(formatWriterFactsBlock(chart.tropical, 'tropical', { timeKnown: false })).toMatch(/ASPECTS[^\n]*\bMoon\b/)
+  })
+
+  it('the reader block says the birth time is unknown', () => {
+    expect(readerBlock(UNKNOWN, NOW)).toBe('<reader>\nAge: 27.\nBirth time: unknown. The Ascendant, the houses, the lordships and the dasha depend on it, so the facts you are given leave them out.\n</reader>')
+    expect(readerBlock(dual, NOW)).toBe('<reader>\nAge: 27.\n</reader>')
+  })
+
+  it('the Sidereal shape asks for a Lagna lord and a chapter only when the plan holds them', () => {
+    const known = partShape('sidereal', SIDEREAL_KNOWN, true)
+    expect(known).toMatch(/Open on the Lagna lord/)
+    expect(known).toMatch(/End on the chapter/)
+    expect(known).toMatch(/nakshatra image/)
+    const unknown = partShape('sidereal', SIDEREAL_PLAN, false)
+    expect(unknown).not.toMatch(/Lagna lord|chapter|dasha|nakshatra image/)
+    expect(unknown).toMatch(/birth time is unknown/)
+    expect(partShape('tropical', TROPICAL_PLAN, false)).toMatch(/birth time is unknown/)
+    expect(partShape('tropical', TROPICAL_PLAN, true)).not.toMatch(/birth time/)
+  })
+
+  it('the whole Sidereal request names no house, Lagna lord or dasha', () => {
+    const user = promptText(letterUserBlocks({ part: 'sidereal', chartData: UNKNOWN, priorParts: [], plan: SIDEREAL_PLAN, now: NOW }))
+    expect(user).not.toMatch(/House \d|LAGNA LORD:|Open on the Lagna lord|mahadasha|End on the chapter/i)
+  })
+
+  it('house numbers the plan quotes are stripped; prose and the known-time plan are left alone', () => {
+    expect(stripHouseNumbers('Saturn: Capricorn 24°01\' · House 10 · DOMICILE · retrograde')).toBe('Saturn: Capricorn 24°01\' · DOMICILE · retrograde')
+    expect(stripHouseNumbers('Jupiter square Neptune (Jupiter H2, Neptune H11)')).toBe('Jupiter square Neptune (Jupiter, Neptune)')
+    expect(stripHouseNumbers('Mars in House 8, Scorpio')).toBe('Mars, Scorpio')
+    const plan = { ...TROPICAL_PLAN, centralSentence: 'Sun · House 5 and Mars H8' }
+    expect(planForWriter(plan, { timeKnown: false }).centralSentence).toBe('Sun and Mars')
+    expect(planForWriter(plan).centralSentence).toBe('Sun · House 5 and Mars H8')
+  })
+})
+
+// ── Caching ──────────────────────────────────────────────────────────────────
+describe('earlier parts are cached one block each', () => {
+  it('the Tropical block is byte-identical in the Sidereal and the Divergence request, and each carries a breakpoint', () => {
+    const t = { part: 'tropical' as const, text: 'You read the tropical part.' }
+    const s = { part: 'sidereal' as const, text: 'You read the sidereal part.' }
+    const sid = letterUserBlocks({ part: 'sidereal', chartData: dual, priorParts: [t], plan: SIDEREAL_PLAN })
+    const div = letterUserBlocks({ part: 'divergence', chartData: dual, priorParts: [t, s] })
+    expect(sid[0]).toEqual(div[0])
+    expect(sid[0].text).toBe(earlierPartBlock(t))
+    expect(div[1].text).toBe(earlierPartBlock(s))
+    expect([div[0], div[1]].every(b => b.cache_control?.type === 'ephemeral')).toBe(true)
+    // At most four breakpoints in a request: the system block and two parts.
+    expect(div.filter(b => b.cache_control).length + letterSystemBlocks().filter(b => b.cache_control).length).toBeLessThanOrEqual(4)
+    expect(div.slice(2).some(b => b.cache_control)).toBe(false)
   })
 })
 
@@ -197,7 +333,7 @@ describe('length', () => {
       const n = (x: number) => x.toLocaleString('en-GB')
       expect(user).toContain(`LENGTH, a hard requirement: write ${n(target)} words, and keep the part between ${n(min)} and ${n(max)} words.`)
       expect(letterProseTokens(part)).toBe(Math.ceil(target * 1.35 * 1.3))
-      expect(letterMaxTokens(part)).toBe(letterProseTokens(part) + THINKING_HEADROOM_TOKENS)
+      expect(letterMaxTokens(part)).toBe(letterProseTokens(part) + LETTER_THINKING_HEADROOM_TOKENS)
     })
   }
 })
@@ -301,5 +437,41 @@ describe('stripHouseGloss', () => {
   it('the saved-plan shapes the first run produced come out clean', () => {
     for (const s of ['and the vocation are both lodged in the house of resources and values. The person is known', 'in the 6th house of work and daily routine, forming'])
       expect(stripHouseGloss(s)).not.toMatch(/house of/)
+  })
+})
+
+// ── Request shape: effort and thinking room ──────────────────────────────────
+describe('the writer request', () => {
+  const dual = calculateDualChart({ year: 1990, month: 4, day: 15, hour: 14, minute: 30, latitude: 41.8781, longitude: -87.6298, timezone: -5 })
+
+  it('plans at medium, above the section pipeline, with more thinking room than the shared headroom', async () => {
+    expect(LETTER_WRITER_EFFORT).toBe('medium')
+    expect(EFFORT).toBe('low')
+    expect(LETTER_THINKING_HEADROOM_TOKENS).toBeGreaterThan(THINKING_HEADROOM_TOKENS)
+    const reply = '## A Theme\n\nYou start things.\n'
+    const stream = vi.fn(() => ({
+      async *[Symbol.asyncIterator]() { yield { type: 'content_block_delta', delta: { type: 'text_delta', text: reply } } },
+      finalMessage: async () => ({ content: [{ type: 'text', text: reply }], stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 } }),
+    }))
+    const client = { messages: { stream } } as unknown as Anthropic
+    await writeLetterPart('divergence', dual, [
+      { part: 'tropical', text: '## One\n\nYou start things.' },
+      { part: 'sidereal', text: '## Two\n\nYou finish them.' },
+    ], { client })
+    const req = (stream.mock.calls[0] as unknown as [Record<string, unknown>])[0]
+    expect(req.output_config).toEqual({ effort: 'medium' })
+    expect(req.thinking).toEqual({ type: 'adaptive' })
+    expect(req.max_tokens).toBe(letterProseTokens('divergence') + LETTER_THINKING_HEADROOM_TOKENS)
+    expect(req).not.toHaveProperty('temperature')
+  })
+
+  it('keeps a first visit\'s worst case, plan included, inside the route deadline', () => {
+    // The plan runs in the same request on a first visit: the Tropical plan took
+    // 63s for 8.2k output tokens (2026-12-09), ~130 tokens/s.
+    const deadlineS = 300 - 8
+    const planS = { tropical: 63, sidereal: 63, divergence: 0 } as const
+    for (const part of ['tropical', 'sidereal', 'divergence'] as const) {
+      expect(planS[part] + letterMaxTokens(part) / 130).toBeLessThan(deadlineS)
+    }
   })
 })

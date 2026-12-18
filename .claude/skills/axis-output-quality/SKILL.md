@@ -42,6 +42,7 @@ From `docs/audits/2026-12-prompt-audit.md`; unmeasured by the evaluator. Details
 - **No claim about what the person notices, values or discounts** in their own capacity ("you undervalue", "you barely count it as"). The Closing presupposes no arrangement and no payoff, and must agree with the central tension about what the person notices or controls.
 - **The dasha is named once, in the Sidereal Lagna section**, as the period in effect with its dates, never as what it is bringing, loosening or sharpening. No other section, The Divergence included, names it (v10.68).
 - **Unknown birth time:** a body that changes sign during the birth day (the Moon on ~44% of dates) is listed as SIGN UNCERTAIN; name both signs, never one.
+- **Unknown birth time in the letter (`letter-writer-v6`):** the writer's facts carry no Ascendant, Midheaven, house or ruler, the Sidereal part neither opens on a Lagna lord nor ends on a chapter, and the critique's `unknown-time` check (a doctrine finding: the part is not cached) catches a numbered house, a chart ruler or Lagna lord, the rising sign or a dasha stated as the reader's.
 - **Counts name their population** ("of the seven traditional planets"), never "your placements". (v10.66: the Ascendant gets its own clause.)
 
 ## What v10.64 changed
@@ -218,7 +219,7 @@ The model's default — and the register of nearly every astrology text ever wri
 
 **Why it matters beyond style.** The scene requirement (priority #2) asks for a recurring moment told *from the inside*. An apparatus cannot be recognised from the inside, so register drift takes the scene requirement down with it — which is why `specificity` never once scored above 3 across 21 sections. Placements explain; they do not act in a life.
 
-One register is a legitimate exception, by its own instruction: **synastry** is second person plural. **The Divergence** is second person like every natal section (DOCTRINE: FRAME TECHNIQUE 5, v10.69), and no gendered pronoun is ever used of the reader.
+One register is a legitimate exception, by its own instruction: **synastry** is second person plural. Synastry follows NO SHOWN WORKING like everything else: the orb sets a contact's room and stays out of the prose (`SYNASTRY_PROMPT_REVISION` s3). **The Divergence** is second person like every natal section (DOCTRINE: FRAME TECHNIQUE 5, v10.69), and no gendered pronoun is ever used of the reader.
 
 `reading-rule-scan.ts` checks this as `register-drift` (`hard`), frame-aware so the two exceptions are exempt.
 

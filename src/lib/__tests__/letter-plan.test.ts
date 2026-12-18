@@ -421,7 +421,7 @@ describe('buildLetterPlan', () => {
 
 describe('the plan cache key', () => {
   it('carries the letter version and differs by frame', () => {
-    expect(LETTER_PROMPT_VERSION).toBe('letter-v2')
+    expect(LETTER_PROMPT_VERSION).toBe('letter-v3')
     expect(letterPlanCacheKey(kay, 'tropical', NOW)).toMatch(/^axis:letter-plan:[0-9a-f]{40}$/)
     expect(letterPlanCacheKey(kay, 'tropical', NOW)).not.toBe(letterPlanCacheKey(kay, 'sidereal', NOW))
   })
@@ -453,6 +453,21 @@ function makeCacheKeyReference(): string {
   }
   return 'axis:reading:' + createHash('sha256').update(JSON.stringify(normalized)).digest('hex').slice(0, 40)
 }
+
+describe('the analysis instructions', () => {
+  it('say what the plan holds with no birth time: no house in evidence, and the Lagna fields null', () => {
+    for (const frame of ['tropical', 'sidereal'] as const) {
+      expect(LETTER_ANALYSIS_INSTRUCTIONS[frame]).toMatch(/BIRTH TIME UNKNOWN[^\n]*each evidence entry stops before a house number/)
+    }
+    expect(LETTER_ANALYSIS_INSTRUCTIONS.sidereal).toMatch(/there is no Lagna, and lagnaLord is null/)
+    expect(LETTER_ANALYSIS_INSTRUCTIONS.sidereal).toMatch(/With the birth time unknown, nakshatraImage is null/)
+  })
+  it('state THE LAW without a smoke-detector word (its strings reach the writer)', () => {
+    const law = LETTER_ANALYSIS_INSTRUCTIONS.tropical.match(/^LAW\..*$/m)?.[0] ?? ''
+    expect(law).toMatch(/same level and at equal weight/)
+    expect(law).not.toMatch(/\b(?:resolv|synthes|integrat|merg|reconcil|unif|blend|harmoni|bridg)\w*/i)
+  })
+})
 
 describe('the analysis instructions never reach the writer', () => {
   it('appear in no generation prompt', () => {

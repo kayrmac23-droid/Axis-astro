@@ -13,7 +13,9 @@ const COMMON = `You are planning a natal reading. You write no prose for the rea
 
 Read the whole context first. It is one frame of one chart: the chart block, then the computed facts for every placement in that frame.
 
-EVIDENCE. Every "evidence" entry is a fact copied from the context word for word: a whole line or a contiguous part of one, with its degrees, house numbers and labels exactly as written. Do not paraphrase, abbreviate, join two lines, or add a fact the context does not state. A claim with no fact in the context to quote is left out of the plan. Keep each entry short: the fact that carries the claim, not the paragraph around it.
+EVIDENCE. Every "evidence" entry is a fact copied from the context word for word: one whole line or one contiguous part of a line, with its degrees, house numbers and labels exactly as written. Every claim in the plan rests on a fact you can quote this way; a claim you cannot quote for stays out of the plan. Keep each entry short: the fact that carries the claim, and only that.
+
+BIRTH TIME. When the context says BIRTH TIME UNKNOWN, the Ascendant, the Lagna, every house number and lordship and the dasha come from a noon placeholder. Build the plan from signs, sign status or dignity, and the relationships between planets and signs, and quote only those facts: each evidence entry stops before a house number. Name a body listed under SIGN UNCERTAIN with both of its signs.
 
 WEIGHT. Choose by weight before you choose themes. A factor earns its place three ways, and you judge each one separately: how prominent it is (the chart ruler or Lagna lord, a luminary, a tight aspect, a planet with several houses to rule), what condition it is in (its sign status, its sect where the context gives one, its motion), and what it is responsible for in this chart (the houses it rules and the house it occupies). Several facts that describe one feature count as one testimony: give them to one theme and let them make one claim. Keep supporting and straining testimony side by side; each keeps its own evidence.
 
@@ -22,13 +24,13 @@ THEMES. Choose three or four: the patterns that carry the most weight, each a re
 - title: plain words a reader would use about their own life. A title names no planet, sign, house, nakshatra or aspect.
 - claim: one sentence stating the pattern.
 - contrast: one sentence a person with a neighbouring chart would say is untrue of them. If most people would agree with it, it is too general; choose a sharper claim.
-- gift and cost: what the pattern gives and what it costs, each only as far as the evidence establishes it. Where the evidence establishes no cost, say so in the cost field and invent none; the same holds for a gift. A real cost stays a cost: it is never turned into a hidden strength.
+- gift and cost: what the pattern gives and what it costs, each as far as the evidence establishes it. Where the evidence shows only one side, write "none in the evidence" in the other field. A cost stays a cost, stated as one.
 - image: one concrete governing image for the theme, drawn from ordinary life.
 - evidence: the facts the theme rests on.
 
-LAW. The two frames never resolve into one answer. The plan is for this frame alone: it does not compare frames, rank them, or treat one as confirming the other, and it uses no fact from the other frame.
+LAW. This plan is for this frame alone: it reads this frame's facts in this frame's technique, and the other frame gets its own plan, at the same level and at equal weight.
 
-OUTPUT. Reply with one JSON object and nothing else: no code fence, no commentary before or after it. Use the field names below exactly.`
+OUTPUT. Reply with one JSON object alone, from its opening brace to its closing brace, with the field names below exactly.`
 
 export const LETTER_ANALYSIS_INSTRUCTIONS: Record<'tropical' | 'sidereal', string> = {
   tropical: `${COMMON}
@@ -57,15 +59,15 @@ Use Jyotish technique only: Jyotish sign status (exalted, moolatrikona, own, fri
 
 centralSentence: one plain sentence the whole Sidereal part is a variation on.
 
-lagnaLord: the planet that rules the Lagna sign; its condition (sign status, house, what it receives and casts) and what it carries through the reading, with evidence.
+lagnaLord: the planet that rules the Lagna sign; its condition (sign status, house, what it receives and casts) and what it carries through the reading, with evidence. With the birth time unknown there is no Lagna, and lagnaLord is null.
 
 themes: built from the technique above. The Lagna lord and the house lords are the spine they hang from.
 
 indications: whether the strongest indications point the same way ("same") or tilt ("tilt"); "toward" says which way they tilt and is empty when they point the same way; "summary" is one sentence; evidence.
 
-nakshatraImage: one nakshatra, the Moon's or the Lagna's, used as a source of imagery. "of" is "Moon" or "Lagna".
+nakshatraImage: one nakshatra, the Moon's or the Lagna's, used as a source of imagery. "of" is "Moon" or "Lagna". With the birth time unknown, nakshatraImage is null.
 
-chapter: the current period, read as a chapter. Copy the lords and dates exactly as the ACTIVE VIMSHOTTARI DASHA block gives them ("until" and "from" in the same YYYY-MM form). For each lord give its natal condition, the houses it rules from the Lagna ("rules", a list of house numbers, empty for Rahu and Ketu), and the house it occupies ("occupies", a number). "foreground" says what the period brings to the foreground of the life the chart describes, in the present tense, naming no event and making no forecast. "question" is the question the sub-period asks. If the context has no ACTIVE VIMSHOTTARI DASHA block, chapter is null.
+chapter: the current period, read as a chapter. Copy the lords and dates exactly as the ACTIVE VIMSHOTTARI DASHA block gives them ("until" and "from" in the same YYYY-MM form). For each lord give its natal condition, the houses it rules from the Lagna ("rules", a list of house numbers, empty for Rahu and Ketu), and the house it occupies ("occupies", a number). "foreground" says what the period brings to the foreground of the life the chart describes, in the present tense, naming no event and making no forecast. "question" is the question the sub-period asks. When the context holds no ACTIVE VIMSHOTTARI DASHA block, chapter is null.
 
 {
   "frame": "sidereal",

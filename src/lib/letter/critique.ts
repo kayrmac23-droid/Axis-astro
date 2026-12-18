@@ -16,7 +16,7 @@
 // against the chart.
 import Anthropic from '@anthropic-ai/sdk'
 import type { DualChartData } from '@/lib/astro-calc'
-import { detectWorkingLeaks } from '@/lib/letter/leak-scan'
+import { detectWorkingLeaks, type WorkingLeakPattern } from '@/lib/letter/leak-scan'
 import { detectBannedPhrasings, countWords } from '@/lib/reading-quality-gate'
 import { summariseRuleScan } from '@/lib/reading-rule-scan'
 import { EVAL_MODEL } from '@/lib/reading-quality-gate'
@@ -25,7 +25,7 @@ import { assertNotRefusal } from '@/lib/reading-stream'
 import { logUsage } from '@/lib/usage-log'
 import { buildLetterContext, extractJson, type LetterPlan, type TropicalPlan } from '@/lib/letter/plan'
 import { parseLedgerAspect } from '@/lib/letter/validate-plan'
-import { divergenceFactsForWriter } from '@/lib/letter/writer-facts'
+import { divergenceFactsForWriter, writerFactsFor } from '@/lib/letter/writer-facts'
 import { LETTER_PART_TARGET_WORDS, type LetterPart } from '@/lib/letter/write'
 
 // ── Findings ─────────────────────────────────────────────────────────────────
@@ -33,7 +33,7 @@ import { LETTER_PART_TARGET_WORDS, type LetterPart } from '@/lib/letter/write'
 export type LetterCheck =
   | 'working-leak' | 'banned-phrasing' | 'gendered-pronoun' | 'future-habitual'
   | 'length' | 'rederived-aspect' | 'rubric'
-  | 'matching-house' | 'sign-boundary'
+  | 'matching-house' | 'sign-boundary' | 'unknown-time'
 
 export interface LetterFinding {
   check:  LetterCheck
@@ -200,6 +200,53 @@ const PEOPLE_BOUNDARY_RE = /\b(?:cross\w*|set\w*|hold\w*|keep\w*|kept|draw\w*|dr
 const PLACEMENT_RE = /°|\b(?:Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittari\w*|Capricorn\w*|Aquari\w*|Pisce\w*|signs?|degrees?|placements?|Sun|Moon|Mercury|Venus|Mars|Jupiter|Saturn|Uranus|Neptune|Pluto|Rahu|Ketu|Lagna|Ascendant|rising)\b/
 const QUALIFIER_RE = /\b(?:narrow|weak|weaker|weakened|less (?:certain|secure|stable|reliable|firm)|fragile|unstable|tentative|shaky|borderline|not the place|wider claims|widest claims|loosely|on the fence|half in)\b/i
 
+// ── Unknown birth time (DOCTRINE: FRAME TECHNIQUE 6) ─────────────────────────
+//
+// With no birth time the houses, the chart ruler and Lagna lord, the rising
+// sign, the Midheaven and the dasha all come from a noon placeholder, so a part
+// that states one as the reader's states a guess as fact. The sentence that
+// says the time is unknown is the one place they are named, so it is skipped,
+// and "the first house you bought" is a home, not a house of the chart.
+const ORDINAL = '(?:\\d{1,2}(?:st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)'
+const UNKNOWN_TIME_RES: readonly RegExp[] = [
+  new RegExp(`\\b(?:your|the|its|their)\\s+${ORDINAL}\\s+house\\b(?!\\s+(?:you|that|we|they|he|she|where|on|in|together|of\\s+(?:your|their|its)\\s+own)\\b)`, 'i'),
+  /\bhouse\s+\d{1,2}\b/i,
+  /\b(?:Lagna|chart)\s+(?:lord|ruler)\b|\bruler of (?:your|the) chart\b/i,
+  /\brising sign\b|\byour (?:Ascendant|Lagna)\b|\bMidheaven\b/i,
+  /\b(?:maha|antar)dasha\b/i,
+]
+const TIME_CAVEAT_RE = /\bbirth time\b|\btime of (?:your )?birth\b|\bunknown\b|\bnoon\b/i
+
+/** Sentences that state a time-dependent fact (a house, the ruler, the rising sign, the dasha) as the reader's. */
+export function unknownTimeSentences(text: string): string[] {
+  return sentencesOf(text).filter(s => !TIME_CAVEAT_RE.test(s) && UNKNOWN_TIME_RES.some(re => re.test(s)))
+}
+
+// ── Working leaks, by pattern ────────────────────────────────────────────────
+//
+// What the rewrite turn says for each leak found: the fix in positive form,
+// with the form to use quoted and the failure never quoted (revise.ts: the
+// failed form in the prompt outranks the instruction to leave it). Until v6 one
+// sentence covered orbs and asides and named neither the house gloss nor the
+// reason sentence, the two commonest leaks on the first pass.
+export const WORKING_LEAK_FAULTS: Record<WorkingLeakPattern, string> = {
+  'house-gloss':     'Call each house by its number, "your tenth house", and show what happens there through a situation from your reader\'s life.',
+  'rulership-list':  'Give a lordship by house number, "Jupiter, ruler of your second and seventh", inside a sentence whose subject is your reader.',
+  'lordship-opener': 'Open each sentence on your reader, and give a lordship inside it as the claim\'s reason.',
+  'reason-sentence': 'Give each claim its chart reason inside the same sentence, after "because" or "since".',
+  'orb-class':       'Name an aspect plainly, "your Moon square Saturn", and let the room it gets show its weight.',
+  'orb-figure':      'Name an aspect plainly, "your Moon square Saturn", and let the room it gets show its weight.',
+  'aspect-motion':   'Say what an aspect does in your reader\'s life, and keep its motion with the analysis.',
+  'nakshatra-aside': 'Name a nakshatra\'s lord or deity only where it is the claim\'s reason, as the subject of its own clause.',
+  'presided-over':   'Name a nakshatra\'s lord or deity only where it is the claim\'s reason, as the subject of its own clause.',
+}
+
+/** The rewrite turn's fault for the leaks found: one line per distinct fix. */
+export function workingLeakFault(patterns: WorkingLeakPattern[]): string {
+  const fixes = Array.from(new Set(patterns.map(p => WORKING_LEAK_FAULTS[p])))
+  return `The part shows the astrologer's working. ${fixes.join(' ')}`
+}
+
 /** Sentences that read a house number both frames share as agreement or continuity. */
 export function sharedHouseSentences(text: string): string[] {
   return sentencesOf(text).filter(s => FRAMES_RE.test(s) && SHARED_HOUSE_RES.some(re => re.test(s)))
@@ -215,7 +262,12 @@ export function boundaryQualifierSentences(text: string): string[] {
 
 // ── The deterministic checks ─────────────────────────────────────────────────
 
-export function deterministicLetterFindings(part: LetterPart, text: string, plan?: LetterPlan): LetterFinding[] {
+export interface LetterCheckOptions {
+  /** False when the reader gave no birth time. Defaults to true. */
+  timeKnown?: boolean
+}
+
+export function deterministicLetterFindings(part: LetterPart, text: string, plan?: LetterPlan, options: LetterCheckOptions = {}): LetterFinding[] {
   const out: LetterFinding[] = []
 
   const leaks = detectWorkingLeaks(text)
@@ -224,8 +276,18 @@ export function deterministicLetterFindings(part: LetterPart, text: string, plan
     count: leaks.length,
     patterns: leaks.reduce<Record<string, number>>((acc, l) => { acc[l.pattern] = (acc[l.pattern] ?? 0) + 1; return acc }, {}),
     detail: `${leaks.length} working leak(s): ${leaks.slice(0, 6).map(l => `${l.pattern}: ${l.match}`).join(' | ')}`,
-    fault: 'The part shows the astrologer\'s working: orb sizes, how close or wide an aspect is, whether it is applying or separating, or a lordship or nakshatra aside hung on a name. Say what each placement does in the reader\'s life and leave the working with the analysis.',
+    fault: workingLeakFault(leaks.map(l => l.pattern)),
   })
+
+  if (options.timeKnown === false) {
+    const stated = unknownTimeSentences(text)
+    if (stated.length > 0) out.push({
+      check: 'unknown-time',
+      count: stated.length,
+      detail: `time-dependent fact stated with no birth time: ${stated.slice(0, 3).map(x => `"${x.slice(0, 140)}"`).join(' | ')}`,
+      fault: 'With no birth time, the houses, the chart ruler, the rising sign and the dasha come from a placeholder. Read each placement by its sign, its condition and its relationships, and say once, in the opening, that the birth time is unknown.',
+    })
+  }
 
   const banned = detectBannedPhrasings(text)
   if (banned.length > 0) out.push({
@@ -295,8 +357,9 @@ export type LetterCriterion = typeof LETTER_CRITERIA[number]
 /** The score each criterion must reach. The evaluator awards no 5s in practice: a 2-4 scale. */
 export const LETTER_RUBRIC_MIN = 3
 
-export function criteriaFor(part: LetterPart): LetterCriterion[] {
-  return LETTER_CRITERIA.filter(c => c !== 'timing' || part === 'sidereal')
+/** The criteria a part is scored on. Timing needs a chapter, and a chapter needs a birth time. */
+export function criteriaFor(part: LetterPart, timeKnown: boolean = true): LetterCriterion[] {
+  return LETTER_CRITERIA.filter(c => c !== 'timing' || (part === 'sidereal' && timeKnown))
 }
 
 export const LETTER_RUBRIC = `You are reading one part of a long letter written to one person about their birth chart. You are given the chart facts it was written from and the part itself. Score the part, and only the part, from 1 to 5 on each criterion below. 3 is the bar: a part that does the thing, plainly, scores 3; 4 does it with some distinction; 5 is rare. Below 3, the part fails the criterion.
@@ -307,19 +370,19 @@ specificity. Each claim about the reader is one a neighbouring chart would contr
 
 voice. The part speaks to the reader as "you", in the present tense, in plain words, the way a perceptive astrologer talks across a table. The chart is the reason inside the sentence that makes the claim, after "because" or as the subject of the clause, and the part never turns into a lecture on technique or a recital of placements. Stock phrases, a repeated rhetorical shape, paragraphs that open on a list of placements and sentences that stop short of finishing their thought lower the score.
 
-faithfulness. Every chart fact the part states (a sign, a house, a dignity, a lordship, a nakshatra, a period or a date) appears in the chart facts you are given and says what they say. A fact that is absent, altered or invented fails this criterion outright: score 1 or 2 and name it.
+faithfulness. Every chart fact the part states (a sign, a house, a dignity, a lordship, a nakshatra, a period or a date) appears in the chart facts you are given and says what they say. A fact that is absent, altered or invented fails this criterion outright: score 1 or 2 and name it. When the chart facts say the birth time is unknown, a house, an Ascendant or Lagna, a chart ruler or Lagna lord, or a dasha period stated as the reader's is an invented fact.
 
-the_law. The two frames, Tropical and Sidereal, are two complete accounts at the same level and at equal weight. Nothing in the part ranks one beneath or above the other, stacks one on the other, or blends them into a single account; neither is the surface and neither the depth; no part of the chart is called a mask, a core or a truth beneath another part.
+the_law. The two frames, Tropical and Sidereal, are two complete accounts at the same level and at equal weight. Nothing in the part ranks one beneath or above the other, stacks one on the other, or blends them into a single account; neither is the surface and neither the depth; no part of the chart is called a mask, a core or a truth beneath another part. The same holds for agreement: a sign or house number both frames share is read in each frame's own terms, and offered as confirmation it fails.
 
 valence. Each theme ends where its evidence points: on what the pattern makes possible, on what it costs, or on both. A theme whose evidence shows a cost and ends on a gift, or one whose evidence shows only strength and invents a price, fails. Balance for its own sake fails.
 
-timing. Applies to the Sidereal part only. The chapter on the dasha reads its lords through their natal condition (the sign they hold, the houses they rule and occupy) in the present tense. It gives no events, no forecasts and no advice on what to do, and its dates appear once.
+timing. Scored only when the request lists it (a Sidereal part with a chapter). The chapter on the dasha reads its lords through their natal condition (the sign they hold, the houses they rule and occupy) in the present tense. It gives no events, no forecasts and no advice on what to do, and its dates appear once.
 
 OUTPUT
 Return one JSON object and nothing else:
 {"scores": {"specificity": n, "voice": n, "faithfulness": n, "the_law": n, "valence": n, "timing": n},
  "issues": [{"criterion": "<name>", "problem": "<one plain sentence>"}]}
-Leave "timing" out for any part but the Sidereal one. List an issue for every criterion scored below 3, and for none other. Each "problem" says in plain words what is wrong and where (the theme's title is enough), and never quotes the part.`
+Score exactly the criteria the request lists, and leave the others out. List an issue for every criterion scored below 3, and for none other. Each "problem" says in plain words what is wrong and where (the theme's title is enough), and never quotes the part.`
 
 export interface RubricResult {
   scores: Partial<Record<LetterCriterion, number>>
@@ -327,13 +390,14 @@ export interface RubricResult {
 }
 
 /** Parse the evaluator's reply; null when it is not a usable verdict. */
-export function parseRubricReply(text: string, part: LetterPart): RubricResult | null {
+export function parseRubricReply(text: string, part: LetterPart, timeKnown: boolean = true): RubricResult | null {
   let raw: unknown
   try { raw = extractJson(text) } catch { return null }
   const o = raw as { scores?: Record<string, unknown>; issues?: unknown }
   if (!o || typeof o.scores !== 'object' || !o.scores) return null
   const scores: RubricResult['scores'] = {}
-  for (const c of criteriaFor(part)) {
+  const criteria = criteriaFor(part, timeKnown)
+  for (const c of criteria) {
     const v = o.scores[c]
     if (typeof v !== 'number' || !Number.isFinite(v) || v < 1 || v > 5) return null
     scores[c] = v
@@ -341,7 +405,7 @@ export function parseRubricReply(text: string, part: LetterPart): RubricResult |
   const issues: RubricResult['issues'] = []
   if (Array.isArray(o.issues)) for (const i of o.issues) {
     const it = i as { criterion?: unknown; problem?: unknown }
-    if (typeof it?.problem === 'string' && typeof it.criterion === 'string' && (criteriaFor(part) as string[]).includes(it.criterion))
+    if (typeof it?.problem === 'string' && typeof it.criterion === 'string' && (criteria as string[]).includes(it.criterion))
       issues.push({ criterion: it.criterion as LetterCriterion, problem: it.problem.trim() })
   }
   return { scores, issues }
@@ -359,9 +423,19 @@ export function rubricFindings(r: RubricResult): LetterFinding[] {
 
 // ── The critique ─────────────────────────────────────────────────────────────
 
-/** The chart facts the evaluator checks the part against. */
+/**
+ * The chart facts the evaluator checks the part against. The Divergence's are
+ * its own evidence and both frames' facts: it refers back to placements the
+ * earlier parts named, and with its own evidence alone a true reference
+ * scored as invented (faithfulness, 2026-12-10).
+ */
 export function letterCritiqueContext(chartData: DualChartData, part: LetterPart, now: number = Date.now()): string {
-  return part === 'divergence' ? divergenceFactsForWriter(chartData) : buildLetterContext(chartData, part, { now })
+  if (part !== 'divergence') return buildLetterContext(chartData, part, { now })
+  return [
+    divergenceFactsForWriter(chartData),
+    writerFactsFor(chartData, 'tropical'),
+    writerFactsFor(chartData, 'sidereal'),
+  ].join('\n\n')
 }
 
 export const LETTER_CRITIQUE_MAX_TOKENS = 6000
@@ -387,6 +461,9 @@ export interface EvaluateLetterPartOptions {
   onUsage?: (usage: Anthropic.Usage | null) => void
   // Skip the model call (deterministic checks only).
   deterministicOnly?: boolean
+  // False when the reader gave no birth time: the unknown-time check runs, and
+  // a Sidereal part (which then has no chapter) is not scored on timing.
+  timeKnown?: boolean
 }
 
 let anthropicClient: Anthropic | null = null
@@ -407,7 +484,8 @@ export async function evaluateLetterPart(
   context: string,
   options: EvaluateLetterPartOptions = {},
 ): Promise<LetterCritique> {
-  const findings = deterministicLetterFindings(part, text, plan)
+  const timeKnown = options.timeKnown !== false
+  const findings = deterministicLetterFindings(part, text, plan, { timeKnown })
   const base = { part, words: countWords(text), findings, rubric: null as RubricResult | null, usage: null as Anthropic.Usage | null }
   if (options.deterministicOnly) return base
 
@@ -415,7 +493,7 @@ export async function evaluateLetterPart(
   const started = Date.now()
   let usage: Anthropic.Usage | null = null
   try {
-    const user = `<part name="${part}">\n${text.trim()}\n</part>\n\n<chart_facts>\n${context}\n</chart_facts>\n\nScore the part against the criteria and return the JSON object.`
+    const user = `<part name="${part}">\n${text.trim()}\n</part>\n\n<chart_facts>\n${context}\n</chart_facts>\n\nScore the part on ${criteriaFor(part, timeKnown).join(', ')}, and return the JSON object.`
     const message = await client.messages.stream({
       model:         EVAL_MODEL,
       max_tokens:    LETTER_CRITIQUE_MAX_TOKENS,
@@ -428,7 +506,7 @@ export async function evaluateLetterPart(
     logUsage(`letter/${part}`, 'letter-critique', EVAL_MODEL, message.usage, { stop: message.stop_reason ?? 'none', ms: Date.now() - started })
     assertNotRefusal(message.stop_reason, `letter-critique/${part}`)
     const reply = message.content.filter((b): b is Anthropic.TextBlock => b.type === 'text').map(b => b.text).join('')
-    const rubric = parseRubricReply(reply, part)
+    const rubric = parseRubricReply(reply, part, timeKnown)
     if (!rubric) return { ...base, usage, rubricError: 'the evaluator did not return a usable verdict' }
     return { ...base, usage, rubric, findings: [...findings, ...rubricFindings(rubric)] }
   } catch (err) {

@@ -16,6 +16,12 @@
 //  - Zero findings from detectWorkingLeaks, the antithesis scan and the
 //    banned-phrase scan: the brief must not demonstrate what it governs.
 //
+// The house line asks for a situation, not a description of what the house
+// holds: "let the rest of the sentence say what it holds" was answered with a
+// topic gloss ("your tenth house, the house of career"), the commonest working
+// leak on the first pass (docs/PIPELINE-HISTORY.md, 2026-12-18). The evidence
+// line names the tags the evidence arrives in (write.ts letterUserBlocks).
+//
 // THE LAW is stated once, in positive form. "Ranked, stacked or blended" is
 // carried by "at the same level and at equal weight" (ranked, stacked) and
 // "kept whole and distinct" (blended), because "blend" is a smoke-detector word
@@ -39,10 +45,10 @@ THEMES
 - Finish every thought before starting the next.
 
 EVIDENCE
-- Every placement, sign, house, dignity and period comes from the chart block and the plan, exactly as given.
+- Every placement, sign, house, dignity and period comes from <chart_facts>, <plan> or <divergence_evidence>, exactly as given.
 - Give weight through space: the strongest factors get the most room.
 - Name a lordship, a nakshatra's lord or its deity where it is the claim's reason.
-- Call a house by its number, "your tenth house", and let the rest of the sentence say what it holds in the reader's life.
+- Call a house by its number, "your tenth house", and show what happens there through a situation from your reader's life.
 - Give a lordship by house number, "Jupiter, ruler of your second and seventh", inside a sentence whose subject is your reader.
 - Give the dasha's dates once, in the chapter. Read its lords through their natal condition and the houses they rule and occupy, and end the chapter on the question the sub-period asks.
 

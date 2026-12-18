@@ -68,7 +68,7 @@ export const LETTER_EXAMPLE_PLACEMENTS: readonly { frame: 'tropical' | 'sidereal
 ] as const
 
 /** What the writer receives: the instruction outside the fence, then both examples fenced. */
-export const LETTER_EXAMPLES = `Two worked examples follow, written for a different chart from the one you are reading. Take the method, leave the facts: the voice and the reason inside the sentence. Give your own themes their own shapes and closes. Every placement in your letter comes from your own chart block and plan.
+export const LETTER_EXAMPLES = `Two worked examples follow, written for a different chart from the one you are reading. Take the method, leave the facts: the voice and the reason inside the sentence. Give your own themes their own shapes and closes. Every placement in your letter comes from this reader's own <chart_facts>, <plan> and <divergence_evidence>.
 
 <worked_example>
 ${EXAMPLE_TROPICAL_THEME}
