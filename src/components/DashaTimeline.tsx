@@ -5,7 +5,7 @@
 // in every frame-toggle state; it hides nothing Tropical, and no Tropical
 // timeline is drawn beside it. Without a birth time there is no timeline, only
 // a notice.
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { DualChartData } from '@/lib/astro-calc'
 import { computeVimshottariTimeline, type DashaPeriod } from '@/lib/interpretation-engine'
 import styles from './DashaTimeline.module.css'
@@ -35,7 +35,28 @@ function Rows({ periods, current, mark }: { periods: DashaPeriod[]; current: num
 }
 
 export default function DashaTimeline({ chartData, now }: Props) {
-  const tl = useMemo(() => computeVimshottariTimeline(chartData, now ?? Date.now()), [chartData, now])
+  // Today is read after mount, never during render (render stays pure, and a
+  // prerendered page would otherwise freeze the build date). Deferred a tick,
+  // as TodayOffset does: never a synchronous setState inside the effect.
+  const [clock, setClock] = useState<number | null>(null)
+  useEffect(() => {
+    if (now !== undefined) return
+    const id = setTimeout(() => setClock(Date.now()), 0)
+    return () => clearTimeout(id)
+  }, [now])
+  const at = now ?? clock
+  const tl = useMemo(() => (at === null ? undefined : computeVimshottariTimeline(chartData, at)), [chartData, at])
+
+  const head = (
+    <div className={styles.head}>
+      <span className={styles.title}>SIDEREAL · VIMSHOTTARI</span>
+      <span className={styles.note}>DASHA PERIODS FROM BIRTH</span>
+    </div>
+  )
+
+  if (tl === undefined || at === null) {
+    return <section className={styles.timeline} aria-label="Sidereal Vimshottari dasha timeline">{head}</section>
+  }
 
   if (!tl) {
     return (
@@ -49,15 +70,12 @@ export default function DashaTimeline({ chartData, now }: Props) {
   const first = tl.mahadashas[0].startMS
   const span  = tl.mahadashas[8].endMS - first
   const maha  = tl.currentMaha >= 0 ? tl.mahadashas[tl.currentMaha] : null
-  const nowAt = maha ? ((now ?? Date.now()) - first) / span : -1
+  const nowAt = maha ? (at - first) / span : -1
   const transition = tl.transition === 'began' ? 'TRANSITION · JUST BEGAN' : tl.transition === 'ending' ? 'TRANSITION · CLOSING' : undefined
 
   return (
     <section className={styles.timeline} aria-label="Sidereal Vimshottari dasha timeline">
-      <div className={styles.head}>
-        <span className={styles.title}>SIDEREAL · VIMSHOTTARI</span>
-        <span className={styles.note}>DASHA PERIODS FROM BIRTH</span>
-      </div>
+      {head}
 
       <div className={styles.strip} aria-hidden="true">
         {tl.mahadashas.map((p, i) => (
