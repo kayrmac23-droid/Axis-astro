@@ -12,6 +12,7 @@ import ReadingPanel from '@/components/ReadingPanel'
 import ReadingErrorBoundary from '@/components/ReadingErrorBoundary'
 import LetterPanel from '@/components/LetterPanel'
 import BodyEntryPanel from '@/components/BodyEntryPanel'
+import DashaTimeline from '@/components/DashaTimeline'
 import FrameShiftWheel from '@/components/FrameShiftWheel'
 import DossierHeader from '@/components/DossierHeader'
 import FrameControl from '@/components/FrameControl'
@@ -236,6 +237,7 @@ function LetterDossier({ chartData, rootRef, onFrameChange, rows, entryId, heade
             rowId={entryId}
             name={rows.find(r => r.id === entryId)?.name ?? ''}
           />
+          <DashaTimeline chartData={chartData} />
           <div className={tabStyles.cta}>
             <button type="button" className={styles.btnOutline} onClick={() => show('reading')}>
               READ YOUR DOSSIER
