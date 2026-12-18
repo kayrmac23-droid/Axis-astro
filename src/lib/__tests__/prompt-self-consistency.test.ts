@@ -171,7 +171,9 @@ describe('the synastry prompts', () => {
     expect(synastry).not.toMatch(/\b(?:resolv|reconcil|blend|synthes|integrat|merg|unif|harmoni[sz]|bridg)\w*/i)
   })
 
-  it('keep the ratified overlay: a tropical spine, a sign-shift note, no sidereal composite', () => {
+  // The live overlay (DOCTRINE A4, retired 2026-12-18; PARALLEL FRAMES is not built yet).
+  // These pins go with the rebuild: the prompt must match what synastry-calc.ts computes.
+  it('match the live overlay: a tropical spine, a sign-shift note, no sidereal composite', () => {
     expect(SYNASTRY_SYSTEM_PROMPT).toMatch(/tropical spine/)
     expect(SYNASTRY_SYSTEM_PROMPT).toMatch(/a sidereal composite is undefined/)
     expect(SYNASTRY_SYSTEM_PROMPT).toMatch(/Give the note to the listed contacts only/)

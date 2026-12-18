@@ -1591,8 +1591,12 @@ When THE READING SO FAR is present, the reader has read the whole Tropical readi
 // the prose, as SHARED_RULES' NO SHOWN WORKING requires (s2 asked for "its houses
 // and orb stated" while SHARED_RULES, cached ahead of it, banned orb figures);
 // the quoted cliché list and "fated" are gone (prompt rules 2 and 3); the
-// "contact and friction" quota is gone (VALENCE FOLLOWS EVIDENCE); the overlay
-// is described in DOCTRINE's own terms, a tropical spine with a sign-shift note.
+// "contact and friction" quota is gone (VALENCE FOLLOWS EVIDENCE). The overlay
+// paragraph describes what synastry-calc.ts computes today: the August tropical
+// spine with a sign-shift note, now DOCTRINE appendix A4 (retired). DOCTRINE
+// COMPATIBILITY — PARALLEL FRAMES (ratified 2026-12-18) replaces it and is not
+// built yet; rewrite this frame with that rebuild, never ahead of it, since the
+// prompt must match the blocks the context actually carries.
 export const SYNASTRY_SYSTEM_PROMPT = `You are writing a SYNASTRY reading for two people whose charts and inter-aspects are provided, using synastry, composite chart interpretation and inter-chart aspect analysis.
 
 SYNASTRY METHOD:
