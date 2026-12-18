@@ -9,7 +9,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import type { DualChartData } from '@/lib/astro-calc'
 import { writerFactsFor, planForWriter, divergenceFactsForWriter, timeKnownFor } from '@/lib/letter/writer-facts'
-import { MODEL, THINKING, EFFORT, THINKING_HEADROOM_TOKENS } from '@/lib/reading-model-config'
+import { MODEL, THINKING } from '@/lib/reading-model-config'
 import { getAnthropicKey } from '@/lib/env'
 import { assertNotRefusal } from '@/lib/reading-stream'
 import { logUsage } from '@/lib/usage-log'
@@ -24,7 +24,7 @@ export type LetterPart = 'tropical' | 'sidereal' | 'divergence'
 // Bump on any change to the writer's inputs (brief, examples, facts, plan
 // cleaning, part shapes, length): it binds the stored parts (thread.ts), so a
 // later part is never written after a part from an older writer.
-export const LETTER_WRITER_VERSION = 'letter-writer-v6'
+export const LETTER_WRITER_VERSION = 'letter-writer-v7'
 export const LETTER_PARTS: readonly LetterPart[] = ['tropical', 'sidereal', 'divergence']
 
 export interface PriorPart { part: LetterPart; text: string }
@@ -42,19 +42,43 @@ export function letterWordBand(part: LetterPart): { target: number; min: number;
   return { target, min: Math.round(target * 0.9 / 50) * 50, max: Math.round(target * 1.1 / 50) * 50 }
 }
 
+// The writer plans at `medium`, one step above the section pipeline's EFFORT.
+// A part is about 3,000 words written in one pass, so how far the model plans
+// before it writes decides whether the themes hold together; low effort widens
+// the spread between samples of the same request (reading-model-config.ts, the
+// v10.59 opening section), and that spread is what a reader meets as an uneven
+// letter. Cost: on the section pipeline medium ran ~40% dearer than low
+// (Chicago, 2026-11-12). The visible price is the first part's first words: the
+// later parts are written while the reader reads the one before.
+// Unmeasured on the letter: check `out=`, `stop=` and `ms=` on the three
+// letter-write [AXIS_USAGE] lines of the first real run.
+export const LETTER_WRITER_EFFORT: Anthropic.OutputConfig['effort'] = 'medium'
+
+// Thinking counts against max_tokens and medium thinks more than low (the
+// `diverge` section thought ~10k tokens at medium), so the writer gets its own
+// headroom above the shared 14k. The headroom is a cap, not a target: raising
+// it turns a part that would have been cut off into a finished one. A part cut
+// off reaches the reader marked incomplete with no retry; a part that overruns
+// the route's 292s deadline gets the retryable sentinel, and LetterPanel retries
+// it once with the plan already cached (plan.ts caches before the write), so
+// the cap errs high. Worst case, a first visit's Tropical request is the plan
+// (63s measured, 2026-12-09) plus 5,265 + 20,000 tokens at the plan pass's
+// ~130 tokens/s: ~257s of the 292s. The writer streams, so the SDK's 10-minute
+// limit on non-streaming calls does not apply.
+export const LETTER_THINKING_HEADROOM_TOKENS = 20000
+
 // Prose tokens per English word in this voice. The prose budget is 1.3× the
-// target in tokens: room for the band above and little more. Thinking counts
-// against max_tokens, so THINKING_HEADROOM_TOKENS goes on top, as for the
-// sections (CLAUDE.md: size prose in the prose budget, never by trimming the
-// headroom). A part that runs past the prose budget is cut off and arrives
-// truncated, so the budget is a backstop: the instruction sets the length.
+// target in tokens: room for the band above and little more. The thinking
+// headroom goes on top (CLAUDE.md: size prose in the prose budget, never by
+// trimming the headroom). A part that runs past the prose budget is cut off and
+// arrives truncated, so the budget is a backstop: the instruction sets the length.
 export const LETTER_TOKENS_PER_WORD = 1.35
 export const LETTER_PROSE_BUDGET_FACTOR = 1.3
 export function letterProseTokens(part: LetterPart): number {
   return Math.ceil(LETTER_PART_TARGET_WORDS[part] * LETTER_TOKENS_PER_WORD * LETTER_PROSE_BUDGET_FACTOR)
 }
 export function letterMaxTokens(part: LetterPart): number {
-  return letterProseTokens(part) + THINKING_HEADROOM_TOKENS
+  return letterProseTokens(part) + LETTER_THINKING_HEADROOM_TOKENS
 }
 
 /** Every heading line, whatever its level, as "## ". */
@@ -295,7 +319,7 @@ export async function writeLetterPart(
       model:         MODEL,
       max_tokens:    letterMaxTokens(part),
       thinking:      THINKING,
-      output_config: { effort: EFFORT },
+      output_config: { effort: LETTER_WRITER_EFFORT },
       system:        letterSystemBlocks(),
       messages:      [{ role: 'user', content: letterUserBlocks({ part, chartData, priorParts, plan, revision: options.revision, now }) }],
     }, options.requestOptions)

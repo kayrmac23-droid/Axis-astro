@@ -12,6 +12,7 @@ import { LETTER_STYLE_BRIEF } from '@/lib/letter/brief'
 import { LETTER_EXAMPLES } from '@/lib/letter/examples'
 import {
   letterSystemBlocks, letterUserBlocks, DIVERGENCE_RULES, letterMaxTokens, letterProseTokens, letterWordBand,
+  LETTER_WRITER_EFFORT, LETTER_THINKING_HEADROOM_TOKENS, writeLetterPart,
   normaliseHeadings, headingNormaliser, LETTER_PART_TARGET_WORDS, partShape, earlierPartBlock, readerBlock,
 } from '@/lib/letter/write'
 import {
@@ -20,7 +21,8 @@ import {
 } from '@/lib/letter/writer-facts'
 import { SYNTHESIS_SYSTEM_PROMPT } from '@/lib/prompts'
 import { buildDivergencePlan } from '@/lib/interpretation-engine'
-import { THINKING_HEADROOM_TOKENS } from '@/lib/reading-model-config'
+import { THINKING_HEADROOM_TOKENS, EFFORT } from '@/lib/reading-model-config'
+import type Anthropic from '@anthropic-ai/sdk'
 import type { TropicalPlan, SiderealPlan } from '@/lib/letter/plan'
 import { POST } from '@/app/api/letter/route'
 
@@ -331,7 +333,7 @@ describe('length', () => {
       const n = (x: number) => x.toLocaleString('en-GB')
       expect(user).toContain(`LENGTH, a hard requirement: write ${n(target)} words, and keep the part between ${n(min)} and ${n(max)} words.`)
       expect(letterProseTokens(part)).toBe(Math.ceil(target * 1.35 * 1.3))
-      expect(letterMaxTokens(part)).toBe(letterProseTokens(part) + THINKING_HEADROOM_TOKENS)
+      expect(letterMaxTokens(part)).toBe(letterProseTokens(part) + LETTER_THINKING_HEADROOM_TOKENS)
     })
   }
 })
@@ -435,5 +437,41 @@ describe('stripHouseGloss', () => {
   it('the saved-plan shapes the first run produced come out clean', () => {
     for (const s of ['and the vocation are both lodged in the house of resources and values. The person is known', 'in the 6th house of work and daily routine, forming'])
       expect(stripHouseGloss(s)).not.toMatch(/house of/)
+  })
+})
+
+// ── Request shape: effort and thinking room ──────────────────────────────────
+describe('the writer request', () => {
+  const dual = calculateDualChart({ year: 1990, month: 4, day: 15, hour: 14, minute: 30, latitude: 41.8781, longitude: -87.6298, timezone: -5 })
+
+  it('plans at medium, above the section pipeline, with more thinking room than the shared headroom', async () => {
+    expect(LETTER_WRITER_EFFORT).toBe('medium')
+    expect(EFFORT).toBe('low')
+    expect(LETTER_THINKING_HEADROOM_TOKENS).toBeGreaterThan(THINKING_HEADROOM_TOKENS)
+    const reply = '## A Theme\n\nYou start things.\n'
+    const stream = vi.fn(() => ({
+      async *[Symbol.asyncIterator]() { yield { type: 'content_block_delta', delta: { type: 'text_delta', text: reply } } },
+      finalMessage: async () => ({ content: [{ type: 'text', text: reply }], stop_reason: 'end_turn', usage: { input_tokens: 1, output_tokens: 1 } }),
+    }))
+    const client = { messages: { stream } } as unknown as Anthropic
+    await writeLetterPart('divergence', dual, [
+      { part: 'tropical', text: '## One\n\nYou start things.' },
+      { part: 'sidereal', text: '## Two\n\nYou finish them.' },
+    ], { client })
+    const req = (stream.mock.calls[0] as unknown as [Record<string, unknown>])[0]
+    expect(req.output_config).toEqual({ effort: 'medium' })
+    expect(req.thinking).toEqual({ type: 'adaptive' })
+    expect(req.max_tokens).toBe(letterProseTokens('divergence') + LETTER_THINKING_HEADROOM_TOKENS)
+    expect(req).not.toHaveProperty('temperature')
+  })
+
+  it('keeps a first visit\'s worst case, plan included, inside the route deadline', () => {
+    // The plan runs in the same request on a first visit: the Tropical plan took
+    // 63s for 8.2k output tokens (2026-12-09), ~130 tokens/s.
+    const deadlineS = 300 - 8
+    const planS = { tropical: 63, sidereal: 63, divergence: 0 } as const
+    for (const part of ['tropical', 'sidereal', 'divergence'] as const) {
+      expect(planS[part] + letterMaxTokens(part) / 130).toBeLessThan(deadlineS)
+    }
   })
 })
