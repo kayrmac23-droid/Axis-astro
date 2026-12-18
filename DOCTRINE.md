@@ -335,7 +335,7 @@ Ratified by Kay on 18 December 2026. The Chart tab carries a Vimshottari dasha t
 5. **Unknown birth time.** No timeline is computed. Its place shows a fixed notice that the dasha periods need a birth time. It is never left blank, and never filled with dates cast from a noon birth.
 6. **A Sidereal technique, labelled as one.** The timeline is headed SIDEREAL · VIMSHOTTARI and shows in every frame-toggle state, as the readout does. It hides and replaces nothing Tropical: the wheel and the readout stay co-visible (CO-VISIBILITY, FRAME-SHIFT WHEEL 3). No Tropical timeline (progressions, profections, transits) is computed beside it. Under FRAME TECHNIQUE 4 that needs its own ruling, and its absence is deliberate, not a missing feature. The timeline is never presented as the chart's timeline, and never ranked against the Tropical frame.
 
-Status: ratified, not yet implemented.
+Status: ratified and implemented (`computeVimshottariTimeline`, `components/DashaTimeline.tsx`).
 
 ---
 
