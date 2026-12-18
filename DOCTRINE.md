@@ -324,6 +324,21 @@ Kay's rulings on the three questions the 2026-12 prompt audit left open (PR #283
 
 ---
 
+## DASHA TIMELINE (ratified December 2026)
+
+Ratified by Kay on 18 December 2026. The Chart tab carries a Vimshottari dasha timeline: the Sidereal frame's chapters laid out in time.
+
+1. **Where.** The Chart tab only, below the body entries. The Reading is unchanged: the current period's dates still appear once there (NO SHOWN WORKING). The timeline adds nothing to the letter or to The Divergence.
+2. **What it shows.** The nine mahadashas from birth, each with its lord and its start and end month, and the antardashas of the mahadasha in effect. The period in effect is marked as now. Past, current and future periods are all shown. Nothing finer than the antardasha is shown: the data cannot carry it.
+3. **Data, not prose.** No period carries interpretive text, past, present or future. A future period is a lord and two dates, never what it will bring (FRAME TECHNIQUE 4: no events, no forecasts). No model call is made for the timeline.
+4. **Precision.** Months, never days. A boundary within 60 days of today is marked TRANSITION, as the reading's dasha context is. One line states that the boundaries move about nine days for each arcminute of the Moon.
+5. **Unknown birth time.** No timeline is computed. Its place shows a fixed notice that the dasha periods need a birth time. It is never left blank, and never filled with dates cast from a noon birth.
+6. **A Sidereal technique, labelled as one.** The timeline is headed SIDEREAL · VIMSHOTTARI and shows in every frame-toggle state, as the readout does. It hides and replaces nothing Tropical: the wheel and the readout stay co-visible (CO-VISIBILITY, FRAME-SHIFT WHEEL 3). No Tropical timeline (progressions, profections, transits) is computed beside it. Under FRAME TECHNIQUE 4 that needs its own ruling, and its absence is deliberate, not a missing feature. The timeline is never presented as the chart's timeline, and never ranked against the Tropical frame.
+
+Status: ratified, not yet implemented.
+
+---
+
 ## SUPERSEDED / NON-BINDING DRAFTS
 
 **Nothing below this line is law.** It is kept so the history of each ruling stays in the record. A1 and A3 are retired: the rulings that replaced them are above. A2 is a draft written by an agent and has not been ratified. If an agent finds a rule only here, it does not apply.
