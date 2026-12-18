@@ -1,0 +1,201 @@
+/* ============================================================
+   LetterProgress — the letter's track and wait card.
+   Instrument chrome: radius 0, hairline rules, no blur, no cards.
+   Cyan marks what is live, copper what is done (as the
+   computation interstitial). Existing tokens only.
+   ============================================================ */
+
+/* ── Track ─────────────────────────────────────────── */
+.track {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 2px;
+  padding-top: 20px;
+  font-family: var(--font-mono);
+}
+
+.bar {
+  position: relative;
+  height: 2px;
+  overflow: hidden;
+  background: var(--hairline-strong);
+}
+.fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+  background: var(--cyan);
+  transition: transform 0.6s ease-out;
+}
+/* Preparing: no words yet, so no fraction to show. A segment sweeps the
+   bar so the screen never sits still while the part is being prepared. */
+.sweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 32%;
+  background: var(--cyan);
+  animation: lpSweep 1.8s ease-in-out infinite;
+}
+@keyframes lpSweep {
+  0%   { left: -32%; }
+  100% { left: 100%; }
+}
+
+.n { font-size: 10px; letter-spacing: 0.14em; margin-top: 12px; }
+.label { font-size: 12px; letter-spacing: 0.08em; margin-top: 6px; }
+.sub { font-size: 11px; letter-spacing: 0.06em; margin-top: 4px; min-height: 1.3em; font-variant-numeric: tabular-nums; }
+
+.cell[data-phase='written'] .fill { background: var(--copper); }
+.cell[data-phase='written'] .n,
+.cell[data-phase='written'] .label { color: var(--text); }
+.cell[data-phase='written'] .sub { color: var(--copper-kicker); }
+
+.cell[data-phase='writing'] .n,
+.cell[data-phase='writing'] .label,
+.cell[data-phase='writing'] .sub,
+.cell[data-phase='preparing'] .n,
+.cell[data-phase='preparing'] .label,
+.cell[data-phase='preparing'] .sub { color: var(--cyan); }
+
+.cell[data-phase='next'] .n,
+.cell[data-phase='next'] .label,
+.cell[data-phase='next'] .sub { color: var(--text-4); }
+
+.cell[data-phase='stopped'] .fill { background: var(--copper-muted); }
+.cell[data-phase='stopped'] .n,
+.cell[data-phase='stopped'] .label { color: var(--text-3); }
+.cell[data-phase='stopped'] .sub { color: var(--danger-text); }
+
+/* ── Wait card ─────────────────────────────────────── */
+.wait {
+  padding: 4px 0 8px;
+  animation: axRise 0.6s both;
+}
+.waitHead {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.waitKicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--cyan);
+}
+.clock {
+  color: var(--text-3);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.orb {
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+.ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--hairline-strong);
+}
+.dashed {
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  border: 1px dashed var(--copper-bright);
+  animation: axSpin 9s linear infinite;
+}
+.hand {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 9px;
+  background: var(--cyan);
+  transform-origin: 0 28px;
+  animation: axSpin 2.6s linear infinite;
+}
+.core {
+  position: absolute;
+  inset: 25px;
+  border-radius: 50%;
+  background: var(--copper-emphasis);
+}
+
+.waitLine {
+  margin: 24px 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.1875rem;
+  line-height: 1.72;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+
+.fact {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline-strong);
+  font-family: var(--font-mono);
+}
+.factKicker {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--text-4);
+}
+.factRow {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: baseline;
+  margin-top: 14px;
+  animation: lpFact 0.5s ease-out both;
+}
+@keyframes lpFact {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: none; }
+}
+.factBody {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--text);
+}
+.glyph { color: var(--copper-kicker); font-size: 16px; letter-spacing: 0; }
+.factFrame { display: flex; flex-direction: column; gap: 4px; }
+.frameName { font-size: 10px; letter-spacing: 0.14em; color: var(--text-4); }
+.pos { font-size: 14px; color: var(--text); font-variant-numeric: tabular-nums; }
+.sign { font-family: var(--font-serif); font-size: 1rem; color: var(--text-2); }
+.shift {
+  margin-top: 12px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--copper-emphasis);
+}
+
+@media (max-width: 760px) {
+  .label { font-size: 11px; }
+  .sub { font-size: 10px; }
+  .factRow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .factBody { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep { animation: none; left: 0; width: 100%; opacity: 0.45; }
+  .fill { transition: none; }
+  .dashed, .hand { animation: none; }
+  .wait, .factRow { animation: none; }
+}
+
+/* The saved PDF carries the letter, never the wait. */
+@media print {
+  .track, .wait { display: none; }
+}

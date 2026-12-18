@@ -7,8 +7,11 @@
 // Failure handling is /api/reading's, reused from lib/reading-stream.ts: a
 // sentinel in the body is retryable once, a fatal one (billing, auth) or a
 // quota refusal ends the run, and nothing already shown is thrown away.
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { BirthData } from '@/lib/astro-calc'
+import type { ReadoutRow } from '@/lib/readout'
+import { letterPartProgress, letterOverallFraction } from '@/lib/letter-progress'
+import { LetterProgressTrack, LetterWait } from '@/components/LetterProgress'
 import { detectStreamError, quotaFailure, retryDelayForStatus, ReadingUnavailableError } from '@/lib/reading-stream'
 import { isPaywallResponse } from '@/lib/paywall'
 import { letterFixtureEnabled } from '@/lib/letter-flag'
@@ -55,11 +58,18 @@ interface Props {
   birthData: BirthData
   /** The Divergence ends the document and links back to the chart. */
   onSeeRotation: () => void
+  /** Readout rows: the wait card shows the chart's positions while a part prepares. */
+  rows?: ReadoutRow[]
+  /** The whole letter's progress, 0..1, while it is being written; null once
+   *  it is finished or has stopped. Feeds the READING tab label. */
+  onProgress?: (fraction: number | null) => void
 }
 
-export default function LetterPanel({ birthData, onSeeRotation }: Props) {
+export default function LetterPanel({ birthData, onSeeRotation, rows, onProgress }: Props) {
   const [parts, setParts] = useState<Record<LetterPartId, PartState>>(INITIAL)
   const [fatal, setFatal] = useState<string | null>(null)
+  // When each part's request went out, for the elapsed count while it prepares.
+  const [startedAt, setStartedAt] = useState<Partial<Record<LetterPartId, number>>>({})
   const alive = useRef(true)
   const started = useRef(false)
   const running = useRef(false)
@@ -161,6 +171,7 @@ export default function LetterPanel({ birthData, onSeeRotation }: Props) {
         if (!alive.current) return
         const id = PARTS[i]
         patch(id, { text: '', status: 'streaming', error: undefined })
+        if (alive.current) setStartedAt(prev => ({ ...prev, [id]: Date.now() }))
         try {
           const text = await fetchPart(id)
           patch(id, { text, status: 'done' })
@@ -195,6 +206,22 @@ export default function LetterPanel({ birthData, onSeeRotation }: Props) {
   const writing = PARTS.find(p => parts[p].status === 'streaming')
   const divergenceDone = parts.divergence.status === 'done'
 
+  // Progress from real events only: request sent, words on screen, part done.
+  const progress = useMemo(() => ({
+    tropical:   letterPartProgress(parts.tropical.status, parts.tropical.text, 'tropical'),
+    sidereal:   letterPartProgress(parts.sidereal.status, parts.sidereal.text, 'sidereal'),
+    divergence: letterPartProgress(parts.divergence.status, parts.divergence.text, 'divergence'),
+  }), [parts])
+  const stopped = !!fatal || PARTS.some(p => parts[p].status === 'failed')
+  const showTrack = !divergenceDone && !fatal
+  const overall = divergenceDone || stopped ? null : letterOverallFraction(progress)
+  // Whole percent only, so the tab label changes at most a hundred times.
+  const overallPct = overall === null ? null : Math.floor(overall * 100)
+  useEffect(() => {
+    onProgress?.(overallPct === null ? null : overallPct / 100)
+  }, [overallPct, onProgress])
+  useEffect(() => () => onProgress?.(null), [onProgress])
+
   return (
     <section className={styles.panel} aria-label="Your reading">
       <div className={styles.surface}>
@@ -202,9 +229,12 @@ export default function LetterPanel({ birthData, onSeeRotation }: Props) {
           <div className={styles.head}>
             <span>{'// YOUR READING'}</span>
             <span className={styles.live} role="status" aria-live="polite">
-              {writing ? `WRITING ${LABEL[writing].kicker} · ${LABEL[writing].title}` : ''}
+              {writing
+                ? `${progress[writing].phase === 'preparing' ? 'PREPARING' : 'WRITING'} ${LABEL[writing].kicker} · ${LABEL[writing].title}`
+                : ''}
             </span>
           </div>
+          {showTrack && <LetterProgressTrack progress={progress} startedAt={startedAt} />}
           {marksOn && (
             <p className={styles.markNote}>
               Under each paragraph, mark whether it describes you. Your marks are how AXIS learns which readings land.
@@ -248,7 +278,10 @@ export default function LetterPanel({ birthData, onSeeRotation }: Props) {
                       </div>
                     )
                   })}
-                  {s.status === 'streaming' && <span className={styles.cursor} aria-hidden="true" />}
+                  {s.status === 'streaming' && !s.text.trim() && (
+                    <LetterWait part={id} since={startedAt[id]} rows={rows} />
+                  )}
+                  {s.status === 'streaming' && !!s.text.trim() && <span className={styles.cursor} aria-hidden="true" />}
                   {s.status === 'queued' && !fatal && <p className={styles.queued}>QUEUED</p>}
                   {s.status === 'failed' && (
                     <div className={styles.error} role="alert">
