@@ -173,37 +173,83 @@ boundary-ambiguous in one system but settled in the other — is retained as
 divergence content, since it reads the inter-system relationship rather than
 within-system blending.
 
-## COMPATIBILITY (SYNASTRY) — DUAL-SYSTEM BY SIGN-SHIFT OVERLAY (ratified August 2026)
+## COMPATIBILITY (SYNASTRY) — PARALLEL FRAMES (ratified December 2026)
 
-Compatibility (internally "synastry") is dual-system. It was tropical-only; that
-assumption is DELETED. It is now read on a TROPICAL SPINE with a SIDEREAL
-SIGN-SHIFT DIVERGENCE OVERLAY (Model 3, criterion a).
+Ratified by Kay on 18 December 2026.
+
+This ruling DELETES COMPATIBILITY (SYNASTRY) — DUAL-SYSTEM BY SIGN-SHIFT OVERLAY
+(August 2026) from the body of this file. That section moves to the appendix as
+A4, retired, kept for history only. Deleted with it: the tropical spine, "the
+PRIMARY reading", the sidereal overlay, "NOT a second parallel synastry", and
+criterion b as a named future extension.
 
 THE RULING:
-- The tropical inter-aspects and composite are the PRIMARY reading and are
-  unchanged. Sidereal enters ONLY as an overlay that names where the sidereal
-  picture diverges from the tropical one. It is NOT a second parallel synastry.
-- Divergence is defined by SIGN-SHIFT and nothing else: a tropical inter-aspect
-  contact is flagged divergent when either participating planet occupies a
-  different sign in that person's sidereal chart than in their tropical chart.
-  The overlay names that shift and what it does to the contact's meaning. The
-  tropical reading stands; the two framings are left unreconciled (THE LAW).
-- The aspect grid is NOT recomputed on sidereal longitudes. Aspect
-  presence/absence divergence between systems (criterion b) is a NAMED FUTURE
-  EXTENSION and is deliberately NOT shipped in this version.
 
-COMPOSITE — TROPICAL ONLY BY RULING:
-- The composite (midpoint) chart is tropical-only. A midpoint composite in the
-  sidereal zodiac is an UNDEFINED astrological object and is EXCLUDED until it is
-  explicitly defined. No sidereal composite is computed.
+1. **Both frames, in parallel, neither primary.** Compatibility is read in the
+   Tropical frame and in the Sidereal frame. Each reads the pair with its own
+   technique and neither is the template for the other (FRAME TECHNIQUE 3, 4;
+   THE READING AS ONE DOCUMENT). A link found in both frames is read twice, once
+   by each frame in its own terms, and adds no certainty.
 
-PRECEDENT (general): A sidereal analogue of a tropical-native construct requires
-an explicit meaning ruling BEFORE it is computed. Absent that ruling, the
-analogue is EXCLUDED, not improvised. Exclusion by ruling is a deliberate state,
-not a missing feature; agents must not "complete" it by inventing the undefined
-object.
+2. **The Tropical frame** computes degree inter-aspects between the two charts
+   (the five major aspects, orb-weighted, orb never shown in prose) and the
+   midpoint composite. Its computation is unchanged.
 
-VOCABULARY: Synastry closing section identifier is `central_dynamic` (renamed from `integration`, Aug 2026) to comply with the inter-system vocabulary ban.
+3. **The Sidereal frame** uses Jyotish technique only, across the two charts:
+   whole-sign graha drishti cast from one person's grahas onto the other's;
+   same-sign conjunction between them; each graha read through its Jyotish sign
+   status in its own chart; and each person's grahas placed in the other's houses,
+   counted whole-sign from the other's Lagna, only where that Lagna is known. No
+   Western degree aspects, no Uranus, Neptune or Pluto, no composite.
+   Ashtakoota (guna milan) and Kuja dosha are EXCLUDED by ruling: each returns a
+   verdict on the pair, not a description of it.
+
+4. **The composite is the Tropical frame's own construct.** It is tropical only.
+   It does not stand above both frames as "the relationship"; its claims are
+   tropical claims. A sidereal midpoint composite remains undefined and excluded.
+   The PRECEDENT is retained unchanged: a sidereal analogue of a tropical-native
+   construct requires an explicit meaning ruling before it is computed, and the
+   same holds in reverse for a tropical analogue of a sidereal-native one.
+
+5. **No recomputed sidereal degree grid.** A degree aspect between two charts
+   moves between frames only by the difference between the two people's
+   ayanamsa (about 0.014° per year of age between them), so a sidereal degree
+   grid is arithmetic, near-identical to the tropical one, and is barred from the
+   Sidereal frame by FRAME TECHNIQUE 4. It is not computed. Presence/absence
+   divergence is met by 6(a), across techniques.
+
+6. **The Divergence between two charts** is read after both frames and
+   presupposes both. Its evidence is:
+   (a) a link between two bodies (A's X and B's Y) that one frame's technique
+       makes and the other's does not: a tropical aspect with no drishti or
+       conjunction between the same pair, or a drishti or conjunction with no
+       tropical aspect in orb;
+   (b) a linked body that changes sign between frames in its own chart (the
+       August criterion a, kept as evidence, no longer as an overlay).
+   A link present in both frames is not agreement and is not divergence content.
+   The composite has no sidereal counterpart, so it is not divergence content in
+   itself. The Divergence names where the two accounts of the pair part and
+   leaves them standing. It never says which account of the relationship is true.
+
+7. **One document, in order:** the Tropical part, the Sidereal part, then The
+   Divergence. Second person plural throughout. The `central_dynamic` section is
+   DELETED: it asks for "the one most defining feature" that "makes everything
+   else cohere", the quota DECEMBER 2026 RULINGS 2 removed from the natal
+   reading. `navigation` (What Each Chart Requires) closes the Tropical part.
+
+8. **Unknown birth time.** Cross-chart drishti and conjunction are counted by
+   sign and stand without a birth time, except for a body whose sign changes
+   during the birth day, which is named in both signs or not linked (FRAME
+   TECHNIQUE 6). House placements and the composite's angles need the known
+   Lagna and are omitted without it.
+
+9. **Co-visibility.** The synastry instrument shows both frames' links. No UI
+   shows one frame's contacts while hiding the other's.
+
+VOCABULARY: the line naming `central_dynamic` as the synastry closing identifier
+is deleted with the section.
+
+Status: ruled, not implemented. The live /synastry still runs the August overlay until it is rebuilt to this ruling.
 
 ## IDENTITY & STORAGE TIERS (ratified September 2026)
 
@@ -326,7 +372,7 @@ Kay's rulings on the three questions the 2026-12 prompt audit left open (PR #283
 
 ## SUPERSEDED / NON-BINDING DRAFTS
 
-**Nothing below this line is law.** It is kept so the history of each ruling stays in the record. A1 and A3 are retired: the rulings that replaced them are above. A2 is a draft written by an agent and has not been ratified. If an agent finds a rule only here, it does not apply.
+**Nothing below this line is law.** It is kept so the history of each ruling stays in the record. A1, A3 and A4 are retired: the rulings that replaced them are above. A2 is a draft written by an agent and has not been ratified. If an agent finds a rule only here, it does not apply.
 
 ### A1. WHEEL DIRECTION — SUPERSEDED (July 2026)
 
@@ -378,3 +424,37 @@ until she says otherwise.
 *Retired by PRINT SURFACE — SAVED EDITION (December 2026): Kay asked for the saved PDF to stay dark, since it is kept, not printed. It is kept for history only. Do not implement it.*
 
 The saved dossier is a paper edition: dark ink on white. The void and every lifted surface print as white paper; no background is forced. Copper stays the identity accent: base copper (#B87333) is used only for large headings and rules, and every small copper label, kicker and Δ value prints in copper-muted (#8A5626). Cyan means "live or selected", and nothing on paper is live, so it prints as cyan-dim (#0A4845). Violet is unchanged. Contrast against white: body text at least 7:1, all other text at least 4.5:1, large headings at least 3:1. The screen palette is unchanged. Interactive controls do not print.
+
+### A4. COMPATIBILITY (SYNASTRY) — DUAL-SYSTEM BY SIGN-SHIFT OVERLAY — SUPERSEDED (December 2026)
+
+*Retired by COMPATIBILITY (SYNASTRY) — PARALLEL FRAMES (December 2026): it made the Tropical reading primary and the Sidereal an overlay, which ranks the two systems. It is kept for history only. Do not implement it.*
+
+Compatibility (internally "synastry") is dual-system. It was tropical-only; that
+assumption is DELETED. It is now read on a TROPICAL SPINE with a SIDEREAL
+SIGN-SHIFT DIVERGENCE OVERLAY (Model 3, criterion a).
+
+THE RULING:
+- The tropical inter-aspects and composite are the PRIMARY reading and are
+  unchanged. Sidereal enters ONLY as an overlay that names where the sidereal
+  picture diverges from the tropical one. It is NOT a second parallel synastry.
+- Divergence is defined by SIGN-SHIFT and nothing else: a tropical inter-aspect
+  contact is flagged divergent when either participating planet occupies a
+  different sign in that person's sidereal chart than in their tropical chart.
+  The overlay names that shift and what it does to the contact's meaning. The
+  tropical reading stands; the two framings are left unreconciled (THE LAW).
+- The aspect grid is NOT recomputed on sidereal longitudes. Aspect
+  presence/absence divergence between systems (criterion b) is a NAMED FUTURE
+  EXTENSION and is deliberately NOT shipped in this version.
+
+COMPOSITE — TROPICAL ONLY BY RULING:
+- The composite (midpoint) chart is tropical-only. A midpoint composite in the
+  sidereal zodiac is an UNDEFINED astrological object and is EXCLUDED until it is
+  explicitly defined. No sidereal composite is computed.
+
+PRECEDENT (general): A sidereal analogue of a tropical-native construct requires
+an explicit meaning ruling BEFORE it is computed. Absent that ruling, the
+analogue is EXCLUDED, not improvised. Exclusion by ruling is a deliberate state,
+not a missing feature; agents must not "complete" it by inventing the undefined
+object.
+
+VOCABULARY: Synastry closing section identifier is `central_dynamic` (renamed from `integration`, Aug 2026) to comply with the inter-system vocabulary ban.
