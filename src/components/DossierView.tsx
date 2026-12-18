@@ -167,6 +167,9 @@ function LetterDossier({ chartData, rootRef, onFrameChange, rows, entryId, heade
   // The letter is requested the first time READING opens, and stays mounted
   // after, so the printed dossier carries it and a return visit costs nothing.
   const [opened, setOpened] = useState(false)
+  // The letter's progress while it is written, shown on the READING tab so a
+  // reader back on CHART can see it moving. null when finished or stopped.
+  const [letterProgress, setLetterProgress] = useState<number | null>(null)
 
   // The turn: Tropical to Sidereal, once, as the chart arrives.
   useEffect(() => {
@@ -195,7 +198,8 @@ function LetterDossier({ chartData, rootRef, onFrameChange, rows, entryId, heade
     setTimeout(() => onFrameChange('sidereal'), ROTATION_DELAY_MS)
   }
 
-  const tabs: { id: Tab; label: string }[] = [{ id: 'chart', label: 'CHART' }, { id: 'reading', label: 'READING' }]
+  const readingLabel = letterProgress === null ? 'READING' : `READING · ${Math.round(letterProgress * 100)}%`
+  const tabs: { id: Tab; label: string }[] = [{ id: 'chart', label: 'CHART' }, { id: 'reading', label: readingLabel }]
 
   return (
     <div className={styles.dossier} ref={rootRef}>
@@ -255,7 +259,12 @@ function LetterDossier({ chartData, rootRef, onFrameChange, rows, entryId, heade
           data-hidden={tab !== 'reading'}
         >
           <ReadingErrorBoundary>
-            <LetterPanel birthData={chartData.birthData} onSeeRotation={replayRotation} />
+            <LetterPanel
+              birthData={chartData.birthData}
+              onSeeRotation={replayRotation}
+              rows={rows}
+              onProgress={setLetterProgress}
+            />
           </ReadingErrorBoundary>
         </div>
       )}

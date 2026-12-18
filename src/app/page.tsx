@@ -39,6 +39,9 @@ export default function Home() {
   const [chartData, setChartData] = useState<DualChartData | null>(null)
   const [readingReady, setReadingReady] = useState(false)
   const [loading, setLoading] = useState(false)
+  // A cast that has returned but is held until the computation interstitial
+  // has played through (ComputationInterstitial: complete → onComplete).
+  const [pending, setPending] = useState<{ data: DualChartData; formData: Record<string, string> } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [lastFormData, setLastFormData] = useState<Record<string, string> | null>(null)
   const [displayLocation, setDisplayLocation] = useState<string>('')
@@ -70,6 +73,7 @@ export default function Home() {
     setLastFormData(formData)
     setDisplayLocation(formData.location || '')
     setLoading(true)
+    setPending(null)
     setError(null)
     setChartData(null)
     setReadingReady(false)
@@ -91,24 +95,8 @@ export default function Home() {
       }
       const data: DualChartData = await res.json()
       capture('calculate_success', { pluto_source: data.plutoSource })
-      // Saved only once the chart actually cast, so a failed attempt never
-      // replaces a chart that works.
-      saveChart(formData)
-      setSavedChart(formData)
-      setChartData(data)
-      // The dossier opens with the Sun isolated (design: post-cast state is
-      // "frame reset to tropical, Sun selected") so the wheel, readout card and
-      // reading section agree on first paint.
-      setSelected('sun')
-      setTimeout(() => {
-        const el = readingRef.current
-        if (!el) return
-        // Explicit offset rather than scrollIntoView: the header is sticky, and
-        // scroll-margin is not honoured reliably inside the page's scroll
-        // container — this keeps the dossier kicker clear of the header.
-        const top = el.getBoundingClientRect().top + window.scrollY - ((document.querySelector('header')?.getBoundingClientRect().height ?? 74) + 16)
-        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
-      }, 300)
+      // Held until the interstitial finishes its stages (finishCast).
+      setPending({ data, formData })
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err)
       capture('calculate_failed', { error: msg })
@@ -117,9 +105,34 @@ export default function Home() {
           ? err.message
           : "We couldn't calculate your chart. Please check the details and try again."
       )
-    } finally {
       setLoading(false)
     }
+  }
+
+  // The interstitial has lit every stage: open the dossier.
+  const finishCast = () => {
+    const p = pending
+    setPending(null)
+    setLoading(false)
+    if (!p) return
+    // Saved only once the chart actually cast, so a failed attempt never
+    // replaces a chart that works.
+    saveChart(p.formData)
+    setSavedChart(p.formData)
+    setChartData(p.data)
+    // The dossier opens with the Sun isolated (design: post-cast state is
+    // "frame reset to tropical, Sun selected") so the wheel, readout card and
+    // reading section agree on first paint.
+    setSelected('sun')
+    setTimeout(() => {
+      const el = readingRef.current
+      if (!el) return
+      // Explicit offset rather than scrollIntoView: the header is sticky, and
+      // scroll-margin is not honoured reliably inside the page's scroll
+      // container — this keeps the dossier kicker clear of the header.
+      const top = el.getBoundingClientRect().top + window.scrollY - ((document.querySelector('header')?.getBoundingClientRect().height ?? 74) + 16)
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
+    }, 300)
   }
 
   const handleRetry = () => {
@@ -183,7 +196,12 @@ export default function Home() {
 
       {/* Computation interstitial — orb + five staged cells (redesign) */}
       {loading && (
-        <ComputationInterstitial line={castLine} ayanamsa={castAyanamsa} />
+        <ComputationInterstitial
+          line={castLine}
+          ayanamsa={castAyanamsa}
+          complete={!!pending}
+          onComplete={finishCast}
+        />
       )}
 
       {/* The dossier — header + provenance, the frame control, the instrument

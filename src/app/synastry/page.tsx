@@ -35,6 +35,8 @@ export default function SynastryPage() {
   const [personBData, setPersonBData] = useState<Record<string, string> | null>(null)
   const [synastryLoading, setSynastryLoading] = useState(false)
   const [synastryError, setSynastryError] = useState<string | null>(null)
+  // A result held until the interstitial has played through (finishCast).
+  const [pendingSynastry, setPendingSynastry] = useState<SynastryData | null>(null)
   // Same tropical/sidereal frame mechanism the main app uses (see page.tsx);
   // one frame per person so each chart can be shifted independently.
   const [frameA, setFrameA] = useState<'tropical' | 'sidereal'>('tropical')
@@ -48,6 +50,7 @@ export default function SynastryPage() {
   const handleCalculateSynastry = async () => {
     if (!personAData || !personBData) return
     setSynastryLoading(true)
+    setPendingSynastry(null)
     setSynastryError(null)
     setSynastryData(null)
     try {
@@ -61,20 +64,28 @@ export default function SynastryPage() {
         throw new Error(body.message || 'Synastry calculation failed. Please check both sets of birth data.')
       }
       const data: SynastryData = await res.json()
-      setSynastryData(data)
-      setTimeout(() => {
-        const el = readingRef.current
-        if (!el) return
-        // Explicit offset — the site header is sticky, so a plain
-        // scrollIntoView would tuck the dossier kicker underneath it.
-        const top = el.getBoundingClientRect().top + window.scrollY - ((document.querySelector('header')?.getBoundingClientRect().height ?? 74) + 16)
-        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
-      }, 300)
+      setPendingSynastry(data)
     } catch (err) {
       setSynastryError(err instanceof Error ? err.message : 'Synastry calculation failed. Please try again.')
-    } finally {
       setSynastryLoading(false)
     }
+  }
+
+  // The interstitial has lit every stage: show the result.
+  const finishCast = () => {
+    const data = pendingSynastry
+    setPendingSynastry(null)
+    setSynastryLoading(false)
+    if (!data) return
+    setSynastryData(data)
+    setTimeout(() => {
+      const el = readingRef.current
+      if (!el) return
+      // Explicit offset — the site header is sticky, so a plain
+      // scrollIntoView would tuck the dossier kicker underneath it.
+      const top = el.getBoundingClientRect().top + window.scrollY - ((document.querySelector('header')?.getBoundingClientRect().height ?? 74) + 16)
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
+    }, 300)
   }
 
   const setCount = [personAData, personBData].filter(Boolean).length
@@ -96,6 +107,8 @@ export default function SynastryPage() {
     return (
       <ComputationInterstitial
         variant="synastry"
+        complete={!!pendingSynastry}
+        onComplete={finishCast}
         line={`${(personAData?.location || '').toUpperCase()} × ${(personBData?.location || '').toUpperCase()} · TWO CHARTS · BOTH FRAMES`}
       />
     )
