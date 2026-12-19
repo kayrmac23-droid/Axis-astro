@@ -18,27 +18,31 @@ import { LETTER_EXAMPLES } from '@/lib/letter/examples'
 import { buildLetterPlan, type LetterPlan, type SiderealPlan, type BuildLetterPlanOptions } from '@/lib/letter/plan'
 import { repairFutureHabitual, futureHabitualRepairer } from '@/lib/letter/tense-repair'
 import { formatSectBlock, readerAge } from '@/lib/letter/sect'
+import { LETTER_PART_TARGET_WORDS, FULL_CHART_LENGTH, letterTargetWords, type LetterLengthInput } from '@/lib/letter/length'
+import { buildDivergencePlan } from '@/lib/interpretation-engine'
+
+export { LETTER_PART_TARGET_WORDS, letterTargetWords, type LetterLengthInput } from '@/lib/letter/length'
 
 export type LetterPart = 'tropical' | 'sidereal' | 'divergence'
 
 // Bump on any change to the writer's inputs (brief, examples, facts, plan
 // cleaning, part shapes, length): it binds the stored parts (thread.ts), so a
 // later part is never written after a part from an older writer.
-export const LETTER_WRITER_VERSION = 'letter-writer-v8'
+export const LETTER_WRITER_VERSION = 'letter-writer-v9'
 export const LETTER_PARTS: readonly LetterPart[] = ['tropical', 'sidereal', 'divergence']
 
 export interface PriorPart { part: LetterPart; text: string }
 
-// Target words per part, about 7,500 in all.
-export const LETTER_PART_TARGET_WORDS: Record<LetterPart, number> = {
-  tropical:   3000,
-  sidereal:   2800,
-  divergence: 1700,
+// What this chart can give each part (DOCTRINE: LENGTH FOLLOWS EVIDENCE,
+// lib/letter/length.ts): whether the birth time is known, and how many
+// divergences The Divergence reads in depth.
+export function letterLengthInputFor(chartData: DualChartData): LetterLengthInput {
+  return { timeKnown: timeKnownFor(chartData), divergenceDepth: buildDivergencePlan(chartData).allocation.diverge.length }
 }
 
-// The hard length instruction: the target, and a band of ±10% around it.
-export function letterWordBand(part: LetterPart): { target: number; min: number; max: number } {
-  const target = LETTER_PART_TARGET_WORDS[part]
+// The hard length instruction: the chart's target, and a band of ±10% around it.
+export function letterWordBand(part: LetterPart, input: LetterLengthInput = FULL_CHART_LENGTH): { target: number; min: number; max: number } {
+  const target = letterTargetWords(part, input)
   return { target, min: Math.round(target * 0.9 / 50) * 50, max: Math.round(target * 1.1 / 50) * 50 }
 }
 
@@ -74,6 +78,8 @@ export const LETTER_THINKING_HEADROOM_TOKENS = 20000
 // arrives truncated, so the budget is a backstop: the instruction sets the length.
 export const LETTER_TOKENS_PER_WORD = 1.35
 export const LETTER_PROSE_BUDGET_FACTOR = 1.3
+// Sized on the full-chart target, the ceiling: a cap, never the instruction, so
+// a scaled-down part keeps the same backstop (LENGTH FOLLOWS EVIDENCE 1).
 export function letterProseTokens(part: LetterPart): number {
   return Math.ceil(LETTER_PART_TARGET_WORDS[part] * LETTER_TOKENS_PER_WORD * LETTER_PROSE_BUDGET_FACTOR)
 }
@@ -244,7 +250,7 @@ export function letterUserBlocks({ part, chartData, priorParts, plan, revision, 
   }
   blocks.push({ type: 'text', text: evidence.join('\n\n') })
 
-  const { target, min, max } = letterWordBand(part)
+  const { target, min, max } = letterWordBand(part, letterLengthInputFor(chartData))
   const n = (x: number) => x.toLocaleString('en-GB')
   const continuity = prior.length > 0
     ? ' Your reader has read each earlier part: refer back to it by a short handle and spend your words on what is new.'

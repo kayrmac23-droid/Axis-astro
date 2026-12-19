@@ -400,7 +400,7 @@ Amends THE READING AS ONE DOCUMENT for a chart with no birth time. That ruling m
 4. **Each of the two parts says once, in its opening, that the birth time is unknown** and what that leaves out. A body whose sign changes during the birth day is named in both signs, or left out, in every part (FRAME TECHNIQUE 6).
 5. **Length follows the removed requirements** (LENGTH 4; LENGTH FOLLOWS EVIDENCE 4).
 
-Status: points 1–4 implemented in the letter (PR #320, `letter-writer-v6`), not yet measured against the model. Point 5 pending: a time-unknown letter still gets the full part targets.
+Status: points 1–4 implemented in the letter (PR #320, `letter-writer-v6`), not yet measured against the model. Point 5 implemented in `letter-writer-v9` (LENGTH FOLLOWS EVIDENCE 4).
 
 ---
 
@@ -419,7 +419,7 @@ Amends LENGTH and THE READING AS ONE DOCUMENT. Both fix a natal reading at about
 
 This ruling governs length only. A reading that opens or closes every theme the same way has a template problem, and a shorter band does not fix it.
 
-Status: ruled, not implemented.
+Status: implemented in the letter, `letter-writer-v9` (`lib/letter/length.ts`: the writer's band, the length check and the progress bar read the one per-chart target). Unmeasured against the model. On 300 random charts every Divergence read four divergences in depth, so point 3 changes length only on a chart that holds its signs; point 4 is the change most charts with no birth time will see.
 
 ---
 
@@ -455,7 +455,7 @@ The Ascendant's sign sets every Whole Sign house in both frames and the Lagna lo
 3. **The reading** is written from the stated time and says nothing about the margin. It never reads the neighbouring sign, never reads the chart from two Ascendants, and never calls the reader "between" signs.
 4. **An unknown time** remains FRAME TECHNIQUE 6 and THE READING WITHOUT A BIRTH TIME.
 
-Status: ruled, not implemented.
+Status: implemented (`ascendantMargin` in `astro-calc.ts`, set by `/api/calculate` for a known time only; shown in `ReadoutRail`). Nothing reaches the reading's context.
 
 ---
 

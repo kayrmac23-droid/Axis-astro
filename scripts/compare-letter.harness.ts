@@ -17,7 +17,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import { calculateDualChart } from '@/lib/astro-calc'
 import { currentDashaKey } from '@/lib/interpretation-engine'
 import { buildLetterPlan, buildLetterContext, LETTER_PROMPT_VERSION, type LetterPlan } from '@/lib/letter/plan'
-import { writeLetterPart, LETTER_PARTS, LETTER_WRITER_VERSION, type LetterPart, type PriorPart } from '@/lib/letter/write'
+import { writeLetterPart, letterLengthInputFor, LETTER_PARTS, LETTER_WRITER_VERSION, type LetterPart, type PriorPart } from '@/lib/letter/write'
 import { checkLetterPart, type CheckLetterPartResult } from '@/lib/letter/revise'
 import { deterministicLetterFindings } from '@/lib/letter/critique'
 import { detectWorkingLeaks } from '@/lib/letter/leak-scan'
@@ -114,7 +114,7 @@ describe.skipIf(!enabled)('compare letter', () => {
           part, text: texts[part]!, truncated: meta[part]?.truncated ?? false, chartData: dual,
           plan: part === 'divergence' ? undefined : plans[part], priorParts: prior, now, client,
           // Revise only a part with a deterministic finding: a part clean there is not rewritten for a rubric score alone.
-          revise: REVISE && deterministicLetterFindings(part, texts[part]!, part === 'divergence' ? undefined : plans[part], { timeKnown: dual.birthData.birthTimeUnknown !== true }).length > 0,
+          revise: REVISE && deterministicLetterFindings(part, texts[part]!, part === 'divergence' ? undefined : plans[part], { timeKnown: dual.birthData.birthTimeUnknown !== true, length: letterLengthInputFor(dual) }).length > 0,
         })
         if (results[part]?.revised) save(`${part}.revised.md`, results[part]!.revised!)
       } catch (err) {

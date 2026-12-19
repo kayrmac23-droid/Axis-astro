@@ -34,7 +34,7 @@ import { countWords } from '@/lib/reading-quality-gate'
 import { classifyGenerationError, streamErrorSentinel } from '@/lib/reading-stream'
 import { getAnthropicKey, isAnthropicKeyConfigured, intEnv } from '@/lib/env'
 import { paywallEnabled, PAYWALL_HEADER, PAYWALL_STATUS } from '@/lib/paywall'
-import { writeLetterPart, LETTER_PARTS, LETTER_WRITER_VERSION, type LetterPart } from '@/lib/letter/write'
+import { writeLetterPart, letterLengthInputFor, letterTargetWords, LETTER_PARTS, LETTER_WRITER_VERSION, type LetterPart } from '@/lib/letter/write'
 import type { LetterPlan } from '@/lib/letter/plan'
 import { loadLetterParts, storeLetterPart } from '@/lib/letter/thread'
 import { getCheckedLetterPart, setCheckedLetterPart } from '@/lib/letter/cache'
@@ -129,6 +129,9 @@ export async function POST(req: NextRequest) {
     const dual  = calculateDualChart(birth)
     const now   = Date.now()
     const scope = { birth, dasha: currentDashaKey(dual, now) }
+    // This chart's target for the part (DOCTRINE: LENGTH FOLLOWS EVIDENCE), for
+    // the READING tab's progress bar.
+    const targetWords = String(letterTargetWords(letterPart, letterLengthInputFor(dual)))
 
     const needed = PRIOR_PARTS[letterPart]
     const prior  = await loadLetterParts(scope, needed)
@@ -143,7 +146,7 @@ export async function POST(req: NextRequest) {
       await storeLetterPart(scope, letterPart, cached)
       console.log(`[AXIS_LETTER_CHECK] part=${letterPart} outcome=cache-hit`)
       return new Response(cached, {
-        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Axis-Delivery': 'cached', 'X-Axis-Writer': LETTER_WRITER_VERSION },
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Axis-Delivery': 'cached', 'X-Axis-Writer': LETTER_WRITER_VERSION, 'X-Axis-Target-Words': targetWords },
       })
     }
 
@@ -291,6 +294,7 @@ export async function POST(req: NextRequest) {
         // Which writer produced the part: the reader's paragraph marks carry it
         // (lib/letter-marks.ts), so a version is judged by its own marks.
         'X-Axis-Writer': LETTER_WRITER_VERSION,
+        'X-Axis-Target-Words': targetWords,
       },
     })
   } catch (error: unknown) {

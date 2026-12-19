@@ -11,9 +11,10 @@
    ============================================================ */
 import { useMemo } from 'react'
 import {
-  SIGN_NAMES, dms, norm, countBodies, countUnfixed, unfixedNote, posStr, deltaStr,
+  SIGN_NAMES, dms, norm, countBodies, countUnfixed, unfixedNote, posStr, deltaStr, ascendantMarginView,
   type ReadoutRow,
 } from '@/lib/readout'
+import type { AscendantMargin } from '@/lib/ascendant-margin'
 import styles from './ReadoutRail.module.css'
 
 interface ReadoutRailProps {
@@ -24,13 +25,18 @@ interface ReadoutRailProps {
   onSelect: (id: string | null) => void
   /** Polar birth: say how the Ascendant was taken. */
   polarAscendant?: boolean
+  /** Known birth time: minutes either side to the Ascendant's next sign, per
+   *  frame (DOCTRINE: BIRTH-TIME PRECISION). Absent with no birth time. */
+  ascendantMargin?: AscendantMargin
 }
 
-export default function ReadoutRail({ rows, frame, ayanamsa, selected, onSelect, polarAscendant }: ReadoutRailProps) {
+export default function ReadoutRail({ rows, frame, ayanamsa, selected, onSelect, polarAscendant, ascendantMargin }: ReadoutRailProps) {
   const sel = selected ? rows.find(r => r.id === selected) ?? null : null
   const flipCount = useMemo(() => rows.filter(r => r.flip && !r.isAngle).length, [rows])
   const bodyCount = useMemo(() => countBodies(rows), [rows])
   const unfixed = useMemo(() => countUnfixed(rows), [rows])
+  const margin = useMemo(() => ascendantMarginView(ascendantMargin), [ascendantMargin])
+  const tightNotes = margin?.flatMap(f => f.notes) ?? []
 
   const pos = (r: ReadoutRow, f: 'tropical' | 'sidereal') => {
     const house = f === 'tropical' ? r.tHouse : r.sHouse
@@ -136,6 +142,20 @@ export default function ReadoutRail({ rows, frame, ayanamsa, selected, onSelect,
         {/* An instruction to click: a saved copy has nothing to select. */}
         <span className={styles.screenOnly}>SELECT A BODY TO ISOLATE ITS ASPECTS · </span>{flipCount} OF {bodyCount} BODIES CHANGE SIGN BETWEEN FRAMES{unfixedNote(unfixed)}
         {polarAscendant && <><br />POLAR LATITUDE · THE ASCENDANT IS TAKEN AS THE EASTERN HORIZON POINT</>}
+        {margin && (
+          <span data-testid="asc-margin">
+            <br />ASC CHANGES SIGN ·{' '}
+            {margin.map((f, i) => (
+              <span key={f.frame}>
+                {i > 0 && ' · '}{f.frame === 'tropical' ? 'T' : 'S'}{' '}
+                <span className={f.before.tight ? styles.marginTight : undefined}>{f.before.label}</span>
+                {' / '}
+                <span className={f.after.tight ? styles.marginTight : undefined}>{f.after.label}</span>
+              </span>
+            ))}
+            {tightNotes.length > 0 && <><br /><span className={styles.marginTight}>{tightNotes.join(' · ')}</span></>}
+          </span>
+        )}
       </div>
     </div>
   )
