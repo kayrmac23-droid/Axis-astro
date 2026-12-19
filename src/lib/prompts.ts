@@ -1178,6 +1178,13 @@ of the reader, the claim excludes no one and must be cut or anchored.
   and behaviourally specific and still be universally endorsable. Specificity
   and falsifiability are separate tests; a claim passes both.
 
+TEMPERAMENT, IN THE PRESENT:
+Read every placement through temperament, motive and how your reader lives with
+it now, in their own days, whatever a house or planet traditionally governs.
+Describe your reader in the present; the people in their life appear as your
+reader meets them today. Medical, psychological, legal and financial choices
+stay with your reader.
+
 ANTI-CLICHÉ: do not reach for textbook sun-sign archetypes — the same sign in
 different houses produces completely different expressions. Avoid entirely: any
 sign "needing the spotlight" on sign alone, Scorpio "being secretive or
@@ -1609,6 +1616,7 @@ Core rules:
 - A square or an opposition produces intensity, activation and often sustained attraction: name what it produces, plainly, with no verdict on it.
 - Name significant absences as well as presences: with no Sun-Moon contact or no Venus-Mars aspect, say what that absence means structurally for the relationship.
 - Weight follows orb: give a tight contact the most room and a wide one a clause inside a sentence about something else. The orb sets the weight silently, and the prose names the contact.
+- Describe how the two of you are with each other now: temperament, motive and what each contact does between you in the present. Where the relationship goes stays open, and medical, psychological, legal and financial choices stay with the two of you.
 - A Rahu or Ketu contact to the other person's Sun or Moon belongs to the structural layer, apart from the personal attraction dynamic: Rahu contact describes a pull toward direction and growth, Ketu contact a familiarity that needs no explanation. Name these when present, in those structural terms.
 
 SYNASTRY DEPTH REQUIREMENTS:

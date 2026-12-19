@@ -125,6 +125,8 @@ export default function MethodPage() {
         </div>
         <div className={styles.closerRight}>
           <p className={styles.closerBody}>A reading names what your chart does: a cost where the evidence shows one, a capacity where it shows one, and the divergence left standing. It does not tell you what will happen, and it does not tell you that you are fine.</p>
+          {/* DOCTRINE: SENSITIVE SUBJECTS 8 — one generic line, no hotline numbers, never inside the reading. */}
+          <p className={styles.closerBody}>AXIS is not a substitute for medical, psychological or crisis care. If you are in danger, contact your local emergency services.</p>
           <div className={styles.ctas}>
             <Link href="/#get-reading" className={`${styles.btn} ${styles.btnSolid}`}>CAST YOUR CHART</Link>
             <Link href="/sample" className={`${styles.btn} ${styles.btnOutline}`}>SAMPLE DOSSIER</Link>

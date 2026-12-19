@@ -438,7 +438,7 @@ A reading of several thousand personal words goes to strangers, some of whom are
 7. **Enforcement** follows the prompt rules in CLAUDE.md: the brief and the frame prompts state the rule in positive form ("describe how your reader lives with…"); the list of subjects lives in a deterministic scan, never in a prompt (prompt rule 3). The scan matches a claim about the reader or someone in their life (an event that befell them, or a diagnosis given them), never a bare word: metaphor about temperament ("the death of an old certainty") passes. A hit is a doctrine finding: the reader keeps what they saw, and the part is not cached.
 8. **A reader in crisis.** One line on /method says AXIS is not a substitute for medical, psychological or crisis care, and that a reader in danger should contact local emergency services. It names no hotline number: readers are international and numbers go stale. Nothing of the kind appears inside the reading.
 
-Status: ruled, not implemented.
+Status: implemented in v10.70 (`lib/sensitive-subjects-scan.ts`, the prompts in positive form, the /method line); unmeasured against the model.
 
 ---
 

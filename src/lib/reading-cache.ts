@@ -173,7 +173,7 @@ import type { BirthData } from '@/lib/astro-calc'
 // is written in the second person, like the rest of the reading. Its VOICE
 // paragraph, section instructions and scene clauses address the reader as
 // "you"; register-drift now checks it; the gendered-pronoun check stays.
-export const READING_PROMPT_VERSION = 'v10.69'
+export const READING_PROMPT_VERSION = 'v10.70'
 
 // Synastry-only revision, folded into the synastry key alone. A change that
 // touches ONLY the synastry prompt or synastry context should invalidate
@@ -189,7 +189,7 @@ export const READING_PROMPT_VERSION = 'v10.69'
 // s3: the frame and section instructions stop asking for orbs in the prose
 // (SHARED_RULES' NO SHOWN WORKING), drop the quoted cliché list and "fated",
 // and state their rules in positive form (prompts.ts, 2026-12-18).
-export const SYNASTRY_PROMPT_REVISION = 's3'
+export const SYNASTRY_PROMPT_REVISION = 's4'
 
 // Readings only change when the prompt version changes, so a 30-day TTL is safe.
 const TTL_SECONDS = 30 * 24 * 60 * 60  // 30 days

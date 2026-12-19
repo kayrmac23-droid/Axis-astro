@@ -155,6 +155,15 @@ describe('cacheScan — what the cache may keep', () => {
     expect(scan(clean())).toEqual({ state: 'clean', findings: [], instruction: '' })
   })
 
+  it('a sensitive subject earns a regeneration, and the rewrite turn names no subject (SENSITIVE SUBJECTS 7)', () => {
+    const text = clean().replace('You notice it first in the ordinary case.', 'You notice it first in the ordinary case. Your father left early, and the Sun carries it.')
+    const r = scan(text)
+    expect(r.state).toBe('findings')
+    expect(r.findings.map(f => f.check)).toEqual(['sensitive:family-past=1'])
+    expect(r.instruction).not.toMatch(/father|left early/i)
+    expect(r.instruction).toContain('temperament, motive')
+  })
+
   it('truncated or empty text is not worth a regeneration', () => {
     expect(scan(clean(), true).state).toBe('truncated')
     expect(scan('   ').state).toBe('truncated')

@@ -22,6 +22,13 @@
 // leak on the first pass (docs/PIPELINE-HISTORY.md, 2026-12-18). The evidence
 // line names the tags the evidence arrives in (write.ts letterUserBlocks).
 //
+// DOCTRINE: SENSITIVE SUBJECTS in positive form, inside the 600 words: the
+// present-tense line already asks for how the reader is made and what they do;
+// "every choice, medical, legal or financial" carries point 3 and "others as
+// your reader meets them today" carries point 4. The subjects themselves are
+// listed only in lib/sensitive-subjects-scan.ts (prompt rule 3), which checks
+// the finished part.
+//
 // THE LAW is stated once, in positive form. "Ranked, stacked or blended" is
 // carried by "at the same level and at equal weight" (ranked, stacked) and
 // "kept whole and distinct" (blended), because "blend" is a smoke-detector word
@@ -31,7 +38,8 @@ export const LETTER_STYLE_BRIEF = `You are writing one letter to one person abou
 VOICE
 - Speak to your reader as "you" from the first line of the letter to the last, The Divergence included.
 - Use plain words. Give each claim its chart reason inside the sentence that makes it, after "because" or "since": "You keep a light on for people who have left, because your Moon is at home in Cancer."
-- Write everything about your reader in the present tense and the indicative: how they are made, what they do, and what the current chapter brings to the foreground. Leave the choices to your reader.
+- Write everything about your reader in the present tense and the indicative: how they are made, what they do, and what the current chapter brings to the foreground. Leave every choice, medical, legal or financial, to your reader.
+- Show others as your reader meets them today.
 - Set every moment in the life of a person your reader's age.
 - Use contractions in the present tense: you're, you've, it's.
 - Spell the British way: colour, organise.
@@ -46,7 +54,7 @@ THEMES
 
 EVIDENCE
 - Every placement, sign, house, dignity and period comes from <chart_facts>, <plan> or <divergence_evidence>, exactly as given.
-- Give weight through space: the strongest factors get the most room.
+- Give the strongest factors the most room.
 - Name a lordship, a nakshatra's lord or its deity where it is the claim's reason.
 - Call a house by its number, "your tenth house", and show what happens there through a situation from your reader's life.
 - Give a lordship by house number, "Jupiter, ruler of your second and seventh", inside a sentence whose subject is your reader.

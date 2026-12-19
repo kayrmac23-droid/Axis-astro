@@ -114,6 +114,8 @@ Before stating any placement as fact, check whether another major placement cont
 2. **Ease → hidden strength.** A clause appended to a strength that adds reassurance but no astrological information. Test: if deleting the clause leaves the astrological claim intact, it was flattery.
 3. **Divergence → hierarchy.** See the Synthesis section below.
 
+**Temperament, in the present (DOCTRINE: SENSITIVE SUBJECTS, v10.70).** Read every placement through temperament, motive and how the reader lives with it now, whatever a house or planet traditionally governs. Describe the reader in the present; the people in their life appear as the reader meets them today, never as what they did or were. No event that befalls the reader or their people (illness, death, abuse, loss and the rest), no clinical label, no medical, psychological, legal or financial direction, no forecast of harm. The subject list lives only in `lib/sensitive-subjects-scan.ts`; the prompts state the rule in positive form (PART 3, TEMPERAMENT, IN THE PRESENT). A hit leaves a letter part uncached and earns a section one regeneration.
+
 **Whole person, anchored to situations.** Give strengths, warmth and talent the same weight and precision as shadow; struggle is one colour, not the whole picture. Anchor every pattern to the condition that activates it, so the reader knows *when* it shows up, not only where the difficulty lives.
 
 ## Language Rules

@@ -55,12 +55,13 @@ export function letterRubricEnabled(env: Record<string, string | undefined> = pr
 /**
  * A finding the cache must not keep: a doctrine breach (THE LAW, a banned
  * phrasing, a shared house read as agreement, a placement weakened by a sign
- * boundary, a house or dasha stated with no birth time) or a gendered pronoun
- * for the reader.
+ * boundary, a house or dasha stated with no birth time, a sensitive subject)
+ * or a gendered pronoun for the reader.
  */
 export function isDoctrineFinding(f: LetterFinding): boolean {
   return f.check === 'banned-phrasing' || f.check === 'gendered-pronoun' ||
     f.check === 'matching-house' || f.check === 'sign-boundary' || f.check === 'unknown-time' ||
+    f.check === 'sensitive-subject' ||
     (f.check === 'rubric' && f.criterion === 'the_law')
 }
 

@@ -421,7 +421,7 @@ describe('buildLetterPlan', () => {
 
 describe('the plan cache key', () => {
   it('carries the letter version and differs by frame', () => {
-    expect(LETTER_PROMPT_VERSION).toBe('letter-v3')
+    expect(LETTER_PROMPT_VERSION).toBe('letter-v4')
     expect(letterPlanCacheKey(kay, 'tropical', NOW)).toMatch(/^axis:letter-plan:[0-9a-f]{40}$/)
     expect(letterPlanCacheKey(kay, 'tropical', NOW)).not.toBe(letterPlanCacheKey(kay, 'sidereal', NOW))
   })

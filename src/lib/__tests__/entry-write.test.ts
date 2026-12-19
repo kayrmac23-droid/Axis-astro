@@ -158,7 +158,7 @@ describe('entry cache', () => {
     expect(a).not.toBe(entryCacheKey(chart.birthData, 'moon', 'Ketu/Rahu'))
     expect(a).not.toBe(entryCacheKey(chart.birthData, 'sun', 'Ketu/Venus'))
     expect(a).not.toBe(entryCacheKey({ ...chart.birthData, minute: 46 }, 'sun', 'Ketu/Rahu'))
-    expect(ENTRY_PROMPT_VERSION).toBe('entry-v2')
+    expect(ENTRY_PROMPT_VERSION).toBe('entry-v3')
   })
   it('round-trips an entry and drops nothing', async () => {
     clearEntryMemoryCache()
