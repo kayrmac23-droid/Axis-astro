@@ -6,19 +6,18 @@
 // progress shown is built from those and from the words already on screen.
 // Nothing here guesses at a server phase it cannot see.
 //
-// Client-safe on purpose: lib/letter/write.ts pulls in the SDK, so the targets
-// are restated here and pinned to LETTER_PART_TARGET_WORDS by a test
-// (letter-progress.test.ts).
+// The targets come from lib/letter/length.ts (client-safe), the writer's own
+// table. Each part's target is the chart's (DOCTRINE: LENGTH FOLLOWS EVIDENCE):
+// LetterPanel starts from the birth time and takes the route's
+// X-Axis-Target-Words when the part's response arrives.
+import { LETTER_PART_TARGET_WORDS } from '@/lib/letter/length'
 
 export type LetterPartKey = 'tropical' | 'sidereal' | 'divergence'
 export type LetterPartStatus = 'queued' | 'streaming' | 'done' | 'failed'
+export type LetterTargets = Record<LetterPartKey, number>
 
-/** = LETTER_PART_TARGET_WORDS (lib/letter/write.ts). */
-export const LETTER_DISPLAY_TARGET_WORDS: Record<LetterPartKey, number> = {
-  tropical:   3000,
-  sidereal:   2800,
-  divergence: 1700,
-}
+/** The full chart's targets, used where a chart's own are not given. */
+export const LETTER_DISPLAY_TARGET_WORDS: LetterTargets = LETTER_PART_TARGET_WORDS
 
 /** A streaming bar stops short of full: a part can end under its target, and
  *  the bar fills only when the part is actually done. */
@@ -38,9 +37,12 @@ export function countLetterWords(text: string): number {
   return t ? t.split(/\s+/).length : 0
 }
 
-export function letterPartProgress(status: LetterPartStatus, text: string, part: LetterPartKey): LetterPartProgress {
+export function letterPartProgress(
+  status: LetterPartStatus, text: string, part: LetterPartKey,
+  targets: LetterTargets = LETTER_DISPLAY_TARGET_WORDS,
+): LetterPartProgress {
   const words = countLetterWords(text)
-  const ratio = Math.min(words / LETTER_DISPLAY_TARGET_WORDS[part], STREAMING_CEILING)
+  const ratio = Math.min(words / targets[part], STREAMING_CEILING)
   switch (status) {
     case 'done':      return { phase: 'written', words, fraction: 1 }
     case 'failed':    return { phase: 'stopped', words, fraction: ratio }
@@ -53,10 +55,13 @@ export function letterPartProgress(status: LetterPartStatus, text: string, part:
 
 /** The whole letter, weighted by each part's target: what the READING tab
  *  label shows while the reader is on CHART. */
-export function letterOverallFraction(progress: Record<LetterPartKey, LetterPartProgress>): number {
-  const keys = Object.keys(LETTER_DISPLAY_TARGET_WORDS) as LetterPartKey[]
-  const total = keys.reduce((n, k) => n + LETTER_DISPLAY_TARGET_WORDS[k], 0)
-  const done = keys.reduce((n, k) => n + progress[k].fraction * LETTER_DISPLAY_TARGET_WORDS[k], 0)
+export function letterOverallFraction(
+  progress: Record<LetterPartKey, LetterPartProgress>,
+  targets: LetterTargets = LETTER_DISPLAY_TARGET_WORDS,
+): number {
+  const keys = Object.keys(targets) as LetterPartKey[]
+  const total = keys.reduce((n, k) => n + targets[k], 0)
+  const done = keys.reduce((n, k) => n + progress[k].fraction * targets[k], 0)
   return Math.max(0, Math.min(1, done / total))
 }
 

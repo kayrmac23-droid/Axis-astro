@@ -6,6 +6,7 @@
 // DOCTRINE.md — THE LAW: this module only *derives and formats* both frames as
 // distinct data. It never reconciles Tropical and Sidereal into one value.
 import { DualChartData } from './astro-calc'
+import { ASC_MARGIN_MARK_MINUTES, ASC_MARGIN_SEARCH_MINUTES, type AscendantMargin, type AscendantMarginSide } from './ascendant-margin'
 import { ZODIAC_SIGNS } from './zodiac-constants'
 import { jyotishStatusShort, OUTER_PLANETS } from './jyotish-status'
 
@@ -233,3 +234,40 @@ export function countUnfixed(rows: ReadoutRow[]): number {
 
 /** The suffix for the count line when some bodies are unfixed. */
 export const unfixedNote = (n: number) => n > 0 ? ` · ${n} MORE TURN ON THE BIRTH TIME` : ''
+
+// ── The Ascendant's margin (DOCTRINE: BIRTH-TIME PRECISION 2) ────────────────
+//
+// Data only, as the polar-circle flag is: for each frame, how many minutes
+// before and after the stated time the Ascendant changes sign, and into which
+// sign. Shown on every chart with a known birth time; a side within
+// ASC_MARGIN_MARK_MINUTES is marked and its neighbouring sign named. No
+// threshold guesses how exact the reader's time is: the reader reads the
+// margin against what they know of it. Nothing here reaches the reading.
+
+export interface MarginSideView {
+  /** "♊︎ −12 MIN", or "NONE WITHIN 6 H". */
+  label: string
+  tight: boolean
+}
+export interface MarginFrameView {
+  frame: 'tropical' | 'sidereal'
+  before: MarginSideView
+  after: MarginSideView
+  /** "SIDEREAL ASC IS ARIES 4 MIN EARLIER", for each tight side. */
+  notes: string[]
+}
+
+export function ascendantMarginView(m: AscendantMargin | undefined): MarginFrameView[] | null {
+  if (!m) return null
+  const glyph = (sign: string) => ZODIAC_GLYPHS[(SIGN_NAMES as readonly string[]).indexOf(sign)] ?? sign
+  const side = (s: AscendantMarginSide | null, sign: '−' | '+'): MarginSideView => s
+    ? { label: `${glyph(s.sign)} ${sign}${s.minutes} MIN`, tight: s.minutes <= ASC_MARGIN_MARK_MINUTES }
+    : { label: `NONE WITHIN ${ASC_MARGIN_SEARCH_MINUTES / 60} H`, tight: false }
+  return (['tropical', 'sidereal'] as const).map(frame => {
+    const { before, after } = m[frame]
+    const notes = ([[before, 'EARLIER'], [after, 'LATER']] as const)
+      .filter(([s]) => !!s && s.minutes <= ASC_MARGIN_MARK_MINUTES)
+      .map(([s, when]) => `${frame.toUpperCase()} ASC IS ${s!.sign.toUpperCase()} ${s!.minutes} MIN ${when}`)
+    return { frame, before: side(before, '−'), after: side(after, '+'), notes }
+  })
+}

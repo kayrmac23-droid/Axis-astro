@@ -10,7 +10,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { BirthData } from '@/lib/astro-calc'
 import type { ReadoutRow } from '@/lib/readout'
-import { letterPartProgress, letterOverallFraction } from '@/lib/letter-progress'
+import { letterPartProgress, letterOverallFraction, type LetterTargets } from '@/lib/letter-progress'
+import { letterTargetWords, DIVERGENCE_MAX_DEPTH } from '@/lib/letter/length'
 import { LetterProgressTrack, LetterWait } from '@/components/LetterProgress'
 import { detectStreamError, quotaFailure, retryDelayForStatus, ReadingUnavailableError } from '@/lib/reading-stream'
 import { isPaywallResponse } from '@/lib/paywall'
@@ -79,6 +80,12 @@ export default function LetterPanel({ birthData, onSeeRotation, rows, onProgress
   // False in the server render, so hydration agrees; it never changes after.
   const marksOn = useSyncExternalStore(noSubscribe, analyticsActive, serverFalse)
   const [marks, setMarks] = useState<Record<string, MarkVerdict>>({})
+  // Each part's target for the progress bar: from the birth time until the
+  // route sends the chart's own (X-Axis-Target-Words) with the part.
+  const [targets, setTargets] = useState<LetterTargets>(() => {
+    const input = { timeKnown: birthData.birthTimeUnknown !== true, divergenceDepth: DIVERGENCE_MAX_DEPTH }
+    return { tropical: letterTargetWords('tropical', input), sidereal: letterTargetWords('sidereal', input), divergence: letterTargetWords('divergence', input) }
+  })
 
   const mark = (id: LetterPartId, theme: string, paragraph: number, text: string, verdict: MarkVerdict) => {
     const key = `${id}:${paragraph}`
@@ -125,6 +132,8 @@ export default function LetterPanel({ birthData, onSeeRotation, rows, onProgress
         }
         if (!res.body) { lastError = 'No response body.'; break }
         writers.current[id] = res.headers.get('X-Axis-Writer') ?? ''
+        const target = Number(res.headers.get('X-Axis-Target-Words'))
+        if (Number.isInteger(target) && target > 0 && alive.current) setTargets(prev => prev[id] === target ? prev : { ...prev, [id]: target })
         const reader = res.body.getReader()
         const decoder = new TextDecoder()
         let text = ''
@@ -208,13 +217,13 @@ export default function LetterPanel({ birthData, onSeeRotation, rows, onProgress
 
   // Progress from real events only: request sent, words on screen, part done.
   const progress = useMemo(() => ({
-    tropical:   letterPartProgress(parts.tropical.status, parts.tropical.text, 'tropical'),
-    sidereal:   letterPartProgress(parts.sidereal.status, parts.sidereal.text, 'sidereal'),
-    divergence: letterPartProgress(parts.divergence.status, parts.divergence.text, 'divergence'),
-  }), [parts])
+    tropical:   letterPartProgress(parts.tropical.status, parts.tropical.text, 'tropical', targets),
+    sidereal:   letterPartProgress(parts.sidereal.status, parts.sidereal.text, 'sidereal', targets),
+    divergence: letterPartProgress(parts.divergence.status, parts.divergence.text, 'divergence', targets),
+  }), [parts, targets])
   const stopped = !!fatal || PARTS.some(p => parts[p].status === 'failed')
   const showTrack = !divergenceDone && !fatal
-  const overall = divergenceDone || stopped ? null : letterOverallFraction(progress)
+  const overall = divergenceDone || stopped ? null : letterOverallFraction(progress, targets)
   // Whole percent only, so the tab label changes at most a hundred times.
   const overallPct = overall === null ? null : Math.floor(overall * 100)
   useEffect(() => {

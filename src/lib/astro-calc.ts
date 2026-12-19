@@ -5,6 +5,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any */
 
 import { lahiriAyanamsa } from './ayanamsa'
+import { ASC_MARGIN_SEARCH_MINUTES, type AscendantMargin, type AscendantMarginSide } from './ascendant-margin'
 
 // ── TYPES ─────────────────────────────────────────────────────────────────────
 
@@ -60,7 +61,14 @@ export interface DualChartData {
    *  instruments, which run in the browser without the ephemeris, can show
    *  both signs instead of the noon placeholder's. */
   signUncertain?: UncertainSign[]
+  /** Known birth time only: how many minutes before and after the stated time
+   *  the Ascendant changes sign in each frame (DOCTRINE: BIRTH-TIME PRECISION).
+   *  Set by /api/calculate, like signUncertain, for the readout. */
+  ascendantMargin?: AscendantMargin
 }
+
+export type { AscendantMargin, AscendantFrameMargin, AscendantMarginSide } from './ascendant-margin'
+export { ASC_MARGIN_SEARCH_MINUTES, ASC_MARGIN_MARK_MINUTES } from './ascendant-margin'
 
 export interface UncertainSign {
   name: string
@@ -390,6 +398,41 @@ export function isEastOfMeridian(lon: number, ramc: number, obliquity: number): 
 /** Inside a polar circle (|lat| > 90° − mean obliquity at J2000), where the Ascendant needs the eastern-point rule. */
 export const POLAR_LATITUDE = 90 - 23.4393
 export const isPolarLatitude = (lat: number) => Math.abs(lat) > POLAR_LATITUDE
+
+// ── THE ASCENDANT'S MARGIN (DOCTRINE: BIRTH-TIME PRECISION) ──────────────────
+
+/**
+ * For each frame, the first whole minute before and after the stated time at
+ * which the Ascendant is in another sign, and which sign. "5" means the sign
+ * changes within five minutes (between the 4th and the 5th). Steps a minute at a
+ * time with the chart's own angle formula (polar rule included), so it agrees
+ * with calculateDualChart cast at that minute. The ayanamsa moves ~0.00004° a
+ * day, so the birth instant's value holds across the window. Pure; the angles
+ * are cheap trigonometry, ~1,400 evaluations.
+ */
+export function ascendantMargin(birth: BirthData): AscendantMargin {
+  const jd0 = toJulianDay(birth.year, birth.month, birth.day, birth.hour, birth.minute, birth.timezone)
+  const ayanamsa = getLahiriAyanamsa(jd0)
+  const ascAt = (k: number) => {
+    const jd = jd0 + k / 1440
+    return calculateAngles(jd, birth.latitude, getRAMC(jd, birth.longitude)).asc
+  }
+  const tIdx = (asc: number) => Math.floor(normalize(asc) / 30) % 12
+  const sIdx = (asc: number) => Math.floor(normalize(asc - ayanamsa) / 30) % 12
+  const base = ascAt(0)
+  const side = (dir: 1 | -1, idx: (asc: number) => number): AscendantMarginSide | null => {
+    const start = idx(base)
+    for (let k = 1; k <= ASC_MARGIN_SEARCH_MINUTES; k++) {
+      const i = idx(ascAt(dir * k))
+      if (i !== start) return { minutes: k, sign: SIGNS[i] }
+    }
+    return null
+  }
+  return {
+    tropical: { before: side(-1, tIdx), after: side(1, tIdx) },
+    sidereal: { before: side(-1, sIdx), after: side(1, sIdx) },
+  }
+}
 
 // Whole Sign house number (standard for Jyotish)
 function getHouseWholeSign(planetLon: number, ascendant: number): number {
