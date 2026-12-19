@@ -17,9 +17,10 @@ import { logUsage } from '@/lib/usage-log'
 import { getAnthropicKey } from '@/lib/env'
 import { detectBannedPhrasings } from '@/lib/reading-quality-gate'
 import { scanSectionRules } from '@/lib/reading-rule-scan'
+import { detectSensitiveClaims, SENSITIVE_SUBJECT_FAULT } from '@/lib/sensitive-subjects-scan'
 
 /** Bump with any change to ENTRY_BRIEF or the facts format: it keys the cache. */
-export const ENTRY_PROMPT_VERSION = 'entry-v2'
+export const ENTRY_PROMPT_VERSION = 'entry-v3'
 
 /** Prose budget for two accounts of about 180 words, then the thinking headroom. */
 export const ENTRY_MAX_TOKENS = 1100 + THINKING_HEADROOM_TOKENS
@@ -37,7 +38,7 @@ This tab is where the technique is shown. Name the facts the account stands on, 
 
 THE LAW. The two accounts are two readings of one body, each complete in itself. Neither is the deeper, truer or underlying one. Do not rank them, stack them, blend them or reconcile them. Do not say one explains, corrects or confirms the other. Where they differ, set each down in its own account and stop there.
 
-Say what the chart shows and what it does in the reader's life. Leave out advice, predictions and instructions.
+Say what the chart shows and what it does in the reader's life. Read the body through temperament, motive and how the reader lives with it now; the people in their life appear as the reader meets them today. Medical, psychological, legal and financial choices stay with the reader. Leave out advice, predictions and instructions.
 
 Reply in exactly this form, with the two labels on lines of their own:
 TROPICAL
@@ -70,12 +71,14 @@ export function parseEntry(text: string): BodyEntry | null {
 }
 
 // The scan the entry must pass before it is shown or cached: the doctrine
-// phrasings (ranking, rescue, meta) and the hard string rules. The working
-// leak rule is not applied: this tab shows its working.
+// phrasings (ranking, rescue, meta), a sensitive subject (DOCTRINE: SENSITIVE
+// SUBJECTS; the fault is positive and names no subject) and the hard string
+// rules. The working leak rule is not applied: this tab shows its working.
 export function entryFaults(entry: BodyEntry): string[] {
   const faults: string[] = []
   for (const [label, text] of [['tropical', entry.tropical], ['sidereal', entry.sidereal]] as const) {
     for (const hit of detectBannedPhrasings(text)) faults.push(`${label}: banned phrasing "${hit}"`)
+    if (detectSensitiveClaims(text).length > 0) faults.push(`${label}: ${SENSITIVE_SUBJECT_FAULT}`)
     for (const f of scanSectionRules(text, { frame: label })) {
       if (f.severity === 'hard' && !/leak|working/.test(f.rule)) faults.push(`${label}: ${f.rule} "${f.match}"`)
     }

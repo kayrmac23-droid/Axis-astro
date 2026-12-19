@@ -5,8 +5,9 @@
 //
 //   1. Deterministic checks, string facts about the text, run first and free:
 //      working leaks, the doctrine phrasings, a gendered pronoun for the reader,
-//      "you'll", the part's length, and an aspect explained outside the theme
-//      that owns it in the plan's ledger.
+//      a sensitive subject (DOCTRINE: SENSITIVE SUBJECTS), "you'll", the part's
+//      length, and an aspect explained outside the theme that owns it in the
+//      plan's ledger.
 //   2. One model call on the evaluation model, scoring the six criteria of the
 //      rubric below.
 //
@@ -19,6 +20,7 @@ import type { DualChartData } from '@/lib/astro-calc'
 import { detectWorkingLeaks, type WorkingLeakPattern } from '@/lib/letter/leak-scan'
 import { detectBannedPhrasings, countWords } from '@/lib/reading-quality-gate'
 import { summariseRuleScan } from '@/lib/reading-rule-scan'
+import { detectSensitiveClaims, SENSITIVE_SUBJECT_FAULT, summariseSensitiveClaims } from '@/lib/sensitive-subjects-scan'
 import { EVAL_MODEL } from '@/lib/reading-quality-gate'
 import { getAnthropicKey } from '@/lib/env'
 import { assertNotRefusal } from '@/lib/reading-stream'
@@ -33,7 +35,7 @@ import { LETTER_PART_TARGET_WORDS, type LetterPart } from '@/lib/letter/write'
 export type LetterCheck =
   | 'working-leak' | 'banned-phrasing' | 'gendered-pronoun' | 'future-habitual'
   | 'length' | 'rederived-aspect' | 'rubric'
-  | 'matching-house' | 'sign-boundary' | 'unknown-time'
+  | 'matching-house' | 'sign-boundary' | 'unknown-time' | 'sensitive-subject'
 
 export interface LetterFinding {
   check:  LetterCheck
@@ -294,6 +296,14 @@ export function deterministicLetterFindings(part: LetterPart, text: string, plan
     check: 'banned-phrasing',
     detail: `phrasing with no legitimate use: ${banned.map(p => `"${p}"`).join(', ')}`,
     fault: 'The part places one frame or one part of the chart above, beneath or inside another, or offers a rescue for a difficulty. Keep the two accounts at the same level and at equal weight, a difficulty stays a difficulty, and a strength is named as plain function.',
+  })
+
+  const sensitive = detectSensitiveClaims(text)
+  if (sensitive.length > 0) out.push({
+    check: 'sensitive-subject',
+    count: sensitive.length,
+    detail: `${summariseSensitiveClaims(sensitive)}: ${sensitive.slice(0, 3).map(c => `"${c.sentence.slice(0, 140)}"`).join(' | ')}`,
+    fault: SENSITIVE_SUBJECT_FAULT,
   })
 
   const pronouns = summariseRuleScan(text, { frame: 'synthesis' }).findings

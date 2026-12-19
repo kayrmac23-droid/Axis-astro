@@ -29,7 +29,7 @@ import { formatSectBlock } from '@/lib/letter/sect'
 
 // Bump on any change to LETTER_ANALYSIS_INSTRUCTIONS, the plan shapes or the
 // validation rules: it is in every plan's cache key.
-export const LETTER_PROMPT_VERSION = 'letter-v3'
+export const LETTER_PROMPT_VERSION = 'letter-v4'
 
 export type LetterFrame = 'tropical' | 'sidereal'
 

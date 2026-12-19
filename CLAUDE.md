@@ -25,7 +25,7 @@ Requires `.env.local`: `ANTHROPIC_API_KEY=your_key_here`
 
 ### Environment
 
-Read in code; grep `process.env` to confirm. Integer vars go through `intEnv` (`lib/env.ts`), which falls back to the default on a non-integer.
+Grep `process.env` to confirm. Integer vars go through `intEnv` (`lib/env.ts`), which falls back to the default on a non-integer.
 
 | Variable | Effect |
 |---|---|
@@ -36,7 +36,7 @@ Read in code; grep `process.env` to confirm. Integer vars go through `intEnv` (`
 | `AXIS_READINGS_ENABLED=false` | Kill switch for all AI reading generation. |
 | `AXIS_PAYWALL_ENABLED=true` | Locks every natal section after `FREE_SECTIONS` (`lib/paywall.ts`). Off by default. **No purchase path exists**, so nothing unlocks them. |
 | `AXIS_PREFLIGHT_ENABLED=true` | Hot-path deterministic pre-flight. Off by default (it forces buffering). |
-| `AXIS_LEAN_RULES=true` | Swaps in `SHARED_RULES_LEAN`. **Experiment only**; never in production without a measurement and a version bump. |
+| `AXIS_LEAN_RULES=true` | Swaps in `SHARED_RULES_LEAN`. **Experiment only**, never in production. |
 | `AXIS_DAILY_READING_CALL_CAP` / `AXIS_DAILY_SPEND_CEILING_USD` | Global daily model-call cap (default 2000, per Australia/Melbourne day, keyed by `VERCEL_ENV`) and dollar ceiling (whole USD, unset = off). |
 | `AXIS_READING_RATE_LIMIT_MAX` | Per-IP limit per 60s on `/api/reading`, `/api/letter` and `/api/entry`, default 20. |
 | `AXIS_READING_DAILY_PER_IP` / `_PER_CHART` | Uncached requests per day, defaults 120 / 40; the letter and entries spend the same buckets. |
@@ -58,7 +58,7 @@ Page routes: `/` (main app), `/method`, `/guides`, `/sample`, `/synastry`, `/pri
 - **`/api/synastry`** (`maxDuration=30`): 20/60s. Two natal charts, inter-aspects, midpoint composite.
 - **`/api/geocode`**: two upstreams, both cached 30 days. `mode=suggest` is type-ahead via Photon (`lib/place-suggest.ts`), 90/60s per IP, debounced in `BirthForm`. The default is Nominatim, 30/60s per IP plus one app-wide 1 req/s gate, reached only on Enter or the SEARCH button: **Nominatim forbids autocomplete, so type-ahead must never be routed to it.**
 - **`/api/timezone`**: `tz-lookup`, offline. 60/60s.
-- **`/api/sky-now`** (GET, no input): the landing wheel's sky, cast for Greenwich on the hour, CDN-cached 1h.
+- **`/api/sky-now`** (GET): the landing wheel's sky, cast for Greenwich on the hour, CDN-cached 1h.
 - **`/api/reading`** (`maxDuration=120`): see *The reading pipeline*.
 - **`/api/letter`** (`maxDuration=300`) and **`/api/entry`** (`maxDuration=60`), both 404 unless `AXIS_LETTER=true`: see *The letter*.
 
@@ -79,7 +79,7 @@ All routes parse bodies through `lib/request-security.ts` (16 KB cap, content-ty
 
 ### Models and request shape
 
-- Generation (and the offline gate's repairs): `claude-opus-5-5` (`MODEL`, `lib/reading-model-config.ts`), `thinking: { type: 'adaptive' }`, `output_config: { effort: 'low' }` (`EFFORT`), except the opening section at `medium` (`outputConfigFor`; not the gate's repairs). Thinking **cannot be disabled** on this model (400). Thinking tokens count against `max_tokens`, so `maxTokensFor(planetSection)` = the prose budget + `THINKING_HEADROOM_TOKENS`; size prose in the prose table, never by trimming the headroom.
+- Generation (and the offline gate's repairs): `claude-opus-5-5` (`MODEL`, `lib/reading-model-config.ts`), `thinking: { type: 'adaptive' }`, `output_config: { effort: 'low' }` (`EFFORT`), except the opening section at `medium` (`outputConfigFor`; not the gate's repairs). Thinking **cannot be disabled** (400) and counts against `max_tokens`, so `maxTokensFor(planetSection)` = the prose budget + `THINKING_HEADROOM_TOKENS`; size prose in the prose table, never by trimming the headroom.
 - Evaluation (offline only): `claude-sonnet-5-5` (`EVAL_MODEL`), adaptive thinking, effort `medium`, `EVAL_MAX_TOKENS` 4000.
 - **Never send `temperature`, `top_p` or `top_k`** — these models return a 400. `thinking: disabled` is likewise a 400 on both the generator and the eval model. `npm run test:smoke` exists because a mocked SDK cannot catch a rejected request shape.
 - Prompt caching: system = `[SHARED_RULES, frame prompt]`, both cached; user = one block per earlier section (cache breakpoint on the last) + an uncached tail of chart context, phrases-already-used, section instruction and scene clause. **Only the tail is paid at full price**, so a character cut from a section instruction is worth about ten in `SHARED_RULES`. The real cost term is the reading so far, resent on every later section.
@@ -93,11 +93,11 @@ A section **streams** token by token unless something will inspect it before the
 
 ### What gets cached
 
-**No LLM gate on the live path.** After the stream closes, `after()` runs `cacheScan` (`reading-preflight.ts`): the pre-flight's hard findings plus the doctrine scan. Clean → the first pass is cached for 30 days. A finding → **one** `cache-regen` call naming the faults, cached only if it scans clean; the reader keeps what they saw. Truncated, refused or still-unclean text is never cached. **Cost per uncached section: 1 call, 2 on a finding.** `reading-route-budget.test.ts` pins this.
+**No LLM gate on the live path.** After the stream closes, `after()` runs `cacheScan` (`reading-preflight.ts`): the pre-flight's hard findings, the doctrine scan and `detectSensitiveClaims` (`sensitive-subjects-scan.ts`: claims about a person, never bare words). Clean → the first pass is cached for 30 days. A finding → **one** `cache-regen` call naming the faults, cached only if it scans clean; the reader keeps what they saw. Truncated, refused or still-unclean text is never cached. **Cost per uncached section: 1 call, 2 on a finding.** `reading-route-budget.test.ts` pins this.
 
 - **Refusals:** `assertNotRefusal` throws on `stop_reason: "refusal"` at every call site; live, that writes `[AXIS_STREAM_ERROR: refused]` and nothing is threaded or cached. **Timeouts:** every generation call ends by `GENERATION_HARD_DEADLINE_MS`, three SDK retries. **Empty output** throws, so the client gets the retryable sentinel, not a blank section.
 - **Spend:** each call's dollar cost (`lib/model-pricing.ts`) feeds a daily counter; `readGlobalDailyBudget` refuses on the call cap or the dollar ceiling.
-- **Doctrine scan** (`detectBannedPhrasings`): literal lists (`BANNED_HIERARCHY_PHRASINGS`, `BANNED_RESCUE_PHRASINGS`, `BANNED_META_PHRASINGS`) plus a contextual pass (`contextualHierarchySpans`: ordinary words such as "underneath" only near identity language or a frame name, within `HIERARCHY_PROXIMITY_CHARS` / `HIERARCHY_SYSTEM_PROXIMITY_CHARS`). Keep bare ordinary words out of the literal lists: a false positive costs a regeneration.
+- **Doctrine scan** (`detectBannedPhrasings`): lists (`BANNED_HIERARCHY_PHRASINGS`, `BANNED_RESCUE_PHRASINGS`, `BANNED_META_PHRASINGS`) plus a contextual pass (`contextualHierarchySpans`: ordinary words such as "underneath" only near identity language or a frame name, within `HIERARCHY_PROXIMITY_CHARS` / `HIERARCHY_SYSTEM_PROXIMITY_CHARS`). Keep bare ordinary words out of the literal lists: a false positive costs a regeneration.
 
 ### The quality gate — offline only (`lib/reading-quality-gate.ts`)
 
@@ -114,7 +114,7 @@ A section **streams** token by token unless something will inspect it before the
 
 ### Logs
 
-One greppable line each: `[AXIS_USAGE]` (every model call: tokens, cache read/write, stop reason, `ms`), `[AXIS_CACHE]` (what the cache kept, and why), `[AXIS_GATE]` (eval runs only), `[AXIS_LEN]` (generated words vs band), `[AXIS_LETTER_CHECK]` (the letter's findings, and whether it cached), `[AXIS_RULES]`, `[AXIS_FACTS]`, `[AXIS_PREFLIGHT]`, `[AXIS_QUOTA]`, `[AXIS_PAYWALL]`, `[AXIS_GEN_FAIL]`, `[AXIS_DOCTRINE_UNCACHED]`.
+One greppable line each: `[AXIS_USAGE]` (every model call: tokens, cache, stop reason, `ms`), `[AXIS_CACHE]` (what the cache kept, why), `[AXIS_GATE]` (eval runs only), `[AXIS_LEN]` (words vs band), `[AXIS_LETTER_CHECK]` (the letter's findings, and whether it cached), `[AXIS_RULES]`, `[AXIS_FACTS]`, `[AXIS_PREFLIGHT]`, `[AXIS_QUOTA]`, `[AXIS_PAYWALL]`, `[AXIS_GEN_FAIL]`, `[AXIS_DOCTRINE_UNCACHED]`.
 
 ## The letter (`/api/letter`, `lib/letter/`)
 
@@ -122,7 +122,7 @@ The natal reading when `AXIS_LETTER` is on (DOCTRINE: THE READING AS ONE DOCUMEN
 
 - **Plan** (`plan.ts`): Tropical and Sidereal each get one call (`medium`) returning 3–4 themes, evidence and an aspect ledger. Its context is the frame's facts minus the section pipeline's stock glosses (`context-filter.ts`), plus sect for Tropical (`sect.ts`). `validatePlan` rejects evidence not in it; a moderate or wide aspect may go unused (owner `none`). Cached 30 days. Divergence: `buildDivergencePlan`.
 - **Writer** (`write.ts`): `MODEL`, adaptive thinking, effort `medium` and its own headroom (`LETTER_WRITER_EFFORT`, `LETTER_THINKING_HEADROOM_TOKENS`), streamed. System: `LETTER_STYLE_BRIEF` (≤600 words, **positive instruction only**) and two worked examples. User (tags, task last): `<earlier_part>` (one cached block each), `<reader>`, `<plan>` + `<chart_facts>` (sect, Tropical) or `<divergence_evidence>`, `<task>`. No birth time: no angle, house or ruler in the facts. **Never `SHARED_RULES` or the rubric** (tested). Prompt rule 2 applies.
-- **Checking** runs in `after()`, deterministic only (`critique.ts`: working leaks, banned phrasings, gendered pronoun, length, a re-derived aspect, a shared house as agreement, a boundary qualifier, a house or dasha with no time). The reader keeps the first pass; it is cached 30 days unless truncated or carrying a doctrine finding (`isDoctrineFinding`). A habitual "you'll" is rewritten on the stream (`tense-repair.ts`), so reader, thread and cache agree.
+- **Checking** runs in `after()`, deterministic only (`critique.ts`: working leaks, banned phrasings, a sensitive subject, gendered pronoun, length, a re-derived aspect, a shared house as agreement, a boundary qualifier, a house or dasha with no time). The reader keeps the first pass; it is cached 30 days unless truncated or carrying a doctrine finding (`isDoctrineFinding`). A habitual "you'll" is rewritten on the stream (`tense-repair.ts`), so reader, thread and cache agree.
 - **Guards** are `/api/reading`'s, in its order and buckets; a counting client reserves and prices every call. An uncached letter is 2 plans + 3 writes; a cache hit is free and bypasses every limit. Same failure sentinels. The paywall locks the whole letter. `thread.ts` holds earlier parts 24h, bound to the chart, dasha and both versions.
 - **Versions:** bump `LETTER_WRITER_VERSION` on any change to the writer's inputs and `LETTER_PROMPT_VERSION` on the plan prompt, shapes or validation.
 - **`/api/entry`** (`lib/entries/`): on a tap, a Tropical and a Sidereal account of one body (Ascendant, Sun to Saturn, the nodes), about 180 words each, one call, cached 30 days (`ENTRY_PROMPT_VERSION`). The Chart tab is the only place technique is shown (NO SHOWN WORKING). No houses or lordships with an unknown birth time.

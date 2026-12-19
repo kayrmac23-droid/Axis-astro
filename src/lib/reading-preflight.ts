@@ -48,6 +48,7 @@ import {
 import { scanSectionRules, antithesisVerdict, type RuleFinding } from '@/lib/reading-rule-scan'
 import { checkNumericFacts, type FactFinding } from '@/lib/reading-fact-check'
 import { openerModeFor, type WordBand } from '@/lib/prompts'
+import { detectSensitiveClaims, SENSITIVE_SUBJECT_FAULT, summariseSensitiveClaims } from '@/lib/sensitive-subjects-scan'
 
 export interface PreflightFinding {
   /** Stable id for the log line and the regeneration instruction. */
@@ -162,8 +163,11 @@ export function preflightSection(opts: {
 /**
  * What the CACHE may keep. Run after the stream has closed, on text the reader
  * already has: every hard finding of `preflightSection`, plus the doctrine scan
- * (`detectBannedPhrasings`), which the pre-flight leaves to the cache because
- * THE LAW is a veto on what is stored and replayed for 30 days.
+ * (`detectBannedPhrasings`) and the sensitive-subjects scan (DOCTRINE:
+ * SENSITIVE SUBJECTS), which the pre-flight leaves to the cache because
+ * doctrine is a veto on what is stored and replayed for 30 days. The
+ * sensitive finding's detail is the positive fault only: the subject list
+ * never enters a prompt (prompt rule 3), the rewrite turn included.
  *
  * `clean` is the only state that may be cached. `truncated` is not worth a
  * regeneration (it would be cut at the same ceiling); anything else earns ONE,
@@ -192,6 +196,13 @@ export function cacheScan(opts: {
     findings.push({
       check: 'doctrine',
       detail: `phrasing with no legitimate use in an AXIS reading: ${doctrine.map(p => `"${p}"`).join(', ')}. Remove each one and do not substitute a synonym for the same move: a difficulty stays a difficulty, a strength is named as plain function, and the two systems are held side by side with neither placed beneath the other.`,
+    })
+  }
+  const sensitive = detectSensitiveClaims(text)
+  if (sensitive.length > 0) {
+    findings.push({
+      check: `sensitive:${summariseSensitiveClaims(sensitive)}`,
+      detail: `the section says what happened or will happen to your reader or someone in their life, gives a clinical label, or gives professional direction. ${SENSITIVE_SUBJECT_FAULT}`,
     })
   }
   return findings.length === 0
