@@ -118,7 +118,7 @@ One greppable line each: `[AXIS_USAGE]` (every model call: tokens, cache, stop r
 
 ## The letter (`/api/letter`, `lib/letter/`)
 
-The natal reading when `AXIS_LETTER` is on (DOCTRINE: THE READING AS ONE DOCUMENT): three parts (`tropical`, `sidereal`, `divergence`), about 7,500 words (`LETTER_PART_TARGET_WORDS`, ±10%), one request per part in that order. A missing prior part is a 409.
+The natal reading when `AXIS_LETTER` is on (DOCTRINE: THE READING AS ONE DOCUMENT): three parts (`tropical`, `sidereal`, `divergence`), up to about 7,500 words, each part's target set by its chart (`lib/letter/length.ts`, ±10%), one request per part in that order. A missing prior part is a 409.
 
 - **Plan** (`plan.ts`): Tropical and Sidereal each get one call (`medium`) returning 3–4 themes, evidence and an aspect ledger. Its context is the frame's facts minus the section pipeline's stock glosses (`context-filter.ts`), plus sect for Tropical (`sect.ts`). `validatePlan` rejects evidence not in it; a moderate or wide aspect may go unused (owner `none`). Cached 30 days. Divergence: `buildDivergencePlan`.
 - **Writer** (`write.ts`): `MODEL`, adaptive thinking, effort `medium` and its own headroom (`LETTER_WRITER_EFFORT`, `LETTER_THINKING_HEADROOM_TOKENS`), streamed. System: `LETTER_STYLE_BRIEF` (≤600 words, **positive instruction only**) and two worked examples. User (tags, task last): `<earlier_part>` (one cached block each), `<reader>`, `<plan>` + `<chart_facts>` (sect, Tropical) or `<divergence_evidence>`, `<task>`. No birth time: no angle, house or ruler in the facts. **Never `SHARED_RULES` or the rubric** (tested). Prompt rule 2 applies.
@@ -167,7 +167,7 @@ The section pipeline's `SHARED_RULES` (cached) is a persona, THE VOICE, five num
 - **`reading-rule-scan.ts`**: deterministic scan for stated rules that are string facts (prescription, prediction, spelling, bullets, register drift, antithesis density, smoke-detector terms; frame rules in `reading-frame-scan.ts`). Severities `hard` / `doctrine` (candidates only — THE LAW decides) / `soft`. `register-drift` needs `{ frame }` and fails closed. **False positives are the design constraint**: matches are scoped to second-person constructions and exclude relative and subordinate clauses.
 - **`reading-fact-check.ts`**: `unstated-degree`, `exemplar-bleed`, `uncertain-sign-asserted`, `count-claim` (hard), `unsupported-closeness` (soft). Checks against the context the model was given; it cannot judge interpretation.
 - **`route-rate-limiter.ts`**: Redis fixed-window limiter (atomic Lua), daily quotas, the global budget. IPv6 is bucketed by /64.
-- **`readout.ts`**: the single source of per-body positions for the wheel, the rail and the placement cards. Omits angles and houses when the birth time is unknown; an unfixed sign shows as both (`signUncertain`, server-set).
+- **`readout.ts`**: the single source of per-body positions for the wheel, the rail and the placement cards. Omits angles and houses when the birth time is unknown; an unfixed sign shows as both (`signUncertain`, server-set). `ascendantMargin` (known time only) is readout data, never reading context.
 
 ## React components
 
@@ -177,7 +177,7 @@ The section pipeline's `SHARED_RULES` (cached) is a persona, THE VOICE, five num
 - **`ReadingPanel.tsx`** (letter off): sequential fetch per section with one retry; `SECTION_TIMEOUT_MS` must stay above the route's `maxDuration`. The prose is **stacked in reading order** (PART 1 Tropical, PART 2 Sidereal, collapsed by default, PART 3 The Divergence), each part written assuming the earlier ones were read. **PART 2 is always in the DOM and collapsed with CSS**, never `hidden` or a conditional render: SAVE DOSSIER · PDF is `window.print()`, and anything absent from the DOM is absent from it.
 - **`FrameShiftWheel.tsx`**, **`ReadoutRail.tsx`**: the instrument and the both-frames readout; no angles or houses with an unknown birth time. Close glyphs are fanned apart (`lib/wheel-layout.ts`); the pointer line marks the true longitude.
 - **Print** (SAVE DOSSIER · PDF, DOCTRINE *PRINT SURFACE*): `globals.css` `@media print` keeps the screen theme, backgrounds forced. Wheel paint is inline-CSS tokens via `mk()`, never SVG attributes (`var()` there is unreliable). Verify by rendering a PDF.
-- **`SynastryReadingPanel.tsx`**, **`SynastryAspectsPanel.tsx`**, chrome (`SiteHeader`, `SiteFooter`, `Starfield`, `ComputationInterstitial`), landing (`HeroWheel`, `landing/PreviewLanding`).
+- Also: the synastry panels, site chrome and landing (`HeroWheel`, `landing/`).
 
 ## Tests
 

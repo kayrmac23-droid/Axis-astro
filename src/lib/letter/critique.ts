@@ -28,7 +28,8 @@ import { logUsage } from '@/lib/usage-log'
 import { buildLetterContext, extractJson, type LetterPlan, type TropicalPlan } from '@/lib/letter/plan'
 import { parseLedgerAspect } from '@/lib/letter/validate-plan'
 import { divergenceFactsForWriter, writerFactsFor } from '@/lib/letter/writer-facts'
-import { LETTER_PART_TARGET_WORDS, type LetterPart } from '@/lib/letter/write'
+import { type LetterPart } from '@/lib/letter/write'
+import { DIVERGENCE_MAX_DEPTH, letterTargetWords, type LetterLengthInput } from '@/lib/letter/length'
 
 // ── Findings ─────────────────────────────────────────────────────────────────
 
@@ -55,8 +56,10 @@ export interface LetterFinding {
 /** Fraction of the part's target the length may miss by. */
 export const LETTER_LENGTH_TOLERANCE = 0.2
 
-export function letterLengthBounds(part: LetterPart): { min: number; max: number } {
-  const t = LETTER_PART_TARGET_WORDS[part]
+// Around the chart's own target (DOCTRINE: LENGTH FOLLOWS EVIDENCE), so a part
+// that meets thinner evidence below the full-chart figure is not called short.
+export function letterLengthBounds(part: LetterPart, input?: LetterLengthInput): { min: number; max: number } {
+  const t = letterTargetWords(part, input)
   return { min: Math.round(t * (1 - LETTER_LENGTH_TOLERANCE)), max: Math.round(t * (1 + LETTER_LENGTH_TOLERANCE)) }
 }
 
@@ -267,6 +270,9 @@ export function boundaryQualifierSentences(text: string): string[] {
 export interface LetterCheckOptions {
   /** False when the reader gave no birth time. Defaults to true. */
   timeKnown?: boolean
+  /** What the chart can give each part, for the length check (letterLengthInputFor).
+   *  Defaults to the time above and a Divergence with four in depth. */
+  length?: LetterLengthInput
 }
 
 export function deterministicLetterFindings(part: LetterPart, text: string, plan?: LetterPlan, options: LetterCheckOptions = {}): LetterFinding[] {
@@ -339,13 +345,15 @@ export function deterministicLetterFindings(part: LetterPart, text: string, plan
   })
 
   const words = countWords(text)
-  const { min, max } = letterLengthBounds(part)
+  const length = options.length ?? { timeKnown: options.timeKnown !== false, divergenceDepth: DIVERGENCE_MAX_DEPTH }
+  const target = letterTargetWords(part, length)
+  const { min, max } = letterLengthBounds(part, length)
   if (words < min || words > max) out.push({
     check: 'length',
     detail: `${words} words, band ${min}-${max}`,
     fault: words < min
-      ? `The part is too short. Write about ${LETTER_PART_TARGET_WORDS[part]} words and give the strongest themes the fullest room.`
-      : `The part is too long. Write about ${LETTER_PART_TARGET_WORDS[part]} words and give the strongest themes the fullest room.`,
+      ? `The part is too short. Write about ${target} words and give the strongest themes the fullest room.`
+      : `The part is too long. Write about ${target} words and give the strongest themes the fullest room.`,
   })
 
   if (plan?.frame === 'tropical') {
@@ -474,6 +482,8 @@ export interface EvaluateLetterPartOptions {
   // False when the reader gave no birth time: the unknown-time check runs, and
   // a Sidereal part (which then has no chapter) is not scored on timing.
   timeKnown?: boolean
+  // What the chart can give each part, for the length check.
+  length?: LetterLengthInput
 }
 
 let anthropicClient: Anthropic | null = null
@@ -495,7 +505,7 @@ export async function evaluateLetterPart(
   options: EvaluateLetterPartOptions = {},
 ): Promise<LetterCritique> {
   const timeKnown = options.timeKnown !== false
-  const findings = deterministicLetterFindings(part, text, plan, { timeKnown })
+  const findings = deterministicLetterFindings(part, text, plan, { timeKnown, length: options.length })
   const base = { part, words: countWords(text), findings, rubric: null as RubricResult | null, usage: null as Anthropic.Usage | null }
   if (options.deterministicOnly) return base
 

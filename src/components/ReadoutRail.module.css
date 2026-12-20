@@ -146,6 +146,11 @@
   line-height: 1.9;
 }
 
+/* The Ascendant's margin (DOCTRINE: BIRTH-TIME PRECISION 2). A side within five
+   minutes is marked in violet, the liminal-state accent; the light tier, since
+   base violet is too dim for 11px type on void (two-tier linework rule). */
+.marginTight { color: var(--violet-light); }
+
 @media (max-width: 460px) {
   .detail { grid-template-columns: minmax(0, 1fr); }
   .selMeta { text-align: left; }

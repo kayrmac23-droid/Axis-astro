@@ -96,6 +96,7 @@ export default function DossierView(p: Props) {
       selected={p.selected}
       onSelect={select}
       polarAscendant={p.chartData.polarAscendant}
+      ascendantMargin={p.chartData.birthData?.birthTimeUnknown === true ? undefined : p.chartData.ascendantMargin}
     />
   )
   const actions = (

@@ -692,3 +692,31 @@ DOCTRINE: SENSITIVE SUBJECTS (ratified 19 December 2026, #323). Before this noth
 **/method** carries DOCTRINE point 8's line in WHAT AXIS REFUSES: not a substitute for medical, psychological or crisis care; contact local emergency services in danger. No hotline number.
 
 **Cost:** every cached letter, letter plan, section, synastry section and entry is re-keyed, so each is paid once more on its next visit. **Measured:** nothing against the model (no key in the session). Run `npm run letter:compare -- --regenerate` and read the `sensitive-subject` count.
+
+## 2026-12-19 — the Ascendant's margin, and length follows evidence (`letter-writer-v9`; unmeasured against the model)
+
+DOCTRINE: BIRTH-TIME PRECISION, LENGTH FOLLOWS EVIDENCE and THE READING WITHOUT A BIRTH TIME 5 (all ratified 19 December 2026, #323).
+
+**The margin** (`ascendantMargin`, `astro-calc.ts`). For each frame it steps a minute at a time, up to 6 hours, before and after the stated time until the Ascendant's sign changes, and records the minutes and the sign. It reuses `calculateAngles` with the same RAMC and ayanamsa as the chart, and a test checks it minute by minute against `calculateDualChart` on 12 births. `/api/calculate` sets it only for a known time. `ReadoutRail` shows `ASC CHANGES SIGN · T −m / +m · S −m / +m`, with a side within 5 minutes in violet and a line naming the neighbouring sign. The types sit in client-safe `lib/ascendant-margin.ts`, so the readout does not import the ephemeris. Nothing reaches a reading's context. Re-measured on 1,500 random births in each of three latitude bands, as the share whose Ascendant changes sign in at least one frame:
+
+| Latitude | ±5 min | ±15 min | ±30 min |
+|---|---|---|---|
+| 0–30° | 16.5% | 47.4% | 71.7% |
+| 30–50° | 16.6% | 44.7% | 69.5% |
+| 50–60° | 16.5% | 43.9% | 67.4% |
+
+These agree with the doctrine's figures (17/46/70).
+
+**Length** (`lib/letter/length.ts`, client-safe). `letterTargetWords(part, { timeKnown, divergenceDepth })` replaces the fixed table everywhere a target is read:
+- the writer's LENGTH line (`letterWordBand`, ±10%);
+- the length check (`letterLengthBounds`, ±20%, its fault naming the chart's own target);
+- the READING tab's progress bar, through the route's `X-Axis-Target-Words`, sent with cached and streamed parts.
+
+The starting values are the doctrine's:
+- full chart: Tropical 3,000, Sidereal 2,800;
+- no birth time: Tropical 2,600, Sidereal 1,800;
+- The Divergence: 500 plus 300 for each divergence read in depth (`allocation.diverge`, at most 4).
+
+Note that `plan.candidates` is the full ranked list (up to 11 on random charts), not the in-depth count. `max_tokens` stays on the full chart's ceiling, because a shorter part only stops sooner. `LETTER_WRITER_VERSION` → v9, because the writer's input changes.
+
+**What it changes in practice:** on 300 random charts every Divergence read four divergences in depth, so its target is still 1,700. The no-birth-time cut is the change readers will see: 4,400 words for the two frame parts instead of 5,800. **Measured:** nothing against the model. On the first time-unknown letter, read `[AXIS_LEN]` / the `length` finding against 2,600 and 1,800.

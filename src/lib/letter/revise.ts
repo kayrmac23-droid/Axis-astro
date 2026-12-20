@@ -11,7 +11,7 @@ import type { DualChartData } from '@/lib/astro-calc'
 import {
   evaluateLetterPart, letterCritiqueContext, type LetterCritique, type LetterFinding, type EvaluateLetterPartOptions,
 } from '@/lib/letter/critique'
-import { writeLetterPart, type LetterPart, type PriorPart, type WriteLetterPartOptions } from '@/lib/letter/write'
+import { writeLetterPart, letterLengthInputFor, type LetterPart, type PriorPart, type WriteLetterPartOptions } from '@/lib/letter/write'
 import type { LetterPlan } from '@/lib/letter/plan'
 
 /** The faults to name to the writer, de-duplicated, in plain words. */
@@ -125,18 +125,19 @@ export async function checkLetterPart(input: CheckLetterPartInput): Promise<Chec
   const now = input.now ?? Date.now()
   const context = letterCritiqueContext(chartData, part, now)
   const timeKnown = chartData.birthData.birthTimeUnknown !== true
+  const length = letterLengthInputFor(chartData)
   const run = async (text: string) => {
     // No model call, so nothing to reserve or price.
-    if (input.rubric === false) return evaluateLetterPart(part, text, plan, context, { deterministicOnly: true, timeKnown })
+    if (input.rubric === false) return evaluateLetterPart(part, text, plan, context, { deterministicOnly: true, timeKnown, length })
     input.beforeCall?.('critique')
     return evaluateLetterPart(part, text, plan, context, {
-      client, timeKnown, ...input.evaluate, onUsage: u => input.afterCall?.('critique', u),
+      client, timeKnown, length, ...input.evaluate, onUsage: u => input.afterCall?.('critique', u),
     })
   }
 
   // A truncated part is never checked, revised or cached.
   if (input.truncated) {
-    const first = await evaluateLetterPart(part, input.text, plan, context, { deterministicOnly: true, timeKnown })
+    const first = await evaluateLetterPart(part, input.text, plan, context, { deterministicOnly: true, timeKnown, length })
     return { text: input.text, kept: 'first', first, skipped: 'truncated', cacheable: false }
   }
 
