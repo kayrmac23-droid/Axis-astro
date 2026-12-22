@@ -251,6 +251,43 @@ is deleted with the section.
 
 Status: ruled, not implemented. The live /synastry still runs the August overlay until it is rebuilt to this ruling.
 
+## SYNASTRY ACCESS — SUBSCRIPTION ONLY (ratified December 2026)
+
+Ruled by Kay on 22 December 2026. It answers the open item in `src/lib/paywall.ts`
+("Synastry is a separate product with no tier ruling yet and is never locked
+here").
+
+THE RULING:
+
+1. **Synastry is a subscription entitlement and nothing else.** The one-off
+   dossier does not unlock it, there is no one-off synastry purchase, and no
+   part of synastry is free: not the two-chart instrument, not any section of
+   the reading.
+
+2. **Both server routes refuse without the entitlement.** `/api/synastry` (the
+   two-chart computation) and `/api/reading` for `section: "synastry"` (the
+   reading) check for an active subscription before they compute, generate, or
+   read the cache. A locked page in the UI is not the lock; the server is. The
+   synastry cache never serves a reading to a request without the entitlement
+   (IDENTITY & STORAGE TIERS, RESOLVES).
+
+3. **Shut for everyone until the subscription exists.** No subscription,
+   checkout, or entitlement check exists yet, so every request is refused. This
+   lock does not follow `AXIS_PAYWALL_ENABLED`: turning the natal paywall off
+   does not open synastry. There is no bypass flag in production.
+
+4. **The /synastry page shows a locked state.** It says synastry comes with the
+   subscription. It shows no price, no purchase button, and no date until each
+   exists (PROOF: no fabrication). It does not render the old overlay behind the
+   lock.
+
+5. **Unlocking ships with the subscription.** When the subscription tier is
+   built, its entitlement check is the one thing that opens both routes. What a
+   subscriber then gets is the reading ruled in COMPATIBILITY (SYNASTRY) —
+   PARALLEL FRAMES, not the August overlay.
+
+Status: ruled, not implemented.
+
 ## IDENTITY & STORAGE TIERS (ratified September 2026)
 
 AXIS has three identity tiers. Storage obligations are scoped to tier; they do
@@ -278,6 +315,7 @@ ONE-OFF (Dossier)
 
 SUBSCRIPTION
 - Full account: auth, persistence, entitlement. Email is the account key.
+- The only tier that unlocks synastry (SYNASTRY ACCESS — SUBSCRIPTION ONLY).
 - A one-off buyer who later subscribes is the SAME IDENTITY LEVELLED UP, not a
   second store. One-off email and subscription account share one identity
   primitive.
