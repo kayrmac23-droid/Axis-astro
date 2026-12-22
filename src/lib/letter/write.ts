@@ -28,7 +28,7 @@ export type LetterPart = 'tropical' | 'sidereal' | 'divergence'
 // Bump on any change to the writer's inputs (brief, examples, facts, plan
 // cleaning, part shapes, length): it binds the stored parts (thread.ts), so a
 // later part is never written after a part from an older writer.
-export const LETTER_WRITER_VERSION = 'letter-writer-v9'
+export const LETTER_WRITER_VERSION = 'letter-writer-v10'
 export const LETTER_PARTS: readonly LetterPart[] = ['tropical', 'sidereal', 'divergence']
 
 export interface PriorPart { part: LetterPart; text: string }
