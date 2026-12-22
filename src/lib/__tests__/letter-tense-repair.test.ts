@@ -21,6 +21,18 @@ describe('repairFutureHabitual', () => {
     ["you'll have to ask", 'you have to ask'],
     ["you'll notice it", 'you notice it'],              // "not" only as a whole word
     ["you'll\nbe", "you're"],
+    // An adverb before "be" must not strand it ("You still be checking", reference chart 2026-12-21).
+    ["You'll still be checking on an old housemate.", "You're still checking on an old housemate."],
+    ["you'll always be the one", "you're always the one"],
+    ["you'll never be sure", "you're never sure"],
+    ["you’ll probably be tired", "you’re probably tired"],
+    ["you'll quietly be counting", "you're quietly counting"],
+    ["you'll not always be there", "you're not always there"],
+    ["you'll still not be ready", "you're still not ready"],
+    ["you'll still not find it", "you still don't find it"],
+    ["you'll not always find it", "you don't always find it"],
+    ["you'll still have to be asked", 'you still have to be asked'],
+    ["you'll nothing be", "you nothing be"],             // "not" only as a whole word
   ])('%s', (input, out) => expect(repairFutureHabitual(input)).toBe(out))
 
   it('leaves what is not a habitual "you\'ll" alone', () => {
@@ -44,6 +56,7 @@ const SAMPLE = [
   '',
   "### The second look",
   "If the plan changes, you'll have to ask twice, and you'll be right. \"You'll see,\" a friend says, and you'll.",
+  "You'll still be checking on them, and you'll not always be thanked; you'll still not ask.",
   "you'll be",
 ].join('\n')
 
