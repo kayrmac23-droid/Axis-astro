@@ -720,3 +720,7 @@ The starting values are the doctrine's:
 Note that `plan.candidates` is the full ranked list (up to 11 on random charts), not the in-depth count. `max_tokens` stays on the full chart's ceiling, because a shorter part only stops sooner. `LETTER_WRITER_VERSION` → v9, because the writer's input changes.
 
 **What it changes in practice:** on 300 random charts every Divergence read four divergences in depth, so its target is still 1,700. The no-birth-time cut is the change readers will see: 4,400 words for the two frame parts instead of 5,800. **Measured:** nothing against the model. On the first time-unknown letter, read `[AXIS_LEN]` / the `length` finding against 2,600 and 1,800.
+
+## 2026-12-22 — cached letters repaired by the old tense repair (`letter-writer-v10`)
+
+PR #326 fixed `repairFutureHabitual` (`lib/letter/tense-repair.ts`): an adverb between "you'll" and "be" left a bare "be" ("You'll still be checking" → "You still be checking", seen in the reference chart's letter on 2026-12-21). The repair runs on the stream, so the broken sentence went into the reader's text, the thread and the 30-day letter cache. The writer's inputs did not change. `LETTER_WRITER_VERSION` → v10 only so that `cache.ts` and `thread.ts` stop serving letters written before the fix. This costs one regeneration per chart that is read again: 3 writes. The plans are keyed on `LETTER_PROMPT_VERSION` and `READING_PROMPT_VERSION`, not the writer version, so they stay cached. THAT'S ME / NOT ME marks are keyed by writer version, so v9 and v10 marks are counted separately.
