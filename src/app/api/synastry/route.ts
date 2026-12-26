@@ -6,6 +6,7 @@ import { birthToUtcMs } from '@/lib/tz'
 import { checkRateLimit, getClientIp } from '@/lib/route-rate-limiter'
 import { parseBirthDataInput } from '@/lib/birth-data-validation'
 import { readLimitedJsonBody } from '@/lib/request-security'
+import { synastryLocked, SYNASTRY_LOCKED_MESSAGE, PAYWALL_HEADER, PAYWALL_STATUS } from '@/lib/paywall'
 
 export const maxDuration = 30
 
@@ -18,6 +19,16 @@ const MAX_PAYLOAD_BYTES = 16_000
 
 export async function POST(req: NextRequest) {
   try {
+    // ── Subscription lock ──────────────────────────────────────────────────────
+    // First, so a refused request costs nothing: no body read, no chart, no JPL.
+    if (synastryLocked()) {
+      console.log('[AXIS_PAYWALL] locked section=synastry')
+      return NextResponse.json(
+        { error: 'PAYWALL', message: SYNASTRY_LOCKED_MESSAGE },
+        { status: PAYWALL_STATUS, headers: { [PAYWALL_HEADER]: 'locked' } }
+      )
+    }
+
     // ── Rate limiting ──────────────────────────────────────────────────────────
     const ip = getClientIp(req)
     const { allowed, retryAfter } = await checkRateLimit(ip, SYNASTRY_RATE_LIMIT)
