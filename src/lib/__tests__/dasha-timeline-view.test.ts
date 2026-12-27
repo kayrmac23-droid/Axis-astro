@@ -45,7 +45,7 @@ describe('DashaTimeline — DOCTRINE.md: DASHA TIMELINE', () => {
         chartData: chart, rootRef: createRef<HTMLDivElement>() as never,
         title: 'Chart', castLine: 'X', ayanamsa: dms(chart.ayanamsa), rows: buildReadoutRows(chart),
         frame, onFrameChange: () => {}, selected: null, onSelect: () => {},
-        deltaRef: createRef<HTMLSpanElement>() as never, readingReady: false, onCastAnother: () => {}, letter: true,
+        readingReady: false, onCastAnother: () => {}, letter: true,
       }))
       const chartPane = page.slice(page.indexOf('id="pane-chart"'))
       expect(chartPane).toContain('SIDEREAL · VIMSHOTTARI')

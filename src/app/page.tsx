@@ -7,6 +7,7 @@ import { DualChartData } from '@/lib/astro-calc'
 import { buildReadoutRows, dms } from '@/lib/readout'
 import { lahiriAyanamsaForDate } from '@/lib/ayanamsa'
 import { letterEnabled } from '@/lib/letter-flag'
+import { calculationErrorMessage } from '@/lib/calculation-error'
 import styles from './page.module.css'
 import { capture } from '@/lib/analytics'
 import { loadSavedChart, saveChart, forgetSavedChart, type SavedForm } from '@/lib/saved-chart'
@@ -52,8 +53,6 @@ export default function Home() {
   // One selection across the wheel and the readout table.
   const [selected, setSelected] = useState<string | null>(null)
   const readingRef = useRef<HTMLDivElement>(null)
-  // The wheel writes the animating Δ into the frame control's pill.
-  const deltaRef = useRef<HTMLSpanElement>(null)
   // The last chart this browser cast (lib/saved-chart). Read after mount, never
   // during render, so the server-rendered landing and the first client render
   // agree; the resume prompt appears a frame later.
@@ -88,10 +87,10 @@ export default function Home() {
       })
       if (!res.ok) {
         const body = await res.json().catch(() => ({}))
-        throw new Error(
-          body.message ||
+        throw new Error(calculationErrorMessage(
+          res.status, body,
           "We couldn't calculate your chart. This usually means the birth data, location lookup, or ephemeris service failed. Please check the details and try again."
-        )
+        ))
       }
       const data: DualChartData = await res.json()
       capture('calculate_success', { pluto_source: data.plutoSource })
@@ -220,7 +219,6 @@ export default function Home() {
           onFrameChange={setFrame}
           selected={selected}
           onSelect={setSelected}
-          deltaRef={deltaRef}
           readingReady={readingReady}
           onCastAnother={() => {
             capture('new_chart')

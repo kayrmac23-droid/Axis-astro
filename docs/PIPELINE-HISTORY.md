@@ -724,3 +724,17 @@ Note that `plan.candidates` is the full ranked list (up to 11 on random charts),
 ## 2026-12-22 — cached letters repaired by the old tense repair (`letter-writer-v10`)
 
 PR #326 fixed `repairFutureHabitual` (`lib/letter/tense-repair.ts`): an adverb between "you'll" and "be" left a bare "be" ("You'll still be checking" → "You still be checking", seen in the reference chart's letter on 2026-12-21). The repair runs on the stream, so the broken sentence went into the reader's text, the thread and the 30-day letter cache. The writer's inputs did not change. `LETTER_WRITER_VERSION` → v10 only so that `cache.ts` and `thread.ts` stop serving letters written before the fix. This costs one regeneration per chart that is read again: 3 writes. The plans are keyed on `LETTER_PROMPT_VERSION` and `READING_PROMPT_VERSION`, not the writer version, so they stay cached. THAT'S ME / NOT ME marks are keyed by writer version, so v9 and v10 marks are counted separately.
+
+## 2026-12-27 — two sensitive claims read in a production letter (`letter-writer-v11`; unmeasured against the model)
+
+A production letter (7,600 words, a test chart with a known time) carried two claims DOCTRINE: SENSITIVE SUBJECTS forbids, and the scan passed both, so both were cached for 30 days:
+- "A health scare sends you towards habits that leave you stronger than before." (point 1)
+- "At 39 you've seen your finances rearranged at least once by something you didn't plan, such as a redundancy, a move or a venture that changed shape halfway through." (points 1 and 4)
+
+**The scan** gains: health scare, crisis or emergency; medical emergency; financial loss, ruin, collapse, crisis or hardship; "a redundancy", made redundant, laid off; the loss of a job, savings, livelihood, income or home; and "you've seen your finances …ed". Each is a literal construction: "redundancy" as repetition, "you've seen how quickly money changes a friendship" and "you'd rather lose your job than…" pass, and are pinned as controls. **Measured:** the two sentences are the only hits in that letter; no new hit in the 20 rater-bench sections and the docs (79k words).
+
+**The brief** invited both. "Show what happens there through a situation from your reader's life" asks for an event in the house; it is now "show what your reader does there in an ordinary situation". "Set every moment in the life of a person your reader's age" was answered with a guess at what 39 years had held; it is now "in the present life of". 599 words. **Not measured:** no key in the session. On the first production letters read the `sensitive-subject` count in `[AXIS_LETTER_CHECK]`, and check that the house line has not brought topic glosses back (`working-leak`, the 2026-12-18 entry).
+
+**What this does not do.** The scan runs after delivery (DOCTRINE point 7), so a claim it catches is not cached or served again, but the first reader has already seen it. Only the brief works on that reader's letter.
+
+**Cost:** `LETTER_WRITER_VERSION` → v11 for the brief, which also drops the letters cached with these claims: 3 writes per chart read again. The plans stay cached.
