@@ -19,8 +19,10 @@
      legend. The dossier header, frame control and READOUT rail are
      separate components (DossierHeader / FrameControl / ReadoutRail),
      composed by the page — the layout the design calls for.
-   • Treatments (graticule / plate / stellar) live behind a prop,
-     default "stellar"; the prototype's picker is removed.
+   • Treatments live behind a prop. The default, "astrolabe", is a painted
+     canvas (AstrolabeWheel, lib/sky-wheel). The three etched SVG treatments
+     (graticule / plate / stellar) are EtchedWheel below, kept so the choice
+     is reversible in one word (DOCTRINE: FRAME-SHIFT WHEEL 5).
 
    Every astrological glyph carries VS-15 (U+FE0E); no emoji.
    ============================================================ */
@@ -30,41 +32,17 @@ import {
   ZODIAC_GLYPHS as SG, PLANET_GLYPH, PLANET_ORDER, norm, dms, signRanges, rangeStr,
 } from '@/lib/readout'
 import { spreadLongitudes } from '@/lib/wheel-layout'
+import { computeAspects, type AspectKind } from '@/lib/wheel-aspects'
+import AstrolabeWheel from './AstrolabeWheel'
 import styles from './FrameShiftWheel.module.css'
 
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII']
 const NAKS = ['ASHWINI', 'BHARANI', 'KRITTIKA', 'ROHINI', 'MRIGASHIRA', 'ARDRA', 'PUNARVASU', 'PUSHYA', 'ASHLESHA', 'MAGHA', 'P.PHALGUNI', 'U.PHALGUNI', 'HASTA', 'CHITRA', 'SWATI', 'VISHAKHA', 'ANURADHA', 'JYESHTHA', 'MULA', 'P.ASHADHA', 'U.ASHADHA', 'SHRAVANA', 'DHANISHTA', 'SHATABHISHA', 'P.BHADRAPADA', 'U.BHADRAPADA', 'REVATI']
 const SIGN_NAMES = ['ARIES', 'TAURUS', 'GEMINI', 'CANCER', 'LEO', 'VIRGO', 'LIBRA', 'SCORPIO', 'SAGITTARIUS', 'CAPRICORN', 'AQUARIUS', 'PISCES']
 
-// Major aspects, frame-invariant (both systems shift by the same ayanamsa).
-// The SAME set and orbs the interpretation engine reads (interpretation-engine.ts
-// ASPECT_DEFS, and its 5° orb for an angle), so the web on the wheel is the web
-// the reading discusses. It used to omit conjunctions and run tighter orbs.
-type AspectKind = 'hard' | 'soft' | 'conj'
-const ASPECT_DEFS: [number, number, AspectKind][] = [
-  [0, 8, 'conj'], [180, 8, 'hard'], [120, 8, 'soft'], [90, 8, 'hard'], [60, 6, 'soft'],
-]
-const ANGLE_ORB = 5
 // Least angle between two drawn glyphs: at the degree-label radius this is
 // just over the width of the widest label ("29°59′ ♑").
 const GLYPH_MIN_SEP_DEG = 11
-const ANGLE_IDS = new Set(['asc', 'mc'])
-function computeAspects(lonOf: Record<string, number>): [string, string, AspectKind][] {
-  const ids = Object.keys(lonOf)
-  const out: [string, string, AspectKind][] = []
-  for (let i = 0; i < ids.length; i++) {
-    for (let j = i + 1; j < ids.length; j++) {
-      const angular = ANGLE_IDS.has(ids[i]) || ANGLE_IDS.has(ids[j])
-      if (ANGLE_IDS.has(ids[i]) && ANGLE_IDS.has(ids[j])) continue
-      let d = Math.abs(norm(lonOf[ids[i]] - lonOf[ids[j]]))
-      if (d > 180) d = 360 - d
-      for (const [ang, orb, kind] of ASPECT_DEFS) {
-        if (Math.abs(d - ang) <= (angular ? Math.min(orb, ANGLE_ORB) : orb)) { out.push([ids[i], ids[j], kind]); break }
-      }
-    }
-  }
-  return out
-}
 // Wheel paint is tokens, so it follows any change to them (globals.css).
 // Each value equals the literal it replaced: ink(a) is --text at
 // alpha a, exactly rgba(234,232,248,a) on screen. mk() writes fill and stroke as
@@ -85,12 +63,21 @@ interface FrameShiftWheelProps {
   selected?: string | null
   /** Toggle selection. Called with the clicked id; null clears. */
   onSelect?: (id: string | null) => void
-  treatment?: 'graticule' | 'plate' | 'stellar'
+  treatment?: 'astrolabe' | EtchedTreatment
+  /** Astrolabe only: 'hero' is the landing page's placing. */
+  placing?: 'chart' | 'hero'
+}
+type EtchedTreatment = 'graticule' | 'plate' | 'stellar'
+
+export default function FrameShiftWheel({ treatment = 'astrolabe', placing = 'chart', ...rest }: FrameShiftWheelProps) {
+  return treatment === 'astrolabe'
+    ? <AstrolabeWheel {...rest} placing={placing} />
+    : <EtchedWheel {...rest} treatment={treatment} />
 }
 
-export default function FrameShiftWheel({
-  data, frame, selected = null, onSelect, treatment = 'stellar',
-}: FrameShiftWheelProps) {
+function EtchedWheel({
+  data, frame, selected = null, onSelect, treatment,
+}: Omit<FrameShiftWheelProps, 'treatment' | 'placing'> & { treatment: EtchedTreatment }) {
   const svgRef = useRef<SVGSVGElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const builtRef = useRef(false)

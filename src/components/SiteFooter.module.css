@@ -12,10 +12,10 @@
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 32px 44px;
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
+  font-size: 13px;
+  letter-spacing: 0.02em;
   color: var(--text-3);
-  line-height: 2.3;
+  line-height: 1.9;
 }
 
 .col { text-transform: uppercase; }
@@ -28,12 +28,10 @@
 
 .link {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  line-height: 2.3;
-  color: var(--text-3);
+  font-size: 15px;
+  line-height: 2.2;
+  color: var(--text-2);
   text-decoration: none;
-  text-transform: uppercase;
   transition: color 120ms ease;
 }
 

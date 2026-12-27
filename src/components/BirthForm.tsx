@@ -367,7 +367,7 @@ export default function BirthForm({ onSubmit, loading, submitLabel = 'Begin the 
       {/* FOOTER ───────────────────────────────────────── */}
       <div className={styles.formFooter}>
         <span className={`${styles.formStatus} ${setCount === 3 ? styles.formStatusLive : ''}`}>
-          {`// ${setCount === 3 ? '3 OF 3 SET · READY' : `${setCount} OF 3 SET · AWAITING ${missing}`}`}
+          {`${setCount === 3 ? '3 OF 3 SET · READY' : `${setCount} OF 3 SET · AWAITING ${missing}`}`}
         </span>
         <button type="submit" className={styles.submitBtn} disabled={loading || !isValid}>
           {loading ? (

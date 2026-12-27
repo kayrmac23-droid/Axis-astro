@@ -92,6 +92,7 @@ export default function DashaTimeline({ chartData, now }: Props) {
         {nowAt >= 0 && nowAt <= 1 && <span className={styles.tick} style={{ left: `${nowAt * 100}%` }} />}
       </div>
 
+      <div className={styles.tables}>
       <div className={styles.tableScroll}>
         <table className={styles.table}>
           <caption className={styles.caption}>MAHADASHA</caption>
@@ -109,6 +110,7 @@ export default function DashaTimeline({ chartData, now }: Props) {
           </table>
         </div>
       )}
+      </div>
 
       <p className={styles.method}>Months, not days: each arcminute of the Moon moves these boundaries by about nine days.</p>
     </section>

@@ -104,14 +104,9 @@ export function LetterWait({ part, since, rows = [] }: WaitProps) {
   return (
     <div className={styles.wait}>
       <div className={styles.waitHead}>
-        <div className={styles.orb} aria-hidden="true">
-          <div className={styles.ring} />
-          <div className={styles.dashed} />
-          <div className={styles.hand} />
-          <div className={styles.core} />
-        </div>
+        <span className={styles.orb} aria-hidden="true" />
         <div className={styles.waitKicker}>
-          <span>{`// PREPARING PART ${PART_LABEL[part].n.replace(/^0/, '')} · ${PART_LABEL[part].title}`}</span>
+          <span>{`PREPARING PART ${PART_LABEL[part].n.replace(/^0/, '')} · ${PART_LABEL[part].title}`}</span>
           {since ? <span className={styles.clock}><Elapsed since={since} /></span> : null}
         </div>
       </div>

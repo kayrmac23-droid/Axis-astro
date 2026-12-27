@@ -312,25 +312,104 @@ p {
   }
 }
 
+/* ── Shared type — one definition per role; modules pull it in with
+   `composes: ax-… from global` and add only their own spacing. A page that
+   needs a size not listed here probably needs a different role. ── */
+.ax-h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(38px, 4.7vw, 68px);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  text-wrap: balance;
+}
+.ax-h2 {
+  font-family: var(--font-serif);
+  font-size: clamp(32px, 3.6vw, 50px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-wrap: balance;
+}
+.ax-h3 {
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 2.3vw, 32px);
+  font-weight: 500;
+  line-height: 1.16;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+  text-wrap: balance;
+}
+.ax-lede {
+  font-family: var(--font-serif);
+  font-size: clamp(20px, 1.6vw, 23px);
+  font-weight: 450;
+  line-height: 1.46;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+/* Long-form reading (DOCTRINE.md: READING SURFACE EXCEPTION). */
+.ax-prose {
+  font-family: var(--font-serif);
+  font-size: clamp(19.5px, 1.5vw, 21px);
+  font-weight: 450;
+  line-height: 1.64;
+  color: var(--text);
+  text-wrap: pretty;
+}
+/* The three movement names, and nothing else (DESIGN.md: Cinzel). */
+.ax-frame {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+  color: var(--copper-light);
+}
+.ax-label {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1.6;
+  color: var(--text-3);
+}
+
+/* The wheel's ring, small: something is being worked on. */
+.ax-ring {
+  display: block;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: conic-gradient(#3B1C10, #8E4A24 14%, #F0B978 22%, #8E4A24 30%, #1B0E0A 56%, #6E3519 76%, #3B1C10);
+  -webkit-mask: radial-gradient(closest-side, transparent 73%, #000 75%);
+  mask: radial-gradient(closest-side, transparent 73%, #000 75%);
+  animation: axSpin 5s linear infinite;
+}
+
 /* ── Shared button — one definition; modules pull it in with
    `composes: ax-btn … from global` ─────────────────────────── */
 .ax-btn {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   text-decoration: none;
   text-align: center;
   display: inline-block;
-  padding: 16px 26px;
+  padding: 18px 28px;
   background: transparent;
   border: 1px solid transparent;
   border-radius: 0;
   cursor: pointer;
   transition: background 150ms ease, border-color 150ms ease, color 150ms ease, opacity 0.3s ease;
 }
-.ax-btn-sm { padding: 11px 18px; }
+.ax-btn-sm { padding: 14px 20px; }
 .ax-btn-solid { background: var(--copper); border-color: var(--copper); color: var(--void); }
 .ax-btn-solid:hover:not(:disabled) { background: var(--copper-bright); border-color: var(--copper-bright); }
 .ax-btn-line { border-color: var(--copper-bright); color: var(--text); }

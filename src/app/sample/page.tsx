@@ -16,14 +16,19 @@ const FLIPS = [
   { glyph: '♄' + V, name: 'SATURN', trop: 'Pisces · H5', sid: 'Aquarius · H4', signal: 'SIGN + HOUSE', holds: false },
 ]
 
+// "Leo · H10"; on a phone the house drops under the sign.
+function Place({ at }: { at: string }) {
+  const [sign, house] = at.split(' · ')
+  return <span>{sign}<span className={styles.sep}> · </span><span className={styles.house}>{house}</span></span>
+}
+
 export default function SamplePage() {
   return (
     <main className={styles.main}>
       {/* Hero */}
       <section className={styles.hero}>
         <div>
-          <div className={styles.kicker}>{'// SAMPLE DOSSIER · EXCERPT'}</div>
-          <h1 className={styles.h1}>This is what AXIS looks for: not traits, but tension.</h1>
+          <h1 className={styles.h1}>This is what AXIS looks for: not&nbsp;traits, but&nbsp;tension.</h1>
         </div>
         <div className={styles.heroMeta}>
           ILLUSTRATIVE CHART · COMPOSED TO SHOW THE FORMAT · NOT A REAL BIRTH<br />
@@ -56,8 +61,8 @@ export default function SamplePage() {
           {FLIPS.map(f => (
             <div key={f.name} className={styles.flipRow}>
               <span><span className={styles.flipGlyph}>{f.glyph}</span>{f.name}</span>
-              <span>{f.trop}</span>
-              <span>{f.sid}</span>
+              <Place at={f.trop} />
+              <Place at={f.sid} />
               {f.holds ? (
                 <span className={`${styles.right} ${styles.holds}`}>HOLDS</span>
               ) : (
@@ -73,12 +78,12 @@ export default function SamplePage() {
       <div className={styles.divBand}>
         <div className={styles.divInner}>
           <div className={styles.divHeadRow}>
-            <span>{'// THE DIVERGENCE · EXCERPT'}</span>
-            <span>PART 3 OF 3</span>
+            <span className={styles.divName}>THE DIVERGENCE</span>
+            <span>EXCERPT · PART 3 OF 3</span>
           </div>
           <div className={styles.divBody}>
             <div className={styles.prose}>
-              <div className={styles.proseKicker}>THE STAGE AND THE SHELL</div>
+              <h2 className={styles.proseKicker}>The stage and the shell</h2>
               <p className={styles.para}>Your Tropical Sun in Leo in the tenth house builds a self that&apos;s legible from across a room: warm, composed, visibly in charge of its own story. Your Sidereal Sun in Cancer in the ninth is doing something else. It&apos;s guarding what you believe, and it guards it by going quiet. Both accounts stand at once, and they meet at one moment in your life: you&apos;re most visible exactly when you&apos;re most defended.</p>
               <p className={styles.para}>Your Moon holds Scorpio in both frames, and each frame reads it separately; the shared sign settles nothing between them. What it does in this tension is concrete. The Leo Sun offers it a stage and the Cancer Sun offers it a shell, and you feel both pulls in a single evening: a confident public statement, then, within hours, the private conviction that you said too much. The reading leaves both accounts standing. The stage and the shell are where you live.</p>
             </div>

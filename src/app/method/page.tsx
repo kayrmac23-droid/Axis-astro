@@ -22,14 +22,16 @@ export default function MethodPage() {
       {/* Hero */}
       <section className={styles.hero}>
         <div>
-          <div className={styles.kicker}>{'// THE METHOD'}</div>
           <h1 className={styles.h1}>Two maps. One pressure point.</h1>
+          <p className={styles.heroBody}>
+            Most astrology tools flatten you into one system. AXIS does not. It computes one birth
+            against two zodiacs, reads each on its own terms, then reads where they diverge.
+            Nothing is averaged.
+          </p>
         </div>
-        <p className={styles.heroBody}>
-          Most astrology tools flatten you into one system. AXIS does not. It computes one birth
-          against two zodiacs, reads each on its own terms, then reads where they diverge.
-          Nothing is averaged.
-        </p>
+        {/* The instrument with no chart on it: the two zodiacs agreed around
+            285 CE, and the year turns the ring. */}
+        <EpochScrubber />
       </section>
 
       {/* Two maps + divergence */}
@@ -89,10 +91,7 @@ export default function MethodPage() {
       {/* Calculation standard band */}
       <div className={styles.calcBand}>
         <div className={styles.calcInner}>
-          <div className={styles.calcHeadRow}>
-            <span>{'// CALCULATION STANDARD'}</span>
-            <span>ONE INSTANT · TWO FRAMES · ONE READING</span>
-          </div>
+          <h2 className={styles.calcHeadRow}>One instant, two frames, one reading.</h2>
           <div className={styles.steps}>
             {STEPS.map(s => (
               <div key={s.n} className={styles.step}>
@@ -102,25 +101,12 @@ export default function MethodPage() {
               </div>
             ))}
           </div>
-          <div className={styles.epochBlock}>
-            <div className={styles.epochHead}>{'// THE OFFSET ACROSS THE EPOCHS'}</div>
-            <EpochScrubber />
-          </div>
-          <div className={styles.chips}>
-            <span className={styles.chipCopper}>DUAL-MAP COMPARISON</span>
-            <span className={styles.chip}>WHOLE SIGN HOUSES</span>
-            <span className={styles.chip}>LAHIRI AYANAMSA</span>
-            <span className={styles.chip}>VSOP87 / ELP2000</span>
-            <span className={styles.chip}>PLUTO ≈ JPL DE440</span>
-            <span className={styles.chip}>TRUE NODE</span>
-          </div>
         </div>
       </div>
 
       {/* Refusals closer */}
       <section className={styles.closer}>
         <div>
-          <div className={styles.kicker}>{'// WHAT AXIS REFUSES'}</div>
           <h2 className={styles.h2Closer}>No horoscopes. No predictions. No affirmations.</h2>
         </div>
         <div className={styles.closerRight}>

@@ -19,11 +19,11 @@ export default function SiteFooter() {
           ZERO POINT · c. 285 CE
         </div>
         <nav className={styles.links} aria-label="Footer navigation">
-          <Link href="/method" className={styles.link}>METHOD</Link>
-          <Link href="/sample" className={styles.link}>SAMPLE</Link>
-          <Link href="/synastry" className={styles.link}>SYNASTRY</Link>
-          <Link href="/guides" className={styles.link}>GUIDES</Link>
-          <Link href="/privacy" className={styles.link}>PRIVACY</Link>
+          <Link href="/method" className={styles.link}>Method</Link>
+          <Link href="/sample" className={styles.link}>Sample</Link>
+          <Link href="/synastry" className={styles.link}>Synastry</Link>
+          <Link href="/guides" className={styles.link}>Guides</Link>
+          <Link href="/privacy" className={styles.link}>Privacy</Link>
         </nav>
         <div className={styles.col}>
           <span className={styles.brand}>AXIS — DUAL-SYSTEM ASTROLOGY</span><br />

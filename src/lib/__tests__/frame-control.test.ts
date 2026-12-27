@@ -24,7 +24,8 @@ describe('the LAHIRI OFFSET chip', () => {
   for (const frame of ['tropical', 'sidereal'] as const) {
     it(`shows the chart's offset, and only that, in the ${frame} frame`, () => {
       // React separates adjacent text with an empty comment in server markup.
-      expect(dossier(frame).split('<!-- -->').join('')).toContain(`Δ ${dms(chart.ayanamsa)} · LAHIRI OFFSET<`)
+      const html = dossier(frame).split('<!-- -->').join('')
+      expect(html).toContain(`Δ ${dms(chart.ayanamsa)}</span><small>LAHIRI OFFSET</small>`)
     })
   }
 })

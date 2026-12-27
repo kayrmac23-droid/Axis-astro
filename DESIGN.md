@@ -37,52 +37,52 @@ typography:
     letterSpacing: 0.34em
   heroThesis:
     fontFamily: Cormorant Garamond
-    fontSize: 64px          # fluid: clamp(36px, 5.4vw, 4rem)
-    fontWeight: 400
-    lineHeight: 1.04
-    letterSpacing: -0.01em
+    fontSize: 68px          # fluid: ax-h1, clamp(38px, 4.7vw, 68px)
+    fontWeight: 500
+    lineHeight: 1.02
+    letterSpacing: -0.015em
   sectionTitle:
     fontFamily: Cormorant Garamond
-    fontSize: 36px
-    fontWeight: 400
-    lineHeight: 1.15
-    letterSpacing: 0em
+    fontSize: 50px          # fluid: ax-h2, clamp(32px, 3.6vw, 50px)
+    fontWeight: 500
+    lineHeight: 1.05
+    letterSpacing: -0.01em
   readingTitle:
     fontFamily: Cormorant Garamond
-    fontSize: 30px
+    fontSize: 32px          # fluid: ax-h3, clamp(26px, 2.3vw, 32px)
     fontWeight: 500
-    lineHeight: 1.2
+    lineHeight: 1.16
     letterSpacing: 0em
   body:
     fontFamily: Cormorant Garamond
-    fontSize: 18px
+    fontSize: 23px          # fluid: ax-lede, clamp(20px, 1.6vw, 23px)
     fontWeight: 450         # variable font
-    lineHeight: 1.75
+    lineHeight: 1.46
     letterSpacing: 0em
   reading:
     fontFamily: Cormorant Garamond
-    fontSize: 18px
+    fontSize: 21px          # fluid: ax-prose, clamp(19.5px, 1.5vw, 21px)
     fontWeight: 450         # variable font
-    lineHeight: 1.9
+    lineHeight: 1.64
     letterSpacing: 0em
   uiLabel:
     fontFamily: Courier Prime
-    fontSize: 11px
-    fontWeight: 700
-    lineHeight: 1.3
-    letterSpacing: 0.14em
+    fontSize: 13px
+    fontWeight: 400
+    lineHeight: 1.6
+    letterSpacing: 0.03em
   telemetry:
     fontFamily: Courier Prime
-    fontSize: 12px
+    fontSize: 13px
     fontWeight: 400
-    lineHeight: 1.4
-    letterSpacing: 0.08em
+    lineHeight: 1.5
+    letterSpacing: 0.02em
   buttonLabel:
     fontFamily: Courier Prime
-    fontSize: 11px
+    fontSize: 14px
     fontWeight: 700
     lineHeight: 1
-    letterSpacing: 0.12em
+    letterSpacing: 0.04em
 spacing:
   xs: 4px
   sm: 8px
@@ -161,7 +161,7 @@ The user should feel that they are **calibrating an instrument, observing a meas
 - The reading is one document read in order: **PART 1 Tropical, PART 2 Sidereal, PART 3 The Divergence**. Each part is written assuming the reader has read the parts before it, so the frame toggle does not swap the prose; selecting SIDEREAL opens PART 2.
 - Positional data for both systems remains visible in every state through the readout table and persistent offset indicator.
 - The Divergence is frame-independent and always comes last.
-- The production results wheel uses the **Stellar** treatment only.
+- The production wheel is the **Astrolabe** treatment: a copper ring over real stars (`DOCTRINE.md` appendix A9, awaiting ratification; Stellar remains behind the `treatment` prop).
 - Sign-boundary cusp mysticism is not part of AXIS and should never appear as a visual feature.
 
 ## Colors
@@ -269,12 +269,16 @@ Cinzel is a trace element, not the default display font. Restrict it to:
 
 Do not use Cinzel across ordinary headings, body text, forms, cards, or navigation. Overuse makes the product look antique and theatrical.
 
+### One definition per role
+
+Every page draws its type from the `ax-` roles in `globals.css` (`ax-h1`, `ax-h2`, `ax-h3`, `ax-lede`, `ax-prose`, `ax-frame`, `ax-label`), pulled in with `composes`. A module adds spacing, never its own size for the same job. No `// KICKER` above a heading: the heading says it. Labels are 13px or larger, lightly tracked; nothing a reader needs is set at 10 or 11px.
+
 ### Reading typography
 
 The dossier is a reading experience, not dashboard microcopy.
 
 - Target measure: roughly **60–68 characters per line**.
-- Reading line-height: **1.8–1.9**.
+- Reading line-height: about **1.64** at 21px (`DOCTRINE.md` requires at least 1.6).
 - Use primary star-white text on the reading surface.
 - Paragraph spacing should be generous enough to breathe but should not fragment continuous analytical prose into cardlets.
 - Avoid bullet-heavy interpretation. Readings are continuous analytical prose.
@@ -297,8 +301,8 @@ Desktop should feel architectural rather than centered-card generic.
 The home screen should establish the thesis before asking for birth data.
 
 **Hero**
-- Left: a mono kicker (`// ORIENTATION`), the thesis, a concise lede carrying the live Lahiri offset, two CTAs, and an ephemeris facts strip (ephemeris · ayanamsa · houses and node). The AXIS wordmark and the “DUAL-SYSTEM ASTROLOGY” label live in the site header, not the hero; the label drops below 560px.
-- Right: the frame-shift wheel on the current sky (Royal Observatory, Greenwich), labelled, with the Tropical/Sidereal toggle; it rotates once on first view (instant under prefers-reduced-motion).
+- Left: the thesis, a concise lede carrying the live Lahiri offset, and two CTAs. The ephemeris facts strip (ephemeris · ayanamsa · houses and node) closes the section below. The AXIS wordmark and the “DUAL-SYSTEM ASTROLOGY” label live in the site header, not the hero; the label drops below 560px.
+- Behind and right of the copy, under it on a phone: the frame-shift wheel on the current sky (Royal Observatory, Greenwich), labelled, with the Tropical/Sidereal toggle; it rotates once on first view (instant under prefers-reduced-motion).
 - The instrument should feel like a working measurement device: ticks, degree marks, offset wedge, sparse stars, precise annotation.
 - Preserve meaningful negative space around the wheel. Do not cram it into a card.
 
@@ -506,7 +510,8 @@ This control drives the signature result interaction.
 The results wheel is the central instrument.
 
 - One wheel only.
-- Stellar treatment only.
+- Astrolabe treatment (canvas, `lib/sky-wheel`). Its metal and light stay inside the wheel; the chrome around it stays flat.
+- LOOK CLOSER turns the wheel to the selected body and moves in, until its degree can be read off the scale.
 - Zodiac band rotates between Tropical and Sidereal frames.
 - Planet markers, houses, axis labels, MC marker, and offset arc must remain legible without becoming rainbow-coded.
 - Copper shows identity/offset geometry.
