@@ -461,7 +461,7 @@ Status: implemented (`ascendantMargin` in `astro-calc.ts`, set by `/api/calculat
 
 ## SUPERSEDED / NON-BINDING DRAFTS
 
-**Nothing below this line is law.** It is kept so the history of each ruling stays in the record. A1, A3 and A4 are retired: the rulings that replaced them are above. A5–A8 were ratified on 19 December 2026 and moved above; their stubs here name the rulings. A2 is a draft written by an agent and has not been ratified. If an agent finds a rule only here, it does not apply.
+**Nothing below this line is law.** It is kept so the history of each ruling stays in the record. A1, A3 and A4 are retired: the rulings that replaced them are above. A5–A8 were ratified on 19 December 2026 and moved above; their stubs here name the rulings. A2 and A9 are drafts written by agents and have not been ratified. If an agent finds a rule only here, it does not apply.
 
 ### A1. WHEEL DIRECTION — SUPERSEDED (July 2026)
 
@@ -563,3 +563,20 @@ VOCABULARY: Synastry closing section identifier is `central_dynamic` (renamed fr
 ### A8. BIRTH-TIME PRECISION — RATIFIED (December 2026)
 
 *Ratified by Kay on 19 December 2026 and moved above as BIRTH-TIME PRECISION. The draft's window, its birth-form question and its sentence in the reading were replaced by a margin shown in the readout on every chart, marked within 5 minutes, and nothing in the reading. The draft text is in commit 045620b.*
+
+### A9. THE READING AS TWO ACCOUNTS INTERACTING, WITH ACCOUNTS AND PAID TIERS — UNRATIFIED DRAFT (December 2026)
+
+*Drafted by an agent on 27 December 2026 from Kay's decisions in a working session. Not law until Kay ratifies it and it moves above the line. If ratified it would replace THE READING AS ONE DOCUMENT and READING AND CHART, and amend IDENTITY & STORAGE TIERS (FREE stays anonymous only until the reader chooses an account; ONE-OFF gains a password account in place of the Stripe-email-only identity). THE LAW, CO-VISIBILITY, NO SHOWN WORKING, FRAME TECHNIQUE, SENSITIVE SUBJECTS and VALENCE FOLLOWS EVIDENCE are unchanged. Reference: the clickable "AXIS sample reading" design sample.*
+
+1. **One combined reading.** Organised by part of life, it describes how the Tropical and Sidereal accounts interact in one person: where they correct each other, where one hides inside the other, where one pays for the other, where they pull the same way, and where they already say the same thing. Neither cancels, ranks or contains the other. Which account drives and which one shows varies across a reading, so the pattern never settles into one frame as the self and the other as its surface.
+2. **A card behind every paragraph.** One chip per paragraph opens a card: both placements, a plain line from each chart, and a TOGETHER line naming what the two do in the reader. Labels: same in both; same sign, new house; different signs; one chart only; linked in both. A matching house number stays arithmetic and is labelled as such. Technique lives in the cards, never in the prose.
+3. **The full accounts.** A full Tropical reading and a full Sidereal reading, each standing on its own and each read in its own technique, come with the purchase. They add what the combined reading leaves out and do not repeat it.
+4. **Order.** The reading opens first, on a sentence about the reader. The chart is the evidence behind it and has its own tab.
+5. **Free and paid.** Free: the opening section and the next, the first line of the third, and the chart. One-off and kept permanently: the rest of the combined reading, every card, both full accounts and the current chapter. Subscription: a short reading each month against the reader's own chart that names what to notice, never what will happen, with an optional written reply kept in the account. The first month comes with the one-off; nothing renews unless the reader chooses it, and cancelling keeps everything bought and received. A purchased reading is stored durably and never expires with the cache.
+6. **Accounts.** Email and password, with Google sign-in as an option. The reader casts and reads the free part before any sign-up; the account is offered at the wall and required to buy. The chart is saved to the account and opens on return (on the new month when there is one). Settings cover correcting the birth time (warned that the reading is rewritten), notifications, password, export and deletion of everything.
+7. **Tabs after purchase.** YOU, TROPICAL, SIDEREAL, NOW, CHART, WITH SOMEONE. Each opens on a sentence about the reader.
+8. **With someone.** The reader's half is filled in from their account. They add the other person, or send a link for that person to enter their own details. The form asks how the two are connected (partner, friend, family, colleague). The other person's birth time may be unknown, and the reading says what that leaves out. No compatibility score. A separate one-off with its first section free. The other person's chart is stored and is as private as the reader's own. COMPATIBILITY (SYNASTRY) — PARALLEL FRAMES applies.
+9. **Email.** Receipts and sign-in; the monthly reading and the chapter change, each of which can be switched off; news only by opt-in, unticked by default. No daily or weekly horoscope email.
+10. **Birth time.** The form asks for the time and says where to find it. An unknown time still casts, with a shorter reading that says what it leaves out (THE READING WITHOUT A BIRTH TIME).
+
+Open before build: prices; the sign-in, payment, database and email providers; the retention and deletion regime for stored charts, the other person's included; and a rewrite of the privacy page, which currently promises no accounts and that everything expires.
