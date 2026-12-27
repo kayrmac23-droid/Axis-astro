@@ -70,8 +70,9 @@
 
 .stages {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  column-gap: 20px;   /* without it adjacent labels read as one run ("COORDINATES CALCULATING") */
+  row-gap: 16px;
 }
 
 .stage {

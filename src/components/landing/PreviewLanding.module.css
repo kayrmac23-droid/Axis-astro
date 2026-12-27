@@ -80,6 +80,15 @@
   margin-top: 40px;
 }
 
+/* What the reader gets, stated before they cast: price, sign-up, length. */
+.terms {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--copper-light);
+  margin: 16px 0 0;
+}
+
 .btn {
   composes: ax-btn from global;
 }

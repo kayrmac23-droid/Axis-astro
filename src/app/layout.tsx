@@ -31,9 +31,26 @@ const courierPrime = Courier_Prime({
   display: 'swap',
 })
 
+const SITE_TITLE = 'AXIS — Precision Dual-System Astrology'
+const SITE_DESCRIPTION = 'Two zodiacs, two accounts of one person, each read in its own technique. AXIS holds the divergence open and never merges them.'
+
+// The share image and the icons are file conventions in this folder
+// (opengraph-image.png, icon.svg, apple-icon.png). On Vercel, Next resolves
+// their absolute URLs from the deployment's own address, so no metadataBase.
 export const metadata: Metadata = {
-  title: 'AXIS — Precision Dual-System Astrology',
-  description: 'Two zodiacs, two accounts of one person, each read in its own technique. AXIS holds the divergence open and never merges them.',
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    siteName: 'AXIS',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
 }
 
 export const viewport: Viewport = {

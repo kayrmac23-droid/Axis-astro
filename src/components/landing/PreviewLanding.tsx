@@ -109,6 +109,7 @@ export default function PreviewLanding({ onSubmit, loading, error, onRetry }: Pr
             <Link href="#get-reading" className={`${styles.btn} ${styles.btnSolid}`}>CAST YOUR CHART</Link>
             <Link href="/sample" className={`${styles.btn} ${styles.btnOutline}`}>SAMPLE DOSSIER</Link>
           </div>
+          <p className={styles.terms}>FREE · NO SIGN-UP · A 30-MINUTE READ</p>
           <div className={styles.facts}>
             <div className={styles.fact}>
               <div className={styles.factHead}>EPHEMERIS</div>
@@ -156,7 +157,7 @@ export default function PreviewLanding({ onSubmit, loading, error, onRetry }: Pr
         <div className={styles.twoMapsGrid}>
           <div className={styles.twoMapsCopy}>
             <div className={styles.kicker}>{'// THE TWO MAPS'}</div>
-            <h2 className={styles.secH}>Two layers of one life. Not inner versus outer.</h2>
+            <h2 className={styles.secH}>Two maps of one life, held side by side.</h2>
             <p className={styles.secLede}>Where a planet holds its sign in both, each frame reads it in its own terms. Where they part, AXIS names the divergence exactly and lets it stand.</p>
           </div>
           <div className={styles.twoMaps}>

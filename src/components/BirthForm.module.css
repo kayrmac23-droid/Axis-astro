@@ -114,6 +114,7 @@
   cursor: pointer;
   text-align: left;
   color: inherit;
+  font-family: var(--font-mono);   /* a button does not inherit the page font */
   transition: border-color 150ms ease;
 }
 .unknownCard:hover { border-color: rgba(216, 148, 85, 0.5); }

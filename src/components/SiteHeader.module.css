@@ -68,6 +68,9 @@
   cursor: pointer;
   transition: color 120ms ease;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;   /* tap target; the text alone was ~13px tall */
 }
 
 .navLink:hover { color: var(--text); }
