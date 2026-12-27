@@ -13,9 +13,9 @@
 
 .panelLabel {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--copper-kicker);
   margin-bottom: 1.4rem;
@@ -34,8 +34,8 @@
 
 .compositeLabel {
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-size: 12px;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--copper-kicker);
   flex-shrink: 0;
@@ -43,16 +43,16 @@
 
 .compositePlacements {
   font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
+  font-size: 13px;
+  letter-spacing: 0.015em;
   color: var(--text);
   flex: 1;
 }
 
 .compositeCount {
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-size: 12px;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--text-3);
   flex-shrink: 0;
@@ -60,8 +60,8 @@
 
 .noAspects {
   font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
+  font-size: 13px;
+  letter-spacing: 0.015em;
   color: var(--text-3);
 }
 
@@ -94,8 +94,8 @@
 
 .groupLabel {
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-size: 12px;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--text-3);
 }
@@ -121,8 +121,8 @@
 .planetA,
 .planetB {
   font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
+  font-size: 13px;
+  letter-spacing: 0.015em;
   color: var(--text);
   display: flex;
   align-items: center;
@@ -145,7 +145,7 @@
 
 .orb {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.04em;
   color: var(--text-3);
   text-align: right;
@@ -154,8 +154,8 @@
 
 .legend {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: 13px;
+  letter-spacing: 0.025em;
   color: var(--text-3);
   margin-top: 1.4rem;
   line-height: 1.9;

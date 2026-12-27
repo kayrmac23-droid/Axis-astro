@@ -5,79 +5,71 @@
 }
 
 /* Shared bits ─────────────────────────────────────── */
-.kicker {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--copper-kicker);
-}
-
 .num {
   font-family: var(--font-mono);
-  font-size: 15px;
-  color: var(--text);
+  font-size: 0.86em;
+  color: var(--copper-light);
 }
 
 .secH {
-  font-family: var(--font-serif);
-  font-size: clamp(27px, 3.6vw, 36px);
-  font-weight: 400;
-  line-height: 1.15;
+  composes: ax-h2 from global;
   margin: 0;
-  text-wrap: pretty;
 }
 
 .secLede {
-  font-family: var(--font-serif);
-  font-size: 18px;
-  line-height: 1.75;
-  color: var(--text-2);
-  margin: 8px 0 0;
-  max-width: 40ch;
+  composes: ax-lede from global;
+  margin: 10px 0 0;
+  max-width: 24em;
 }
 
 /* ── HERO ──────────────────────────────────────────── */
+/* The wheel is placed inside this box by the engine (lib/sky-wheel/engine.ts,
+   'hero'): right of the copy on a wide screen, under it on a narrow one. */
 .hero {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(min(100%, 540px), 6fr);
+  position: relative;
+  min-height: max(640px, calc(100svh - 86px));
+  overflow: hidden;
+  display: flex;
   align-items: center;
-  gap: 48px;
-  padding: 88px var(--page-pad) 64px;
 }
+.heroSky { position: absolute; inset: 0; }
 
 .heroCopy {
-  max-width: 600px;
-  min-width: 0;
+  position: relative;
+  z-index: 1;
+  width: min(44%, 620px);
+  margin-left: max(var(--page-pad), calc((100vw - var(--page-max)) / 2 + var(--page-pad)));
+  padding: 40px 0 72px;
   animation: axRise 0.9s cubic-bezier(0, 0, 0.2, 1) both;
 }
 
 .heroTitle {
-  font-family: var(--font-serif);
-  font-size: clamp(36px, 5.4vw, var(--t-display));
-  font-weight: 400;
-  line-height: 1.04;
-  letter-spacing: -0.01em;
-  margin: 28px 0 0;
-  text-wrap: balance;
+  composes: ax-h1 from global;
+  font-size: clamp(40px, 4.8vw, 74px);
+  margin: 0;
 }
+.heroTitle span { display: block; }
+.heroTitle span + span { margin-top: 0.32em; }
 
 .heroLede {
-  font-family: var(--font-serif);
-  font-size: 18px;
-  line-height: 1.75;
-  color: var(--text-2);
-  margin: 28px 0 0;
-  max-width: 46ch;
+  composes: ax-lede from global;
+  margin: 30px 0 0;
+  max-width: 23em;
 }
 
 .ctas {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 40px;
+  margin-top: 34px;
+}
+
+.heroTurn {
+  position: absolute;
+  z-index: 1;
+  right: max(var(--page-pad), calc((100vw - var(--page-max)) / 2 + var(--page-pad)));
+  bottom: 20px;
+  width: min(480px, 42%);
 }
 
 .btn {
@@ -94,60 +86,21 @@
 
 .facts {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  margin-top: 56px;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 16px 40px;
+  margin-top: 88px;
+  padding-top: 20px;
   border-top: 1px solid var(--hairline-strong);
   font-family: var(--font-mono);
 }
-
-.fact {
-  padding: 14px 16px 0 0;
-  border-right: 1px solid var(--hairline);
-}
-.fact:nth-child(2) { padding: 14px 16px 0; }
-.factLast { padding: 14px 0 0 16px; border-right: none; }
-
-.factHead {
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  color: var(--text-3);
-}
-
-.factVal {
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: var(--text);
-  margin-top: 6px;
-  line-height: 1.5;
-}
-
-.factEmph { color: var(--copper-kicker); }
-
-/* Hero right — the wheel, its frame control and label ──────────────────── */
-.heroRight {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
-  animation: axRise 1.2s 0.15s cubic-bezier(0, 0, 0.2, 1) both;
-}
-
-.wheelbox {
-  width: 100%;
-  max-width: 700px;
-  min-width: min(100%, 540px);
-  /* Reserved before the sky loads and the wheel builds: the square stage plus
-     its expand button and legend, so the page below does not move. The ratio
-     is measured, and the legend wraps to more lines on a narrow column. */
-  aspect-ratio: 1 / 1.16;
-  position: relative;
-}
+.factHead { font-size: 13px; color: var(--text-3); }
+.factVal { font-size: 14px; color: var(--text-2); margin-top: 4px; line-height: 1.5; }
 
 .skyLabel {
-  margin-top: 14px;
+  margin-top: 10px;
   font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.1em;
+  font-size: 13px;
   color: var(--text-3);
   text-align: center;
 }
@@ -189,26 +142,18 @@
 .mapColRight { padding: 0 0 0 28px; }
 
 .mapTitle {
-  font-family: var(--font-display);
-  font-size: 12px;
-  letter-spacing: 0.3em;
-  color: var(--copper-kicker);
-  padding: 18px 0 14px;
+  composes: ax-frame from global;
+  padding: 20px 0 8px;
 }
 
 .mapAnchor {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--text-3);
+  composes: ax-label from global;
 }
 
 .mapBody {
-  font-family: var(--font-serif);
-  font-size: 18px;
-  line-height: 1.7;
+  composes: ax-lede from global;
   color: var(--text);
-  margin: 16px 0 0;
+  margin: 14px 0 0;
 }
 
 .neq {
@@ -244,12 +189,8 @@
 }
 
 .calibMeta {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  color: var(--text-3);
-  margin-top: 16px;
-  line-height: 1.9;
+  composes: ax-label from global;
+  margin-top: 14px;
 }
 
 .calibForm { min-width: 0; }
@@ -280,38 +221,32 @@
 
 /* ── Responsive · 760px ────────────────────────────── */
 @media (max-width: 1100px) {
-  .hero { grid-template-columns: minmax(0, 1fr); }
   .twoMapsGrid,
   .calibGrid { grid-template-columns: minmax(0, 1fr); }
   .calibIntro { position: static; }
 }
 
+@media (max-width: 860px) {
+  /* Copy, then the wheel, then its switch. The bottom padding is the room the
+     engine places the wheel in: a wheel 88vw wide with its labels, and 92px. */
+  .hero { display: block; min-height: 0; padding-bottom: calc(101vw + 112px); }
+  .heroCopy { width: auto; margin: 0; padding: 32px var(--page-pad) 0; }
+  .heroTurn { left: var(--page-pad); right: var(--page-pad); width: auto; bottom: 0; }
+  .heroLede { margin-top: 20px; }
+  .ctas { margin-top: 24px; }
+}
+
 @media (max-width: 760px) {
-  /* Hero: the 88px desktop top padding left a dead band under the header. */
-  .hero { padding-top: 40px; gap: 40px; }
   /* Stacked CTAs at one width, not two content-sized boxes. */
-  .ctas { flex-direction: column; margin-top: 32px; }
+  .ctas { flex-direction: column; }
   .ctas .btn { width: 100%; }
-  /* Facts strip: three columns wrapped every value on a phone; stack it as
-     label / value rows. */
-  .facts { grid-template-columns: minmax(0, 1fr); margin-top: 40px; }
-  .fact,
-  .fact:nth-child(2),
-  .factLast {
-    display: grid;
-    grid-template-columns: 9.5em minmax(0, 1fr);
-    gap: 12px;
-    padding: 12px 0;
-    border-right: none;
-    border-bottom: 1px solid var(--hairline);
-  }
-  .factVal { margin-top: 0; }
-  .wheelbox { min-width: 0; aspect-ratio: 1 / 1.36; }
+  .twoMapsSection, .calibSection { padding-top: 72px; padding-bottom: 72px; }
+  .facts { grid-template-columns: minmax(0, 1fr); margin-top: 56px; }
   .twoMaps { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .mapCol, .mapColRight { padding-left: 0; padding-right: 0; }
   .neq { transform: rotate(90deg); padding: 6px 0; }
 }
 
 @media print {
-  .wheelbox { display: none; }   /* saved edition: the landing wheel does not print */
+  .heroSky { display: none; }   /* saved edition: the landing wheel does not print */
 }

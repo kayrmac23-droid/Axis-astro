@@ -16,7 +16,7 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
   return (
     <main className={styles.main}>
       <section className={styles.hero}>
-        <div className={styles.kicker}>{'// SOMETHING BROKE'}</div>
+        <div className={styles.kicker}>SOMETHING BROKE</div>
         <h1 className={styles.h1}>This page hit an error</h1>
         <p className={styles.lede}>
           Nothing you entered is lost on our side, and your chart is not the problem. Try the

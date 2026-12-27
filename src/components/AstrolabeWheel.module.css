@@ -1,0 +1,75 @@
+/* AstrolabeWheel — the painted wheel's box. In the close view the picture fills
+   the box, so its edges are faded out rather than cut. */
+.root { width: 100%; min-width: 0; }
+
+.stage { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 860px; }
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  font-family: var(--font-mono);   /* read by the engine for its labels */
+  touch-action: manipulation;
+}
+.canvasClose {
+  -webkit-mask: linear-gradient(transparent, #000 5%, #000 95%, transparent), linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(transparent, #000 5%, #000 95%, transparent), linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-composite: intersect;
+}
+
+/* The landing hero: the wheel is the page's sky, behind the copy. */
+.hero { position: absolute; inset: 0; }
+.hero .stage { position: absolute; inset: 0; aspect-ratio: auto; max-height: none; }
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  min-height: 46px;
+  border-top: 1px solid var(--hairline-strong);
+  padding-top: 12px;
+  font-family: var(--font-mono);
+}
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.03em;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.caption b { color: var(--cyan); }
+.closer {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text);
+  background: none;
+  border: 1px solid var(--copper-bright);
+  border-radius: 0;
+  min-height: 44px;
+  padding: 0 18px;
+  cursor: pointer;
+}
+.closer:hover { background: rgba(194, 110, 46, 0.12); }
+
+@media (max-width: 760px) {
+  /* Edge to edge on a phone (DESIGN.md: let it approach viewport width). */
+  .stage { width: 100vw; margin-left: calc(50% - 50vw); }
+  .caption { flex-direction: column; gap: 0; }
+}
+
+@media print {
+  .root { break-inside: avoid; }
+  .closer { display: none !important; }
+}

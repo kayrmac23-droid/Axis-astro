@@ -461,7 +461,7 @@ Status: implemented (`ascendantMargin` in `astro-calc.ts`, set by `/api/calculat
 
 ## SUPERSEDED / NON-BINDING DRAFTS
 
-**Nothing below this line is law.** It is kept so the history of each ruling stays in the record. A1, A3 and A4 are retired: the rulings that replaced them are above. A5–A8 were ratified on 19 December 2026 and moved above; their stubs here name the rulings. A2 is a draft written by an agent and has not been ratified. If an agent finds a rule only here, it does not apply.
+**Nothing below this line is law.** It is kept so the history of each ruling stays in the record. A1, A3 and A4 are retired: the rulings that replaced them are above. A5–A8 were ratified on 19 December 2026 and moved above; their stubs here name the rulings. A2 and A9 are drafts written by an agent and have not been ratified. If an agent finds a rule only here, it does not apply.
 
 ### A1. WHEEL DIRECTION — SUPERSEDED (July 2026)
 
@@ -563,3 +563,17 @@ VOCABULARY: Synastry closing section identifier is `central_dynamic` (renamed fr
 ### A8. BIRTH-TIME PRECISION — RATIFIED (December 2026)
 
 *Ratified by Kay on 19 December 2026 and moved above as BIRTH-TIME PRECISION. The draft's window, its birth-form question and its sentence in the reading were replaced by a margin shown in the readout on every chart, marked within 5 minutes, and nothing in the reading. The draft text is in commit 045620b.*
+
+### A9. THE ASTROLABE WHEEL — UNRATIFIED DRAFT (December 2026)
+
+*Non-binding and awaiting Kay's ratification. Do not cite it as law, and do not ratify it on her behalf. On 28 December 2026 Kay asked for the wheel from her AXIS sample to be brought into the product and the rest of the site made coherent with it. This is an agent's wording of what that changes in law.*
+
+Would amend FRAME-SHIFT WHEEL 5 and 7, and add one exception to READING SURFACE EXCEPTION and MOOD.
+
+1. **The production treatment is Astrolabe** (replaces "locked to Stellar" in 5 and "(Stellar)" in 7): one copper zodiac ring over a map of real stars, at their catalogued positions carried to the chart's own date. Stellar, plate and graticule stay behind the `treatment` prop, so the ruling is reversible in one word.
+2. **What does not change.** FRAME-SHIFT WHEEL 1, 3, 4 and 6: one ring, turned by the chart's own Lahiri ayanamsa; the planets and the stars never move with it; the offset arc is always drawn; the turn is instant under reduced motion; both frames stay in the readout. With no birth time there is no Ascendant, Midheaven, house or horizon on the wheel.
+3. **The wheel may be painted as an object.** Metal, light and shade are allowed inside the wheel and nowhere else. The light comes from the chart's own Sun. All other chrome keeps radius 0, hairlines, no shadows and no cards.
+4. **The close view** may turn the wheel to one body and move in. It replaces EXPAND WHEEL, and it hides nothing: the readout and the caption carry both frames throughout.
+5. **The bare wheel**, with no planets, may stand for the instrument itself: on the loading screen, where the ring turns as the two maps are aligned, and on the Method page, where the year turns it. It never shows a position that was not computed.
+
+OPEN QUESTION FOR KAY: MOOD says "live telemetry, not antique. Mission control, not museum." A copper astrolabe leans towards the museum. Point 3 keeps the object look inside the wheel. If it should reach no further, ratify as drafted; if MOOD itself has moved, it needs its own ruling.

@@ -175,8 +175,8 @@ The section pipeline's `SHARED_RULES` (cached) is a persona, THE VOICE, five num
 - **`DossierView.tsx`** (`app/page.tsx` renders it): `DossierHeader` → `FrameControl` → `FrameShiftWheel` + `ReadoutRail` → the reading → actions row; frame and selection are page state. Letter on, CHART opens first and the zodiac turns once (`ROTATION_DELAY_MS`); READING mounts `LetterPanel` the first time it opens and **keeps it mounted**, so the print carries it. Selecting a body opens `BodyEntryPanel`.
 - **`LetterPanel.tsx`**: the three parts in order, one retry each, stopping at the first failure; a quota or fatal sentinel ends the run. `PART_TIMEOUT_MS` must stay above the route's `maxDuration`. The Divergence ends with a link back to the chart. Done paragraphs carry THAT'S ME / NOT ME marks (`lib/letter-marks.ts`) when analytics is on.
 - **`ReadingPanel.tsx`** (letter off): sequential fetch per section with one retry; `SECTION_TIMEOUT_MS` must stay above the route's `maxDuration`. The prose is **stacked in reading order** (PART 1 Tropical, PART 2 Sidereal, collapsed by default, PART 3 The Divergence), each part written assuming the earlier ones were read. **PART 2 is always in the DOM and collapsed with CSS**, never `hidden` or a conditional render: SAVE DOSSIER · PDF is `window.print()`, and anything absent from the DOM is absent from it.
-- **`FrameShiftWheel.tsx`**, **`ReadoutRail.tsx`**: the instrument and the both-frames readout; no angles or houses with an unknown birth time. Close glyphs are fanned apart (`lib/wheel-layout.ts`); the pointer line marks the true longitude.
-- **Print** (SAVE DOSSIER · PDF, DOCTRINE *PRINT SURFACE*): `globals.css` `@media print` keeps the screen theme, backgrounds forced. Wheel paint is inline-CSS tokens via `mk()`, never SVG attributes (`var()` there is unreliable). Verify by rendering a PDF.
+- **`FrameShiftWheel.tsx`** picks the treatment: `astrolabe` (default; `AstrolabeWheel` → canvas engine in `lib/sky-wheel/`, geometry pure and tested) or the etched SVG ones. No angles, houses or horizon with an unknown birth time. `OffsetWheel` is the bare instrument. Type: the `ax-` roles in `globals.css`.
+- **Print** (SAVE DOSSIER · PDF, DOCTRINE *PRINT SURFACE*): `globals.css` `@media print` keeps the screen theme, backgrounds forced. Verify by rendering a PDF.
 - Also: the synastry panels, site chrome and landing (`HeroWheel`, `landing/`).
 
 ## Tests
@@ -190,7 +190,7 @@ The section pipeline's `SHARED_RULES` (cached) is a persona, THE VOICE, five num
 | The letter | `letter-write`, `letter-brief`, `letter-critique`, `letter-route-revise`, `letter-tense-repair`, `letter-dossier-view`, `letter-rollback` (the flag off restores the stacked dossier), `entry-route` |
 | The route | `reading-route-budget`, `-quota`, `-thread`, `-preflight`, `eval-harness-parity`, `paywall` |
 | Scans | `reading-rule-scan`, `reading-fact-check`, `reading-preflight`, `audit-2026-12-*` — false-positive controls are first-class cases |
-| Calculation | `astro-calc` (pinned to JPL reference values), `pluto-source`, `interpretation-engine`, `synastry-calc`, `tz`, `readout` |
+| Calculation | `astro-calc` (pinned to JPL reference values), `pluto-source`, `interpretation-engine`, `synastry-calc`, `tz`, `readout`, `sky-wheel` |
 | Security / limits | `security-hardening`, `api-routes`, `route-rate-limiter`, `place-suggest` |
 
 Fixtures that include prose must contain a second-person sentence, or `register-drift` fires on every one.

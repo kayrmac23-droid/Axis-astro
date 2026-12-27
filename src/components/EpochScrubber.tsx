@@ -1,14 +1,15 @@
 'use client'
 /* ============================================================
-   EpochScrubber — the Lahiri offset against the year, moved here
-   from the landing hero when the hero took the real frame-shift
-   wheel (DOCTRINE: FRAME-SHIFT WHEEL 7). Drives its own EPOCH /
-   OFFSET readout from the same formula as the chart, the dossier
+   EpochScrubber — the Lahiri offset against the year, on the
+   Method page. The year turns the bare wheel: at 285 CE the two
+   zero points meet, and the offset opens from there. Its EPOCH /
+   OFFSET readout comes from the same formula as the chart, the dossier
    and the footer (lib/ayanamsa.ts).
    ============================================================ */
 import { useEffect, useState } from 'react'
 import { lahiriAyanamsaForDate } from '@/lib/ayanamsa'
 import { dms } from '@/lib/readout'
+import OffsetWheel from './OffsetWheel'
 import styles from './EpochScrubber.module.css'
 
 type Day = { y: number; m: number; d: number }
@@ -40,11 +41,19 @@ export default function EpochScrubber() {
     }, 0)
     return () => clearTimeout(id)
   }, [])
-  const offsetStr = dms(offsetFor(epoch, today))
+  const offset = offsetFor(epoch, today)
+  const offsetStr = dms(offset)
   const epochPct = ((epoch - EPOCH_MIN) / (EPOCH_MAX - EPOCH_MIN)) * 100
 
   return (
     <div className={styles.root}>
+      <OffsetWheel
+        className={styles.wheel}
+        ayanamsa={offset}
+        turned
+        anchors
+        label={`The two zodiacs in ${epoch} CE, ${offsetStr} apart: the Tropical set by the equinox, the Sidereal by the stars.`}
+      />
       <div className={styles.epoch}>
         <span className={styles.eLab}>285 CE</span>
         <div className={styles.track}>
@@ -61,7 +70,7 @@ export default function EpochScrubber() {
         <span className={styles.eLab}>2100 CE</span>
       </div>
       <div className={styles.epochRead}>
-        <span>EPOCH <b>{epoch} CE</b></span>
+        <span>YEAR <b>{epoch} CE</b></span>
         <span>OFFSET <b className={styles.epochOffset}>{offsetStr}</b></span>
       </div>
     </div>

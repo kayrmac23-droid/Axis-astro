@@ -1051,7 +1051,7 @@ export default function ReadingPanel({ chartData, frame }: ReadingPanelProps) {
     return (
       <div className={styles.bandInner}>
         <div className={styles.bandHead}>
-          <span>{`// PART ${part} · ${f.toUpperCase()} FRAME · ${FRAME_KICKER[f]}`}</span>
+          <span>{`PART ${part} · ${f.toUpperCase()} FRAME · ${FRAME_KICKER[f]}`}</span>
           <span className={styles.bandHeadRight}>
             <span>{counter}</span>
             {frameStreaming && <span className={styles.streaming}>● STREAMING</span>}
@@ -1139,7 +1139,7 @@ export default function ReadingPanel({ chartData, frame }: ReadingPanelProps) {
         <div className={styles.divRule} />
         <div className={styles.divTop}>
           <div>
-            <div className={styles.divKicker}>{'// PART 3'}</div>
+            <div className={styles.divKicker}>PART 3</div>
             <div className={styles.divTitle}>THE DIVERGENCE</div>
             <div className={styles.divSub}>FRAME-INDEPENDENT · READ AFTER BOTH · NEVER TOGGLES OFF</div>
             <div className={styles.divCount}>

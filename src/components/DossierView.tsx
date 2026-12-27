@@ -14,7 +14,7 @@ import LetterPanel from '@/components/LetterPanel'
 import BodyEntryPanel from '@/components/BodyEntryPanel'
 import DashaTimeline from '@/components/DashaTimeline'
 import FrameShiftWheel from '@/components/FrameShiftWheel'
-import DossierHeader from '@/components/DossierHeader'
+import DossierHeader, { Provenance } from '@/components/DossierHeader'
 import FrameControl from '@/components/FrameControl'
 import ReadoutRail from '@/components/ReadoutRail'
 import type { DualChartData } from '@/lib/astro-calc'
@@ -63,13 +63,11 @@ export default function DossierView(p: Props) {
     <DossierHeader
       title={p.title}
       castLine={p.castLine}
-      ayanamsa={p.ayanamsa}
-      year={b.year}
       birthTimeUnknown={b.birthTimeUnknown === true}
       unfixedSigns={p.rows.filter(r => r.tRange || r.sRange).map(r => r.name)}
-      plutoSource={p.chartData.plutoSource}
     />
   )
+  const provenance = <Provenance ayanamsa={p.ayanamsa} year={b.year} plutoSource={p.chartData.plutoSource} />
   const frameControl = (
     <FrameControl
       frame={p.frame}
@@ -115,11 +113,14 @@ export default function DossierView(p: Props) {
       <div className={styles.dossier} ref={rootRef}>
         <div className={styles.dossierHead}>
           {header}
-          {frameControl}
           <div className={styles.instrument}>
-            {wheel}
+            <div className={styles.wheelCol}>
+              {frameControl}
+              {wheel}
+            </div>
             {rail}
           </div>
+          {provenance}
         </div>
 
         {p.readingReady && (
@@ -144,6 +145,7 @@ export default function DossierView(p: Props) {
       frameControl={frameControl}
       wheel={wheel}
       rail={rail}
+      provenance={provenance}
       actions={actions}
     />
   )
@@ -160,10 +162,11 @@ interface LetterProps {
   frameControl: React.ReactNode
   wheel: React.ReactNode
   rail: React.ReactNode
+  provenance: React.ReactNode
   actions: React.ReactNode
 }
 
-function LetterDossier({ chartData, rootRef, onFrameChange, rows, entryId, header, frameControl, wheel, rail, actions }: LetterProps) {
+function LetterDossier({ chartData, rootRef, onFrameChange, rows, entryId, header, frameControl, wheel, rail, provenance, actions }: LetterProps) {
   const [tab, setTab] = useState<Tab>('chart')
   // The letter is requested the first time READING opens, and stays mounted
   // after, so the printed dossier carries it and a return visit costs nothing.
@@ -232,9 +235,11 @@ function LetterDossier({ chartData, rootRef, onFrameChange, rows, entryId, heade
           className={tabStyles.pane}
           data-hidden={tab !== 'chart'}
         >
-          {frameControl}
           <div className={styles.instrument}>
-            <div className={tabStyles.wheelCol}>{wheel}</div>
+            <div className={styles.wheelCol}>
+              {frameControl}
+              <div className={tabStyles.wheel}>{wheel}</div>
+            </div>
             {rail}
           </div>
           <BodyEntryPanel
@@ -243,8 +248,9 @@ function LetterDossier({ chartData, rootRef, onFrameChange, rows, entryId, heade
             name={rows.find(r => r.id === entryId)?.name ?? ''}
           />
           <DashaTimeline chartData={chartData} />
+          {provenance}
           <div className={tabStyles.cta}>
-            <button type="button" className={styles.btnOutline} onClick={() => show('reading')}>
+            <button type="button" className={styles.btnSolid} onClick={() => show('reading')}>
               READ YOUR DOSSIER
             </button>
           </div>

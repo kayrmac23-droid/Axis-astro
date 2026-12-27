@@ -91,8 +91,8 @@ export default function SynastryPage() {
   const setCount = [personAData, personBData].filter(Boolean).length
   const bothSet = setCount === 2
   const statusText = bothSet
-    ? '// BOTH CHARTS SET · READY'
-    : `// ${setCount} OF 2 SET · AWAITING PERSON ${!personAData ? 'A' : 'B'}`
+    ? 'BOTH CHARTS SET · READY'
+    : `${setCount} OF 2 SET · AWAITING PERSON ${!personAData ? 'A' : 'B'}`
   const calcLabel = !personAData ? 'SET PERSON A FIRST' : !personBData ? 'SET PERSON B FIRST' : 'CALCULATE SYNASTRY'
 
   const reset = () => {
@@ -121,7 +121,6 @@ export default function SynastryPage() {
           {/* Hero */}
           <section className={styles.hero}>
             <div>
-              <div className={styles.kicker}>{'// SYNASTRY'}</div>
               <h1 className={styles.h1}>Two charts. One field.</h1>
             </div>
             <div>
@@ -172,7 +171,6 @@ export default function SynastryPage() {
           <div className={styles.results}>
             <div className={styles.resultsHead}>
               <div>
-                <div className={styles.kicker}>{'// SYNASTRY DOSSIER'}</div>
                 {/* The hero h1 is unmounted once results show, so this is the page's main heading. */}
                 <h1 className={styles.resultsTitle}>Two natal charts, both frames</h1>
               </div>
@@ -194,7 +192,6 @@ export default function SynastryPage() {
                   if (!r) return '—'
                   return posStr(r, c.frame)
                 }
-                const selRow = c.sel ? row(c.sel) : null
                 return (
                   <div key={c.tag} className={styles.wheelCol}>
                     <div className={styles.wheelHead}>
@@ -218,15 +215,8 @@ export default function SynastryPage() {
                       onSelect={c.setSel}
                     />
                     <div className={styles.wheelStats}>
-                      <span>FRAME</span><span>{c.frame.toUpperCase()}</span>
                       <span>SUN · MOON · ASC</span>
                       <span>{lon('sun')} · {lon('moon')} · {lon('asc')}</span>
-                      <span>SELECTED</span>
-                      <span>
-                        {selRow
-                          ? `${selRow.glyph ? selRow.glyph + ' ' : ''}${selRow.name} · ${posStr(selRow, c.frame)}`
-                          : 'NONE'}
-                      </span>
                     </div>
                   </div>
                 )

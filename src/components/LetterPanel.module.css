@@ -34,8 +34,8 @@
   flex-wrap: wrap;
   gap: 10px 24px;
   font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.12em;
+  font-size: 13px;
+  letter-spacing: 0.04em;
   color: var(--text-3);
   padding-bottom: 20px;
   border-bottom: 1px solid var(--hairline-strong);
@@ -44,46 +44,33 @@
 .live { color: var(--cyan); min-height: 1em; }
 
 .part {
-  max-width: 65ch;
+  max-width: 714px;
   margin: 0 auto;
-  padding-top: 56px;
+  padding-top: 64px;
   scroll-margin-top: 96px;
 }
 .partHead { padding-bottom: 28px; }
 .kicker {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--text-3);
-  padding-bottom: 8px;
+  composes: ax-label from global;
+  padding-bottom: 6px;
 }
 .partTitle {
+  composes: ax-frame from global;
   margin: 0;
-  font-family: var(--font-cinzel);
-  font-size: 1.0625rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  color: var(--copper);
+  font-size: clamp(26px, 2.6vw, 34px);
 }
 
-.body { max-width: 65ch; }
+.body {
+  max-width: none;
+}
 .theme {
-  margin: 3rem 0 1.25rem;
-  font-family: var(--font-serif);
-  font-size: 1.375rem;
-  font-weight: 500;
-  line-height: 1.35;
-  color: var(--text);
+  composes: ax-h3 from global;
+  margin: 2em 0 0.7em;
 }
 .body > .theme:first-child { margin-top: 0; }
 .paragraph {
-  margin: 0 0 1.5em;
-  font-family: var(--font-serif);
-  font-size: 1.1875rem;
-  line-height: 1.72;
-  font-weight: 400;
-  color: var(--text);
-  text-wrap: pretty;
+  composes: ax-prose from global;
+  margin: 0 0 1.4em;
 }
 
 .cursor {
@@ -102,8 +89,8 @@
 .queued {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  font-size: 13px;
+  letter-spacing: 0.04em;
   color: var(--text-4);
 }
 
@@ -112,7 +99,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 10px;
-  max-width: 65ch;
+  max-width: 714px;
   margin: 32px auto 0;
   padding-left: 1.1rem;
   border-left: 1px solid var(--copper-border);
@@ -123,14 +110,14 @@
 }
 .errorLabel {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  font-size: 13px;
+  letter-spacing: 0.04em;
   color: var(--text-3);
 }
 .retry {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  font-size: 13px;
+  letter-spacing: 0.04em;
   color: var(--text);
   background: none;
   border: 1px solid var(--border-2);
@@ -142,15 +129,15 @@
 
 /* The Divergence ends the document; the way back is a quiet mono line. */
 .end {
-  max-width: 65ch;
+  max-width: 714px;
   margin: 56px auto 0;
   padding-top: 28px;
   border-top: 1px solid var(--copper-rule);
 }
 .rotation {
   font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.12em;
+  font-size: 13px;
+  letter-spacing: 0.04em;
   color: var(--copper-light);
   background: none;
   border: none;
@@ -163,7 +150,6 @@
 
 @media (max-width: 640px) {
   .inner { padding: 40px clamp(16px, 5vw, 32px) 48px; }
-  .paragraph { font-size: 1.125rem; line-height: 1.68; }
   .part { padding-top: 40px; }
 }
 
@@ -171,12 +157,12 @@
    hidden in globals.css. */
 /* The reader's marks (lib/letter-marks.ts): quiet until used. */
 .markNote {
-  max-width: 65ch;
+  max-width: 714px;
   margin: 20px auto 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.025em;
   color: var(--text-3);
 }
 .markable > .paragraph { margin-bottom: 0.5em; }
@@ -188,8 +174,8 @@
 }
 .markBtn {
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
+  font-size: 12px;
+  letter-spacing: 0.04em;
   color: var(--text-4);
   background: none;
   border: 1px solid var(--hairline);

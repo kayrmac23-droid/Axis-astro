@@ -42,9 +42,9 @@
   100% { left: 100%; }
 }
 
-.n { font-size: 10px; letter-spacing: 0.14em; margin-top: 12px; }
-.label { font-size: 12px; letter-spacing: 0.08em; margin-top: 6px; }
-.sub { font-size: 11px; letter-spacing: 0.06em; margin-top: 4px; min-height: 1.3em; font-variant-numeric: tabular-nums; }
+.n { font-size: 12px; letter-spacing: 0.05em; margin-top: 12px; }
+.label { font-size: 13px; letter-spacing: 0.025em; margin-top: 6px; }
+.sub { font-size: 13px; letter-spacing: 0.015em; margin-top: 4px; min-height: 1.3em; font-variant-numeric: tabular-nums; }
 
 .cell[data-phase='written'] .fill { background: var(--copper); }
 .cell[data-phase='written'] .n,
@@ -82,9 +82,9 @@
   flex-wrap: wrap;
   gap: 6px 16px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.05em;
   color: var(--cyan);
 }
 .clock {
@@ -94,48 +94,16 @@
 }
 
 .orb {
-  position: relative;
-  flex: none;
-  width: 56px;
-  height: 56px;
-}
-.ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px solid var(--hairline-strong);
-}
-.dashed {
-  position: absolute;
-  inset: 9px;
-  border-radius: 50%;
-  border: 1px dashed var(--copper-bright);
-  animation: axSpin 9s linear infinite;
-}
-.hand {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 1px;
-  height: 9px;
-  background: var(--cyan);
-  transform-origin: 0 28px;
-  animation: axSpin 2.6s linear infinite;
-}
-.core {
-  position: absolute;
-  inset: 25px;
-  border-radius: 50%;
-  background: var(--copper-emphasis);
+  composes: ax-ring from global;
 }
 
+
+
+
+
 .waitLine {
+  composes: ax-lede from global;
   margin: 24px 0 0;
-  font-family: var(--font-serif);
-  font-size: 1.1875rem;
-  line-height: 1.72;
-  color: var(--text-2);
-  text-wrap: pretty;
 }
 
 .fact {
@@ -145,8 +113,8 @@
   font-family: var(--font-mono);
 }
 .factKicker {
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-size: 12px;
+  letter-spacing: 0.05em;
   color: var(--text-4);
 }
 .factRow {
@@ -165,25 +133,25 @@
   display: flex;
   align-items: baseline;
   gap: 10px;
-  font-size: 12px;
-  letter-spacing: 0.12em;
+  font-size: 13px;
+  letter-spacing: 0.04em;
   color: var(--text);
 }
 .glyph { color: var(--copper-kicker); font-size: 16px; letter-spacing: 0; }
 .factFrame { display: flex; flex-direction: column; gap: 4px; }
-.frameName { font-size: 10px; letter-spacing: 0.14em; color: var(--text-4); }
+.frameName { font-size: 12px; letter-spacing: 0.05em; color: var(--text-4); }
 .pos { font-size: 14px; color: var(--text); font-variant-numeric: tabular-nums; }
 .sign { font-family: var(--font-serif); font-size: 1rem; color: var(--text-2); }
 .shift {
   margin-top: 12px;
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-size: 12px;
+  letter-spacing: 0.05em;
   color: var(--copper-emphasis);
 }
 
 @media (max-width: 760px) {
-  .label { font-size: 11px; }
-  .sub { font-size: 10px; }
+  .label { font-size: 13px; }
+  .sub { font-size: 12px; }
   .factRow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .factBody { grid-column: 1 / -1; }
 }
@@ -191,7 +159,6 @@
 @media (prefers-reduced-motion: reduce) {
   .sweep { animation: none; left: 0; width: 100%; opacity: 0.45; }
   .fill { transition: none; }
-  .dashed, .hand { animation: none; }
   .wait, .factRow { animation: none; }
 }
 

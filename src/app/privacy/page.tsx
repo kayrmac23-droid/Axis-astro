@@ -24,7 +24,6 @@ export default function PrivacyPage() {
   return (
     <main className={styles.main}>
       <section className={styles.hero}>
-        <div className={styles.kicker}>{'// PRIVACY'}</div>
         <h1 className={styles.h1}>What happens to your birth details</h1>
         <p className={styles.lede}>
           A chart needs a date, a time and a place. Here is exactly where those go, what is
@@ -35,7 +34,6 @@ export default function PrivacyPage() {
       <section className={styles.body}>
         <div className={styles.prose}>
           <div className={styles.entry}>
-            <div className={styles.microLabel}>01 · WHAT YOU GIVE US</div>
             <h2 className={styles.entryH}>Date, time and place of birth</h2>
             <p className={styles.para}>
               You enter a birth date, a birth time (or mark it unknown) and a place. For synastry,
@@ -45,7 +43,6 @@ export default function PrivacyPage() {
           </div>
 
           <div className={styles.entry}>
-            <div className={styles.microLabel}>02 · WHERE IT GOES</div>
             <h2 className={styles.entryH}>Outside services, each given only what it needs</h2>
             <p className={styles.para}>
               <strong>Place search.</strong> The text you type into the place field is sent, from
@@ -67,7 +64,6 @@ export default function PrivacyPage() {
           </div>
 
           <div className={`${styles.entry} ${styles.entryRule}`}>
-            <div className={styles.microLabel}>03 · WHAT IS KEPT</div>
             <h2 className={styles.entryH}>Everything expires on its own</h2>
             <p className={styles.para}>
               <strong>Readings</strong> are cached for up to 30 days so that opening the same chart
@@ -97,7 +93,6 @@ export default function PrivacyPage() {
           </div>
 
           <div className={styles.entry}>
-            <div className={styles.microLabel}>04 · ANALYTICS</div>
             <h2 className={styles.entryH}>Counting visits, not reading charts</h2>
             <p className={styles.para}>
               AXIS uses Vercel Web Analytics and Speed Insights to count page views and measure load

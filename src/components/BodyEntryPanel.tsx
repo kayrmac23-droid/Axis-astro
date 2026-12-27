@@ -81,7 +81,7 @@ export default function BodyEntryPanel({ birthData, rowId, name }: Props) {
 
   return (
     <section className={styles.entry} aria-label={`${name} entry`} aria-live="polite">
-      <div className={styles.head}>{`// ${name} · TWO ACCOUNTS`}</div>
+      <div className={styles.head}>{`${name} · TWO ACCOUNTS`}</div>
       {state.status === 'loading' && (
         <p className={styles.reading}>READING THE CHART<span className={styles.cursor} aria-hidden="true" /></p>
       )}
