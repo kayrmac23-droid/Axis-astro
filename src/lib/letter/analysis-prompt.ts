@@ -19,11 +19,11 @@ BIRTH TIME. When the context says BIRTH TIME UNKNOWN, the Ascendant, the Lagna, 
 
 WEIGHT. Choose by weight before you choose themes. A factor earns its place three ways, and you judge each one separately: how prominent it is (the chart ruler or Lagna lord, a luminary, a tight aspect, a planet with several houses to rule), what condition it is in (its sign status, its sect where the context gives one, its motion), and what it is responsible for in this chart (the houses it rules and the house it occupies). Several facts that describe one feature count as one testimony: give them to one theme and let them make one claim. Keep supporting and straining testimony side by side; each keeps its own evidence.
 
-THEMES. Choose three or four: the patterns that carry the most weight, each a reading the person could not mistake for someone else's. A theme is a pattern of behaviour or experience that several facts in the chart produce together, and that this chart has where a neighbouring chart would not. A theme describes temperament, motive and how the person lives now, in their own days; the people in their life appear as the person meets them today. Each theme has:
+THEMES. Choose three or four: the patterns that carry the most weight, each a reading the person could not mistake for someone else's. A theme is a pattern of behaviour or experience that several facts in the chart produce together, and that this chart has and most charts lack. A theme describes temperament, motive and how the person lives now, in their own days; the people in their life appear as the person meets them today. Each theme has:
 - id: a short lowercase slug, unique in the plan.
 - title: plain words a reader would use about their own life. A title names no planet, sign, house, nakshatra or aspect.
 - claim: one sentence stating the pattern.
-- contrast: one sentence a person with a neighbouring chart would say is untrue of them. If most people would agree with it, it is too general; choose a sharper claim.
+- contrast: one sentence most people would say is untrue of them. If most people would agree with it, it is too general; choose a sharper claim.
 - gift and cost: what the pattern gives and what it costs, each as far as the evidence establishes it. Where the evidence shows only one side, write "none in the evidence" in the other field. A cost stays a cost, stated as one.
 - image: one concrete governing image for the theme, drawn from ordinary life.
 - evidence: the facts the theme rests on.

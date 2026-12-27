@@ -25,7 +25,7 @@ Requires `.env.local`: `ANTHROPIC_API_KEY=your_key_here`
 
 ### Environment
 
-Grep `process.env` to confirm. Integer vars go through `intEnv` (`lib/env.ts`), which falls back to the default on a non-integer.
+Grep `process.env` to confirm. Integer vars go through `intEnv` (`lib/env.ts`).
 
 | Variable | Effect |
 |---|---|
@@ -33,6 +33,7 @@ Grep `process.env` to confirm. Integer vars go through `intEnv` (`lib/env.ts`), 
 | `UPSTASH_REDIS_REST_URL`/`_TOKEN` or `KV_REST_API_URL`/`_TOKEN` | Cache, rate limits, reading thread. In-memory / no-op fallback when absent. |
 | `AXIS_LETTER=true` / `NEXT_PUBLIC_AXIS_LETTER=true` | The letter. The first turns on `/api/letter` and `/api/entry` (404 otherwise); the second gives the results page its Chart and Reading tabs. **Set both or neither**; the public one is inlined at build time. Off = the section pipeline. |
 | `AXIS_LETTER_RUBRIC=true` / `AXIS_LETTER_REVISE=true` | Add one evaluator call, or one rewrite, per part after delivery. Both off by default. |
+| `AXIS_CLAIM_GATE=false` | Turns off the claim gate (letter, entries). |
 | `AXIS_READINGS_ENABLED=false` | Kill switch for all AI reading generation. |
 | `AXIS_PAYWALL_ENABLED=true` | Locks every natal section after `FREE_SECTIONS` (`lib/paywall.ts`). Off by default. **No purchase path exists**, so nothing unlocks them. |
 | `AXIS_PREFLIGHT_ENABLED=true` | Hot-path deterministic pre-flight. Off by default (it forces buffering). |
@@ -48,9 +49,9 @@ Next.js 16 App Router, TypeScript. Vercel, auto-deploys from `main`.
 
 **Data flow:** `BirthForm` → `/api/geocode` + `/api/timezone` → `/api/calculate` → `DualChartData` → `DossierView`. Letter on: a CHART tab (`FrameShiftWheel` + `ReadoutRail` + `BodyEntryPanel` → `/api/entry`) and a READING tab (`LetterPanel` → `/api/letter`, three parts, sequential). Letter off: the stacked dossier (`ReadingPanel` → `/api/reading`, one request per section, sequential). Synastry: two births → `/api/synastry` → `SynastryAspectsPanel` + `SynastryReadingPanel`.
 
-Page routes: `/` (main app), `/method`, `/guides`, `/sample`, `/synastry`, `/privacy`.
+Pages: `/`, `/method`, `/guides`, `/sample`, `/synastry`, `/privacy`.
 
-**Sections** (the section pipeline: the natal fallback, and synastry). Tropical: overview (The Shape of Your Chart, from the computed CHART SHAPE block), sun, moon, ascendant, mercury, venus, mars, jupiter_saturn, rahu_ketu · Sidereal: lagna, sun, moon, mercury, venus, mars, jupiter_saturn, rahu_ketu · Synthesis (The Divergence): agree, diverge, tension, closing · Synastry: luminaries, venus_mars, outer_planets, composite_chart, central_dynamic, navigation. A natal reading is 21 sections, read in that order (`NATAL_SECTION_ORDER`); the free tier (`FREE_SECTIONS`) is overview, sun, moon, ascendant.
+**Sections** (the section pipeline: the natal fallback, and synastry). Tropical: overview (The Shape of Your Chart, from the computed CHART SHAPE block), sun, moon, ascendant, mercury, venus, mars, jupiter_saturn, rahu_ketu · Sidereal: lagna, sun, moon, mercury, venus, mars, jupiter_saturn, rahu_ketu · Synthesis (The Divergence): agree, diverge, tension, closing · Synastry: luminaries, venus_mars, outer_planets, composite_chart, central_dynamic, navigation. A natal reading is 21 sections in that order (`NATAL_SECTION_ORDER`); `FREE_SECTIONS` is the first four.
 
 ### API routes
 
@@ -73,7 +74,7 @@ All routes parse bodies through `lib/request-security.ts` (16 KB cap, content-ty
 2. Load the reading thread (earlier sections) — it is part of the cache key.
 3. Deterministic notices, no model call: unknown birth time + `ascendant`/`lagna` (`lib/unknown-time-notice.ts`); `agree` when no body holds its sign (`lib/concordance-notice.ts`).
 4. Cache check. A hit is free and bypasses every limit.
-5. Per-minute IP limit → per-chart daily quota → per-IP daily quota → global daily budget, **in that order** (a source over its own allowance is stopped before it counts against the shared cap). Refusals carry `X-Axis-Quota: chart|ip|global`, fatal for the run (`quotaFailure`). Per-instance without Redis.
+5. Per-minute IP limit → per-chart daily quota → per-IP daily quota → global daily budget, **in that order**. Refusals carry `X-Axis-Quota: chart|ip|global`, fatal for the run (`quotaFailure`). Per-instance without Redis.
 6. Build the request with `buildSectionRequest` (`lib/reading-request.ts`, also the eval harness's builder; synastry is assembled inline).
 7. Generate, deliver, store in the thread, close the stream, then scan and cache under `after()`.
 
@@ -114,7 +115,7 @@ A section **streams** token by token unless something will inspect it before the
 
 ### Logs
 
-One greppable line each: `[AXIS_USAGE]` (every model call: tokens, cache, stop reason, `ms`), `[AXIS_CACHE]` (what the cache kept, why), `[AXIS_GATE]` (eval runs only), `[AXIS_LEN]` (words vs band), `[AXIS_LETTER_CHECK]` (the letter's findings, and whether it cached), `[AXIS_RULES]`, `[AXIS_FACTS]`, `[AXIS_PREFLIGHT]`, `[AXIS_QUOTA]`, `[AXIS_PAYWALL]`, `[AXIS_GEN_FAIL]`, `[AXIS_DOCTRINE_UNCACHED]`.
+One greppable line each: `[AXIS_USAGE]` (every model call: tokens, cache, stop reason, `ms`), `[AXIS_CACHE]` (what the cache kept, why), `[AXIS_GATE]` (eval runs only), `[AXIS_LEN]` (words vs band), `[AXIS_LETTER_CHECK]` (the letter's findings, and whether it cached), `[AXIS_CLAIMS]` (the claim gate), `[AXIS_RULES]`, `[AXIS_FACTS]`, `[AXIS_PREFLIGHT]`, `[AXIS_QUOTA]`, `[AXIS_PAYWALL]`, `[AXIS_GEN_FAIL]`, `[AXIS_DOCTRINE_UNCACHED]`.
 
 ## The letter (`/api/letter`, `lib/letter/`)
 
@@ -122,10 +123,11 @@ The natal reading when `AXIS_LETTER` is on (DOCTRINE: THE READING AS ONE DOCUMEN
 
 - **Plan** (`plan.ts`): Tropical and Sidereal each get one call (`medium`) returning 3–4 themes, evidence and an aspect ledger. Its context is the frame's facts minus the section pipeline's stock glosses (`context-filter.ts`), plus sect for Tropical (`sect.ts`). `validatePlan` rejects evidence not in it; a moderate or wide aspect may go unused (owner `none`). Cached 30 days. Divergence: `buildDivergencePlan`.
 - **Writer** (`write.ts`): `MODEL`, adaptive thinking, effort `medium` and its own headroom (`LETTER_WRITER_EFFORT`, `LETTER_THINKING_HEADROOM_TOKENS`), streamed. System: `LETTER_STYLE_BRIEF` (≤600 words, **positive instruction only**) and two worked examples. User (tags, task last): `<earlier_part>` (one cached block each), `<reader>`, `<plan>` + `<chart_facts>` (sect, Tropical) or `<divergence_evidence>`, `<task>`. No birth time: no angle, house or ruler in the facts. **Never `SHARED_RULES` or the rubric** (tested). Prompt rule 2 applies.
+- **Claim gate** (`lib/claim-gate.ts`): `EVAL_MODEL` at `low` reads each passage before the reader does (DOCTRINE: SENSITIVE SUBJECTS); a flagged sentence is rewritten or cut. Checks run together and release in order. A failed check still delivers, but the text is not cached. Its brief names the subjects; a writer's prompt never may (rule 3).
 - **Checking** runs in `after()`, deterministic only (`critique.ts`: working leaks, banned phrasings, a sensitive subject, gendered pronoun, length, a re-derived aspect, a shared house as agreement, a boundary qualifier, a house or dasha with no time). The reader keeps the first pass; it is cached 30 days unless truncated or carrying a doctrine finding (`isDoctrineFinding`). A habitual "you'll" is rewritten on the stream (`tense-repair.ts`), so reader, thread and cache agree.
-- **Guards** are `/api/reading`'s, in its order and buckets; a counting client reserves and prices every call. An uncached letter is 2 plans + 3 writes; a cache hit is free and bypasses every limit. Same failure sentinels. The paywall locks the whole letter. `thread.ts` holds earlier parts 24h, bound to the chart, dasha and both versions.
+- **Guards** are `/api/reading`'s, in its order and buckets; a counting client reserves and prices every call. An uncached letter is 2 plans + 3 writes + ~26 small checks (one reserved call per part); a cache hit is free and bypasses every limit. Same failure sentinels. The paywall locks the whole letter. `thread.ts` holds earlier parts 24h, bound to the chart, dasha and both versions.
 - **Versions:** bump `LETTER_WRITER_VERSION` on any change to the writer's inputs and `LETTER_PROMPT_VERSION` on the plan prompt, shapes or validation.
-- **`/api/entry`** (`lib/entries/`): on a tap, a Tropical and a Sidereal account of one body (Ascendant, Sun to Saturn, the nodes), about 180 words each, one call, cached 30 days (`ENTRY_PROMPT_VERSION`). The Chart tab is the only place technique is shown (NO SHOWN WORKING). No houses or lordships with an unknown birth time.
+- **`/api/entry`** (`lib/entries/`): on a tap, a Tropical and a Sidereal account of one body (Ascendant, Sun to Saturn, the nodes), about 180 words each, one call and two checks, cached 30 days (`ENTRY_PROMPT_VERSION`). The Chart tab is the only place technique is shown (NO SHOWN WORKING). No houses or lordships with an unknown birth time.
 
 ## Prompts (`lib/prompts.ts`)
 
@@ -152,7 +154,7 @@ The section pipeline's `SHARED_RULES` (cached) is a persona, THE VOICE, five num
 
 ## Core libs
 
-- **`astro-calc.ts`**: VSOP87B planets, ELP2000 Moon, Meeus Ch.37 Pluto, true node, Lahiri ayanamsa (`lib/ayanamsa.ts`, client-safe), Whole Sign houses. **Planets are evaluated in TT (ΔT added), angles in UT.** Polar Ascendant: the eastern horizon point (`polarAscendant`). Pluto is J2000-frame: subtract Earth's `position2000()` and precess only the result. Exports `calculateDualChart(BirthData, overrides?)`.
+- **`astro-calc.ts`**: VSOP87B planets, ELP2000 Moon, Meeus Ch.37 Pluto, true node, Lahiri ayanamsa (`lib/ayanamsa.ts`, client-safe), Whole Sign houses. **Planets are evaluated in TT (ΔT added), angles in UT.** Pluto is J2000-frame: subtract Earth's `position2000()` and precess only the result. Exports `calculateDualChart(BirthData, overrides?)`.
 - **`interpretation-engine.ts`**: derives the facts and formats the context block every section is written from.
   - The opening section gets `formatChartShapeBlock` (ruler chain, dispositor endings, receptions, angular planets, stelliums, balance, tight and close aspects). Its aspect header is deliberately not `ASPECTS (tightest first):`, so the opening band is never aspect-scaled. No houses, angles or ruler chain with an unknown birth time.
   - Tropical blocks carry Western aspects with orb classes (tight ≤2°, close ≤4°, moderate ≤6°, wide >6°), `NEAR STATION` flags and Ascendant aspects at a 5° orb.
@@ -177,25 +179,24 @@ The section pipeline's `SHARED_RULES` (cached) is a persona, THE VOICE, five num
 - **`ReadingPanel.tsx`** (letter off): sequential fetch per section with one retry; `SECTION_TIMEOUT_MS` must stay above the route's `maxDuration`. The prose is **stacked in reading order** (PART 1 Tropical, PART 2 Sidereal, collapsed by default, PART 3 The Divergence), each part written assuming the earlier ones were read. **PART 2 is always in the DOM and collapsed with CSS**, never `hidden` or a conditional render: SAVE DOSSIER · PDF is `window.print()`, and anything absent from the DOM is absent from it.
 - **`FrameShiftWheel.tsx`**, **`ReadoutRail.tsx`**: the instrument and the both-frames readout; no angles or houses with an unknown birth time. Close glyphs are fanned apart (`lib/wheel-layout.ts`); the pointer line marks the true longitude.
 - **Print** (SAVE DOSSIER · PDF, DOCTRINE *PRINT SURFACE*): `globals.css` `@media print` keeps the screen theme, backgrounds forced. Wheel paint is inline-CSS tokens via `mk()`, never SVG attributes (`var()` there is unreliable). Verify by rendering a PDF.
-- Also: the synastry panels, site chrome and landing (`landing/`).
 
 ## Tests
 
-`npm test` runs everything in `src/lib/__tests__/` with the SDK mocked. Files worth knowing before you edit:
+`npm test` runs `src/lib/__tests__/` with the SDK mocked. Before you edit:
 
 | Editing | Run / read |
 |---|---|
 | Prompts | `reading-review-fixes`, `prompt-self-consistency`, `prompts-length-wiring`, `divergence-prompts`, `scene-expectation`, `chart-shape` |
 | The gate (offline) | `reading-quality-gate` (incl. *scale reachability*), `gate-for-cache` (its own file so the SDK mock cannot leak) |
-| The letter | `letter-write`, `letter-brief`, `letter-critique`, `letter-route-revise`, `letter-tense-repair`, `letter-dossier-view`, `letter-rollback` (the flag off restores the stacked dossier), `entry-route` |
+| The letter | `letter-write`, `letter-brief`, `letter-critique`, `letter-route-revise`, `letter-tense-repair`, `claim-gate`, `claim-gate-wiring`, `letter-dossier-view`, `letter-rollback` (the flag off restores the stacked dossier), `entry-route` |
 | The route | `reading-route-budget`, `-quota`, `-thread`, `-preflight`, `eval-harness-parity`, `paywall` |
 | Scans | `reading-rule-scan`, `reading-fact-check`, `reading-preflight`, `audit-2026-12-*` — false-positive controls are first-class cases |
 | Calculation | `astro-calc` (pinned to JPL reference values), `pluto-source`, `interpretation-engine`, `synastry-calc`, `tz`, `readout` |
 | Security / limits | `security-hardening`, `api-routes`, `route-rate-limiter`, `place-suggest` |
 
-Fixtures that include prose must contain a second-person sentence, or `register-drift` fires on every one.
+Prose fixtures need a second-person sentence, or `register-drift` fires.
 
-Outside vitest: `scripts/verify-state.sh` (greps `main` for ratified rulings; do not rename the `DOCTRINE.md` headings it looks for) and `scripts/verify-thesis.sh` (scans hand-authored copy for resolution-by-hierarchy). `.github/workflows/smoke.yml` is manual-only.
+Also: `scripts/verify-state.sh` (greps for ratified rulings; keep the `DOCTRINE.md` headings it looks for) and `scripts/verify-thesis.sh` (scans hand-authored copy for resolution-by-hierarchy). `.github/workflows/smoke.yml` is manual-only.
 
 **Measuring a change.** Rubric → `npm run rescore -- --repeats=2` (noise floor ~0.2 per criterion; the prose is frozen, so movement is the evaluator). Section prompt → `npm run eval -- --gate --charts=control-chicago-1987` (about $2; `--through=tropical` for Tropical only). Opener → `npm run openers`. Letter → `npm run letter:compare`. One change per run.
 
@@ -212,15 +213,15 @@ One fact, one home.
 | `AUDIT.md`, `BENCHMARK.md`, `docs/PROMPT-REVIEW-*.md` | Dated snapshots |
 | `DESIGN.md` | Design direction |
 
-`AGENTS.md` is a stub, never a symlink (Windows checkouts break it) or a copy (drifts). The `nextjs-agent-rules` block stays **only** in this file; keep its markers out of `AGENTS.md` or `next dev` will write the block there instead.
+`AGENTS.md` is a stub, never a symlink or a copy. The `nextjs-agent-rules` block stays **only** in this file; keep its markers out of `AGENTS.md` or `next dev` will write the block there instead.
 
 ## Project skills
 
-`.claude/skills/axis-output-quality/` and `.claude/skills/tropical-sidereal-framework/` summarise the shipped prompts for reading-copy work and defer to `src/lib/prompts.ts`.
+`axis-output-quality` and `tropical-sidereal-framework` in `.claude/skills/` summarise the shipped prompts and defer to `src/lib/prompts.ts`.
 
 ## Deployment
 
-Set `ANTHROPIC_API_KEY` in the project's Environment Variables. `maxDuration` is an `export const` in each route file.
+`maxDuration` is an `export const` in each route file.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

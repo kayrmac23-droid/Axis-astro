@@ -105,7 +105,9 @@ export function stripHouseNumbers(text: string): string {
 
 /**
  * A copy of the plan with every string cleaned of orb working and house
- * glosses, and with no birth time, of house numbers.
+ * glosses, and with no birth time, of house numbers. A theme's `contrast` is
+ * left out: it is the analysis pass's test of its own claim, and its wording
+ * ("a neighbouring chart") reached a delivered letter six times (2026-12-27).
  */
 export function planForWriter<T extends LetterPlan>(plan: T, options: { timeKnown?: boolean } = {}): T {
   const timeKnown = options.timeKnown !== false
@@ -116,7 +118,7 @@ export function planForWriter<T extends LetterPlan>(plan: T, options: { timeKnow
   const walk = (v: unknown): unknown =>
     typeof v === 'string' ? clean(v)
       : Array.isArray(v) ? v.map(walk)
-        : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)]))
+        : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== 'contrast').map(([k, x]) => [k, walk(x)]))
           : v
   return walk(plan) as T
 }
@@ -135,10 +137,15 @@ const DIVERGENCE_BOILERPLATE: readonly RegExp[] = [
   /\s*Birth time is known, so this angular sign change is available for comparison\./g,
 ]
 
+// The engine's note on a held sign whose house number also matches. Its reason
+// ("is arithmetic") was repeated to a reader on 2026-12-27; the rule is kept.
+const MATCHING_HOUSE_NOTE = /\s*The matching house number \(H\d{1,2}\) is arithmetic — the Ascendant kept its sign too — and carries no meaning\./g
+
 /** One Divergence evidence summary without the repeated rule sentences or a sign's "core need" gloss. */
 export function trimDivergenceSummary(summary: string): string {
   let out = summary
   for (const re of DIVERGENCE_BOILERPLATE) out = out.replace(re, '')
+  out = out.replace(MATCHING_HOUSE_NOTE, ' The house number is the same in both frames and carries no meaning.')
   return out.replace(/,\s*core need:[^)]*\)/g, ')').trim()
 }
 

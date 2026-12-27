@@ -131,7 +131,7 @@ describe('claimGate: a flagged sentence', () => {
     ['is a heading', '## On your mettle'],
     ['runs over a line', 'You are on your mettle.\n\nYou grow.'],
     ['is far longer than the sentence', `You are on your mettle ${'and you keep going '.repeat(20)}.`],
-    ['ranks the two accounts', 'Your real self is on its mettle.'],
+    ['ranks the two accounts', 'The real self is on its mettle.'],
     ['is not text', 7],
   ])('is cut when the replacement %s', async (_why, rewrite) => {
     const r = await gateText(PARA, opts(flag('diagnosis', rewrite).client))

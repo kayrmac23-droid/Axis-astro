@@ -4,17 +4,22 @@ import { describe, it, expect, vi, beforeAll, afterAll, beforeEach } from 'vites
 import { NextRequest } from 'next/server'
 import { POST } from '@/app/api/entry/route'
 import { clearEntryMemoryCache } from '@/lib/entries/cache'
+import { CLAIM_GATE_BRIEF } from '@/lib/claim-gate'
 
 const events: string[] = []
 const spend: number[] = []
 let replies: string[] = []
+// The claim gate's reply (lib/claim-gate.ts): one check per account.
+const CLEAN = '{"findings":[]}'
+let verdict: (passage: string) => string = () => CLEAN
 
 vi.mock('@anthropic-ai/sdk', () => {
   class Anthropic {
     messages = {
-      create: async () => {
-        events.push('create')
-        const text = replies.shift() ?? ''
+      create: async (p: { system: unknown; messages: { content: string }[] }) => {
+        const checking = p.system === CLAIM_GATE_BRIEF
+        events.push(checking ? 'check' : 'create')
+        const text = checking ? verdict(p.messages[0].content) : replies.shift() ?? ''
         return {
           stop_reason: 'end_turn',
           content: [{ type: 'text', text }],
@@ -57,7 +62,7 @@ describe('/api/entry', () => {
     else process.env.ANTHROPIC_API_KEY = priorKey
   })
   beforeEach(() => {
-    events.length = 0; spend.length = 0; replies = [GOOD]
+    events.length = 0; spend.length = 0; replies = [GOOD]; verdict = () => CLEAN
     clearEntryMemoryCache()
     vi.spyOn(console, 'log').mockImplementation(() => {})
     vi.spyOn(console, 'warn').mockImplementation(() => {})
@@ -71,15 +76,48 @@ describe('/api/entry', () => {
     expect(events).toEqual([])
   })
 
-  it('makes one reserved, priced model call on the first open and returns both frames', async () => {
+  it('makes one reserved, priced writing call on the first open, checks each account, and returns both frames', async () => {
     const res = await post({ birthData: BIRTH, body: 'sun' })
     expect(res.status).toBe(200)
     const { entry } = await res.json()
     expect(entry.tropical).toMatch(/fifth house/)
     expect(entry.sidereal).toMatch(/Pushya/)
+    // The write, then both checks, reserved as one call and priced one by one.
+    expect(events).toEqual(['reserve:1', 'create', 'reserve:1', 'check', 'check'])
+    expect(spend).toHaveLength(3)
+    expect(Math.min(...spend)).toBeGreaterThan(0)
+  })
+
+  it('shows and caches the checked entry', async () => {
+    replies = ['TROPICAL\nYou hold the Sun in your fifth house. A bad diagnosis in the family steadies you.\nSIDEREAL\nYou hold the Sun in Cancer.']
+    verdict = p => (p.includes('diagnosis') ? '{"findings":[{"n":2,"rule":"event","rewrite":"A hard week steadies you."}]}' : CLEAN)
+    const first = await (await post({ birthData: BIRTH, body: 'sun' }, '10.2.0.4')).json()
+    expect(first.entry).toEqual({ tropical: 'You hold the Sun in your fifth house. A hard week steadies you.', sidereal: 'You hold the Sun in Cancer.' })
+    const again = await post({ birthData: BIRTH, body: 'sun' }, '10.2.0.4')
+    expect(again.headers.get('X-Axis-Delivery')).toBe('cached')
+    expect(await again.json()).toEqual(first)
+  })
+
+  it('serves an entry it could not check, and does not cache it', async () => {
+    verdict = () => 'no verdict'
+    expect((await post({ birthData: BIRTH, body: 'sun' }, '10.2.0.5')).status).toBe(200)
+    replies = [GOOD]; events.length = 0
+    await post({ birthData: BIRTH, body: 'sun' }, '10.2.0.5')
+    expect(events.filter(e => e === 'create')).toHaveLength(1)
+  })
+
+  it('writes the entry again when the check leaves an account empty', async () => {
+    replies = ['TROPICAL\nA bad diagnosis in the family steadies you.\nSIDEREAL\nYou hold the Sun in Cancer.', GOOD]
+    verdict = p => (p.includes('diagnosis') ? '{"findings":[{"n":1,"rule":"event","rewrite":""}]}' : CLEAN)
+    const { entry } = await (await post({ birthData: BIRTH, body: 'sun' }, '10.2.0.6')).json()
+    expect(entry.tropical).toMatch(/fifth house/)
+    expect(events.filter(e => e === 'create')).toHaveLength(2)
+  })
+
+  it('AXIS_CLAIM_GATE=false makes no check', async () => {
+    vi.stubEnv('AXIS_CLAIM_GATE', 'false')
+    try { await post({ birthData: BIRTH, body: 'sun' }, '10.2.0.7') } finally { vi.unstubAllEnvs() }
     expect(events).toEqual(['reserve:1', 'create'])
-    expect(spend).toHaveLength(1)
-    expect(spend[0]).toBeGreaterThan(0)
   })
 
   it('makes no model call on a repeat open (cache hit)', async () => {

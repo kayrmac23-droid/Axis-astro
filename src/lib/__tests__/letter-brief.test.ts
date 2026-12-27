@@ -3,6 +3,9 @@
 // from the scans that govern the prose it asks for.
 import { describe, it, expect } from 'vitest'
 import { LETTER_STYLE_BRIEF } from '@/lib/letter/brief'
+import { LETTER_ANALYSIS_INSTRUCTIONS } from '@/lib/letter/analysis-prompt'
+import { planForWriter, writerFactsFor, divergenceFactsForWriter } from '@/lib/letter/writer-facts'
+import { calculateDualChart } from '@/lib/astro-calc'
 import { detectWorkingLeaks, detectAntithesisTic, antithesisVerdict } from '@/lib/reading-rule-scan'
 import { countWords, detectBannedPhrasings, detectRescuePhrasings, detectBannedOpeners } from '@/lib/reading-quality-gate'
 
@@ -48,7 +51,7 @@ describe('LETTER_STYLE_BRIEF', () => {
       ['others as the reader meets them today (SENSITIVE SUBJECTS 4)', /Show others as your reader meets them today\./],
       ['an aspect the ledger leaves out stays out', /Mention only the aspects the ledger gives to a theme\./],
       ['sect first in the Tropical part', /Hellenistic technique, sect first/],
-      ['a shared house number is arithmetic, read in each frame', /A house number both frames share is arithmetic: read each frame's house in its own sentence, from that frame's sign and condition\./],
+      ['a matching house number is read in each frame', /Where the house numbers match, read each frame's house in its own sentence, from that frame's sign and condition\./],
       ['a placement near a sign edge carries the sign\'s full weight', /A placement in the first or last degrees of a sign carries that sign's full weight\./],
       ['each aspect worked in the theme that owns it (ledger), a short handle elsewhere', /theme that owns it in the plan's aspect ledger[^\n]*short handle/],
       ['a theme ends where its evidence points: possible, cost, or both', /End each theme where its evidence points: on what the pattern makes possible, on what it costs, or on both/],
@@ -88,5 +91,31 @@ describe('LETTER_STYLE_BRIEF', () => {
   it('the handle example is "the second look", and the old example is gone', () => {
     expect(LETTER_STYLE_BRIEF).toContain('"the second look"')
     expect(LETTER_STYLE_BRIEF).not.toContain('open harbour mouth')
+  })
+})
+
+// Both phrases reached readers on 2026-12-27: "neighbouring chart" six times in
+// one letter (through the plan), "it's arithmetic" once (through the brief).
+describe('the pipeline\'s own words stay out of the writer\'s request', () => {
+  const plan = {
+    frame: 'tropical', centralSentence: 'You weigh things.', shape: [], aspects: [],
+    themes: [{ id: 't1', title: 'The Long Weighing', claim: 'You weigh things.', contrast: 'A person with a neighbouring chart says yes at once.', gift: 'g', cost: 'c', image: 'i', evidence: ['Sun in Libra'] }],
+  }
+  it('the plan the writer reads leaves out `contrast`, which is the analysis pass\'s own test', () => {
+    const out = JSON.stringify(planForWriter(plan as unknown as Parameters<typeof planForWriter>[0]))
+    expect(out).toContain('The Long Weighing')
+    expect(out).not.toMatch(/contrast|neighbouring/)
+  })
+  it('neither phrase is in a prompt that leads to prose', () => {
+    expect(LETTER_STYLE_BRIEF).not.toMatch(/arithmetic|neighbouring/i)
+    for (const p of Object.values(LETTER_ANALYSIS_INSTRUCTIONS)) expect(p).not.toMatch(/neighbouring chart/i)
+  })
+  it('nor in the facts the writer reads, on a chart where a held sign keeps its house number', () => {
+    // 05:15 that morning in Chicago: the Moon and the Ascendant both keep their sign.
+    const dual = calculateDualChart({ year: 1987, month: 11, day: 2, hour: 5, minute: 15, latitude: 41.88, longitude: -87.63, timezone: -6 })
+    const facts = [writerFactsFor(dual, 'tropical'), writerFactsFor(dual, 'sidereal'), divergenceFactsForWriter(dual)].join('\n')
+    expect(facts).not.toMatch(/arithmetic|neighbouring/i)
+    // The rule those words carried is still there, in plain words.
+    expect(divergenceFactsForWriter(dual)).toMatch(/The house number is the same in both frames and carries no meaning\./)
   })
 })

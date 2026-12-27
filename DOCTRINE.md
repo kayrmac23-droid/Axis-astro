@@ -563,3 +563,20 @@ VOCABULARY: Synastry closing section identifier is `central_dynamic` (renamed fr
 ### A8. BIRTH-TIME PRECISION — RATIFIED (December 2026)
 
 *Ratified by Kay on 19 December 2026 and moved above as BIRTH-TIME PRECISION. The draft's window, its birth-form question and its sentence in the reading were replaced by a margin shown in the readout on every chart, marked within 5 minutes, and nothing in the reading. The draft text is in commit 045620b.*
+
+### A10. THE CLAIM GATE — DRAFT, NOT RATIFIED (December 2026)
+
+*Proposed amendment to SENSITIVE SUBJECTS 7. Drafted 27 December 2026 after Kay asked for a gate. It binds nothing until Kay rules on it, and the pull request that builds it should not merge before that.*
+
+**Why.** Point 7 lets the first reader see a claim the scan catches: "the reader keeps what they saw". On 27 December 2026 two production letters did exactly that. The first carried a health scare and an inferred redundancy. The second, written after the brief and the scan were both tightened, carried a new one worded in a way no list held. A list of phrases catches the last wording, never the next one.
+
+**Proposed point 7.**
+
+7. **Enforcement.** The brief and the frame prompts state the rule in positive form, and no prompt that writes prose names the subjects (prompt rule 3). Two checks follow the writer.
+   - *The claim gate* reads the letter and the body entries passage by passage before the reader does. It is a checker, not a writer, so its own brief names the subjects. A sentence that makes such a claim is rewritten without it, or cut. The rewrite adds no chart fact.
+   - *The scan* matches a claim about the reader or someone in their life, never a bare word. Inside the gate it backs up the checker; afterwards a hit is a doctrine finding and the text is not cached.
+   - If a check fails, the passage is delivered as written and the text is not cached. The reading is not withheld.
+
+**What it does not cover.** Synastry and the section pipeline keep today's point 7: the scan, one regeneration for the cache, nothing before the first reader.
+
+**Open question for Kay.** When a check fails twice, should the passage go out unchecked (as drafted), or should the reader wait and be asked to try again? As drafted, a fault in the checker never costs anyone their reading, and a rare passage goes out on the scan alone.

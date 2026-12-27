@@ -169,7 +169,7 @@ export function rederivedAspects(text: string, plan: TropicalPlan): Array<{ sect
 const FRAMES_RE = /\b(?:both (?:accounts|frames|charts|readings|systems)|each account|either account|in both|Tropical|Sidereal)\b/i
 // A house number carried across the frames as shared or unchanged.
 const SHARED_HOUSE_RES: readonly RegExp[] = [
-  /\bsame house\b/i,
+  /\b(?:keeps?|kept|stays?|stayed|remains?|remained|still)\s+(?:(?:to|in|within)\s+)?the same house\b/i,
   /\bboth (?:accounts|frames|charts|readings|systems)\b[^.!?]{0,80}\b(?:put|puts|place|places|keep|keeps|give|gives|set|sets|locate|locates|have|has|hold|holds)\b[^.!?]{0,60}\b\w+(?:th|st|nd|rd)?[- ]house\b/i,
   /\bstill in (?:your|the) \w+ house\b/i,
   /\b(?:keeps|keep|holds|hold) (?:its|the same|your) (?:\w+ )?house\b/i,
@@ -252,9 +252,16 @@ export function workingLeakFault(patterns: WorkingLeakPattern[]): string {
   return `The part shows the astrologer's working. ${fixes.join(' ')}`
 }
 
+// "The same house" is about both frames only when the sentence is: it names the
+// two of them, or both at once. One frame's two planets in one house ("in the
+// Sidereal account … keeping it company in the same house") is evidence of its own.
+const BOTH_FRAMES_RE = /\b(?:both|either|each) (?:accounts?|frames?|charts?|readings?|systems?)\b|\bin both\b|\bTropical\b[^.!?]*\bSidereal\b|\bSidereal\b[^.!?]*\bTropical\b/i
+const HOUSEMATE_RE   = /\b(?:company|together|(?:beside|alongside|with) \w+|shar(?:e|es|ing)) (?:in )?the same house\b/gi
+const crossFrameSameHouse = (s: string) => BOTH_FRAMES_RE.test(s) && /\bsame house\b/i.test(s.replace(HOUSEMATE_RE, ' '))
+
 /** Sentences that read a house number both frames share as agreement or continuity. */
 export function sharedHouseSentences(text: string): string[] {
-  return sentencesOf(text).filter(s => FRAMES_RE.test(s) && SHARED_HOUSE_RES.some(re => re.test(s)))
+  return sentencesOf(text).filter(s => FRAMES_RE.test(s) && (crossFrameSameHouse(s) || SHARED_HOUSE_RES.some(re => re.test(s))))
 }
 
 /** Sentences that give a placement less weight for sitting near a sign boundary. */

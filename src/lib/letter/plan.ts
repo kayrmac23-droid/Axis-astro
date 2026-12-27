@@ -29,7 +29,7 @@ import { formatSectBlock } from '@/lib/letter/sect'
 
 // Bump on any change to LETTER_ANALYSIS_INSTRUCTIONS, the plan shapes or the
 // validation rules: it is in every plan's cache key.
-export const LETTER_PROMPT_VERSION = 'letter-v4'
+export const LETTER_PROMPT_VERSION = 'letter-v5'
 
 export type LetterFrame = 'tropical' | 'sidereal'
 
@@ -43,7 +43,8 @@ export interface PlanTheme {
   title:    string
   // One sentence.
   claim:    string
-  // A claim a neighbouring chart would contradict.
+  // A claim most people would say is untrue of them. The analysis pass's own
+  // test of the theme: planForWriter leaves it out.
   contrast: string
   gift:     string
   // Where the evidence establishes no cost, this says so (VALENCE FOLLOWS EVIDENCE).

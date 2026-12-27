@@ -13,6 +13,7 @@ import { MODEL, THINKING } from '@/lib/reading-model-config'
 import { getAnthropicKey } from '@/lib/env'
 import { assertNotRefusal } from '@/lib/reading-stream'
 import { logUsage } from '@/lib/usage-log'
+import { claimGate, formatClaimGateLog, type ClaimGateOptions, type ClaimGateResult } from '@/lib/claim-gate'
 import { LETTER_STYLE_BRIEF } from '@/lib/letter/brief'
 import { LETTER_EXAMPLES } from '@/lib/letter/examples'
 import { buildLetterPlan, type LetterPlan, type SiderealPlan, type BuildLetterPlanOptions } from '@/lib/letter/plan'
@@ -28,7 +29,7 @@ export type LetterPart = 'tropical' | 'sidereal' | 'divergence'
 // Bump on any change to the writer's inputs (brief, examples, facts, plan
 // cleaning, part shapes, length): it binds the stored parts (thread.ts), so a
 // later part is never written after a part from an older writer.
-export const LETTER_WRITER_VERSION = 'letter-writer-v11'
+export const LETTER_WRITER_VERSION = 'letter-writer-v12'
 export const LETTER_PARTS: readonly LetterPart[] = ['tropical', 'sidereal', 'divergence']
 
 export interface PriorPart { part: LetterPart; text: string }
@@ -291,6 +292,9 @@ export interface WriteLetterPartOptions {
   requestOptions?: Anthropic.RequestOptions
   // Faults of an earlier attempt, in plain words: this call is a rewrite.
   revision?: string[]
+  // The claim gate (lib/claim-gate.ts). Given, every passage is checked before
+  // onText sees it, and the returned text is the checked one.
+  claims?: Omit<ClaimGateOptions, 'label'>
 }
 
 export interface LetterPartResult {
@@ -298,6 +302,9 @@ export interface LetterPartResult {
   stopReason: string | null
   truncated: boolean
   usage:     Anthropic.Usage | null
+  // What the claim gate did, when it ran. A text with an unchecked passage must
+  // not be cached.
+  claims?:   ClaimGateResult
 }
 
 /**
@@ -330,10 +337,12 @@ export async function writeLetterPart(
       messages:      [{ role: 'user', content: letterUserBlocks({ part, chartData, priorParts, plan, revision: options.revision, now }) }],
     }, options.requestOptions)
     let raw = ''
-    // Model text → present-tense repair → heading normaliser → the reader. The
-    // returned text is the same pipeline applied whole, so the reader, the
-    // thread and the cache hold the same words.
-    const headings = headingNormaliser(t => options.onText?.(t))
+    // Model text → present-tense repair → heading normaliser → claim gate → the
+    // reader. The returned text is the same pipeline applied whole, so the
+    // reader, the thread and the cache hold the same words.
+    const toReader = (t: string) => options.onText?.(t)
+    const gate = options.claims ? claimGate(toReader, { ...options.claims, label: `letter/${part}` }) : null
+    const headings = headingNormaliser(t => (gate ? gate.push(t) : toReader(t)))
     const out = futureHabitualRepairer(t => headings.push(t))
     for await (const event of stream) {
       if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
@@ -343,15 +352,17 @@ export async function writeLetterPart(
     }
     out.flush()
     headings.flush()
-    const text = normaliseHeadings(repairFutureHabitual(raw))
     const message = await stream.finalMessage()
     usage = message.usage
     logUsage(`letter/${part}`, options.revision ? 'letter-revise' : 'letter-write', MODEL, message.usage, {
       stop: message.stop_reason ?? 'none', prior: priorParts.length, ms: Date.now() - started,
     })
     assertNotRefusal(message.stop_reason, `letter/${part}`)
+    const claims = gate ? await gate.finish() : undefined
+    if (claims) console.log(formatClaimGateLog(`letter/${part}`, claims))
+    const text = claims ? claims.text : normaliseHeadings(repairFutureHabitual(raw))
     if (!text.trim()) throw new Error(`letter/${part}: empty generation (stop=${message.stop_reason})`)
-    return { text, stopReason: message.stop_reason, truncated: message.stop_reason === 'max_tokens', usage }
+    return { text, stopReason: message.stop_reason, truncated: message.stop_reason === 'max_tokens', usage, ...(claims ? { claims } : {}) }
   } finally {
     options.onUsage?.(usage)
   }

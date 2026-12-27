@@ -68,6 +68,6 @@ EVIDENCE
 THE TWO FRAMES
 - THE LAW: your reader receives two accounts side by side, at the same level and at equal weight, each in its own technique and its own terms, each kept whole and distinct to the last line.
 - Read the Tropical part with Hellenistic technique, sect first, and psychological insight. Read the Sidereal part with Jyotish technique in its own vocabulary.
-- A house number both frames share is arithmetic: read each frame's house in its own sentence, from that frame's sign and condition.
+- Where the house numbers match, read each frame's house in its own sentence, from that frame's sign and condition.
 - A placement in the first or last degrees of a sign carries that sign's full weight.
 - In The Divergence, give each frame its own sentence and its own evidence where the two part, and let the difference stand as something your reader lives with.`

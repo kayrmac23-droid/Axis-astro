@@ -17,6 +17,8 @@ describe('a shared house number read as agreement', () => {
     'In the Sidereal account, your Mars is in Libra, a neutral sign, still in your eighth house, in Swati.',
     'Both frames place your Moon in the same house, so the arena never changes.',
     'In both accounts the house stays the same, and only the sign moves.',
+    'The Tropical account puts your Mars in Libra and the Sidereal one puts it in Virgo, in the same house.',
+    'Your Mars changes sign in the Sidereal account but keeps to the same house.',
   ])('fires on: %s', s => {
     expect(sharedHouseSentences(s)).toHaveLength(1)
   })
@@ -28,6 +30,10 @@ describe('a shared house number read as agreement', () => {
     'In the Tropical account your Mars is in your eighth house; in the Sidereal account it rules your second and ninth.',
     // One frame, two planets sharing a house.
     'Jupiter and Saturn sit in the same house in your chart, and they share the weight of it.',
+    // One frame named, two planets in one of its houses. This left a delivered
+    // part uncached on 2026-12-27.
+    'In the Sidereal account the Moon is in a neutral sign, and its ruler Jupiter sits beside it in its own sign, so the same porous feeling has a strong planet keeping it company in the same house.',
+    'The Tropical Venus stands alone, and in the Sidereal account Saturn keeps it company in the same house.',
     // A house named in each frame's own sentence.
     'In the Sidereal account, Mars sits in Libra in your eighth house, a guest in Venus\'s sign.',
   ])('stays quiet on: %s', s => {

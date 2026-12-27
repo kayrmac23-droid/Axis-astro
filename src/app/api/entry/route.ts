@@ -1,7 +1,8 @@
 // app/api/entry/route.ts
 //
 // A Chart-tab entry: POST { birthData, body } -> { entry: { tropical, sidereal } }.
-// One model call per first open of a body (two when the first fails the scan);
+// One writing call per first open of a body (two when the first fails the scan),
+// and one small check per account (lib/claim-gate.ts) before the reader sees it;
 // every later open is a cache hit and makes none. 404 unless AXIS_LETTER=true,
 // the same flag as /api/letter.
 //
@@ -24,6 +25,7 @@ import { classifyGenerationError, detectStreamError, streamErrorSentinel } from 
 import { getAnthropicKey, isAnthropicKeyConfigured, intEnv } from '@/lib/env'
 import { paywallEnabled, PAYWALL_HEADER, PAYWALL_STATUS } from '@/lib/paywall'
 import { MODEL } from '@/lib/reading-model-config'
+import { claimGateEnabled, formatClaimGateLog, gateText } from '@/lib/claim-gate'
 import { writeBodyEntry, entryFaults, EntryUnavailableError, type BodyEntry } from '@/lib/entries/write-entry'
 import { entryCacheKey, getCachedEntry, setCachedEntry } from '@/lib/entries/cache'
 
@@ -140,12 +142,32 @@ export async function POST(req: NextRequest) {
       })
     }
 
+    // Both accounts through the claim gate, reserved as one call and priced one
+    // by one. An entry with a passage it could not check is served, never cached.
+    let unchecked = 0
+    const checked = async (entry: BodyEntry): Promise<BodyEntry> => {
+      if (!claimGateEnabled()) return entry
+      records.push(recordModelCalls(1).catch(() => { /* best-effort */ }))
+      const gate = async (frame: keyof BodyEntry) => {
+        const label = `entry/${entryBody}/${frame}`
+        const r = await gateText(entry[frame], {
+          client: getAnthropic(), label, firstAlone: false, deadline: startedAt + GENERATION_DEADLINE_MS,
+          onUsage: (model, usage) => { records.push(recordModelSpend(callCostMicroUsd(model, usage)).catch(() => { /* best-effort */ })) },
+        })
+        console.log(formatClaimGateLog(label, r))
+        return r
+      }
+      const [tropical, sidereal] = await Promise.all([gate('tropical'), gate('sidereal')])
+      unchecked = tropical.unchecked + sidereal.unchecked
+      return { tropical: tropical.text, sidereal: sidereal.text }
+    }
+
     try {
-      let entry = await callOnce([])
+      let entry = await checked(await callOnce([]))
       let faults = entryFaults(entry)
       if (faults.length > 0) {
         console.log(`[AXIS_ENTRY] body=${entryBody} outcome=regen faults=${faults.length}`)
-        entry = await callOnce(faults)
+        entry = await checked(await callOnce(faults))
         faults = entryFaults(entry)
       }
       await Promise.all(records)
@@ -153,8 +175,8 @@ export async function POST(req: NextRequest) {
         console.warn(`[AXIS_ENTRY] body=${entryBody} outcome=unclean faults=${faults.length}`)
         return NextResponse.json({ error: 'ENTRY_FAILED', message: "We couldn't write this entry. Please try again." }, { status: 502 })
       }
-      await setCachedEntry(key, entry)
-      console.log(`[AXIS_ENTRY] body=${entryBody} outcome=written ms=${Date.now() - startedAt}`)
+      if (unchecked === 0) await setCachedEntry(key, entry)
+      console.log(`[AXIS_ENTRY] body=${entryBody} outcome=${unchecked === 0 ? 'written' : 'unchecked'} ms=${Date.now() - startedAt}`)
       return NextResponse.json({ entry }, { headers: { 'X-Axis-Delivery': 'written' } })
     } catch (err) {
       await Promise.all(records)

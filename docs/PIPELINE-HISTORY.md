@@ -738,3 +738,27 @@ A production letter (7,600 words, a test chart with a known time) carried two cl
 **What this does not do.** The scan runs after delivery (DOCTRINE point 7), so a claim it catches is not cached or served again, but the first reader has already seen it. Only the brief works on that reader's letter.
 
 **Cost:** `LETTER_WRITER_VERSION` → v11 for the brief, which also drops the letters cached with these claims: 3 writes per chart read again. The plans stay cached.
+
+## 2026-12-27 — the claim gate, and two leaked phrases (`letter-writer-v12`, `letter-v5`, `entry-v4`; unmeasured against the model)
+
+A second production letter (7,723 words, written under `letter-writer-v11`) broke SENSITIVE SUBJECTS again, in wording the widened scan did not hold ("A bad diagnosis in the family, an awkward debt or a rival for the same role puts you on your mettle"). Two rounds of tightening the brief and the scan had not been enough, and the scan runs after the first reader has read the text.
+
+**The gate** (`lib/claim-gate.ts`). The letter's text goes tense repair → heading normaliser → gate → reader. The first paragraph is checked on its own so the page starts soon, then passages of about 2,400 characters, a heading always opening a new one. Each goes to `EVAL_MODEL` at effort `low` with its sentences numbered; the reply is JSON naming the sentences that break a rule and a replacement for each. Checks run together and release in order, so the wait is the first check, not the sum.
+
+**A replacement is refused, and the sentence cut,** when it is longer than the original, breaks onto a new line, carries a sensitive claim or a banned phrasing, or brings in a planet, sign, house, nakshatra or number the sentence did not have. A checker that can add a chart fact is a second writer. The deterministic scan also runs on the sentences the checker passed.
+
+**A failed check** (timeout, an error, a reply that is not the expected JSON, twice) delivers the passage and keeps the whole text out of the cache. The thread still holds it, so the next part can be written.
+
+**The entries** go through the same gate, one check per account, before the scan that already guards them. An account the gate empties counts as a fault and is written again.
+
+**Budget.** A part's checks are reserved as one call against the daily cap, which counts readings; each is priced from its own usage. **Measured** on that letter with a stub checker: 26 checks (9, 8, 9), 45,259 characters of prose sent, the text reassembled byte for byte. From that and the $2/$10 rates the added cost is estimated at $0.10–0.16 a letter against $1.11. **Not measured:** the real cost, the added wait, and the checker's accuracy in either direction, because there is no key in the session. On the first production letters read `[AXIS_CLAIMS]`: `rewritten`, `cut` and `unchecked`.
+
+**Two phrases from our own prompts** reached that letter.
+- "A neighbouring chart", six times. The plan prompt used it to define a theme, and the writer was given the plan's `contrast` line. The prompt now says "most people", and `planForWriter` leaves `contrast` out: it is the analysis pass's test of its own claim.
+- "It's arithmetic", once. It was in the brief and in the engine's note on a held sign whose house number also matches. `trimDivergenceSummary` rewords that note for the writer; the section pipeline's context is unchanged.
+
+**A false alarm** left one part uncached. `matching-house` fired on "in the Sidereal account … keeping it company in the same house": one frame, two planets in one house. A bare "same house" now counts only in a sentence about both frames.
+
+**Law.** SENSITIVE SUBJECTS 7 says the list of subjects never goes in a prompt, and the gate's brief names them. DOCTRINE appendix A10 drafts the amendment; it is not ratified.
+
+**Cost:** every cached letter, plan and entry is re-keyed, so each is paid once more on its next visit.

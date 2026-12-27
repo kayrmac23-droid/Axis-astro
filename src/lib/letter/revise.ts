@@ -97,7 +97,7 @@ export interface CheckLetterPartInput {
   // Whether a revision still fits the time left. Defaults to true.
   canRevise?:  () => boolean
   evaluate?:   Pick<EvaluateLetterPartOptions, 'requestOptions'>
-  write?:      Pick<WriteLetterPartOptions, 'requestOptions'>
+  write?:      Pick<WriteLetterPartOptions, 'requestOptions' | 'claims'>
 }
 
 export interface CheckLetterPartResult {
@@ -106,7 +106,7 @@ export interface CheckLetterPartResult {
   first:   LetterCritique
   second?: LetterCritique
   // Why no revision ran, when there were findings.
-  skipped?: 'disabled' | 'no-time' | 'revise-failed' | 'truncated'
+  skipped?: 'disabled' | 'no-time' | 'revise-failed' | 'truncated' | 'unchecked'
   // The revised draft, kept or not, and why the kept version won: the revision
   // had fewer findings ("fewer"), as many ("tie": the first stays) or more
   // ("more": the first stays), or came back empty ("empty").
@@ -160,6 +160,8 @@ export async function checkLetterPart(input: CheckLetterPartInput): Promise<Chec
     return done('revise-failed')
   }
   if (revised.truncated) return done('truncated')
+  // A rewrite the claim gate could not check in full never replaces the first.
+  if (revised.claims?.unchecked) return done('unchecked')
 
   const second = await run(revised.text)
   const pick = pickFewerFindings({ text: input.text, findings: first.findings }, { text: revised.text, findings: second.findings })

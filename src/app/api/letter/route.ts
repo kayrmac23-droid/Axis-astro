@@ -11,7 +11,10 @@
 // spend recording and the in-band failure sentinel. Every model call (plan,
 // write, critique, revision) is reserved with recordModelCalls as it is made.
 //
-// The check runs under after(), as /api/reading's cache scan does: the reader
+// The claim gate (lib/claim-gate.ts) checks each passage before the reader sees
+// it; a part with a passage it could not check is delivered and not cached.
+//
+// The letter check runs under after(), as /api/reading's cache scan does: the reader
 // gets the first pass, and the cache keeps it unless it is truncated or carries
 // a doctrine finding (lib/letter/revise.ts, cache.ts). The check is the
 // deterministic one, no model call: the rubric is off unless
@@ -38,6 +41,7 @@ import { writeLetterPart, letterLengthInputFor, letterTargetWords, LETTER_PARTS,
 import type { LetterPlan } from '@/lib/letter/plan'
 import { loadLetterParts, storeLetterPart } from '@/lib/letter/thread'
 import { getCheckedLetterPart, setCheckedLetterPart } from '@/lib/letter/cache'
+import { claimGateEnabled, type ClaimGateOptions } from '@/lib/claim-gate'
 import { checkLetterPart, formatLetterCheckLog, letterReviseEnabled, letterRubricEnabled } from '@/lib/letter/revise'
 
 // Measured worst case on the reference chart (plan not cached, longest part):
@@ -219,11 +223,29 @@ export async function POST(req: NextRequest) {
           },
         } as unknown as Anthropic
 
+        // The claim gate's checks: eight or nine small calls a part, reserved
+        // together as ONE call against the daily cap (which counts readings, not
+        // requests) and each priced from its own usage.
+        let claimsReserved = false
+        const claims: Omit<ClaimGateOptions, 'label'> | undefined = claimGateEnabled() ? {
+          client: {
+            messages: {
+              create: (params: Anthropic.MessageCreateParamsNonStreaming, opts?: Anthropic.RequestOptions) => {
+                if (!claimsReserved) records.push(recordModelCalls(1).catch(() => { /* best-effort */ }))
+                claimsReserved = true
+                return base.messages.create(params, opts)
+              },
+            },
+          } as unknown as Anthropic,
+          deadline: startedAt + GENERATION_HARD_DEADLINE_MS,
+          onUsage: (model, usage) => { records.push(recordModelSpend(callCostMicroUsd(model, usage)).catch(() => { /* best-effort */ })) },
+        } : undefined
+
         // What the cache keeps: critique, at most one revision, then the cache
         // write. Runs after the reader has the part; failures here cost the
         // cache, never the reader. Every call goes through `counted`, so each
         // is reserved and priced at its own model's rate.
-        const checkAndCache = async (text: string, truncated: boolean, plan: LetterPlan | undefined, writeMs: number) => {
+        const checkAndCache = async (text: string, truncated: boolean, unchecked: number, plan: LetterPlan | undefined, writeMs: number) => {
           const elapsed = () => Date.now() - startedAt
           // Past the deadline no model call starts, but the deterministic
           // checks are instant, so the cache is still decided. (Returning here
@@ -234,16 +256,20 @@ export async function POST(req: NextRequest) {
             rubric: letterRubricEnabled() && !late,
             revise: letterReviseEnabled() && !late,
             canRevise: () => elapsed() + writeMs * 1.3 + CHECK_MARGIN_MS < maxDuration * 1000,
+            write: { claims },
           })
-          if (result.cacheable) {
+          // The first pass holds a passage the gate could not check: the next
+          // visit writes and checks it again. A kept rewrite was checked in full.
+          const keep = result.cacheable && (unchecked === 0 || result.kept === 'second')
+          if (keep) {
             await setCheckedLetterPart(scope, letterPart, result.text)
             records.push(saveLocal(`${letterPart}.checked.md`, result.text))
           }
-          console.log(formatLetterCheckLog(letterPart, result, result.cacheable ? 'cached' : 'uncached'))
+          console.log(formatLetterCheckLog(letterPart, result, keep ? 'cached' : 'uncached'))
         }
-        const flush = (check?: { text: string; truncated: boolean; plan?: LetterPlan; writeMs: number }) => after(async () => {
+        const flush = (check?: { text: string; truncated: boolean; unchecked: number; plan?: LetterPlan; writeMs: number }) => after(async () => {
           try {
-            if (check) await checkAndCache(check.text, check.truncated, check.plan, check.writeMs)
+            if (check) await checkAndCache(check.text, check.truncated, check.unchecked, check.plan, check.writeMs)
           } catch (err) {
             console.error(`[AXIS_LETTER_CHECK] part=${letterPart} failed:`, err instanceof Error ? err.message : err)
           } finally {
@@ -261,6 +287,7 @@ export async function POST(req: NextRequest) {
             client: counted,
             now,
             onPlan: savePlan,
+            claims,
             onText: delta => { try { controller.enqueue(encoder.encode(delta)) } catch { /* closed */ } },
           })
           if (result.truncated) {
@@ -272,7 +299,7 @@ export async function POST(req: NextRequest) {
           try { controller.close() } catch { /* reader gone */ }
           console.log(`[AXIS_LEN] section=letter/${letterPart} words=${countWords(result.text)} ` +
             `stop=${result.stopReason} prior=${prior.length} ms=${Date.now() - startedAt}`)
-          flush({ text: result.text, truncated: result.truncated, plan: letterPlan, writeMs: Date.now() - writeStarted })
+          flush({ text: result.text, truncated: result.truncated, unchecked: result.claims?.unchecked ?? 0, plan: letterPlan, writeMs: Date.now() - writeStarted })
         } catch (err) {
           const failure = classifyGenerationError(err)
           try {

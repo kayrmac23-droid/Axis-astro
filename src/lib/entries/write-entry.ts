@@ -20,7 +20,7 @@ import { scanSectionRules } from '@/lib/reading-rule-scan'
 import { detectSensitiveClaims, SENSITIVE_SUBJECT_FAULT } from '@/lib/sensitive-subjects-scan'
 
 /** Bump with any change to ENTRY_BRIEF or the facts format: it keys the cache. */
-export const ENTRY_PROMPT_VERSION = 'entry-v3'
+export const ENTRY_PROMPT_VERSION = 'entry-v4'
 
 /** Prose budget for two accounts of about 180 words, then the thinking headroom. */
 export const ENTRY_MAX_TOKENS = 1100 + THINKING_HEADROOM_TOKENS
@@ -78,7 +78,8 @@ export function entryFaults(entry: BodyEntry): string[] {
   const faults: string[] = []
   for (const [label, text] of [['tropical', entry.tropical], ['sidereal', entry.sidereal]] as const) {
     for (const hit of detectBannedPhrasings(text)) faults.push(`${label}: banned phrasing "${hit}"`)
-    if (detectSensitiveClaims(text).length > 0) faults.push(`${label}: ${SENSITIVE_SUBJECT_FAULT}`)
+    // Empty: the claim gate cut every sentence the account had.
+    if (!text.trim() || detectSensitiveClaims(text).length > 0) faults.push(`${label}: ${SENSITIVE_SUBJECT_FAULT}`)
     for (const f of scanSectionRules(text, { frame: label })) {
       if (f.severity === 'hard' && !/leak|working/.test(f.rule)) faults.push(`${label}: ${f.rule} "${f.match}"`)
     }
