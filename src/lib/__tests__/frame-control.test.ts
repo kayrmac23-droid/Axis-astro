@@ -13,17 +13,18 @@ const chart = calculateDualChart({
   year: 1987, month: 11, day: 2, hour: 6, minute: 15, latitude: 41.8781, longitude: -87.6298, timezone: -6,
 })
 
-const dossierText = (frame: 'tropical' | 'sidereal') => renderToStaticMarkup(createElement(DossierView, {
+const dossier = (frame: 'tropical' | 'sidereal') => renderToStaticMarkup(createElement(DossierView, {
   chartData: chart, rootRef: createRef<HTMLDivElement>() as never,
   title: 'Chart', castLine: 'X', ayanamsa: dms(chart.ayanamsa), rows: buildReadoutRows(chart),
   frame, onFrameChange: () => {}, selected: null, onSelect: () => {},
   readingReady: false, onCastAnother: () => {}, letter: true,
-})).replace(/<[^>]+>/g, '')
+}))
 
 describe('the LAHIRI OFFSET chip', () => {
   for (const frame of ['tropical', 'sidereal'] as const) {
     it(`shows the chart's offset, and only that, in the ${frame} frame`, () => {
-      expect(dossierText(frame)).toContain(`Δ ${dms(chart.ayanamsa)} · LAHIRI OFFSET`)
+      // React separates adjacent text with an empty comment in server markup.
+      expect(dossier(frame).split('<!-- -->').join('')).toContain(`Δ ${dms(chart.ayanamsa)} · LAHIRI OFFSET<`)
     })
   }
 })
