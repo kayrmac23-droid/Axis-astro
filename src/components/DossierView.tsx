@@ -19,7 +19,6 @@ import FrameControl from '@/components/FrameControl'
 import ReadoutRail from '@/components/ReadoutRail'
 import type { DualChartData } from '@/lib/astro-calc'
 import type { ReadoutRow } from '@/lib/readout'
-import { dms } from '@/lib/readout'
 import { capture } from '@/lib/analytics'
 import styles from '@/app/page.module.css'
 import tabStyles from './DossierView.module.css'
@@ -42,7 +41,6 @@ interface Props {
   onFrameChange: (f: Frame) => void
   selected: string | null
   onSelect: (id: string | null) => void
-  deltaRef: RefObject<HTMLSpanElement>
   readingReady: boolean
   onCastAnother: () => void
   /** lib/letter-flag.ts letterEnabled(), passed in so a test can set it. */
@@ -50,7 +48,7 @@ interface Props {
 }
 
 export default function DossierView(p: Props) {
-  const { rootRef, deltaRef } = p
+  const { rootRef } = p
   // Chart-tab entries open on a tap, never on the Sun the cast selects for the
   // reader: an entry is a model call, and nobody has asked for it yet.
   const [entryId, setEntryId] = useState<string | null>(null)
@@ -75,8 +73,6 @@ export default function DossierView(p: Props) {
       frame={p.frame}
       onFrameChange={p.onFrameChange}
       ayanamsa={p.ayanamsa}
-      delta={dms(p.frame === 'sidereal' ? p.chartData.ayanamsa : 0)}
-      deltaRef={deltaRef}
     />
   )
   const wheel = (
@@ -85,7 +81,6 @@ export default function DossierView(p: Props) {
       frame={p.frame}
       selected={p.selected}
       onSelect={select}
-      deltaRef={deltaRef}
     />
   )
   const rail = (

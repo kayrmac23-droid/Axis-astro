@@ -19,7 +19,7 @@ const page = (letter: boolean) => renderToStaticMarkup(createElement(DossierView
   chartData: chart, rootRef: createRef<HTMLDivElement>() as never,
   title: 'Chart', castLine: 'X', ayanamsa: dms(chart.ayanamsa), rows: buildReadoutRows(chart),
   frame: 'tropical', onFrameChange: () => {}, selected: null, onSelect: () => {},
-  deltaRef: createRef<HTMLSpanElement>() as never, readingReady: true, onCastAnother: () => {}, letter,
+  readingReady: true, onCastAnother: () => {}, letter,
 }))
 
 const req = (url: string, body: unknown) => new NextRequest(url, {

@@ -20,7 +20,6 @@ function render(letter: boolean, readingReady = false) {
     rows: buildReadoutRows(chart),
     frame: 'tropical', onFrameChange: () => {},
     selected: null, onSelect: () => {},
-    deltaRef: createRef<HTMLSpanElement>() as never,
     readingReady, onCastAnother: () => {},
     letter,
   }))

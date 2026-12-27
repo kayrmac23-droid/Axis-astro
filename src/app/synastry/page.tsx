@@ -7,6 +7,7 @@ import SynastryAspectsPanel from '@/components/SynastryAspectsPanel'
 import SynastryReadingPanel from '@/components/SynastryReadingPanel'
 import ComputationInterstitial from '@/components/ComputationInterstitial'
 import { SynastryData } from '@/lib/synastry-calc'
+import { calculationErrorMessage } from '@/lib/calculation-error'
 import { buildReadoutRows, posStr, dms } from '@/lib/readout'
 import styles from './synastry.module.css'
 
@@ -61,7 +62,7 @@ export default function SynastryPage() {
       })
       if (!res.ok) {
         const body = await res.json().catch(() => ({}))
-        throw new Error(body.message || 'Synastry calculation failed. Please check both sets of birth data.')
+        throw new Error(calculationErrorMessage(res.status, body, 'Synastry calculation failed. Please check both sets of birth data.'))
       }
       const data: SynastryData = await res.json()
       setPendingSynastry(data)
@@ -207,7 +208,6 @@ export default function SynastryPage() {
                         frame={c.frame}
                         onFrameChange={c.setFrame}
                         ayanamsa={dms(c.data.ayanamsa)}
-                        delta={dms(c.frame === 'sidereal' ? c.data.ayanamsa : 0)}
                         label={`Frame — person ${c.tag}`}
                       />
                     </div>

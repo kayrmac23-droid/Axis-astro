@@ -9,7 +9,9 @@ export const metadata: Metadata = {
 
 // ⚠ This page describes what the code does. When a data flow changes — a new
 // third party, a new thing cached, a TTL moved — change this page in the same
-// PR. Sources of truth: reading-cache.ts (TTL_SECONDS),
+// PR. Sources of truth: letter/write.ts (readerBlock) and interpretation-engine.ts
+// for what the AI service receives (privacy-ai-inputs.test.ts holds this page to
+// them), reading-cache.ts (TTL_SECONDS),
 // reading-thread.ts (THREAD_TTL_SECONDS), api/geocode (GEO_CACHE_TTL_SECONDS),
 // route-rate-limiter.ts (QUOTA_TTL_SECS), saved-chart.ts, analytics.ts, layout.tsx.
 
@@ -62,7 +64,9 @@ export default function PrivacyPage() {
             <p className={styles.para}>
               <strong>The reading.</strong> The chart is calculated on our server. The AI service
               that writes the reading (Anthropic) receives the calculated planetary positions,
-              signs, houses and aspects, not your birth date, time or place.
+              signs, houses and aspects, whether your birth time is known, your age in years and
+              the dates of your current planetary period. It is not sent your birth date, time or
+              place.
             </p>
           </div>
 
