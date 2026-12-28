@@ -170,14 +170,13 @@ The section pipeline's `SHARED_RULES` (cached) is a persona, THE VOICE, five num
 
 ## React components
 
-- **`BirthForm.tsx`**: geocode search, `birthTimeUnknown`; checks in `lib/birth-form.ts`.
+- **`BirthForm.tsx`**: checks in `lib/birth-form.ts`.
 - **`axis/`**: the pages' kit, one stylesheet. `SkySplit` puts the sky beside the text and turns it to the passage being read (`data-at`, `lib/reading-focus.ts`); `ChapterView`, `SourceCard`, `ChartPane`, `Tabs`; `CastFlow` is `/cast`. A placement in words: `lib/plain-place.ts`; the facts under a chapter: `lib/chapters.ts`, never the model. `SampleReading` renders `lib/sample-reading.ts`, a test birth.
 - **`DossierView.tsx`** (`CastFlow` renders it): header, frame control, `FrameShiftWheel` + `ReadoutRail`, the reading, actions. Letter on, CHART opens first and the zodiac turns once (`ROTATION_DELAY_MS`); READING mounts `LetterPanel` the first time it opens and **keeps it mounted**, so the print carries it. Selecting a body opens `BodyEntryPanel`.
 - **`LetterPanel.tsx`**: the three parts in order, one retry each, stopping at the first failure; a quota or fatal sentinel ends the run. `PART_TIMEOUT_MS` must stay above the route's `maxDuration`. The Divergence ends with a link back to the chart. Done paragraphs carry THAT'S ME / NOT ME marks (`lib/letter-marks.ts`) when analytics is on.
 - **`ReadingPanel.tsx`** (letter off): sequential fetch per section with one retry; `SECTION_TIMEOUT_MS` must stay above the route's `maxDuration`. The prose is **stacked in reading order**, each part written assuming the earlier ones were read. **PART 2 is always in the DOM and collapsed with CSS**, never `hidden` or a conditional render: SAVE DOSSIER · PDF is `window.print()`, and anything absent from the DOM is absent from it.
 - **`FrameShiftWheel.tsx`** picks the treatment: `astrolabe` (default; `AstrolabeWheel` → canvas engine in `lib/sky-wheel/`, geometry pure and tested) or the etched SVG ones. No angles, houses or horizon with an unknown birth time. `OffsetWheel` is the bare instrument. Type: the `ax-` roles in `globals.css`.
 - **Print** (SAVE DOSSIER · PDF, DOCTRINE *PRINT SURFACE*): `globals.css` `@media print` keeps the screen theme, backgrounds forced.
-- Also: the synastry panels and site chrome.
 
 ## Tests
 
