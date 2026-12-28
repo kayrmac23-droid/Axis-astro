@@ -84,7 +84,7 @@ export default function SkySplit({ data, rows, frame, onFrame, kind = 'read', pi
   const view: Framing = ids.length ? viewFor(ids) : { kind: kind === 'form' ? 'banner' : kind === 'chart' ? 'chart' : 'beside' }
   const cap = captionFor(rows, ids, small)
   const label = `A map of the stars inside a copper zodiac ring, set to ${frame === 'sidereal' ? 'Sidereal' : 'Tropical'}. `
-    + (ids.length ? `${cap.name}: ${cap.tropical.replace('\n', ' and ')} Tropical, ${cap.sidereal.replace('\n', ' and ')} Sidereal.` : 'It shows every placement in the chart.')
+    + (ids.length ? `${cap.name}: ${cap.tropical.split('\n').join(' and ')} Tropical, ${cap.sidereal.split('\n').join(' and ')} Sidereal.` : 'It shows every placement in the chart.')
 
   return (
     <div className={kind === 'chart' ? `${styles.split} ${styles.big}` : styles.split}>
