@@ -3,12 +3,11 @@
    PreviewLanding — the AXIS landing view, rebuilt to the
    color-scheme + structural redesign (design_handoff).
 
-   Hero (orientation kicker / thesis H1 / lede with today's
-   offset / dual CTAs / ephemeris facts strip) beside the real
-   frame-shift wheel on the sky as it is now (Greenwich, from
-   /api/sky-now) with its frame toggle, then the "Two maps"
-   section, then the real BirthForm wired into the cast
-   flow. The global Starfield, SiteHeader and SiteFooter supply
+   Hero (thesis H1 / lede with today's offset / dual CTAs) set
+   on the real frame-shift wheel, showing the sky as it is now
+   (Greenwich, from /api/sky-now) with its frame toggle, then
+   the "Two maps" section with the ephemeris facts, then the
+   real BirthForm wired into the cast flow. The global Starfield, SiteHeader and SiteFooter supply
    the chrome; this component owns only the landing body.
    ============================================================ */
 import { useEffect, useRef, useState } from 'react'
@@ -96,11 +95,25 @@ export default function PreviewLanding({ onSubmit, loading, error, onRetry }: Pr
 
   return (
     <div className={styles.root}>
-      {/* ======================= HERO ======================= */}
+      {/* ======================= HERO =======================
+          The sky as it is now fills the section; the copy sits on it. */}
       <section id="axis-hero" className={styles.hero}>
+        <div className={styles.heroSky} ref={wheelRef}>
+          {sky && (
+            <FrameShiftWheel
+              data={sky}
+              frame={frame}
+              selected={selected}
+              onSelect={setSelected}
+              placing="hero"
+            />
+          )}
+        </div>
         <div className={styles.heroCopy}>
-          <div className={styles.kicker}>{'// ORIENTATION'}</div>
-          <h1 className={styles.heroTitle}>Tropical maps the self you construct. Sidereal maps the self you inherit.</h1>
+          <h1 className={styles.heroTitle}>
+            <span>Tropical maps the self you construct.</span>{' '}
+            <span>Sidereal maps the self you inherit.</span>
+          </h1>
           <p className={styles.heroLede}>
             One birth, computed against two zodiacs held <span className={styles.num}>{offsetStr}</span> apart. AXIS never averages them. The divergence is the reading.
           </p>
@@ -108,41 +121,13 @@ export default function PreviewLanding({ onSubmit, loading, error, onRetry }: Pr
             <Link href="#get-reading" className={`${styles.btn} ${styles.btnSolid}`}>CAST YOUR CHART</Link>
             <Link href="/sample" className={`${styles.btn} ${styles.btnOutline}`}>SAMPLE DOSSIER</Link>
           </div>
-          <div className={styles.facts}>
-            <div className={styles.fact}>
-              <div className={styles.factHead}>EPHEMERIS</div>
-              <div className={styles.factVal}>VSOP87 · ELP2000<br />≈ JPL DE440</div>
-            </div>
-            <div className={styles.fact}>
-              <div className={styles.factHead}>AYANAMSA</div>
-              <div className={styles.factVal}>LAHIRI<br /><span className={styles.factEmph}>ZERO c. 285 CE</span></div>
-            </div>
-            <div className={`${styles.fact} ${styles.factLast}`}>
-              <div className={styles.factHead}>HOUSES · NODE</div>
-              <div className={styles.factVal}>WHOLE SIGN<br />TRUE NODE</div>
-            </div>
-          </div>
         </div>
-
-        <div className={styles.heroRight}>
+        <div className={styles.heroTurn}>
           <FrameControl
             frame={frame}
             onFrameChange={chooseFrame}
             ayanamsa={dms(skyOffset)}
           />
-          {/* The box is sized by aspect-ratio, so nothing shifts while the sky
-              loads and the wheel builds in the browser. */}
-          <div className={styles.wheelbox} ref={wheelRef}>
-            {sky && (
-              <FrameShiftWheel
-                data={sky}
-                frame={frame}
-                selected={selected}
-                onSelect={setSelected}
-                treatment="stellar"
-              />
-            )}
-          </div>
           <div className={styles.skyLabel}>{sky ? skyLabel(sky) : 'SKY NOW · GREENWICH'}</div>
         </div>
       </section>
@@ -151,7 +136,6 @@ export default function PreviewLanding({ onSubmit, loading, error, onRetry }: Pr
       <section className={styles.twoMapsSection}>
         <div className={styles.twoMapsGrid}>
           <div className={styles.twoMapsCopy}>
-            <div className={styles.kicker}>{'// THE TWO MAPS'}</div>
             <h2 className={styles.secH}>Two layers of one life. Not inner versus outer.</h2>
             <p className={styles.secLede}>Where a planet holds its sign in both, each frame reads it in its own terms. Where they part, AXIS names the divergence exactly and lets it stand.</p>
           </div>
@@ -169,13 +153,26 @@ export default function PreviewLanding({ onSubmit, loading, error, onRetry }: Pr
             </div>
           </div>
         </div>
+        <div className={styles.facts}>
+          <div className={styles.fact}>
+            <div className={styles.factHead}>EPHEMERIS</div>
+            <div className={styles.factVal}>VSOP87 · ELP2000 ≈ JPL DE440</div>
+          </div>
+          <div className={styles.fact}>
+            <div className={styles.factHead}>AYANAMSA</div>
+            <div className={styles.factVal}>LAHIRI · ZERO c. 285 CE</div>
+          </div>
+          <div className={styles.fact}>
+            <div className={styles.factHead}>HOUSES · NODE</div>
+            <div className={styles.factVal}>WHOLE SIGN · TRUE NODE</div>
+          </div>
+        </div>
       </section>
 
       {/* ======================= CALIBRATION (real cast flow) ======================= */}
       <section id="get-reading" className={styles.calibSection}>
         <div className={styles.calibGrid}>
           <div className={styles.calibIntro}>
-            <div className={styles.kicker}>{'// CALIBRATION'}</div>
             <h2 className={styles.secH}>Three facts set the instrument.</h2>
             <p className={styles.secLede}>Timezone is resolved from the place; both zodiacs are computed from the same instant. Time accuracy governs the Ascendant, houses and Moon degree — the elements the reading leans on hardest.</p>
             <div className={styles.calibMeta}>NOMINATIM GEOCODE · IANA TZ · DST-AWARE</div>

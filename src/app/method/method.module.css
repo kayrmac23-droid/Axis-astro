@@ -5,42 +5,28 @@
   animation: axRise 0.7s both;
 }
 
-.kicker {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--copper-kicker);
-}
+
 
 /* ── Hero ──────────────────────────────────────────── */
 .hero {
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 88px var(--page-pad) 72px;
+  padding: 56px var(--page-pad) 88px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   gap: 48px;
-  align-items: end;
+  align-items: center;
 }
 
 .h1 {
-  font-family: var(--font-serif);
-  font-size: clamp(34px, 5.2vw, 52px);
-  font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: -0.01em;
-  margin: 28px 0 0;
-  text-wrap: pretty;
+  composes: ax-h1 from global;
+  margin: 0;
 }
 
 .heroBody {
-  font-family: var(--font-serif);
-  font-size: 18px;
-  line-height: 1.75;
-  color: var(--text-2);
-  margin: 0;
-  max-width: 46ch;
+  composes: ax-lede from global;
+  margin: 26px 0 0;
+  max-width: 25em;
 }
 
 /* ── Two maps ──────────────────────────────────────── */
@@ -64,17 +50,20 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 16px;
-  padding: 18px 0 14px;
+  padding: 20px 0 8px;
 }
-.mapTitle { font-family: var(--font-display); font-size: 12px; letter-spacing: 0.3em; color: var(--copper-kicker); }
-.readTag { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; color: var(--text-3); }
-.mapAnchor { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; color: var(--text-3); }
+.mapTitle {
+  composes: ax-frame from global;
+}
+.readTag {
+  composes: ax-label from global;
+}
+.mapAnchor {
+  composes: ax-label from global;
+}
 .mapBody {
-  font-family: var(--font-serif);
-  font-size: 18px;
-  line-height: 1.7;
-  color: var(--text);
-  margin: 16px 0 0;
+  composes: ax-prose from global;
+  margin: 14px 0 0;
 }
 
 .neq {
@@ -86,7 +75,11 @@
   color: var(--copper-kicker);
 }
 
-.ritualRule { margin-top: 56px; height: 1.5px; background: var(--copper); }
+.ritualRule {
+  margin-top: 72px;
+  height: 1px;
+  background: var(--copper);
+}
 
 /* ── Divergence definition list ────────────────────── */
 .divGrid {
@@ -98,34 +91,54 @@
 }
 
 .divHead { display: flex; justify-content: space-between; align-items: baseline; }
-.divTitle { font-family: var(--font-display); font-size: 14px; letter-spacing: 0.3em; color: var(--copper); }
-.divSub { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; color: var(--text-3); margin-top: 10px; }
+.divTitle {
+  composes: ax-frame from global;
+}
+.divSub {
+  composes: ax-label from global;
+  margin-top: 8px;
+}
 
 .h2 {
-  font-family: var(--font-serif);
-  font-size: clamp(27px, 3.6vw, 36px);
-  font-weight: 400;
-  line-height: 1.15;
+  composes: ax-h2 from global;
   margin: 28px 0 0;
-  text-wrap: pretty;
 }
 
-.defList { font-family: var(--font-mono); display: flex; flex-direction: column; margin: 0; }
+.defList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
 .defRow {
   display: grid;
-  grid-template-columns: 190px 1fr;   /* fits LIVING THE DIVERGENCE on one line */
+  grid-template-columns: 210px 1fr;   /* fits LIVING THE DIVERGENCE on one line */
   gap: 20px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--hairline);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  line-height: 1.7;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--hairline-strong);
 }
 .defRowLast { border-bottom: none; }
-.defTermCopper { color: var(--copper-kicker); margin: 0; }
-.defTermViolet { color: var(--violet-light); margin: 0; }
-.defTermMuted { color: var(--text-3); margin: 0; }
-.defDesc { color: var(--text); margin: 0; }
+.defTermCopper {
+  composes: ax-label from global;
+  padding-top: 4px;
+  color: var(--copper-kicker);
+  margin: 0;
+}
+.defTermViolet {
+  composes: ax-label from global;
+  padding-top: 4px;
+  color: var(--violet-light);
+  margin: 0;
+}
+.defTermMuted {
+  composes: ax-label from global;
+  padding-top: 4px;
+  margin: 0;
+}
+.defDesc {
+  composes: ax-prose from global;
+  line-height: 1.5;
+  margin: 0;
+}
 .dot {
   display: inline-block;
   width: 6px;
@@ -145,20 +158,12 @@
 .calcInner {
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 64px var(--page-pad) 72px;
+  padding: 80px var(--page-pad) 88px;
   font-family: var(--font-mono);
 }
 .calcHeadRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  color: var(--text-3);
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--hairline-strong);
-  flex-wrap: wrap;
-  gap: 12px;
+  composes: ax-h2 from global;
+  margin: 0;
 }
 
 .steps {
@@ -168,21 +173,29 @@
   padding-top: 32px;
 }
 .step { padding: 12px 20px 0 0; border-top: 1px solid var(--copper); }
-.stepN { font-size: 10px; letter-spacing: 0.14em; color: var(--copper-kicker); }
-.stepLabel { font-size: 12px; letter-spacing: 0.08em; margin-top: 6px; color: var(--text); }
+.stepN {
+  font-size: 13px;
+  color: var(--copper-kicker);
+}
+.stepLabel {
+  font-size: 15px;
+  margin-top: 4px;
+  color: var(--text);
+}
 .stepDesc {
   font-family: var(--font-serif);
-  font-size: 16px;
-  line-height: 1.55;
+  font-size: 18px;
+  font-weight: 450;
+  line-height: 1.46;
   color: var(--text-2);
   margin-top: 10px;
 }
 
-.epochBlock { margin-top: 40px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
-.epochHead { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: var(--copper-kicker); }
-.chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 40px; font-size: 11px; letter-spacing: 0.12em; }
-.chip { border: 1px solid var(--border-2); color: var(--text-2); padding: 7px 14px; }
-.chipCopper { border: 1px solid var(--copper-rule); color: var(--copper-kicker); padding: 7px 14px; }
+
+
+
+
+
 
 /* ── Closer ────────────────────────────────────────── */
 .closer {
@@ -195,21 +208,14 @@
   align-items: start;
 }
 .h2Closer {
-  font-family: var(--font-serif);
-  font-size: clamp(27px, 3.6vw, 36px);
-  font-weight: 400;
-  line-height: 1.15;
-  margin: 14px 0 0;
-  text-wrap: pretty;
+  composes: ax-h2 from global;
+  margin: 0;
 }
 .closerRight { display: flex; flex-direction: column; gap: 20px; }
 .closerBody {
-  font-family: var(--font-serif);
-  font-size: 18px;
-  line-height: 1.75;
-  color: var(--text-2);
+  composes: ax-lede from global;
   margin: 0;
-  max-width: 46ch;
+  max-width: 28em;
 }
 
 /* ── CTAs / buttons ────────────────────────────────── */
@@ -230,6 +236,7 @@
 
 /* ── Responsive · 760px ────────────────────────────── */
 @media (max-width: 760px) {
+  .hero { grid-template-columns: minmax(0, 1fr); padding-top: 36px; gap: 28px; }
   .twoMaps { grid-template-columns: minmax(0, 1fr); }
   .mapCol, .mapColRight { padding-left: 0; padding-right: 0; }
   .neq { transform: rotate(90deg); padding: 6px 0; }

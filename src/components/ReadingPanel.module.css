@@ -46,8 +46,8 @@
   flex-wrap: wrap;
   gap: 10px 24px;
   font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.12em;
+  font-size: 13px;
+  letter-spacing: 0.04em;
   color: var(--text-3);
   padding-bottom: 20px;
   border-bottom: 1px solid var(--hairline-strong);
@@ -93,13 +93,13 @@
 .partToggleMain { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .partToggleMeta {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  font-size: 13px;
+  letter-spacing: 0.04em;
   color: var(--text-3);
 }
 .partToggleTitle {
   font-family: var(--font-wordmark);
-  font-size: 14px;
+  font-size: 19px;
   letter-spacing: 0.3em;
   color: var(--text);
   transition: color 120ms linear;
@@ -110,8 +110,8 @@
   gap: 18px;
   flex: none;
   font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.12em;
+  font-size: 13px;
+  letter-spacing: 0.04em;
 }
 .partToggleChevron {
   font-family: var(--font-mono);
@@ -130,9 +130,9 @@
   margin-top: 10px;
   max-width: 44ch;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.6;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.015em;
   color: var(--text-3);
   text-align: center;
 }
@@ -153,14 +153,14 @@
   position: sticky;
   top: 96px;   /* same offset as .placementData, so the two pin level */
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: 13px;
+  letter-spacing: 0.025em;
   line-height: 1.7;
   min-width: 0;
 }
 .railHead {
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-size: 12px;
+  letter-spacing: 0.05em;
   color: var(--text-3);
   padding-bottom: 8px;
   border-bottom: 1px solid var(--hairline-strong);
@@ -194,7 +194,10 @@
   margin: 0 auto;
   padding: 80px clamp(20px, 5vw, 56px) 56px;
 }
-.divRule { height: 1.5px; background: var(--copper); }
+.divRule {
+  height: 1px;
+  background: var(--copper);
+}
 
 .divTop {
   display: grid;
@@ -206,29 +209,27 @@
 
 .divKicker {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  font-size: 13px;
+  letter-spacing: 0.04em;
   color: var(--text-3);
   padding-bottom: 8px;
 }
 
 .divTitle {
-  font-family: var(--font-wordmark);
-  font-size: 14px;
-  letter-spacing: 0.3em;
-  color: var(--copper);
+  composes: ax-frame from global;
+  font-size: clamp(26px, 2.6vw, 34px);
 }
 .divSub {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  font-size: 13px;
+  letter-spacing: 0.04em;
   color: var(--text-3);
   margin-top: 10px;
 }
 .divCount {
   font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
+  font-size: 13px;
+  letter-spacing: 0.025em;
   color: var(--copper-light);
   margin-top: 28px;
 }
@@ -237,8 +238,8 @@
 .flipHead {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr 1fr;
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-size: 12px;
+  letter-spacing: 0.05em;
   color: var(--text-3);
   padding-bottom: 8px;
   border-bottom: 1px solid var(--hairline-strong);
@@ -246,8 +247,8 @@
 .flipRow {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr 1fr;
-  font-size: 12px;
-  letter-spacing: 0.06em;
+  font-size: 13px;
+  letter-spacing: 0.015em;
   padding: 9px 0;
   border-bottom: 1px solid var(--hairline);
   align-items: center;
@@ -266,15 +267,15 @@
   vertical-align: middle;
 }
 .flipEmpty {
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: 13px;
+  letter-spacing: 0.025em;
   color: var(--text-3);
   padding: 14px 0;
   border-bottom: 1px solid var(--hairline);
 }
 .flipNote {
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: 13px;
+  letter-spacing: 0.025em;
   color: var(--text-3);
   margin-top: 12px;
 }
@@ -299,38 +300,20 @@
 }
 
 .generatingOrbit {
-  position: relative;
-  width: 46px;
-  height: 46px;
+  composes: ax-ring from global;
 }
 
-.generatingOrbit::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px solid var(--border-2);
-  border-top-color: var(--copper);
-  animation: spin 2s linear infinite;
-}
 
-.generatingOrbit::after {
-  content: '';
-  position: absolute;
-  inset: 12px;
-  border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--copper-bright) 12%, transparent);
-  border-top-color: color-mix(in srgb, var(--copper-bright) 45%, transparent);
-  animation: spin 1.2s linear infinite reverse;
-}
+
+
 
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .generatingText {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--text-3);
 }
@@ -352,18 +335,18 @@
 }
 
 .sectionErrorLabel {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--danger-text);
 }
 
 .sectionErrorMsg {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.7;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.015em;
   color: var(--text-2);
 }
 
@@ -381,8 +364,8 @@
   gap: 8px 24px;
   padding: 8px 0;
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  font-size: 13px;
+  letter-spacing: 0.04em;
   color: var(--text-3);
 }
 .queuedLabel { font-weight: 700; color: var(--text); }
@@ -398,22 +381,22 @@
   font-family: var(--font-mono);
 }
 .wallLabel {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.05em;
   color: var(--text);
 }
 .wallText {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.7;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.015em;
   color: var(--text-2);
 }
 .wallCount {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  font-size: 13px;
+  letter-spacing: 0.04em;
   color: var(--text-3);
 }
 .wallBtn {
@@ -424,8 +407,8 @@
 /* ─── Length-limit note ───────────────────────────── */
 .sectionNote {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  font-size: 13px;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--text-3);
   padding-top: 12px;
@@ -517,9 +500,9 @@
 }
 .readoutName {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--text);
   margin-bottom: 12px;
@@ -537,14 +520,14 @@
 }
 .readoutFrameLabel {
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-size: 12px;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--text-3);
 }
 .readoutVal {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.04em;
   color: var(--text);
   line-height: 1.6;
@@ -556,8 +539,8 @@
 .readoutDignity { color: var(--copper-bright); }
 .readoutNak {
   display: block;
-  font-size: 10px;
-  letter-spacing: 0.06em;
+  font-size: 12px;
+  letter-spacing: 0.015em;
   color: var(--text-3);
   margin-top: 2px;
 }
@@ -568,13 +551,13 @@
   gap: 0.55rem;
   margin-top: 0.7rem;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.04em;
 }
 .readoutDeltaLabel {
   font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-size: 12px;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--text-3);
 }
@@ -583,20 +566,16 @@
 
 /* ─── Headings ─────────────────────────────────────────
    Two levels the reader can tell apart. PLACEMENT (##)
-   opens a new placement — Cinzel, copper, divided from the
+   opens a new placement — serif, divided from the
    text above by a rule that sits ABOVE it. SUBSECTION (###)
-   is a label inside a placement — smaller Courier, dimmed
-   copper, no rule. Differentiation is by value + typeface
+   is a label inside a placement — Courier, copper, no rule. Differentiation is by value + typeface
    only; copper stays the sole accent (DOCTRINE.md).       */
 
 /* Child: a label inside a placement */
 .planetSubheading {
-  font-family: var(--font-courier);
-  font-size: 0.6875rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--copper-bright);   /* --copper-muted is ≈3.4:1 at 11px */
-  margin: 3rem 0 1rem;
+  composes: ax-label from global;
+  color: var(--copper-kicker);
+  margin: 2.4rem 0 0.8rem;
   border: none;
   animation: fadeIn 0.5s ease both;
 }
@@ -605,14 +584,9 @@
    so the first placement in a reading carries neither the
    top border nor the top margin. */
 .planetHeading {
-  font-family: var(--font-cinzel);
-  font-size: 1.0625rem;
-  font-weight: 700;   /* layout.tsx loads Cinzel 400 + 700 only */
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--copper);
-  margin: 7rem 0 2.5rem;
-  padding-top: 2rem;
+  composes: ax-h3 from global;
+  margin: 4rem 0 1.6rem;
+  padding-top: 2.4rem;
   border-top: 1px solid var(--copper-rule);
   animation: fadeIn 0.5s ease both;
 }
@@ -636,31 +610,23 @@
 
 .infoKeywords {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--copper-kicker);
   margin-bottom: 8px;
 }
 
 .infoText {
-  font-family: var(--font-serif);
-  font-size: 1rem;
-  line-height: 1.6;
-  font-weight: 400;
-  color: var(--fg-2);
+  composes: ax-lede from global;
+  font-size: 18px;
 }
 
 /* ─── Paragraph ───────────────────────────────────── */
 .paragraph {
-  font-family: var(--font-serif);
-  font-size: 1.1875rem;   /* 19px */
-  line-height: 1.72;
-  font-weight: 400;
-  color: var(--fg);
-  margin-bottom: 1.5em;   /* the break is now larger than the leading */
-  text-wrap: pretty;
+  composes: ax-prose from global;
+  margin-bottom: 1.4em;   /* the break is larger than the leading */
   hanging-punctuation: first;
   animation: fadeIn 0.45s ease both;
 }
@@ -736,12 +702,10 @@
 .partCollapsed { display: none; }
 
 @media (max-width: 640px) {
-  .paragraph { font-size: 1.125rem; line-height: 1.68; }
-  .infoText { font-size: 0.92rem; }
   .bandInner { padding: 40px clamp(16px, 5vw, 32px) 48px; }
   .partToggle { padding: 28px clamp(16px, 5vw, 32px); gap: 16px; }
   .partToggleTitle { letter-spacing: 0.2em; }
-  .flipHead, .flipRow { grid-template-columns: 1.2fr 1fr 1fr; font-size: 11px; }
+  .flipHead, .flipRow { grid-template-columns: 1.2fr 1fr 1fr; font-size: 13px; }
   .flipHead > span:last-child, .flipRow > span:last-child { grid-column: 1 / -1; text-align: left; }
 }
 

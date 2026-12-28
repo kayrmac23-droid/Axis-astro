@@ -32,17 +32,18 @@
 .dossierHead {
   max-width: 1360px;
   margin: 0 auto;
-  padding: 64px clamp(20px, 5vw, 56px) 0;
+  padding: 44px clamp(20px, 5vw, 56px) 0;
 }
 
-/* The instrument beside the readout. 7fr wheel / 5fr rail, as the design
-   sets it; both collapse to one column below 1100px. */
+/* The instrument beside the readout. Both collapse to one column below 1100px. */
 .instrument {
   display: grid;
-  grid-template-columns: 7fr 5fr;
+  grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
   gap: 48px;
   align-items: start;
 }
+/* The rail runs longer than the wheel, so the wheel keeps it company. */
+.wheelCol { position: sticky; top: 88px; min-width: 0; }
 
 /* ─── Footer actions ──────────────────────────────── */
 .actions {
@@ -53,6 +54,7 @@
   padding: 56px clamp(20px, 5vw, 56px) 96px;
 }
 
+.btnSolid { composes: ax-btn ax-btn-solid from global; }
 .btnOutline { composes: ax-btn ax-btn-line from global; }
 .btnGhost { composes: ax-btn ax-btn-ghost from global; }
 
@@ -68,17 +70,19 @@
 /* ─── Responsive ──────────────────────────────────── */
 @media (max-width: 1100px) {
   .instrument { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .wheelCol { position: static; }
 }
 
 @media (max-width: 560px) {
-  .dossierHead { padding-top: 40px; }
+  .dossierHead { padding-top: 28px; }
   .actions { padding-bottom: 64px; }
 }
 
 /* ─── Print ───────────────────────────────────────── */
 @media print {
+  .wheelCol { position: static; }
   .actions { display: none !important; }
-  .dossierHead { padding: 0; }
+  .dossierHead { padding: 20px 0 0; }
 }
 
 /* ─── Resume prompt (lib/saved-chart) ─────────────── */
@@ -97,15 +101,15 @@
 .resumeText { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .resumeKicker {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.05em;
   color: var(--copper-kicker);
 }
 .resumeLine {
   font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
+  font-size: 13px;
+  letter-spacing: 0.025em;
   color: var(--text);
   overflow-wrap: anywhere;
 }

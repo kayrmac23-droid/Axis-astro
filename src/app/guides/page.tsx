@@ -22,7 +22,6 @@ export default function GuidesPage() {
   return (
     <main className={styles.main}>
       <section className={styles.hero}>
-        <div className={styles.kicker}>{'// GUIDES'}</div>
         <h1 className={styles.h1}>How to read an AXIS dossier</h1>
         <p className={styles.lede}>
           The Method explains what the two zodiacs are. This page explains the results page:
@@ -34,7 +33,6 @@ export default function GuidesPage() {
       <section className={styles.body}>
         <div className={styles.prose}>
           <div id="tabs" className={styles.entry}>
-            <div className={styles.microLabel}>01 · THE RESULTS PAGE</div>
             <h2 className={styles.entryH}>Two tabs: Chart and Reading</h2>
             <p className={styles.para}>
               Your results open on Chart: the wheel, the readout table, and an entry for any
@@ -47,27 +45,26 @@ export default function GuidesPage() {
           </div>
 
           <div id="wheel" className={styles.entry}>
-            <div className={styles.microLabel}>02 · THE INSTRUMENT</div>
-            <h2 className={styles.entryH}>The wheel: one sky, a band that turns</h2>
+            <h2 className={styles.entryH}>The wheel: one sky, a ring that turns</h2>
             <p className={styles.para}>
-              The wheel draws the planets once, where they stood at the moment of birth. They
-              do not move when you change frame. What moves is the band of twelve signs behind
-              them: choosing Sidereal turns it by the offset between the two zodiacs, a little
-              over twenty-four degrees for a birth in this era. A body early in a sign slides
+              The wheel is a map of the real sky, with the planets where they stood at the moment
+              of birth. Neither the stars nor the planets move when you change frame. What moves
+              is the ring of twelve signs around them: choosing Sidereal turns it by the offset
+              between the two zodiacs, about twenty-four degrees for a birth in living memory. A body early in a sign slides
               back into the one before it. A body late in a sign stays where it was.
             </p>
             <p className={styles.para}>
-              When your chart arrives, the band turns once from Tropical to Sidereal on its
+              When your chart arrives, the ring turns once from Tropical to Sidereal on its
               own. The toggle above the wheel turns it back and forth after that, and SEE THE
               ROTATION at the end of the reading brings you back here to watch it again.
-              Select any body and the wheel dims everything except that body and its aspect
-              lines. The lines never change with the frame, because the angles between planets
-              are the same in both.
+              Select any body and its aspect lines light up while the others fade. The lines
+              never change with the frame, because the angles between planets are the same in
+              both. LOOK CLOSER turns the wheel to that body and moves in until you can read its
+              degree off the scale.
             </p>
           </div>
 
           <div id="readout" className={styles.entry}>
-            <div className={styles.microLabel}>03 · THE TABLE</div>
             <h2 className={styles.entryH}>The readout: both frames, always</h2>
             <p className={styles.para}>
               Beside the wheel is a table that lists every body twice: its Tropical position
@@ -84,7 +81,6 @@ export default function GuidesPage() {
           </div>
 
           <div id="entry" className={styles.entry}>
-            <div className={styles.microLabel}>04 · TAP A BODY</div>
             <h2 className={styles.entryH}>The entry: two accounts of one body</h2>
             <p className={styles.para}>
               Tap a body on the wheel or in the table and its entry opens below: a Tropical
@@ -104,7 +100,6 @@ export default function GuidesPage() {
           </div>
 
           <div id="parts" className={`${styles.entry} ${styles.entryRule}`}>
-            <div className={styles.microLabel}>05 · THE ORDER</div>
             <h2 className={styles.entryH}>One reading, three parts, written in sequence</h2>
             <p className={styles.para}>
               The reading is one continuous document. Part 1 is Tropical: it opens on the shape

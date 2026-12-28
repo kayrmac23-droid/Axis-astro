@@ -14,74 +14,48 @@
 }
 
 .grid {
-  max-width: 1000px;
+  max-width: 1120px;
   width: 100%;
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 40px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 56px;
   align-items: center;
-  animation: axRise 0.6s both;
+  justify-items: center;
 }
 
-/* ── Orb ───────────────────────────────────────────── */
-.orb {
-  position: relative;
-  width: 88px;
-  height: 88px;
+/* ── Wheel ───────────────────────────────────────────── */
+.wheel {
+  width: min(100%, 62svh);
+  aspect-ratio: 1 / 1;
 }
-.ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px solid var(--hairline-strong);
-}
-.dashed {
-  position: absolute;
-  inset: 14px;
-  border-radius: 50%;
-  border: 1px dashed var(--copper-bright);
-  animation: axSpin 9s linear infinite;
-}
-.hand {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 1px;
-  height: 14px;
-  background: var(--cyan);
-  transform-origin: 0 44px;
-  animation: axSpin 2.6s linear infinite;
-}
-.core {
-  position: absolute;
-  inset: 40px;
-  border-radius: 50%;
-  background: var(--copper-emphasis);
-}
+
+
+
+
 
 /* ── Stages ────────────────────────────────────────── */
-.kicker {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--copper-kicker);
-  margin-bottom: 24px;
+.title {
+  composes: ax-h2 from global;
+  margin: 0;
 }
 
 .stages {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0;
+  margin-top: 28px;
 }
 
 .stage {
-  padding-top: 12px;
+  display: grid;
+  grid-template-columns: 2.4em minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: baseline;
+  padding: 13px 0;
   border-top: 1px solid var(--hairline-strong);
 }
 
-.n { font-size: 10px; letter-spacing: 0.14em; }
-.label { font-size: 12px; letter-spacing: 0.08em; margin-top: 6px; }
-.sub { font-size: 11px; margin-top: 4px; }
+.line { composes: ax-label from global; margin: 12px 0 0; color: var(--text-2); }
+.n { font-size: 13px; }
+.label { font-size: 15px; letter-spacing: 0.02em; }
+.sub { font-size: 13px; text-align: right; }
 
 .done { border-top-color: var(--copper); }
 .done .n, .done .label { color: var(--text); }
@@ -95,6 +69,9 @@
 .pending .n, .pending .label { color: var(--text-4); }
 
 @media (max-width: 760px) {
-  .grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .stages { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .grid > div:last-child { width: 100%; }
+  .wheel { width: min(100%, 44svh); }
+  .stages { margin-top: 18px; }
+  .stage { padding: 9px 0; }
 }

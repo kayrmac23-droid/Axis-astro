@@ -236,7 +236,7 @@ export default function LetterPanel({ birthData, onSeeRotation, rows, onProgress
       <div className={styles.surface}>
         <div className={styles.inner}>
           <div className={styles.head}>
-            <span>{'// YOUR READING'}</span>
+            <span>YOUR READING</span>
             <span className={styles.live} role="status" aria-live="polite">
               {writing
                 ? `${progress[writing].phase === 'preparing' ? 'PREPARING' : 'WRITING'} ${LABEL[writing].kicker} · ${LABEL[writing].title}`

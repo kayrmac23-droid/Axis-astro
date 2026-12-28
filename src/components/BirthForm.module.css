@@ -22,9 +22,9 @@
 .formRowLast { border-bottom: 1px solid var(--hairline-strong); }
 
 .rowLabel {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.05em;
   color: var(--text);
 }
 .rowLabelTime { padding-top: 14px; }
@@ -46,7 +46,7 @@
   text-align: center;
   font-family: var(--font-mono);
   font-size: 15px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.025em;
   color: var(--text);
   outline: none;
   border-radius: 0;
@@ -63,8 +63,8 @@
 .colon { color: var(--copper-bright); font-size: 16px; }
 
 .rowStatus {
-  font-size: 12px;
-  letter-spacing: 0.1em;
+  font-size: 13px;
+  letter-spacing: 0.03em;
   margin-left: 12px;
   color: var(--text-4);
 }
@@ -90,9 +90,9 @@
   border-right: 1px solid var(--border-2);
   padding: 12px 14px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.05em;
   cursor: pointer;
   color: var(--text-3);
 }
@@ -129,10 +129,11 @@
 .unknownBoxOn { background: var(--copper-bright); }
 
 .unknownTitle {
+  font-family: var(--font-mono);
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.05em;
   color: var(--text);
 }
 .unknownDesc {
@@ -176,9 +177,9 @@
   border-left: 1px solid var(--border-2);
   padding: 0 14px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.05em;
   color: var(--cyan);
   cursor: pointer;
 }
@@ -192,10 +193,10 @@
   display: block;
   min-height: 1.5em;
   margin-top: 8px;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--text-3);
-  letter-spacing: 0.1em;
+  letter-spacing: 0.03em;
   overflow-wrap: anywhere;
 }
 
@@ -223,7 +224,7 @@
   border-bottom: 1px solid var(--border);
   padding: 11px 14px;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.04em;
   color: var(--text-2);
   cursor: pointer;
@@ -239,8 +240,8 @@
 /* ── Footer / submit ───────────────────────────────── */
 .submitError {
   font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
+  font-size: 13px;
+  letter-spacing: 0.015em;
   color: var(--danger-text);
   margin: 16px 0 0;
 }
@@ -255,8 +256,8 @@
 }
 
 .formStatus {
-  font-size: 12px;
-  letter-spacing: 0.12em;
+  font-size: 13px;
+  letter-spacing: 0.04em;
   color: var(--text-3);
 }
 .formStatusLive { color: var(--cyan); }

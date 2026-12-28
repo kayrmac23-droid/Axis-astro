@@ -26,7 +26,7 @@ function castLineFor(f: SavedForm | null, displayLocation = ''): string {
     if (!isNaN(h24)) {
       const isPM = h24 >= 12
       const h = h24 % 12 || 12
-      time = `${String(h).padStart(2, '0')}:${String(f.minute || '00').padStart(2, '0')} ${isPM ? 'PM' : 'AM'}`
+      time = `${String(h).padStart(2, '0')}:${String(f.minute || '00').padStart(2, '0')}\u00a0${isPM ? 'PM' : 'AM'}`
     }
   }
   return [place, `${parseInt(f.day, 10) || 1} ${MON[mi]} ${f.year}`, time, f.tzName?.toUpperCase()]
@@ -144,12 +144,12 @@ export default function Home() {
 
   // The offset for the chart being cast, not today's: the dossier header shows
   // the computed value a moment later, and the two must agree.
-  const castAyanamsa = (() => {
+  const castOffset = (() => {
     const y = parseInt(lastFormData?.year ?? '', 10)
     if (!y) return undefined
     const m = Math.min(12, Math.max(1, parseInt(lastFormData?.month ?? '', 10) || 1))
     const d = Math.min(31, Math.max(1, parseInt(lastFormData?.day ?? '', 10) || 1))
-    return dms(lahiriAyanamsaForDate(y, m, d))
+    return lahiriAyanamsaForDate(y, m, d)
   })()
 
   // Readout rows — the single source the wheel selection and the rail share.
@@ -168,7 +168,7 @@ export default function Home() {
       {!chartData && !loading && savedChart && (
         <div className={styles.resume} role="region" aria-label="Your last chart">
           <div className={styles.resumeText}>
-            <span className={styles.resumeKicker}>{'// YOUR LAST CHART'}</span>
+            <span className={styles.resumeKicker}>YOUR LAST CHART</span>
             <span className={styles.resumeLine}>{castLineFor(savedChart)}</span>
           </div>
           <div className={styles.resumeActions}>
@@ -197,7 +197,8 @@ export default function Home() {
       {loading && (
         <ComputationInterstitial
           line={castLine}
-          ayanamsa={castAyanamsa}
+          ayanamsa={castOffset === undefined ? undefined : dms(castOffset)}
+          offset={castOffset}
           complete={!!pending}
           onComplete={finishCast}
         />

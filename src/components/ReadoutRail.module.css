@@ -13,14 +13,14 @@
   border-bottom: 1px solid var(--hairline-strong);
 }
 .headTitle {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.05em;
   color: var(--text);
 }
 .headNote {
-  font-size: 11px;
-  letter-spacing: 0.1em;
+  font-size: 13px;
+  letter-spacing: 0.03em;
   color: var(--text-3);
 }
 
@@ -28,9 +28,9 @@
 .table { width: 100%; border-collapse: collapse; }
 
 .table th {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.05em;
   color: var(--text-3);
   text-align: left;
   padding: 10px 8px 8px;
@@ -41,7 +41,7 @@
 .thD { text-align: right; }
 
 .table td {
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.04em;
   padding: 8px;
   border-bottom: 1px solid var(--hairline);
@@ -52,7 +52,7 @@
 }
 
 .body {
-  letter-spacing: 0.08em;
+  letter-spacing: 0.025em;
   border-left: 2px solid transparent;
 }
 .glyph { color: var(--copper-kicker); }
@@ -60,16 +60,16 @@
 .house { color: var(--text-3); }
 .dignity {
   display: block;
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  letter-spacing: 0.025em;
   color: var(--copper-kicker);
   margin-top: 2px;
   white-space: normal;
 }
 .nak {
   display: block;
-  font-size: 10px;
-  letter-spacing: 0.06em;
+  font-size: 12px;
+  letter-spacing: 0.015em;
   color: var(--text-3);
   margin-top: 2px;
   white-space: normal;
@@ -96,9 +96,9 @@
 
 /* ---------- selected-body detail ---------- */
 .detail {
-  margin-top: 20px;
-  border: 1px solid var(--hairline-strong);
-  padding: 16px 18px;
+  margin-top: 0;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--hairline-strong);
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 8px;
@@ -106,14 +106,14 @@
   min-height: 96px;
 }
 .selName {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.05em;
   color: var(--cyan);
 }
 .selPos {
-  font-size: 12px;
-  letter-spacing: 0.06em;
+  font-size: 13px;
+  letter-spacing: 0.015em;
   margin-top: 10px;
   line-height: 1.8;
   color: var(--text);
@@ -122,8 +122,8 @@
 .verdictFlip,
 .verdictHold,
 .verdictNone {
-  font-size: 12px;
-  letter-spacing: 0.06em;
+  font-size: 13px;
+  letter-spacing: 0.015em;
   margin-top: 8px;
 }
 .verdictFlip { color: var(--text); }
@@ -131,16 +131,16 @@
 .verdictNone { color: var(--text-4); }
 
 .selMeta {
-  font-size: 11px;
-  letter-spacing: 0.1em;
+  font-size: 13px;
+  letter-spacing: 0.03em;
   color: var(--text-3);
   text-align: right;
   line-height: 1.8;
 }
 
 .foot {
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: 13px;
+  letter-spacing: 0.025em;
   color: var(--text-3);
   margin-top: 16px;
   line-height: 1.9;

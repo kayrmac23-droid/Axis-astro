@@ -5,46 +5,29 @@
   animation: axRise 0.7s both;
 }
 
-.kicker {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--copper-kicker);
-}
+
 
 /* ── Hero ──────────────────────────────────────────── */
 .hero {
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 88px var(--page-pad) 64px;
+  padding: 72px var(--page-pad) 64px;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
   gap: 48px;
   align-items: end;
 }
 .h1 {
-  font-family: var(--font-serif);
-  font-size: clamp(34px, 5.2vw, 52px);
-  font-weight: 400;
-  line-height: 1.08;
-  letter-spacing: -0.01em;
-  margin: 28px 0 0;
-  text-wrap: pretty;
+  composes: ax-h1 from global;
+  margin: 0;
 }
 .heroBody {
-  font-family: var(--font-serif);
-  font-size: 18px;
-  line-height: 1.75;
-  color: var(--text-2);
+  composes: ax-lede from global;
   margin: 0;
-  max-width: 46ch;
+  max-width: 30em;
 }
 .heroDetail {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  color: var(--text-3);
+  composes: ax-label from global;
   margin-top: 16px;
 }
 
@@ -73,10 +56,9 @@
   padding: 18px 0 6px;
 }
 .personTag {
-  font-family: var(--font-display);
+  font-family: var(--font-mono);
   font-size: 16px;
-  letter-spacing: 0.2em;
-  color: var(--copper-kicker);
+  color: var(--copper-light);
   border: 1px solid var(--copper-dim);
   width: 36px;
   height: 36px;
@@ -85,14 +67,14 @@
   justify-content: center;
 }
 .personTitle {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.05em;
   color: var(--text);
 }
 .personStatus {
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  font-size: 13px;
+  letter-spacing: 0.04em;
   margin-left: auto;
   color: var(--text-3);
 }
@@ -114,11 +96,11 @@
   padding-top: 28px;
   border-top: 1px solid var(--hairline-strong);
 }
-.statusText { font-size: 12px; letter-spacing: 0.12em; color: var(--text-3); }
+.statusText { font-size: 13px; letter-spacing: 0.04em; color: var(--text-3); }
 .statusTextLive { color: var(--cyan); }
 .calcErrorMsg {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--danger-text);
   margin: 0 0 12px;
   width: 100%;
@@ -141,7 +123,7 @@
 .results {
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 64px var(--page-pad) 0;
+  padding: 44px var(--page-pad) 0;
   position: relative;
   z-index: 1;
 }
@@ -154,16 +136,14 @@
   border-bottom: 1px solid var(--hairline-strong);
 }
 .resultsTitle {
-  font-family: var(--font-serif);
-  font-size: clamp(27px, 3.6vw, 36px);
-  font-weight: 400;
-  line-height: 1.15;
-  margin: 14px 0 0;
+  composes: ax-h1 from global;
+  font-size: clamp(31px, 4.4vw, 56px);
+  margin: 0;
 }
 .resultsLines {
   font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
+  font-size: 13px;
+  letter-spacing: 0.025em;
   color: var(--text-2);
   line-height: 1.8;
 }
@@ -178,8 +158,6 @@
 }
 .wheelCol {
   min-width: 0;
-  border: 1px solid var(--hairline-strong);
-  padding: 20px clamp(14px, 2vw, 24px) 22px;
 }
 .wheelHead {
   display: flex;
@@ -198,9 +176,9 @@
 }
 .wheelLabel {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.05em;
   color: var(--text);
   margin: 0;
 }
@@ -214,8 +192,8 @@
   padding-top: 14px;
   border-top: 1px solid var(--hairline);
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: 13px;
+  letter-spacing: 0.025em;
   line-height: 1.7;
   color: var(--text);
 }

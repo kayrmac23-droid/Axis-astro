@@ -294,7 +294,7 @@ export default function SynastryReadingPanel({ synastryData }: Props) {
 
       <div className={styles.bandInner}>
         <div className={styles.bandHead}>
-          <span>{'// SYNASTRY READING · INTER-CHART ASPECTS · COMPOSITE CHART'}</span>
+          <span>SYNASTRY READING · INTER-CHART ASPECTS · COMPOSITE CHART</span>
           <span className={styles.bandHeadRight}>
             <span>{counter}</span>
             {streaming && <span className={styles.streaming}>● STREAMING</span>}
