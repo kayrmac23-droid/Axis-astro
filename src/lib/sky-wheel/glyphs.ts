@@ -22,6 +22,7 @@ export const SIGN_PATHS: readonly string[] = [
 
 /** Keyed by readout row id. Ketu is Rahu turned over (engine flips it). */
 export const BODY_PATHS: Record<string, string> = {
+  asc: 'M3 15.5h18M12 15.5V4.5M8.300 8.200 12 4.500l3.700 3.700',
   sun: 'M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0M12.9 12a.9.9 0 1 1-1.8 0a.9.9 0 1 1 1.8 0',
   moon: 'M15.8 3.7a8.6 8.6 0 1 0 0 16.6 10.4 10.4 0 0 1 0-16.6z',
   mercury: 'M16.2 10.6a4.2 4.2 0 1 1-8.4 0a4.2 4.2 0 1 1 8.4 0M12 14.8V22M8.8 18.6h6.4M7.3 2.8c.6 2.3 2.3 3.6 4.7 3.6s4.1-1.3 4.7-3.6',

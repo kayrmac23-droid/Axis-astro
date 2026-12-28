@@ -114,7 +114,7 @@ export default function MethodPage() {
           {/* DOCTRINE: SENSITIVE SUBJECTS 8 — one generic line, no hotline numbers, never inside the reading. */}
           <p className={styles.closerBody}>AXIS is not a substitute for medical, psychological or crisis care. If you are in danger, contact your local emergency services.</p>
           <div className={styles.ctas}>
-            <Link href="/#get-reading" className={`${styles.btn} ${styles.btnSolid}`}>CAST YOUR CHART</Link>
+            <Link href="/cast" className={`${styles.btn} ${styles.btnSolid}`}>CAST YOUR CHART</Link>
             <Link href="/sample" className={`${styles.btn} ${styles.btnOutline}`}>SAMPLE DOSSIER</Link>
           </div>
         </div>

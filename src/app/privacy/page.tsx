@@ -115,7 +115,7 @@ export default function PrivacyPage() {
           </div>
 
           <div className={styles.ctas}>
-            <Link href="/#get-reading" className={`${styles.btn} ${styles.btnSolid}`}>CAST YOUR CHART</Link>
+            <Link href="/cast" className={`${styles.btn} ${styles.btnSolid}`}>CAST YOUR CHART</Link>
             <Link href="/method" className={`${styles.btn} ${styles.btnOutline}`}>THE METHOD</Link>
           </div>
         </div>

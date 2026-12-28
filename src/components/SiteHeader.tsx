@@ -1,49 +1,26 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useSyncExternalStore } from 'react'
+import { loadSavedChart } from '@/lib/saved-chart'
 import styles from './SiteHeader.module.css'
 
-const NAV = [
-  { href: '/method', label: 'Method' },
-  { href: '/sample', label: 'Sample' },
-  { href: '/synastry', label: 'Synastry' },
-  { href: '/guides', label: 'Guides' },
-]
-
-// Chrome-display ayanamsa. The live value comes from the chart; this is the
-// current-epoch label shown in the header pill (matches the design system).
+// Another tab casting or forgetting a chart; the same tab re-reads on navigation.
+const watch = (f: () => void) => { window.addEventListener('storage', f); return () => window.removeEventListener('storage', f) }
 
 export default function SiteHeader() {
   const pathname = usePathname()
-
+  // The last chart this browser cast (lib/saved-chart). Nothing on the server.
+  const saved = useSyncExternalStore(watch, () => loadSavedChart() !== null, () => false)
   return (
     <header className={styles.header}>
-      <div className={styles.inner}>
-        <Link href="/" className={styles.logoBlock} aria-label="AXIS — home">
-          <span className={styles.logo}>AXIS</span>
-          <span className={styles.logoSub}>Dual-System Astrology</span>
-        </Link>
-
-        <nav className={styles.nav} aria-label="Main navigation">
-          {NAV.map(item => {
-            const active = pathname === item.href || pathname.startsWith(`${item.href}/`)
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`${styles.navLink} ${active ? styles.navLinkActive : ''}`}
-                aria-current={active ? 'page' : undefined}
-              >
-                {item.label}
-              </Link>
-            )
-          })}
-        </nav>
-
-        <div className={styles.navActions}>
-          <Link href="/#get-reading" className={styles.ctaBtn}>Cast your chart</Link>
-        </div>
-      </div>
+      <Link href="/" className={styles.mark} aria-label="AXIS, home">A<i>X</i>IS</Link>
+      <nav className={styles.nav} aria-label="Main navigation">
+        {pathname !== '/sample' && <Link href="/sample">Read a sample</Link>}
+        {pathname !== '/cast' && (saved
+          ? <Link href="/cast#mine">My chart</Link>
+          : pathname !== '/' && <Link href="/cast">Cast your chart</Link>)}
+      </nav>
     </header>
   )
 }

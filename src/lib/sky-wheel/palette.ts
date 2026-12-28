@@ -8,6 +8,6 @@ export function paletteOf(el: Element): Palette {
   const v = (name: string) => css.getPropertyValue(name).trim()
   return {
     text: v('--text'), text2: v('--text-2'), copper: v('--copper'), copperBright: v('--copper-bright'),
-    copperLight: v('--copper-light'), cyan: v('--cyan'), void: v('--void'), mono: css.fontFamily,
+    copperLight: v('--copper-light'), violet: v('--violet-light'), cyan: v('--cyan'), void: v('--void'), mono: css.fontFamily,
   }
 }

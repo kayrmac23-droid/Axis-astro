@@ -12,46 +12,39 @@ import {
 } from './geometry'
 import { BODY_PATHS, SIGN_PATHS } from './glyphs'
 import { FIGURES } from './stars'
+import { longitudeOf, shotOf, type Framing, type Shot } from './views'
 import { canvasOf, faintStars, hazeImage, hazeReady, spriteOf, type Sprite } from './textures'
 
 export type Frame = 'tropical' | 'sidereal'
+export type { Framing } from './views'
 
-/** How the wheel sits in its box. */
-export type Framing =
-  | { kind: 'whole' }
-  /** The landing hero: large, off to one side, or low under the copy. */
-  | { kind: 'hero' }
-  /** Whole, with the two zero points named. */
-  | { kind: 'anchors' }
-  /** Whole, with no figure on it: the ring over the stars. */
-  | { kind: 'bare' }
-  | { kind: 'body'; id: string }
-
-interface Camera {
-  x: number; y: number; z: number; r: number; ax: number; ay: number
+interface Camera extends Shot {
   /** 0 Tropical, 1 Sidereal. */
   band: number
-  /** The bodies' labels, the angles and the offset arc. */
-  detail: number
-  web: number
-  /** What each zodiac is measured from. */
-  names: number
 }
 
 export interface Palette {
   text: string; text2: string; copper: string; copperBright: string; copperLight: string; cyan: string; void: string
   mono: string
+  /** A second person's planets. */
+  violet: string
 }
 
 const SHIFT_MS = 2400
 // The wheel's radius, in CSS pixels, from which each body carries its degree.
 // Below it neighbouring labels would touch, and the close view has them.
 const LABELS_FROM = 262
+// The one-column layout (components/axis/axis.module.css).
+export const SMALL_FROM = 860
+// The bodies the reading is written about. The others are on the pages' sky too,
+// smaller and without a glyph, until the Chart view names them.
+const QUIET = new Set(['uranus', 'neptune', 'pluto', 'ketu'])
 const NAKS = ['Ashwini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashira', 'Ardra', 'Punarvasu', 'Pushya', 'Ashlesha', 'Magha', 'P. Phalguni', 'U. Phalguni', 'Hasta', 'Chitra', 'Swati', 'Vishakha', 'Anuradha', 'Jyeshtha', 'Mula', 'P. Ashadha', 'U. Ashadha', 'Shravana', 'Dhanishta', 'Shatabhisha', 'P. Bhadrapada', 'U. Bhadrapada', 'Revati']
 // Furthest first, so the Sun and Moon are never hidden behind a slower body.
 const DRAW_ORDER = ['ketu', 'rahu', 'pluto', 'neptune', 'uranus', 'saturn', 'jupiter', 'mars', 'venus', 'mercury', 'moon', 'sun']
 const DISC: Record<string, number> = { sun: 1.35, moon: 1.3, jupiter: 1.25, pluto: .8 }
 
+const ordinal = (n: number) => n + (['th', 'st', 'nd', 'rd'][n < 4 ? n : 0])
 const easeInOut = (p: number) => (p < .5 ? 4 * p ** 3 : 1 - ((-2 * p + 2) ** 3) / 2)
 const starByName = new Map(STARS.map(s => [s.name, s]))
 
@@ -68,6 +61,20 @@ function bodyPath(id: string): Path2D | null {
   return p
 }
 
+/** What the page is on. */
+export interface Attention {
+  /** The placements picked out. */
+  focus: readonly string[]
+  /** A line between two of them. */
+  link?: readonly [string, string] | null
+  /** Which bodies are lit. Null: all. */
+  lit?: readonly string[] | null
+  /** Two people: which of the second one's planets are named. Null: all alike. */
+  theirs?: readonly string[] | null
+  /** Two people: the line from the first one's body to the second one's. */
+  tie?: readonly [string, string] | null
+}
+
 export class SkyWheel {
   private c: CanvasRenderingContext2D
   private w = 0
@@ -78,11 +85,18 @@ export class SkyWheel {
   private starAt = new Map<string, { x: number; y: number }>()
   private sprites = new Map<string, Sprite>()
   private sunP: [number, number] = [0, 0]
-  private cam: Camera = { x: 0, y: 0, z: 1, r: 0, ax: .5, ay: .5, band: 0, detail: 0, web: 0, names: 0 }
+  private cam: Camera = { x: 0, y: 0, z: 1, r: 0, ax: .5, ay: .5, band: 0, detail: 0, web: 0, names: 0, labels: 1 }
   private to: Camera = { ...this.cam }
   /** 0–1 per body: how strongly it is picked out. */
   private foc: Record<string, number> = {}
   private focTo: Record<string, number> = {}
+  /** 0–1 per body: how brightly it is lit. Absent is fully. */
+  private glow: Record<string, number> = {}
+  private glowTo: Record<string, number> = {}
+  /** The two bodies joined by a line, and how far it is drawn in. */
+  private link: readonly [string, string] | null = null
+  private linkA = 0
+  private linkTo = 0
   private framing: Framing = { kind: 'whole' }
   private selected: string | null = null
   private still = canvasOf(1)
@@ -95,6 +109,9 @@ export class SkyWheel {
   private raf = 0
   private idle = 0
   private placed = false
+  private guest: SkyModel | null = null
+  private theirs: readonly string[] | null = null
+  private tie: readonly [string, string] | null = null
   private dead = false
   private motion = window.matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -131,6 +148,12 @@ export class SkyWheel {
     this.draw()
   }
 
+  /** A second person's planets, as hollow marks inside the first one's. */
+  seat(guest: SkyModel | null) {
+    this.guest = guest
+    this.draw()
+  }
+
   // ── state ──
   resize(w: number, h: number) {
     const d = Math.min(2, window.devicePixelRatio || 1)
@@ -154,6 +177,19 @@ export class SkyWheel {
     this.go(now)
   }
 
+  /** What the reading is on: the placements picked out, the line between a
+   *  linked pair, and which bodies are lit (null: all of them). */
+  attend({ focus, link = null, lit = null, theirs = null, tie = null }: Attention, now = false) {
+    this.selected = null
+    this.theirs = theirs
+    this.tie = tie
+    this.focTo = Object.fromEntries(focus.map(id => [id, 1]))
+    if (link) this.link = link
+    this.linkTo = link ? 1 : 0
+    this.glowTo = Object.fromEntries(this.m.bodies.map(b => [b.id, !lit || lit.includes(b.id) || (b.id === 'ketu' && lit.includes('rahu')) ? 1 : 0]))
+    this.go(now)
+  }
+
   aim(f: Framing, now = false) {
     this.framing = f
     if (!this.w) return
@@ -165,32 +201,8 @@ export class SkyWheel {
     this.placed = true
   }
 
-  private shot(f: Framing): Omit<Camera, 'band'> {
-    const { w, h } = this
-    if (f.kind === 'hero') {
-      if (w <= 860) {
-        // Under the copy, above the frame control (PreviewLanding.module.css
-        // reserves the same height).
-        const z = w * .41
-        return { x: 0, y: 0, z, r: 0, ax: .5, ay: 1 - (z * 1.14 + 92) / h, detail: 1, web: 0, names: 0 }
-      }
-      const z = Math.min((h - 96) * .435, w * .27)
-      return { x: 0, y: 0, z, r: 0, ax: Math.min(.715, 1 - (z * 1.24) / w), ay: (h - 84) / 2 / h, detail: 1, web: .7, names: 1 }
-    }
-    const L = f.kind === 'body' ? this.lonOfId(f.id) : null
-    if (L !== null) {
-      const angle = f.kind === 'body' && this.isAngle(f.id)
-      const z = Math.min(h * 1.5, w * 1.75)
-      return { x: 0, y: angle ? -(IN - .02) : -(EC + IN + .05) / 2 - .02, z, r: -Math.PI / 2 + angleOf(L, this.m.ref), ax: .5, ay: .45, detail: 1, web: .5, names: 0 }
-    }
-    return { x: 0, y: 0, z: Math.min(w, h) * (f.kind === 'anchors' ? .385 : w < 560 ? .41 : .42), r: 0, ax: .5, ay: .5, detail: f.kind === 'bare' ? 0 : 1, web: 1, names: f.kind === 'anchors' ? 1 : 0 }
-  }
-
-  private isAngle(id: string) { return id === 'asc' || id === 'mc' }
-  private lonOfId(id: string): number | null {
-    if (id === 'asc') return this.m.asc
-    if (id === 'mc') return this.m.mc
-    return this.m.bodies.find(b => b.id === id)?.lon ?? null
+  private shot(f: Framing): Shot {
+    return shotOf(f, { w: this.w, h: this.h, small: window.innerWidth <= SMALL_FROM }, this.m)
   }
 
   /** The body under a point in CSS pixels from the canvas's corner. */
@@ -204,13 +216,13 @@ export class SkyWheel {
   private go(now: boolean) {
     cancelAnimationFrame(this.raf)
     if (this.dead || !this.w) return
-    const c0 = { ...this.cam }, f0 = { ...this.foc }, T = performance.now()
+    const c0 = { ...this.cam }, f0 = { ...this.foc }, g0 = { ...this.glow }, l0 = this.linkA, T = performance.now()
     const to = this.to
     const travel = Math.hypot(to.x - c0.x, to.y - c0.y) + Math.abs(Math.log(to.z / c0.z)) + Math.abs(to.r - c0.r) * .5
     const still = now || this.motion.matches
     const dur = still ? 0 : travel > .01 ? Math.min(1900, 900 + travel * 560) : 380
     const bandDur = still ? 0 : Math.abs(to.band - c0.band) > .001 ? SHIFT_MS : 0
-    const ids = Object.keys({ ...f0, ...this.focTo })
+    const ids = Object.keys({ ...f0, ...this.focTo }), lights = Object.keys(this.glowTo)
     const step = (n: number) => {
       const p = dur ? Math.min(1, (n - T) / dur) : 1, e = easeInOut(p)
       const q = bandDur ? Math.min(1, (n - T) / bandDur) : 1, eb = easeInOut(q)
@@ -220,6 +232,8 @@ export class SkyWheel {
       }
       this.moving = travel > .01 && p < 1
       for (const id of ids) this.foc[id] = (f0[id] ?? 0) + ((this.focTo[id] ?? 0) - (f0[id] ?? 0)) * e
+      for (const id of lights) this.glow[id] = (g0[id] ?? 1) + (this.glowTo[id] - (g0[id] ?? 1)) * e
+      this.linkA = l0 + (this.linkTo - l0) * e
       this.draw()
       if (p < 1 || q < 1) this.raf = requestAnimationFrame(step)
     }
@@ -321,10 +335,19 @@ export class SkyWheel {
     c.drawImage(this.still, 0, 0, this.cv.width, this.cv.height)
     this.toCamera(c, this.d)
     this.drawScale(a, vis)
-    this.drawMarks(a)
-    this.drawWeb()
-    this.drawBodies(a)
-    this.drawAngles(a)
+    if (C.labels > .5) {
+      this.drawMarks(a)
+      this.drawWeb()
+      this.drawBodies(a)
+      this.drawAngles(a)
+    } else {
+      this.drawAnchors()
+      this.drawWeb()
+      this.drawLink()
+      this.drawPlainBodies()
+      this.drawPlainAngles()
+      this.drawGuest()
+    }
   }
 
   private toCamera(c: CanvasRenderingContext2D, d: number) {
@@ -344,7 +367,7 @@ export class SkyWheel {
     // At one pixel per CSS pixel while the camera is moving, when nobody can
     // see the difference; at full density the moment it lands.
     const d = this.moving ? 1 : this.d, w = Math.round(this.w * d), h = Math.round(this.h * d)
-    const key = [C.x, C.y, C.z, C.r, C.ax, C.ay, C.detail, this.w, this.h, d, this.framing.kind, hazeReady(), this.foc.asc ?? 0, this.foc.mc ?? 0, this.revision].join()
+    const key = [C.x, C.y, C.z, C.r, C.ax, C.ay, C.detail, this.w, this.h, d, this.framing.kind, hazeReady(), this.foc.asc ?? 0, this.foc.mc ?? 0, this.glow.sun ?? 1, this.revision].join()
     if (key === this.stillKey) return
     this.stillKey = key
     if (this.still.width !== w || this.still.height !== h) {
@@ -363,7 +386,7 @@ export class SkyWheel {
     c.arc(0, 0, 1.75, 0, TAU)
     c.fill()
     // Gone before it reaches the box, so the box never shows.
-    const out = this.framing.kind === 'hero' ? 1.7 : 1.18
+    const out = C.labels < .5 && this.framing.kind !== 'chart' && this.framing.kind !== 'beside' ? 1.75 : 1.18
     const fade = c.createRadialGradient(0, 0, .98, 0, 0, out)
     fade.addColorStop(0, '#000')
     fade.addColorStop(.5, 'rgba(0,0,0,.32)')
@@ -426,7 +449,7 @@ export class SkyWheel {
     c.beginPath()
     c.arc(0, 0, EC, 0, TAU)
     c.stroke()
-    if (z > 240) for (let n = 0; n < 27; n++) {
+    if (z > 240 && C.labels > .5) for (let n = 0; n < 27; n++) {
       const L = n * (360 / 27) + m.ayanamsa
       this.line(this.pt(L, EC - .014), this.pt(L, EC + .006), 'rgba(240,185,120,.5)', 1)
       const p = this.pt(L + 180 / 27, EC - .05)
@@ -472,12 +495,20 @@ export class SkyWheel {
       c.restore()
       const f = this.foc.asc ?? 0
       this.line(this.pt(m.asc, IN), this.pt(m.asc + 180, IN), `rgba(234,232,248,${.2 + .5 * f})`, 1 + f)
+      if (f > .01) {
+        const A = this.pt(m.asc, IN), g = c.createRadialGradient(A[0], A[1], 0, A[0], A[1], .4)
+        g.addColorStop(0, `rgba(240,185,120,${.5 * f})`)
+        g.addColorStop(1, 'rgba(240,185,120,0)')
+        c.fillStyle = g
+        c.fillRect(-1, -1, 2, 2)
+      }
     }
     if (m.mc !== null && C.detail > .02) this.line(this.pt(m.mc, IN), this.pt(m.mc + 180, IN), `rgba(234,232,248,${(.12 + .5 * (this.foc.mc ?? 0)) * C.detail})`, 1)
 
     // sunlight in the sky
     c.globalCompositeOperation = 'lighter'
-    if (m.bodies.length) c.fillStyle = this.lit([[0, 'rgba(255,226,186,.75)'], [.06, 'rgba(240,185,120,.42)'], [.3, 'rgba(194,110,46,.15)'], [1, 'rgba(194,110,46,0)']], .46)
+    const sg = .35 + .65 * (this.glow.sun ?? 1)
+    if (m.bodies.length) c.fillStyle = this.lit([[0, `rgba(255,226,186,${.75 * sg})`], [.06, `rgba(240,185,120,${.42 * sg})`], [.3, `rgba(194,110,46,${.15 * sg})`], [1, 'rgba(194,110,46,0)']], .46)
     else c.fillStyle = 'transparent'
     c.fillRect(-1, -1, 2, 2)
     c.globalCompositeOperation = 'source-over'
@@ -568,7 +599,9 @@ export class SkyWheel {
       const q = this.pt(i * 30 + 15 + a, .944)
       const e = far(q)
       this.glyph(signPath(i), q[0], q[1], z < 260 ? .092 : .072, e < .62 ? '#FFF6EA' : e < 1 ? '#FFE3C2' : e < 1.4 ? '#F3C48E' : '#E2A870', 1.9, { shadow: 1.3 })
-      if (z > 560) {
+      if (C.labels < .5) {
+        if (z > 380) this.drawPlainScale(i, a, vis)
+      } else if (z > 560) {
         const small = (s: string, L: number, r: number) => {
           const p = this.pt(L, r)
           if (vis(p[0], p[1])) this.text(s, p, 13, far(p) < .85 ? '#FFF4E4' : '#F6CC98', { halo: 2 })
@@ -632,6 +665,192 @@ export class SkyWheel {
     }
   }
 
+  /** Tens on the scale, and the sign's house by its ordinal when close. */
+  private drawPlainScale(i: number, a: number, vis: (x: number, y: number) => boolean) {
+    const { cam: C, m } = this, z = C.z
+    const ink = (s: string, L: number, r: number, px: number, col: string) => {
+      const p = this.pt(L, r)
+      if (!vis(p[0], p[1])) return
+      const lit = Math.hypot(p[0] - this.sunP[0], p[1] - this.sunP[1]) < .85
+      this.text(s, p, px, 'rgba(0,0,0,.6)', { halo: 0, dy: 1.2 })
+      this.text(s, p, px, lit ? '#FFF4E4' : col, { halo: 0 })
+    }
+    for (const t of [10, 20]) ink(String(t), i * 30 + t + a, IN + .046, Math.max(13, Math.min(15, z * .0135)), '#F6CC98')
+    const house = z > 600 ? houseOfSign(m, i, C.band < .5 ? 0 : m.ayanamsa) : null
+    if (house !== null) ink(ordinal(house), i * 30 + 3.8 + a, .966, Math.max(13, Math.min(14, z * .0125)), '#F0B978')
+  }
+
+  /** The two points the zodiacs are counted from, outside the ring, and the arc
+   *  between them. Always drawn: it is the offset with no motion at all
+   *  (FRAME-SHIFT WHEEL 6). The figure is in the page beside it. */
+  private drawAnchors() {
+    const { c, cam: C, m, pal } = this, z = C.z, spica = m.ayanamsa + 180
+    const mark = (L: number, on: boolean) => {
+      const [A, B, E] = [this.pt(L, 1.012), this.pt(L - 1.25, 1.045), this.pt(L + 1.25, 1.045)]
+      c.beginPath()
+      c.moveTo(A[0], A[1]); c.lineTo(B[0], B[1]); c.lineTo(E[0], E[1])
+      c.closePath()
+      c.fillStyle = on ? pal.cyan : 'rgba(216,148,85,.75)'
+      c.fill()
+    }
+    const sid = C.band > .5
+    mark(0, !sid)
+    mark(spica, sid)
+    this.line(this.pt(m.ayanamsa, 1.012), this.pt(m.ayanamsa, 1.045), 'rgba(216,148,85,.75)', 1.2)
+    c.beginPath()
+    c.arc(0, 0, 1.0285, -angleOf(1.6, m.ref), -angleOf(m.ayanamsa, m.ref), true)
+    c.lineWidth = 1.2 / z
+    c.strokeStyle = 'rgba(216,148,85,.75)'
+    c.stroke()
+    if (C.names < .02) return
+    const S = this.starAt.get('Spica'), E = this.pt(0, EC)
+    if (!S) return
+    c.globalAlpha = C.names
+    const b = C.band
+    this.line([S.x, S.y], this.pt(spica, IN), `rgba(44,200,192,${.15 + .75 * b})`, 1.1, [3, 4])
+    this.line(E, this.pt(0, IN), `rgba(44,200,192,${.15 + .75 * (1 - b)})`, 1.1, [3, 4])
+    for (const [p, label, at, on] of [[[S.x, S.y], 'Spica', this.pt(spica - 3, EC - .075), sid], [E, 'Equinox', this.pt(-4, EC - .09), !sid]] as [[number, number], string, [number, number], boolean][]) {
+      c.strokeStyle = on ? pal.cyan : pal.text2
+      c.lineWidth = 1.2 / z
+      c.beginPath()
+      c.arc(p[0], p[1], 7 / z, 0, TAU)
+      c.stroke()
+      this.text(label, at, 13, on ? pal.cyan : pal.text2)
+    }
+    c.globalAlpha = 1
+  }
+
+  private drawLink() {
+    if (!this.link || this.linkA < .01) return
+    const [p, q] = this.link.map(id => longitudeOf(this.m, id))
+    if (p === null || q === null) return
+    this.c.globalAlpha = .9 * this.linkA
+    this.line(this.pt(p, EC), this.pt(q, EC), this.pal.cyan, 1.7)
+    this.c.globalAlpha = 1
+  }
+
+  /** The second person's: a ring at each place, its glyph further in, and the
+   *  line from one of yours to one of theirs. */
+  private drawGuest() {
+    const { c, m, pal, guest: g } = this, z = this.cam.z, px = 1 / z
+    if (!g) return
+    if (this.tie) {
+      const a = longitudeOf(m, this.tie[0]), b = longitudeOf(g, this.tie[1])
+      if (a !== null && b !== null) this.line(this.pt(a, EC), this.pt(b, EC), pal.cyan, 1.8)
+    }
+    for (const b of g.bodies) {
+      if (QUIET.has(b.id)) continue
+      const p = this.pt(b.lon, EC), named = this.theirs?.includes(b.id)
+      c.globalAlpha = !this.theirs || named ? 1 : .42
+      c.beginPath()
+      c.arc(p[0], p[1], z < 160 ? .032 : named ? .02 : .013, 0, TAU)
+      c.fillStyle = '#04050E'
+      c.fill()
+      c.lineWidth = px * (named ? 2.2 : 1.6)
+      c.strokeStyle = pal.violet
+      c.stroke()
+      const path = bodyPath(b.id), q = this.pt(b.at, .475)
+      if (path && z > 130) this.glyph(path, q[0], q[1], Math.max(.05, 16 * px), pal.violet, 1.6)
+      c.globalAlpha = 1
+    }
+  }
+
+  /** The bodies on the pages' sky: a glyph each, no figures. The one being read
+   *  grows, and points to its degree on the ring. */
+  private drawPlainBodies() {
+    const { c, cam: C, m, pal } = this, z = C.z, px = 1 / z
+    const near = Math.min(1, Math.max(0, (z - 420) / 500))
+    const linked = this.linkA > .4, named = C.detail > .5
+    for (const id of DRAW_ORDER) {
+      const b = m.bodies.find(x => x.id === id)
+      if (!b) continue
+      const p = this.pt(b.lon, EC), f = this.foc[id] ?? 0, quiet = QUIET.has(id), G = this.glow[id] ?? 1
+      const R = Math.max((z < 160 ? .036 : z < 260 ? .02 : .0125) * (DISC[id] ?? 1) * (quiet && !named ? .72 : 1) * (1 + near * .35)
+        * (1 + f * ((id === 'saturn' ? 1.9 : 1.55) + Math.max(0, (640 - z) / 260))), (quiet ? 2.4 : 3.4) * px)
+      if (f > .02) {
+        c.globalAlpha = f * .95
+        this.line(this.pt(b.lon, linked ? .785 : EC + R * 1.7), this.pt(b.lon, IN + .034), pal.cyan, 1.5)
+        c.globalAlpha = 1
+      } else if (z > 250 && named) this.line(this.pt(b.lon, EC + R * 1.4), this.pt(b.lon, IN), 'rgba(234,232,248,.2)', 1)
+
+      if (id === 'rahu' || id === 'ketu') {
+        c.fillStyle = '#04050E'
+        c.beginPath()
+        c.arc(p[0], p[1], R * .8, 0, TAU)
+        c.fill()
+        c.lineWidth = px * 1.5
+        c.strokeStyle = `rgba(240,185,120,${.4 + .6 * G})`
+        c.stroke()
+        // The Moon's path crossing the Sun's: what a node is.
+        const s = id === 'rahu' ? 1 : -1
+        this.line(this.pt(b.lon - 3.2, EC - .022 * s), this.pt(b.lon + 3.2, EC + .022 * s), `rgba(200,179,255,${(quiet ? .6 : 1) * (.35 + .5 * G)})`, 1.3)
+      } else if (id === 'sun') {
+        const g = c.createRadialGradient(p[0], p[1], 0, p[0], p[1], R * 1.02)
+        g.addColorStop(0, '#FFFDF8')
+        g.addColorStop(.7, '#FFEBCD')
+        g.addColorStop(1, '#F3BE80')
+        c.fillStyle = '#04050E'
+        c.beginPath()
+        c.arc(p[0], p[1], R, 0, TAU)
+        c.fill()
+        c.globalAlpha = .5 + .5 * G
+        c.fillStyle = g
+        c.fill()
+        c.globalAlpha = 1
+      } else this.drawDisc(id, p, R, quiet && !named ? .7 : .3 + .7 * G, G > .5 ? .22 : .4)
+
+      const path = bodyPath(id)
+      if (!path || z < 160 || (quiet && !named)) continue
+      const ga = (1 - near) * (.45 + .55 * G) * (linked ? 1 : 1 - f)
+      if (ga < .03) continue
+      const q = this.pt(b.at, .725)
+      c.globalAlpha = ga
+      this.glyph(path, q[0], q[1], Math.max(quiet ? .045 : .055, (quiet ? 14 : 17) * px), f > .5 ? pal.cyan : quiet ? pal.text2 : pal.text, 1.7, { flip: id === 'ketu' })
+      c.globalAlpha = 1
+    }
+  }
+
+  private drawPlainAngles() {
+    const { cam: C, m, pal } = this
+    for (const [id, label, L] of [['asc', 'ASC', m.asc], ['mc', 'MC', m.mc]] as [string, string, number | null][]) {
+      const f = this.foc[id] ?? 0
+      if (L === null || !((C.detail > .5 && C.z < 900) || f > .1)) continue
+      const col = f > .4 ? pal.cyan : pal.text
+      this.line(this.pt(L, 1), this.pt(L, 1.06), col, 1.6)
+      if (C.detail > .5 && C.z > 260) this.text(label, this.pt(L, 1.1), 13, col)
+    }
+  }
+
+  /** One planet's face, lit from the chart's Sun. */
+  private drawDisc(id: string, p: [number, number], R: number, alpha: number, rim: number) {
+    const { c, cam: C, sunP } = this
+    const s = this.sprite(id), q = R / s.k
+    c.fillStyle = '#04050E'
+    c.beginPath()
+    c.arc(p[0], p[1], R * 1.02, 0, TAU)
+    c.fill()
+    c.globalAlpha = alpha
+    c.save()
+    c.translate(p[0], p[1])
+    c.save()
+    c.rotate(-C.r)
+    c.drawImage(s.face, -q, -q, q * 2, q * 2)
+    c.restore()
+    c.save()
+    c.rotate(Math.atan2(sunP[1] - p[1], sunP[0] - p[0]))
+    c.drawImage(s.shade, -q, -q, q * 2, q * 2)
+    c.restore()
+    if (s.front) { c.rotate(-C.r); c.drawImage(s.front, -q, -q, q * 2, q * 2) }
+    c.restore()
+    c.globalAlpha = 1
+    if (id === 'saturn') return
+    c.lineWidth = .9 / C.z
+    c.strokeStyle = `rgba(234,232,248,${rim})`
+    c.beginPath()
+    c.arc(p[0], p[1], R, 0, TAU)
+    c.stroke()
+  }
+
   private drawWeb() {
     const { cam: C, m, pal } = this
     if (C.web < .02) return
@@ -651,7 +870,7 @@ export class SkyWheel {
   }
 
   private drawBodies(a: number) {
-    const { c, cam: C, m, pal, sunP } = this, z = C.z, px = 1 / z
+    const { c, cam: C, m, pal } = this, z = C.z, px = 1 / z
     const near = Math.min(1, Math.max(0, (z - 420) / 500))
     const labels = z > LABELS_FROM && C.detail > .02
     const type = z < 290 ? 11 : 12
@@ -692,32 +911,7 @@ export class SkyWheel {
         c.beginPath()
         c.arc(p[0], p[1], R, 0, TAU)
         c.fill()
-      } else {
-        const s = this.sprite(k), q = R / s.k
-        c.fillStyle = '#04050E'
-        c.beginPath()
-        c.arc(p[0], p[1], R * 1.02, 0, TAU)
-        c.fill()
-        c.save()
-        c.translate(p[0], p[1])
-        c.save()
-        c.rotate(-C.r)
-        c.drawImage(s.face, -q, -q, q * 2, q * 2)
-        c.restore()
-        c.save()
-        c.rotate(Math.atan2(sunP[1] - p[1], sunP[0] - p[0]))
-        c.drawImage(s.shade, -q, -q, q * 2, q * 2)
-        c.restore()
-        if (s.front) { c.rotate(-C.r); c.drawImage(s.front, -q, -q, q * 2, q * 2) }
-        c.restore()
-        if (k !== 'saturn') {
-          c.lineWidth = px * .9
-          c.strokeStyle = 'rgba(234,232,248,.3)'
-          c.beginPath()
-          c.arc(p[0], p[1], R, 0, TAU)
-          c.stroke()
-        }
-      }
+      } else this.drawDisc(k, p, R, 1, .3)
       if (f > .02) {
         c.globalAlpha = f
         c.lineWidth = px * 1.5
@@ -772,8 +966,7 @@ export class SkyWheel {
     if (m.asc === null || m.mc === null || C.detail < .02 || C.z < 150) return
     this.c.globalAlpha = C.detail
     const list: [string, string, number][] = [['asc', 'ASC', m.asc], ['mc', 'MC', m.mc]]
-    // On the landing page the frame switch sits where IC would be.
-    if (C.z > LABELS_FROM && this.framing.kind !== 'hero') list.push(['asc', 'DSC', norm(m.asc + 180)], ['mc', 'IC', norm(m.mc + 180)])
+    if (C.z > LABELS_FROM) list.push(['asc', 'DSC', norm(m.asc + 180)], ['mc', 'IC', norm(m.mc + 180)])
     for (const [id, label, L] of list) {
       const main = label === 'ASC' || label === 'MC'
       const on = main && (this.foc[id] ?? 0) > .4

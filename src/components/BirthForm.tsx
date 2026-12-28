@@ -3,7 +3,7 @@ import { useState, useRef, useEffect, useId } from 'react'
 import styles from './BirthForm.module.css'
 import { SUGGEST_MIN_CHARS, SUGGEST_DEBOUNCE_MS } from '@/lib/place-suggest'
 import {
-  checkBirthDate, checkBirthTime, to24Hour, CHOOSE_HALF_DAY, type FieldCheck, type HalfDay,
+  checkBirthDate, checkBirthTime, to24Hour, type FieldCheck, type HalfDay,
 } from '@/lib/birth-form'
 
 interface BirthFormProps {
@@ -18,14 +18,12 @@ interface GeoResult {
   lon: string
 }
 
-// Beside a row: what is missing, what is wrong, or that it is set. Announced, so
-// a reader who cannot see the row turn red still hears why READY never comes.
-function RowStatus({ check }: { check: FieldCheck }) {
-  const tone = check.state === 'ok' ? styles.rowStatusLive : check.state === 'invalid' ? styles.rowStatusError : ''
-  return <span className={`${styles.rowStatus} ${tone}`} role="status">{check.note}</span>
+// Under a field: what is wrong with it, said as soon as it is wrong. Announced.
+function Note({ check }: { check: FieldCheck }) {
+  return <p className={styles.note} data-wrong={check.state === 'invalid' || undefined} role="status">{check.state === 'invalid' ? check.note : ''}</p>
 }
 
-export default function BirthForm({ onSubmit, loading, submitLabel = 'Begin the AXIS reading' }: BirthFormProps) {
+export default function BirthForm({ onSubmit, loading, submitLabel = 'Cast both charts' }: BirthFormProps) {
   const [formData, setFormData] = useState({
     year: '',
     month: '',
@@ -55,7 +53,7 @@ export default function BirthForm({ onSubmit, loading, submitLabel = 'Begin the 
   const listboxId = `${formId}-location-listbox`
 
   // Noon stands in for an unknown time. What the reader typed is kept, so
-  // switching the card off again never leaves noon behind as their birth time.
+  // switching it off again never leaves noon behind as their birth time.
   const time = birthTimeUnknown ? { hour: '12', minute: '0', ampm: 'PM' as const } : formData
   const dateCheck = checkBirthDate(formData)
   const timeCheck = checkBirthTime(time)
@@ -134,9 +132,9 @@ export default function BirthForm({ onSubmit, loading, submitLabel = 'Begin the 
       const res = await fetch(`/api/geocode?q=${encodeURIComponent(query)}`, { signal: geocodeAbortRef.current.signal })
       const data = await res.json()
       setSearchNotice(
-        res.status === 429 ? 'SEARCH BUSY · TRY AGAIN'
-          : !res.ok ? 'SEARCH FAILED · TRY AGAIN'
-          : Array.isArray(data) && data.length === 0 ? 'NO MATCHES'
+        res.status === 429 ? 'Search is busy. Try again in a moment.'
+          : !res.ok ? 'Search didn’t work. Try again.'
+          : Array.isArray(data) && data.length === 0 ? 'Nothing found. Try a nearby town.'
           : '',
       )
       // The endpoint returns an array on every path, but guard defensively so a
@@ -221,13 +219,16 @@ export default function BirthForm({ onSubmit, loading, submitLabel = 'Begin the 
     setLocationConfirmed(true)
   }
 
+  // Time is required unless the reader has said it is unknown: a blank time sent
+  // as noon would carry no birth-time-unknown notice into the reading.
+  const missing =
+    dateCheck.state !== 'ok' ? (dateCheck.state === 'invalid' ? `Check the date. ${dateCheck.note}.` : 'Add the date of birth.')
+      : timeCheck.state !== 'ok' ? (timeCheck.note ? `${timeCheck.note}.` : 'Add the time of birth, or say you don’t know it.')
+      : !locationConfirmed ? 'Choose the place of birth from the list.' : null
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!formData.latitude || !formData.longitude) {
-      setSubmitError('Please select a location from the suggestions.')
-      return
-    }
-    if (!isValid || !time24) return
+    if (missing || !time24) { setSubmitError(missing); return }
     setSubmitError(null)
     const payload: Record<string, string> = {
       ...formData, hour: String(time24.hour), minute: String(time24.minute),
@@ -237,144 +238,70 @@ export default function BirthForm({ onSubmit, loading, submitLabel = 'Begin the 
     onSubmit(payload)
   }
 
-  // Time is required unless the reader has said it is unknown: a blank time sent
-  // as noon would carry no birth-time-unknown notice into the reading.
-  const dateOk = dateCheck.state === 'ok'
-  const timeOk = timeCheck.state === 'ok'
-  const placeOk = locationConfirmed
-  const setCount = [dateOk, timeOk, placeOk].filter(Boolean).length
-  const missing = !dateOk ? 'DATE' : !timeOk ? (timeCheck.note === CHOOSE_HALF_DAY ? 'AM OR PM' : 'TIME') : !placeOk ? 'PLACE' : null
-  const isValid = dateOk && timeOk && placeOk
-  const placeMeta = placeOk
-    ? `${parseFloat(formData.latitude).toFixed(3)} · ${parseFloat(formData.longitude).toFixed(3)}${formData.tzName ? ' · ' + formData.tzName.toUpperCase() : ''}`
-    : (formData.location
-        ? (locationSuggestions.length ? 'SELECT A RESULT' : searchNotice || 'KEEP TYPING, OR PRESS ENTER TO SEARCH')
-        : '')
+  const placeMeta = locationLoading ? 'Searching…'
+    : locationConfirmed ? `${parseFloat(formData.latitude).toFixed(3)}, ${parseFloat(formData.longitude).toFixed(3)}${formData.tzName ? `, ${formData.tzName.replace(/_/g, ' ')} time` : ''}`
+    : !formData.location ? ''
+    : locationSuggestions.length ? 'Choose one' : searchNotice || 'Keep typing, or press Enter to search'
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
-      {/* DATE ─────────────────────────────────────────── */}
-      <div className={styles.formRow}>
-        <span className={styles.rowLabel}>DATE OF BIRTH</span>
-        <div className={styles.rowField}>
-          <input
-            type="text" inputMode="numeric" name="day" placeholder="DD" maxLength={2}
-            value={formData.day} onChange={handleChange} required aria-label="Day"
-            className={styles.numInput}
-          />
-          <span className={styles.sep}>·</span>
-          <input
-            type="text" inputMode="numeric" name="month" placeholder="MM" maxLength={2}
-            value={formData.month} onChange={handleChange} required aria-label="Month"
-            className={styles.numInput}
-          />
-          <span className={styles.sep}>·</span>
-          <input
-            type="text" inputMode="numeric" name="year" placeholder="YYYY" maxLength={4}
-            value={formData.year} onChange={handleChange} required aria-label="Year"
-            className={`${styles.numInput} ${styles.numInputWide}`}
-          />
-          <RowStatus check={dateCheck} />
+    <form className={styles.form} onSubmit={handleSubmit} noValidate>
+      <fieldset className={styles.group}>
+        <legend>Date of birth</legend>
+        <div className={styles.fields}>
+          <input type="text" inputMode="numeric" name="day" placeholder="Day" maxLength={2} value={formData.day} onChange={handleChange} aria-label="Day" />
+          <input type="text" inputMode="numeric" name="month" placeholder="Month" maxLength={2} value={formData.month} onChange={handleChange} aria-label="Month" />
+          <input type="text" inputMode="numeric" name="year" placeholder="Year" maxLength={4} value={formData.year} onChange={handleChange} aria-label="Year" />
         </div>
-      </div>
+        <Note check={dateCheck} />
+      </fieldset>
 
-      {/* TIME ─────────────────────────────────────────── */}
-      <div className={`${styles.formRow} ${styles.formRowTop}`}>
-        <span className={`${styles.rowLabel} ${styles.rowLabelTime}`}>TIME OF BIRTH</span>
-        <div className={styles.timeStack}>
-          <div className={styles.rowField} style={{ opacity: birthTimeUnknown ? 0.35 : 1 }}>
-            <input
-              type="text" inputMode="numeric" name="hour" placeholder="HH" maxLength={2}
-              value={time.hour} onChange={handleChange} disabled={birthTimeUnknown}
-              required={!birthTimeUnknown} aria-label="Hour" className={styles.numInput}
-            />
-            <span className={styles.colon}>:</span>
-            <input
-              type="text" inputMode="numeric" name="minute" placeholder="MM" maxLength={2}
-              value={time.minute} onChange={handleChange} disabled={birthTimeUnknown}
-              required={!birthTimeUnknown} aria-label="Minute" className={styles.numInput}
-            />
-            <div className={styles.ampmGroup} role="group" aria-label="AM or PM">
-              <button
-                type="button"
-                className={`${styles.ampmButton} ${time.ampm === 'AM' ? styles.ampmButtonActive : ''}`}
-                onClick={() => !birthTimeUnknown && setFormData(prev => ({ ...prev, ampm: 'AM' }))}
-                disabled={birthTimeUnknown} aria-pressed={time.ampm === 'AM'}
-              >AM</button>
-              <button
-                type="button"
-                className={`${styles.ampmButton} ${time.ampm === 'PM' ? styles.ampmButtonActive : ''}`}
-                onClick={() => !birthTimeUnknown && setFormData(prev => ({ ...prev, ampm: 'PM' }))}
-                disabled={birthTimeUnknown} aria-pressed={time.ampm === 'PM'}
-              >PM</button>
-            </div>
-            {!birthTimeUnknown && <RowStatus check={timeCheck} />}
+      <fieldset className={styles.group}>
+        <legend>Time of birth</legend>
+        <div className={styles.fields} data-off={birthTimeUnknown || undefined}>
+          <input type="text" inputMode="numeric" name="hour" placeholder="Hour" maxLength={2} value={birthTimeUnknown ? '' : formData.hour} onChange={handleChange} disabled={birthTimeUnknown} aria-label="Hour" />
+          <input type="text" inputMode="numeric" name="minute" placeholder="Minute" maxLength={2} value={birthTimeUnknown ? '' : formData.minute} onChange={handleChange} disabled={birthTimeUnknown} aria-label="Minute" />
+          <div className={styles.half} role="group" aria-label="AM or PM">
+            {(['AM', 'PM'] as const).map(h => (
+              <button key={h} type="button" disabled={birthTimeUnknown} aria-pressed={!birthTimeUnknown && formData.ampm === h} onClick={() => setFormData(prev => ({ ...prev, ampm: h }))}>{h}</button>
+            ))}
           </div>
-
-          <button type="button" className={styles.unknownCard} onClick={() => setBirthTimeUnknown(u => !u)} aria-pressed={birthTimeUnknown}>
-            <span className={`${styles.unknownBox} ${birthTimeUnknown ? styles.unknownBoxOn : ''}`} />
-            <span>
-              <span className={styles.unknownTitle}>BIRTH TIME UNKNOWN</span>
-              <span className={styles.unknownDesc}>Noon is assumed. Ascendant, houses, MC and Moon degree become unreliable and the dossier says so. A sign the birth date does not fix (the Moon’s, on many days) is shown as both signs.</span>
-            </span>
-          </button>
         </div>
-      </div>
+        {!birthTimeUnknown && <Note check={timeCheck} />}
+        <p className={styles.help}>
+          {birthTimeUnknown
+            ? 'You can still cast. The reading will be shorter, with no rising sign and no houses, and it will say so. If a planet changed sign that day, you’ll see both. '
+            : 'It’s often on a birth certificate, or a parent may know. '}
+          <button type="button" className={styles.link} aria-pressed={birthTimeUnknown} onClick={() => setBirthTimeUnknown(u => !u)}>{birthTimeUnknown ? 'I know the time' : 'I don’t know it'}</button>
+        </p>
+      </fieldset>
 
-      {/* PLACE ────────────────────────────────────────── */}
-      <div className={`${styles.formRow} ${styles.formRowLast}`}>
-        <label className={styles.rowLabel} htmlFor={placeId}>PLACE OF BIRTH</label>
-        <div className={styles.placeWrap}>
-          <div className={styles.placeField}>
+      <div className={styles.group}>
+        <label htmlFor={placeId}>Place of birth</label>
+        <div className={styles.place}>
           <input
-            id={placeId} type="text" name="location" placeholder="City, country"
+            id={placeId} type="text" name="location" placeholder="Town or city"
             value={formData.location} onChange={handleChange} onKeyDown={handleLocationKeyDown}
             autoComplete="off" role="combobox" aria-expanded={locationSuggestions.length > 0}
             aria-autocomplete="list" aria-controls={listboxId}
             aria-activedescendant={activeSuggestion >= 0 ? `${listboxId}-option-${activeSuggestion}` : undefined}
-            className={styles.placeInput}
           />
-          <button
-            type="button"
-            className={styles.searchBtn}
-            onClick={() => canSearch && searchLocation(formData.location.trim())}
-            disabled={!canSearch || locationLoading}
-          >SEARCH</button>
-          </div>
-          <span className={styles.placeMeta}>{locationLoading ? 'SEARCHING…' : placeMeta}</span>
+          <button type="button" onClick={() => canSearch && searchLocation(formData.location.trim())} disabled={!canSearch || locationLoading}>Search</button>
           {locationSuggestions.length > 0 && (
-            <ul id={listboxId} className={styles.suggestionList} role="listbox">
+            <ul id={listboxId} className={styles.list} role="listbox" aria-label="Places">
               {locationSuggestions.map((s, i) => (
                 <li
-                  key={s.display_name} id={`${listboxId}-option-${i}`}
-                  className={`${styles.suggestionItem} ${i === activeSuggestion ? styles.suggestionItemActive : ''}`}
-                  role="option" aria-selected={i === activeSuggestion}
+                  key={s.display_name} id={`${listboxId}-option-${i}`} role="option" aria-selected={i === activeSuggestion}
                   onClick={() => selectLocation(s)} onMouseEnter={() => setActiveSuggestion(i)}
-                >
-                  <span className={styles.suggestName}>{s.display_name}</span>
-                  <span className={styles.suggestCoords}>{parseFloat(s.lat).toFixed(3)} · {parseFloat(s.lon).toFixed(3)}</span>
-                </li>
+                >{s.display_name}</li>
               ))}
             </ul>
           )}
         </div>
+        <p className={styles.note} role="status">{placeMeta}</p>
       </div>
 
-      {submitError && (
-        <p className={styles.submitError} role="alert">{submitError}</p>
-      )}
-
-      {/* FOOTER ───────────────────────────────────────── */}
-      <div className={styles.formFooter}>
-        <span className={`${styles.formStatus} ${setCount === 3 ? styles.formStatusLive : ''}`}>
-          {`${setCount === 3 ? '3 OF 3 SET · READY' : `${setCount} OF 3 SET · AWAITING ${missing}`}`}
-        </span>
-        <button type="submit" className={styles.submitBtn} disabled={loading || !isValid}>
-          {loading ? (
-            <span className={styles.btnLoading}><span className={styles.btnSpinner} />CASTING</span>
-          ) : submitLabel.toUpperCase()}
-        </button>
-      </div>
+      {submitError && <p className={styles.error} role="alert">{submitError}</p>}
+      <button type="submit" className={styles.submit} disabled={loading}>{loading ? 'Casting…' : submitLabel}</button>
     </form>
   )
 }

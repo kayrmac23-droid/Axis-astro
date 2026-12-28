@@ -1,47 +1,10 @@
 .footer {
-  position: relative;
-  z-index: 1;
-  border-top: 1px solid var(--hairline);
+  position: relative; z-index: 4;
+  border-top: 1px solid var(--line); padding: 20px clamp(18px, 3vw, 44px) 32px;
+  font-size: 18px; line-height: 1.4; color: var(--text-3); background: var(--void);
 }
-
-.inner {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: 40px var(--page-pad) 64px;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 32px 44px;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  letter-spacing: 0.02em;
-  color: var(--text-3);
-  line-height: 1.9;
-}
-
-.col { text-transform: uppercase; }
-
-.links {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.link {
-  font-family: var(--font-mono);
-  font-size: 15px;
-  line-height: 2.2;
-  color: var(--text-2);
-  text-decoration: none;
-  transition: color 120ms ease;
-}
-
-.link:hover { color: var(--text); }
-
-.brand { color: var(--copper-kicker); }
-
-/* ─── Print — the saved edition (DOCTRINE.md: PRINT SURFACE) ───
-   The identity and methodology lines print; the links do not. */
-@media print {
-  .links { display: none; }
-  .footer { break-inside: avoid; }
-}
+.links { display: flex; flex-wrap: wrap; gap: 0 26px; margin-bottom: 8px; }
+.links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--text-2); text-decoration: none; font-size: 19px; }
+.links a:hover { color: var(--text); }
+.num { font: 400 15px/1.4 var(--font-mono); white-space: nowrap; }
+@media print { .links { display: none; } }

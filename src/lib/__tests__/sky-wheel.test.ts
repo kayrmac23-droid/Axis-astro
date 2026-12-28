@@ -8,6 +8,7 @@ import {
   R_ECLIPTIC, R_LABEL, R_RING, STARS, bodyAt, buildSkyModel, houseOfSign, pointAt, radiusOf, starShift, toEcliptic,
 } from '@/lib/sky-wheel/geometry'
 import { BODY_PATHS, SIGN_PATHS } from '@/lib/sky-wheel/glyphs'
+import { project, shotOf } from '@/lib/sky-wheel/views'
 import { FIGURES, STAR_CATALOGUE } from '@/lib/sky-wheel/stars'
 
 const birth = { year: 1987, month: 11, day: 2, hour: 6, minute: 15, latitude: 41.8781, longitude: -87.6298, timezone: -6 }
@@ -91,5 +92,63 @@ describe('with no birth time', () => {
   it('carries both signs of a body the date does not fix', () => {
     expect(m.bodies.find(b => b.id === 'moon')!.range?.tropical).toEqual([1, 2])
     expect(m.bodies.find(b => b.id === 'sun')!.range).toBeUndefined()
+  })
+})
+
+// ── the views the pages use (lib/sky-wheel/views.ts) ──
+describe('the camera', () => {
+  const m = buildSkyModel(known)
+  const wide = { w: 676, h: 836, small: false }, phone = { w: 390, h: 330, small: true }
+  const at = (id: string) => m.bodies.find(b => b.id === id)!.lon
+
+  it('moves in to a placement and turns it to the top, in sight of the ring', () => {
+    for (const box of [wide, phone]) for (const id of ['moon', 'saturn', 'venus']) {
+      const s = shotOf({ kind: 'near', id }, box, m)
+      const [x, y] = project(s, box, pointAt(at(id), R_ECLIPTIC, m.ref))
+      const [rx, ry] = project(s, box, pointAt(at(id), R_RING, m.ref))
+      expect(x).toBeCloseTo(box.w / 2, 4)
+      expect(rx).toBeCloseTo(box.w / 2, 4)
+      expect(ry).toBeLessThan(y)
+      expect(ry).toBeGreaterThan(0)
+      expect(y).toBeLessThan(box.h)
+    }
+  })
+  it('keeps both of a pair in the box', () => {
+    const s = shotOf({ kind: 'pair', ids: ['mars', 'venus'] }, wide, m)
+    for (const id of ['mars', 'venus']) {
+      const [x, y] = project(s, wide, pointAt(at(id), R_ECLIPTIC, m.ref))
+      expect(x).toBeGreaterThan(0); expect(x).toBeLessThan(wide.w)
+      expect(y).toBeGreaterThan(0); expect(y).toBeLessThan(wide.h)
+    }
+  })
+  it('shows the whole ring beside the text and on the chart page', () => {
+    for (const box of [wide, phone]) for (const kind of ['beside', 'chart'] as const) {
+      const s = shotOf({ kind }, box, m)
+      for (const a of [0, 90, 180, 270]) {
+        const [x, y] = project(s, box, pointAt(m.ref + a, 1, m.ref))
+        expect(x).toBeGreaterThanOrEqual(0); expect(x).toBeLessThanOrEqual(box.w)
+        expect(y).toBeGreaterThanOrEqual(0); expect(y).toBeLessThanOrEqual(box.h)
+      }
+    }
+  })
+  it('hangs the landing wheel off the right edge with its Sun on the copy\'s side, whatever the hour', () => {
+    const box = { w: 1440, h: 900, small: false }
+    const [cx] = project(shotOf({ kind: 'hero' }, box, m), box, [0, 0])
+    const [edge] = project(shotOf({ kind: 'hero' }, box, m), box, [0, 0].map((_, i) => (i ? 0 : 1)) as [number, number])
+    expect(cx).toBeGreaterThan(box.w / 2)
+    expect(edge).toBeGreaterThan(cx)
+    for (const sun of [10, 100, 219.6, 330]) {
+      const sky = { ...m, sun }
+      const [x, y] = project(shotOf({ kind: 'hero' }, box, sky), box, pointAt(sun, R_ECLIPTIC, m.ref))
+      expect(x).toBeLessThan(cx)
+      expect(Math.abs(y - box.h * .6)).toBeLessThan(60)
+    }
+  })
+  it('stays on the whole wheel when a placement is not in the chart', () => {
+    const u = buildSkyModel(unknown)
+    expect(shotOf({ kind: 'near', id: 'asc' }, wide, u)).toEqual(shotOf({ kind: 'beside' }, wide, u))
+  })
+  it('labels nothing on the reading\'s sky: the text beside it carries the degrees', () => {
+    for (const v of [{ kind: 'hero' }, { kind: 'beside' }, { kind: 'chart' }, { kind: 'near', id: 'sun' }] as const) expect(shotOf(v, wide, m).labels).toBe(0)
   })
 })

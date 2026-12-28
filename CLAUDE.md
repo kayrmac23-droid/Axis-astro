@@ -47,9 +47,9 @@ Grep `process.env` to confirm. Integer vars go through `intEnv` (`lib/env.ts`).
 
 Next.js 16 App Router, TypeScript. Vercel, auto-deploys from `main`.
 
-**Data flow:** `BirthForm` → `/api/geocode` + `/api/timezone` → `/api/calculate` → `DualChartData` → `DossierView`. Letter on: a CHART tab (`FrameShiftWheel` + `ReadoutRail` + `BodyEntryPanel` → `/api/entry`) and a READING tab (`LetterPanel` → `/api/letter`, three parts, sequential). Letter off: the stacked dossier (`ReadingPanel` → `/api/reading`, one request per section, sequential). Synastry: two births → `/api/synastry` → `SynastryAspectsPanel` + `SynastryReadingPanel`.
+**Data flow:** `BirthForm` → `/api/geocode` + `/api/timezone` → `/api/calculate` → `DualChartData` → results. Letter on: a CHART tab (`FrameShiftWheel` + `ReadoutRail` + `BodyEntryPanel` → `/api/entry`) and a READING tab (`LetterPanel` → `/api/letter`, three parts, sequential). Letter off: the stacked dossier (`ReadingPanel` → `/api/reading`, one request per section, sequential). Synastry: two births → `/api/synastry` → `SynastryAspectsPanel` + `SynastryReadingPanel`.
 
-Pages: `/`, `/method`, `/guides`, `/sample`, `/synastry`, `/privacy`.
+Pages: `/`, `/cast` (form, casting, results), `/sample`, `/method`, `/guides`, `/synastry`, `/privacy`.
 
 **Sections** (the section pipeline: the natal fallback, and synastry). Tropical: overview (The Shape of Your Chart, from the computed CHART SHAPE block), sun, moon, ascendant, mercury, venus, mars, jupiter_saturn, rahu_ketu · Sidereal: lagna, sun, moon, mercury, venus, mars, jupiter_saturn, rahu_ketu · Synthesis (The Divergence): agree, diverge, tension, closing · Synastry: luminaries, venus_mars, outer_planets, composite_chart, central_dynamic, navigation. A natal reading is 21 sections in that order (`NATAL_SECTION_ORDER`); `FREE_SECTIONS` is the first four.
 
@@ -108,10 +108,7 @@ A section **streams** token by token unless something will inspect it before the
 - **Deterministic clamps, before the pass rule and again on the re-score:** banned opener → `specificity`; antithesis density and `hard` rule-scan findings → `voice_quality`; `hard` fact finding → `chart_evidence`; rescue phrasing → `contradiction_handling`.
 - `doctrineRepairTargets` takes its contextual hits from `contextualHierarchySpans`, the scan's own implementation; do not give it a second copy of the window.
 
-**Known state, measured — read before trusting a score:**
-
-- The evaluator awarded no 5s on the frozen rater bench under three rubrics; treat it as a 2–4 scale.
-- It has not been validated against a human rating. The one human reading on record (2026-11-10) contradicted it on sentence length, hence PART 4's FINISH EVERY THOUGHT. **Do not re-add a sentence-length target without a human reading.**
+**Before trusting a score:** the evaluator awards no 5s (treat it as a 2–4 scale) and has never been validated against a human rating; the one on record contradicted it on sentence length. **Do not re-add a sentence-length target without a human reading.**
 
 ### Logs
 
@@ -174,12 +171,13 @@ The section pipeline's `SHARED_RULES` (cached) is a persona, THE VOICE, five num
 ## React components
 
 - **`BirthForm.tsx`**: geocode search, `birthTimeUnknown`; checks in `lib/birth-form.ts`.
-- **`DossierView.tsx`** (`app/page.tsx` renders it): `DossierHeader` → `FrameControl` → `FrameShiftWheel` + `ReadoutRail` → the reading → actions row; frame and selection are page state. Letter on, CHART opens first and the zodiac turns once (`ROTATION_DELAY_MS`); READING mounts `LetterPanel` the first time it opens and **keeps it mounted**, so the print carries it. Selecting a body opens `BodyEntryPanel`.
+- **`axis/`**: the pages' kit, one stylesheet. `SkySplit` puts the sky beside the text and turns it to the passage being read (`data-at`, `lib/reading-focus.ts`); `ChapterView`, `SourceCard`, `ChartPane`, `Tabs`; `CastFlow` is `/cast`. A placement in words: `lib/plain-place.ts`; the facts under a chapter: `lib/chapters.ts`, never the model. `SampleReading` renders `lib/sample-reading.ts`, a test birth.
+- **`DossierView.tsx`** (`CastFlow` renders it): header, frame control, `FrameShiftWheel` + `ReadoutRail`, the reading, actions. Letter on, CHART opens first and the zodiac turns once (`ROTATION_DELAY_MS`); READING mounts `LetterPanel` the first time it opens and **keeps it mounted**, so the print carries it. Selecting a body opens `BodyEntryPanel`.
 - **`LetterPanel.tsx`**: the three parts in order, one retry each, stopping at the first failure; a quota or fatal sentinel ends the run. `PART_TIMEOUT_MS` must stay above the route's `maxDuration`. The Divergence ends with a link back to the chart. Done paragraphs carry THAT'S ME / NOT ME marks (`lib/letter-marks.ts`) when analytics is on.
-- **`ReadingPanel.tsx`** (letter off): sequential fetch per section with one retry; `SECTION_TIMEOUT_MS` must stay above the route's `maxDuration`. The prose is **stacked in reading order** (PART 1 Tropical, PART 2 Sidereal, collapsed by default, PART 3 The Divergence), each part written assuming the earlier ones were read. **PART 2 is always in the DOM and collapsed with CSS**, never `hidden` or a conditional render: SAVE DOSSIER · PDF is `window.print()`, and anything absent from the DOM is absent from it.
+- **`ReadingPanel.tsx`** (letter off): sequential fetch per section with one retry; `SECTION_TIMEOUT_MS` must stay above the route's `maxDuration`. The prose is **stacked in reading order**, each part written assuming the earlier ones were read. **PART 2 is always in the DOM and collapsed with CSS**, never `hidden` or a conditional render: SAVE DOSSIER · PDF is `window.print()`, and anything absent from the DOM is absent from it.
 - **`FrameShiftWheel.tsx`** picks the treatment: `astrolabe` (default; `AstrolabeWheel` → canvas engine in `lib/sky-wheel/`, geometry pure and tested) or the etched SVG ones. No angles, houses or horizon with an unknown birth time. `OffsetWheel` is the bare instrument. Type: the `ax-` roles in `globals.css`.
-- **Print** (SAVE DOSSIER · PDF, DOCTRINE *PRINT SURFACE*): `globals.css` `@media print` keeps the screen theme, backgrounds forced. Verify by rendering a PDF.
-- Also: the synastry panels, site chrome and landing (`landing/`).
+- **Print** (SAVE DOSSIER · PDF, DOCTRINE *PRINT SURFACE*): `globals.css` `@media print` keeps the screen theme, backgrounds forced.
+- Also: the synastry panels and site chrome.
 
 ## Tests
 
@@ -218,11 +216,7 @@ One fact, one home.
 
 ## Project skills
 
-`axis-output-quality` and `tropical-sidereal-framework` in `.claude/skills/` summarise the shipped prompts and defer to `src/lib/prompts.ts`.
-
-## Deployment
-
-`maxDuration` is an `export const` in each route file.
+`axis-output-quality` and `tropical-sidereal-framework` in `.claude/skills/` defer to `src/lib/prompts.ts`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
