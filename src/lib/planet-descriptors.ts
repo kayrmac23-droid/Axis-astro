@@ -110,39 +110,6 @@ export const SIDEREAL_DESCRIPTORS: Record<string, PlanetDescriptor> = {
   }
 }
 
-export const SYNASTRY_DESCRIPTORS = {
-  luminaries: {
-    title: 'The Luminaries',
-    keywords: 'core relational drivers · identity meets emotional need · recognition and attunement',
-    description: `Sun and Moon contacts between two charts are the structural foundation of a relationship — where one person's conscious identity meets the other's emotional nature, and vice versa. These aspects determine whether the two charts orient toward each other naturally, whether genuine recognition is built in, or whether ego and emotional need create friction by design.`
-  },
-  venus_mars: {
-    title: 'Venus and Mars',
-    keywords: 'attraction · desire · relational style meets drive',
-    description: `Venus and Mars contacts govern the mechanics of attraction, desire, and how each person's relational orientation meets the other's drive. Venus describes what is sought in connection and how affection moves; Mars describes how each person asserts, pursues, and acts when something is at stake. The quality of these contacts determines whether the two energies draw each other in or work at cross-purposes.`
-  },
-  outer_planets: {
-    title: 'Mind, Structure, and the Outer Planets',
-    keywords: 'intellectual exchange · expansion and limit · transformative contacts',
-    description: `Mercury contacts describe how two people think together — the ease or friction of shared intellectual exchange. Jupiter and Saturn aspects show where one person expands or structures the other's experience. Uranus, Neptune, and Pluto contacts to personal planets describe where outer-planet forces transform, disrupt, or dissolve something fundamental in the receiving chart — often felt more intensely by the planet person than the outer-planet person.`
-  },
-  composite_chart: {
-    title: 'The Composite Chart',
-    keywords: 'the relationship as its own entity · what you create together',
-    description: `The composite chart is not the sum of two people — it is a third entity with its own character, drives, and challenges. Its Sun, Moon, and Ascendant describe the identity, emotional life, and outward presentation of the relationship itself. The composite reveals what this pairing naturally moves toward, what it tends to produce in the world, and where its central psychological tension lives.`
-  },
-  central_dynamic: {
-    title: 'The Central Dynamic',
-    keywords: 'the defining feature · what makes this pairing itself',
-    description: `The central dynamic names the single most defining feature of this combination — the observation that makes everything else cohere. It may be a dominant inter-aspect, a pattern repeated across multiple contacts, or a tension between the composite chart and the individual charts. The final observation names what this relationship structurally requires each person to carry or confront.`
-  },
-  navigation: {
-    title: 'What Each Chart Requires',
-    keywords: 'structural needs · friction made legible · what each chart is actually doing',
-    description: `Each chart is built to need specific things from a partner — not preferences, but structural requirements that produce friction when unmet. This section names what each person's chart requires, then works through the specific friction points: what each person's placement is actually producing, and how the other chart receives it. The goal is to make behaviour legible — not to resolve tension, but to name the mechanism precisely enough that it can be recognised rather than misread.`
-  }
-}
-
 export const SYNTHESIS_DESCRIPTORS = {
   agree: {
     title: 'One Sign, Two Readings',

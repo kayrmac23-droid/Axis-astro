@@ -1,11 +1,9 @@
 // DOCTRINE.md: DASHA TIMELINE — the rendered Chart-tab timeline.
 import { describe, it, expect } from 'vitest'
-import { createElement, createRef } from 'react'
+import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import DashaTimeline from '@/components/DashaTimeline'
-import DossierView from '@/components/DossierView'
 import { calculateDualChart } from '@/lib/astro-calc'
-import { buildReadoutRows, dms } from '@/lib/readout'
 
 const BIRTH = { year: 1999, month: 7, day: 23, hour: 23, minute: 45, latitude: -37.65, longitude: 145.03, timezone: 10 }
 const chart = calculateDualChart(BIRTH as never)
@@ -20,11 +18,11 @@ describe('DashaTimeline — DOCTRINE.md: DASHA TIMELINE', () => {
   })
 
   it('lists the mahadashas and the current antardashas, marking now and the transition', () => {
-    expect(html).toContain('MAHADASHA')
-    expect(html).toContain('ANTARDASHA · KETU MAHADASHA')
+    expect(html).toContain('Mahadashas, from birth')
+    expect(html).toContain('Antardashas, in the Ketu mahadasha')
     expect(html.match(/aria-current="true"/g)).toHaveLength(2)
-    expect(html).toContain('NOW · TRANSITION · JUST BEGAN')
-    expect(html).toMatch(/RAHU<\/td><td[^>]*>[A-Z]{3} 2026<\/td>/)
+    expect(html).toContain('Now · TRANSITION · just began')
+    expect(html).toMatch(/Rahu<\/th><td[^>]*>[A-Z][a-z]{2} 2026<\/td>/)
   })
 
   it('shows months only, and carries no interpretive prose', () => {
@@ -36,19 +34,6 @@ describe('DashaTimeline — DOCTRINE.md: DASHA TIMELINE', () => {
     const unknown = calculateDualChart({ ...BIRTH, hour: 12, minute: 0, birthTimeUnknown: true } as never)
     const u = render(unknown)
     expect(u).toContain('need a birth time')
-    expect(u).not.toContain('MAHADASHA')
-  })
-
-  it('sits in the Chart tab, whichever frame is active', () => {
-    for (const frame of ['tropical', 'sidereal'] as const) {
-      const page = renderToStaticMarkup(createElement(DossierView, {
-        chartData: chart, rootRef: createRef<HTMLDivElement>() as never,
-        title: 'Chart', castLine: 'X', ayanamsa: dms(chart.ayanamsa), rows: buildReadoutRows(chart),
-        frame, onFrameChange: () => {}, selected: null, onSelect: () => {},
-        readingReady: false, onCastAnother: () => {}, letter: true,
-      }))
-      const chartPane = page.slice(page.indexOf('id="pane-chart"'))
-      expect(chartPane).toContain('SIDEREAL · VIMSHOTTARI')
-    }
+    expect(u).not.toContain('Mahadashas')
   })
 })

@@ -13,7 +13,6 @@ import {
 } from '@/lib/letter/length'
 import { letterLengthInputFor, letterWordBand, letterUserBlocks, letterProseTokens } from '@/lib/letter/write'
 import { deterministicLetterFindings, letterLengthBounds } from '@/lib/letter/critique'
-import { letterPartProgress, letterOverallFraction, LETTER_DISPLAY_TARGET_WORDS } from '@/lib/letter-progress'
 import type { TropicalPlan } from '@/lib/letter/plan'
 
 const REFERENCE = {
@@ -94,21 +93,11 @@ describe('the length check', () => {
   })
 })
 
-describe('the progress bar', () => {
-  it("fills against the chart's target", () => {
-    const targets = { tropical: 2600, sidereal: 1800, divergence: 1700 }
-    expect(letterPartProgress('streaming', prose(900), 'sidereal', targets).fraction).toBeCloseTo(0.5, 2)
-    expect(letterPartProgress('streaming', prose(900), 'sidereal').fraction).toBeCloseTo(900 / 2800, 2)
-    const p = { tropical: letterPartProgress('done', '', 'tropical'), sidereal: letterPartProgress('queued', '', 'sidereal'), divergence: letterPartProgress('queued', '', 'divergence') }
-    expect(letterOverallFraction(p, targets)).toBeCloseTo(2600 / 6100, 3)
-    expect(LETTER_DISPLAY_TARGET_WORDS).toEqual(LETTER_PART_TARGET_WORDS)
-  })
-
-  it('the route sends the target with every part, cached or streamed, and the panel reads it', () => {
+describe('the target on the wire', () => {
+  it('the route sends it with every part, cached or streamed, and the page reads it', () => {
     const route = readFileSync(join(process.cwd(), 'src/app/api/letter/route.ts'), 'utf8')
     expect(route.match(/'X-Axis-Target-Words': targetWords/g)?.length).toBe(2)
-    expect(route).toContain('letterTargetWords(letterPart, letterLengthInputFor(dual))')
-    const panel = readFileSync(join(process.cwd(), 'src/components/LetterPanel.tsx'), 'utf8')
-    expect(panel).toContain("res.headers.get('X-Axis-Target-Words')")
+    expect(route).toContain('letterLengthInputFor(dual)')
+    expect(readFileSync(join(process.cwd(), 'src/lib/reading-parts.ts'), 'utf8')).toContain("res.headers.get('X-Axis-Target-Words')")
   })
 })

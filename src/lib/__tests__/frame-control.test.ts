@@ -17,7 +17,7 @@ const dossier = (frame: 'tropical' | 'sidereal') => renderToStaticMarkup(createE
   chartData: chart, rootRef: createRef<HTMLDivElement>() as never,
   title: 'Chart', castLine: 'X', ayanamsa: dms(chart.ayanamsa), rows: buildReadoutRows(chart),
   frame, onFrameChange: () => {}, selected: null, onSelect: () => {},
-  readingReady: false, onCastAnother: () => {}, letter: true,
+  readingReady: false, onCastAnother: () => {},
 }))
 
 describe('the LAHIRI OFFSET chip', () => {

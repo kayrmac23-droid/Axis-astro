@@ -10,6 +10,7 @@
 // IP limit, the per-chart and per-IP daily quotas, the global daily budget,
 // [AXIS_USAGE] logging and spend recording. A cache hit is free and bypasses
 // every limit.
+import { letterEnabled } from '@/lib/letter-flag'
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { calculateDualChart } from '@/lib/astro-calc'
@@ -45,7 +46,7 @@ function getAnthropic(): Anthropic {
 }
 
 export async function POST(req: NextRequest) {
-  if (process.env.AXIS_LETTER !== 'true') {
+  if (!letterEnabled()) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 })
   }
   const startedAt = Date.now()

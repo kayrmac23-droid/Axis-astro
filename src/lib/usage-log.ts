@@ -17,7 +17,7 @@ import type Anthropic from '@anthropic-ai/sdk'
 // per frame, never shown to the reader.
 // 'claim-check' is the claim gate's (lib/claim-gate.ts): one per passage of a
 // letter part or an entry, before the reader sees it.
-export type ModelCallKind = 'generate' | 'preflight-rewrite' | 'cache-regen' | 'evaluate' | 'recheck' | 'repair' | 'doctrine-repair' | 'letter-plan' | 'letter-write' | 'letter-critique' | 'letter-revise' | 'entry-write' | 'entry-regen' | 'claim-check'
+export type ModelCallKind = 'generate' | 'preflight-rewrite' | 'cache-regen' | 'evaluate' | 'recheck' | 'repair' | 'doctrine-repair' | 'letter-plan' | 'letter-write' | 'together-write' | 'letter-critique' | 'letter-revise' | 'entry-write' | 'entry-regen' | 'claim-check'
 
 // Pure, so the line format is testable. Returns null when the response carried
 // no usage (a mocked SDK, or a malformed response) — nothing is logged then.

@@ -1,14 +1,15 @@
 'use client'
 // One chapter: its heading, a line from each account, the prose, the line to
 // keep, and where it comes from. `data-at` tells the sky where to look.
+import type { ReactNode } from 'react'
 import type { Chapter } from '@/lib/chapters'
 import type { Frame } from '@/lib/plain-place'
 import SourceCard, { type ChartProps } from './SourceCard'
 import styles from './axis.module.css'
 
-interface Props extends ChartProps { chapter: Chapter; id?: string; onFrame: (f: Frame) => void }
+interface Props extends ChartProps { chapter: Chapter; id?: string; onFrame: (f: Frame) => void; children?: ReactNode }
 
-export default function ChapterView({ chapter: c, id, onFrame, data, rows }: Props) {
+export default function ChapterView({ chapter: c, id, onFrame, data, rows, children }: Props) {
   return (
     <section className={styles.s} id={id} data-at={c.bodies.join(' ')}>
       <h2>{c.heading}</h2>
@@ -22,6 +23,7 @@ export default function ChapterView({ chapter: c, id, onFrame, data, rows }: Pro
       {c.keep && <p className={styles.keep}>{c.keep}</p>}
       {c.question && <p className={styles.q}>{c.question}</p>}
       {c.source && <SourceCard source={c.source} data={data} rows={rows} />}
+      {children}
     </section>
   )
 }

@@ -166,7 +166,7 @@ fi
 # the old identifier must not come back unless DOCTRINE exempts it as it does
 # `synthesis`. Absent from code = PASS; present without an exemption = INFO.
 INTEGRATION_FILES=""
-for f in src/components/SynastryReadingPanel.tsx src/lib/prompts.ts src/lib/synastry-calc.ts; do
+for f in src/lib/pair-focus.ts src/lib/prompts.ts src/lib/synastry-calc.ts; do
   if [ -f "$f" ] && grep -qE 'integration' "$f"; then
     INTEGRATION_FILES="$INTEGRATION_FILES ${f##*/}"
   fi
@@ -206,8 +206,8 @@ check_client_timeout() {
   fi
 }
 check_client_timeout "reading-client-timeout"   "$READING_ROUTE"               src/components/ReadingPanel.tsx          SECTION_TIMEOUT_MS
-check_client_timeout "synastry-client-timeout"  "$READING_ROUTE"               src/components/SynastryReadingPanel.tsx  SECTION_TIMEOUT_MS
-check_client_timeout "letter-client-timeout"    src/app/api/letter/route.ts    src/components/LetterPanel.tsx           PART_TIMEOUT_MS
+check_client_timeout "synastry-client-timeout"  "$READING_ROUTE"               src/lib/reading-parts.ts                 PAIR_TIMEOUT_MS
+check_client_timeout "letter-client-timeout"    src/app/api/letter/route.ts    src/lib/reading-parts.ts                 PART_TIMEOUT_MS
 
 # ---------------------------------------------------------------------------
 printf '\n'

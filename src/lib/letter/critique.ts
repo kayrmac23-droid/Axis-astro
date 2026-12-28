@@ -37,6 +37,7 @@ export type LetterCheck =
   | 'working-leak' | 'banned-phrasing' | 'gendered-pronoun' | 'future-habitual'
   | 'length' | 'rederived-aspect' | 'rubric'
   | 'matching-house' | 'sign-boundary' | 'unknown-time' | 'sensitive-subject'
+  | 'shape' | 'sample-echo' | 'technique'
 
 export interface LetterFinding {
   check:  LetterCheck
@@ -282,7 +283,8 @@ export interface LetterCheckOptions {
   length?: LetterLengthInput
 }
 
-export function deterministicLetterFindings(part: LetterPart, text: string, plan?: LetterPlan, options: LetterCheckOptions = {}): LetterFinding[] {
+/** The checks that hold for any prose about a reader, whatever its part or length. */
+export function proseFindings(text: string, options: { timeKnown?: boolean } = {}): LetterFinding[] {
   const out: LetterFinding[] = []
 
   const leaks = detectWorkingLeaks(text)
@@ -350,6 +352,12 @@ export function deterministicLetterFindings(part: LetterPart, text: string, plan
     detail: `${contractions.length} × "you'll"`,
     fault: 'The part uses the future contraction for habits. Habits take the simple present: "you go quiet when the plan changes".',
   })
+
+  return out
+}
+
+export function deterministicLetterFindings(part: LetterPart, text: string, plan?: LetterPlan, options: LetterCheckOptions = {}): LetterFinding[] {
+  const out = proseFindings(text, options)
 
   const words = countWords(text)
   const length = options.length ?? { timeKnown: options.timeKnown !== false, divergenceDepth: DIVERGENCE_MAX_DEPTH }

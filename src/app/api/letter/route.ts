@@ -1,9 +1,11 @@
 // app/api/letter/route.ts
 //
-// The letter (DOCTRINE: THE READING AS ONE DOCUMENT), one part per request:
-// POST { birthData, part } with part = tropical | sidereal | divergence, in that
-// order. 404 unless AXIS_LETTER=true; off in production until Kay rules on the
-// side-by-side comparison with the section pipeline.
+// The reading, one part per request: POST { birthData, part }. 404 unless
+// AXIS_LETTER=true. Two readings share this route, its guards and its caches:
+//  - the combined reading (lib/together/), part = together-1 | -2 | -3, in order:
+//    how the two accounts live together. One call a part, no plan.
+//  - each account on its own (lib/letter/), part = tropical | sidereal, and the
+//    letter's third part, divergence, which is written after both.
 //
 // Shares /api/reading's guards and counters: the per-minute IP limit, the
 // per-chart and per-IP daily quotas (same buckets, so a letter spends the same
@@ -20,6 +22,7 @@
 // deterministic one, no model call: the rubric is off unless
 // AXIS_LETTER_RUBRIC=true and revision unless AXIS_LETTER_REVISE=true. A cache
 // hit is free and bypasses every limit.
+import { letterEnabled } from '@/lib/letter-flag'
 import { NextRequest, NextResponse, after } from 'next/server'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -37,9 +40,12 @@ import { countWords } from '@/lib/reading-quality-gate'
 import { classifyGenerationError, streamErrorSentinel } from '@/lib/reading-stream'
 import { getAnthropicKey, isAnthropicKeyConfigured, intEnv } from '@/lib/env'
 import { paywallEnabled, PAYWALL_HEADER, PAYWALL_STATUS } from '@/lib/paywall'
-import { writeLetterPart, letterLengthInputFor, letterTargetWords, LETTER_PARTS, LETTER_WRITER_VERSION, type LetterPart } from '@/lib/letter/write'
+import { writeLetterPart, letterLengthInputFor, letterTargetWords, LETTER_PARTS, LETTER_WRITER_VERSION, type LetterPart, type PriorPart } from '@/lib/letter/write'
+import { chaptersOfPart, isTogetherPart, TOGETHER_PARTS } from '@/lib/together/chapters'
+import { checkTogetherPart, isTogetherDoctrineFinding } from '@/lib/together/check'
+import { chapterPlan, togetherTargetWords, TOGETHER_VERSION, writeTogetherPart, type PriorTogetherPart } from '@/lib/together/write'
 import type { LetterPlan } from '@/lib/letter/plan'
-import { loadLetterParts, storeLetterPart } from '@/lib/letter/thread'
+import { loadLetterParts, storeLetterPart, type StoredPart } from '@/lib/letter/thread'
 import { getCheckedLetterPart, setCheckedLetterPart } from '@/lib/letter/cache'
 import { claimGateEnabled, type ClaimGateOptions } from '@/lib/claim-gate'
 import { checkLetterPart, formatLetterCheckLog, letterReviseEnabled, letterRubricEnabled } from '@/lib/letter/revise'
@@ -64,11 +70,16 @@ const CHECK_START_DEADLINE_MS = 200_000
 const CHECK_MARGIN_MS = 15_000
 
 // The parts each part is written after.
-const PRIOR_PARTS: Record<LetterPart, LetterPart[]> = {
+const PRIOR_PARTS: Record<StoredPart, StoredPart[]> = {
+  // Each account stands on its own: a reader may open either first.
   tropical:   [],
-  sidereal:   ['tropical'],
+  sidereal:   [],
   divergence: ['tropical', 'sidereal'],
+  'together-1': [],
+  'together-2': ['together-1'],
+  'together-3': ['together-1', 'together-2'],
 }
+const PARTS: readonly StoredPart[] = [...LETTER_PARTS, ...TOGETHER_PARTS]
 
 // Off Vercel (local runs), every plan and part this route produces is also
 // written to tmp/letter/ (gitignored: the repo is public), so a later
@@ -93,7 +104,7 @@ function getAnthropic(): Anthropic {
 }
 
 export async function POST(req: NextRequest) {
-  if (process.env.AXIS_LETTER !== 'true') {
+  if (!letterEnabled()) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 })
   }
   const startedAt = Date.now()
@@ -120,10 +131,12 @@ export async function POST(req: NextRequest) {
     }
     const body = parsedBody.value as { birthData?: unknown; part?: unknown }
     const part = body.part
-    if (typeof part !== 'string' || !(LETTER_PARTS as readonly string[]).includes(part)) {
+    if (typeof part !== 'string' || !(PARTS as readonly string[]).includes(part)) {
       return NextResponse.json({ error: 'Invalid part' }, { status: 400 })
     }
-    const letterPart = part as LetterPart
+    const letterPart = part as StoredPart
+    const together = isTogetherPart(letterPart) ? letterPart : null
+    const version = together ? TOGETHER_VERSION : LETTER_WRITER_VERSION
     const parsed = parseBirthDataInput(body.birthData, { label: 'birthData', resolveTzName: false })
     if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 })
     const birth = parsed.data
@@ -132,10 +145,11 @@ export async function POST(req: NextRequest) {
     // positional is taken from the client.
     const dual  = calculateDualChart(birth)
     const now   = Date.now()
-    const scope = { birth, dasha: currentDashaKey(dual, now) }
+    // The combined reading names no period, so it outlives one.
+    const scope = { birth, dasha: together ? '' : currentDashaKey(dual, now) }
     // This chart's target for the part (DOCTRINE: LENGTH FOLLOWS EVIDENCE), for
     // the READING tab's progress bar.
-    const targetWords = String(letterTargetWords(letterPart, letterLengthInputFor(dual)))
+    const targetWords = String(together ? togetherTargetWords(together, dual) : letterTargetWords(letterPart as LetterPart, letterLengthInputFor(dual)))
 
     const needed = PRIOR_PARTS[letterPart]
     const prior  = await loadLetterParts(scope, needed)
@@ -150,7 +164,7 @@ export async function POST(req: NextRequest) {
       await storeLetterPart(scope, letterPart, cached)
       console.log(`[AXIS_LETTER_CHECK] part=${letterPart} outcome=cache-hit`)
       return new Response(cached, {
-        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Axis-Delivery': 'cached', 'X-Axis-Writer': LETTER_WRITER_VERSION, 'X-Axis-Target-Words': targetWords },
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Axis-Delivery': 'cached', 'X-Axis-Writer': version, 'X-Axis-Target-Words': targetWords },
       })
     }
 
@@ -246,13 +260,23 @@ export async function POST(req: NextRequest) {
         // cache, never the reader. Every call goes through `counted`, so each
         // is reserved and priced at its own model's rate.
         const checkAndCache = async (text: string, truncated: boolean, unchecked: number, plan: LetterPlan | undefined, writeMs: number) => {
+          if (together) {
+            const findings = checkTogetherPart(text, chaptersOfPart(chapterPlan(dual), together), {
+              timeKnown: birth.birthTimeUnknown !== true, target: Number(targetWords), first: together === TOGETHER_PARTS[0],
+            })
+            const keep = !truncated && unchecked === 0 && !findings.some(isTogetherDoctrineFinding)
+            if (keep) await setCheckedLetterPart(scope, together, text)
+            console.log(`[AXIS_LETTER_CHECK] part=${together} outcome=${keep ? 'cached' : 'uncached'} ` +
+              `findings=${findings.map(f => f.check + (f.count && f.count > 1 ? `×${f.count}` : '')).join(',') || '-'}`)
+            return
+          }
           const elapsed = () => Date.now() - startedAt
           // Past the deadline no model call starts, but the deterministic
           // checks are instant, so the cache is still decided. (Returning here
           // used to leave a slow part uncached, to be paid for again.)
           const late = elapsed() > CHECK_START_DEADLINE_MS
           const result = await checkLetterPart({
-            part: letterPart, text, truncated, chartData: dual, plan, priorParts: prior, now, client: counted,
+            part: letterPart as LetterPart, text, truncated, chartData: dual, plan, priorParts: prior as PriorPart[], now, client: counted,
             rubric: letterRubricEnabled() && !late,
             revise: letterReviseEnabled() && !late,
             canRevise: () => elapsed() + writeMs * 1.3 + CHECK_MARGIN_MS < maxDuration * 1000,
@@ -265,7 +289,7 @@ export async function POST(req: NextRequest) {
             await setCheckedLetterPart(scope, letterPart, result.text)
             records.push(saveLocal(`${letterPart}.checked.md`, result.text))
           }
-          console.log(formatLetterCheckLog(letterPart, result, keep ? 'cached' : 'uncached'))
+          console.log(formatLetterCheckLog(letterPart as LetterPart, result, keep ? 'cached' : 'uncached'))
         }
         const flush = (check?: { text: string; truncated: boolean; unchecked: number; plan?: LetterPlan; writeMs: number }) => after(async () => {
           try {
@@ -283,13 +307,10 @@ export async function POST(req: NextRequest) {
         }
         try {
           const writeStarted = Date.now()
-          const result = await writeLetterPart(letterPart, dual, prior, {
-            client: counted,
-            now,
-            onPlan: savePlan,
-            claims,
-            onText: delta => { try { controller.enqueue(encoder.encode(delta)) } catch { /* closed */ } },
-          })
+          const onText = (delta: string) => { try { controller.enqueue(encoder.encode(delta)) } catch { /* closed */ } }
+          const result = together
+            ? await writeTogetherPart(together, dual, prior as PriorTogetherPart[], { client: counted, now, claims, onText })
+            : await writeLetterPart(letterPart as LetterPart, dual, prior as PriorPart[], { client: counted, now, onPlan: savePlan, claims, onText })
           if (result.truncated) {
             try { controller.enqueue(encoder.encode('\n\n[AXIS_TRUNCATED]')) } catch { /* closed */ }
           }
@@ -320,7 +341,7 @@ export async function POST(req: NextRequest) {
         'X-Axis-Delivery': 'stream',
         // Which writer produced the part: the reader's paragraph marks carry it
         // (lib/letter-marks.ts), so a version is judged by its own marks.
-        'X-Axis-Writer': LETTER_WRITER_VERSION,
+        'X-Axis-Writer': version,
         'X-Axis-Target-Words': targetWords,
       },
     })

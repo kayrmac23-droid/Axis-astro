@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import CastFlow from '@/components/axis/CastFlow'
+import { letterEnabled } from '@/lib/letter-flag'
 
 export const metadata: Metadata = {
   title: 'Cast your chart — AXIS',
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 }
 
 export default function CastPage() {
-  return <CastFlow />
+  return <CastFlow letter={letterEnabled()} />
 }

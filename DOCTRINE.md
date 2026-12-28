@@ -594,3 +594,19 @@ OPEN QUESTION FOR KAY: MOOD says "live telemetry, not antique. Mission control, 
 **What it does not cover.** Synastry and the section pipeline keep today's point 7: the scan, one regeneration for the cache, nothing before the first reader.
 
 **Open question for Kay.** When a check fails twice, should the passage go out unchecked (as drafted), or should the reader wait and be asked to try again? As drafted, a fault in the checker never costs anyone their reading, and a rare passage goes out on the scan alone.
+
+### A11. THE COMBINED READING — DRAFT, NOT RATIFIED (December 2026)
+
+*Non-binding and awaiting Kay's ratification. In December 2026 Kay asked for the two accounts to be combined into a reading of how they interact in one person, with each account still available on its own, no love, money and work categories, and the design of the AXIS sample. This is an agent's wording of what that changes in law, and the pull request that builds it should not merge before Kay rules on it.*
+
+Would amend THE READING AS ONE DOCUMENT, READING AND CHART, NO SHOWN WORKING, MOOD and PRINT SURFACE.
+
+1. **The reading is how the two accounts live together.** It replaces the three-part document as the first thing read. Each chapter opens on one line from each account and then follows both into one life: where one starts what the other finishes, where they take turns, where they get in each other's way. Both are named throughout, neither is ranked, and nothing is averaged (THE LAW).
+2. **A chapter is about a placement, never a department of life.** Code chooses and orders the chapters from the chart. Love, money and work turn up inside all of them and head none.
+3. **Each account can be read whole, on its own,** in its own technique. Neither waits for the other.
+4. **Technique stays out of the combined prose.** The placements behind a chapter sit under it, closed until opened, looked up by code. In the two accounts on their own, a placement may be named in the sentence it explains, as now.
+5. **The results open on the reading.** The tabs are You, Tropical, Sidereal and Chart. The sky stays beside the text and turns to the passage being read, so the wheel is on every tab. The dasha timeline stays on Chart.
+6. **Type.** Sentence case and the serif carry labels, buttons and headings. The mono face is kept for figures: degrees, houses, dates.
+7. **The saved edition** holds every tab that has been opened, in tab order.
+
+OPEN QUESTIONS FOR KAY: (a) The Divergence, as the third part of the letter, is no longer shown, because the combined reading does its work. Should it be retired? (b) DASHA TIMELINE and CO-VISIBILITY are untouched here. Confirm that a readout on the Chart tab, with both positions of whatever is in view shown above the sky on every tab, meets CO-VISIBILITY.

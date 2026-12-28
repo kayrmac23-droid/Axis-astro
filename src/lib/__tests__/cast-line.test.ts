@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { birthLine, castLineFor } from '@/lib/cast-line'
+import { birthLine, castLineFor, sourcesLine } from '@/lib/cast-line'
 
 const form = { day: '2', month: '11', year: '1987', hour: '6', minute: '5', location: 'Chicago, Illinois', birthTimeUnknown: 'false', tzName: 'America/Chicago' }
 
@@ -14,5 +14,15 @@ describe('the birth in one line', () => {
   })
   it('keeps the instrument form for the stacked dossier', () => {
     expect(castLineFor(form)).toBe('CHICAGO, ILLINOIS · 2 NOV 1987 · 06:05\u00a0AM · AMERICA/CHICAGO')
+  })
+})
+
+describe('where the numbers come from', () => {
+  const d = (plutoSource: string, year = 1987) => ({ plutoSource, birthData: { year } }) as never
+  it('names Pluto’s source, and warns only when it is approximate', () => {
+    expect(sourcesLine(d('jpl-horizons-de440'))).toContain('Pluto from JPL Horizons (DE440)')
+    expect(sourcesLine(d('local-meeus'))).toContain('Pluto from Meeus')
+    expect(sourcesLine(d('local-meeus'))).not.toContain('approximate')
+    expect(sourcesLine(d('local-meeus', 1790))).toContain('approximate')
   })
 })

@@ -14,6 +14,7 @@ const SHORT: Record<string, string> = { asc: 'Rising', rahu: 'N. node' }
 
 interface Props extends ChartProps {
   frame: Frame
+  whose?: 'your' | 'their'
   onFrame: (f: Frame) => void
   /** What opens under the picked placement. */
   detail?: (id: string) => ReactNode
@@ -21,7 +22,7 @@ interface Props extends ChartProps {
   children?: ReactNode
 }
 
-export default function ChartPane({ data, rows, frame, onFrame, detail, children }: Props) {
+export default function ChartPane({ data, rows, frame, onFrame, whose = 'your', detail, children }: Props) {
   const [picked, setPicked] = useState<string | null>(null)
   const small = useSmall()
   const table = useRef<HTMLDivElement>(null)
@@ -43,8 +44,8 @@ export default function ChartPane({ data, rows, frame, onFrame, detail, children
 
   return (
     <SkySplit data={data} rows={rows} frame={frame} onFrame={onFrame} kind="chart" picked={picked} onPick={pick}>
-      <h1>{NUMBERS[changed]} of {of === shown.length ? 'your' : 'the'} {NUMBERS[of].toLowerCase()} placements {of === shown.length ? '' : 'your birth date fixes '}change{changed === 1 ? 's' : ''} sign.</h1>
-      <p>Pick one and the sky turns to it. <button type="button" className={styles.lk} onClick={() => { setPicked(null); if (small) window.scrollTo({ top: 0 }) }}>See the whole wheel</button></p>
+      <h1>{NUMBERS[changed]} of {of === shown.length ? whose : 'the'} {NUMBERS[of].toLowerCase()} placements {of === shown.length ? '' : `${whose} birth date fixes `}change{changed === 1 ? 's' : ''} sign.</h1>
+      <p className={styles.screen}>Pick one and the sky turns to it. <button type="button" className={styles.lk} onClick={() => { setPicked(null); if (small) window.scrollTo({ top: 0 }) }}>See the whole wheel</button></p>
       <div className={styles.rows} ref={table}>
         <div className={styles.rowHead}><span /><span>Tropical</span><span>Sidereal</span></div>
         {shown.map(r => (

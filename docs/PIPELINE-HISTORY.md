@@ -762,3 +762,19 @@ A second production letter (7,723 words, written under `letter-writer-v11`) brok
 **Law.** SENSITIVE SUBJECTS 7 says the list of subjects never goes in a prompt, and the gate's brief names them. DOCTRINE appendix A10 drafts the amendment; it is not ratified.
 
 **Cost:** every cached letter, plan and entry is re-keyed, so each is paid once more on its next visit.
+
+## 2026-12-28 — the combined reading, and the sample's design in the app (`together-v1`, `letter-writer-v13`; unmeasured against the model)
+
+Kay asked for one reading of how the two accounts interact, for each account to stay available on its own, for no love, money and work categories, and for the app to look like the sample page. The first pass brought over only the wheel, and Kay said so.
+
+**The combined reading** (`lib/together/`) is three requests through `/api/letter`. There is no analysis call: `chaptersFor` picks the chapters from the readout rows (the rising sign, the closest Tropical pair within 3°, then the bodies by weight, then the whole), so the server and the page work from the same list. The prefix (brief, worked chapters, both frames' facts) is cached and only the earlier parts and the task change. The worked chapters come from `lib/sample-reading.ts`, so `check.ts` looks for a run of seven words copied from them.
+
+**Each account alone** is the old letter's first two parts. `sidereal` no longer waits for `tropical`, because a reader may open either first; that changed its input, hence `letter-writer-v13`. `divergence` still works through the route and is not shown.
+
+**One flag.** `NEXT_PUBLIC_AXIS_LETTER` is gone: `/cast` reads `AXIS_LETTER` on the server and passes it down. Both flags had to agree, and nothing checked that they did.
+
+**Replaced:** `LetterPanel`, `LetterProgress`, `BodyEntryPanel`, `SynastryReadingPanel`, `SynastryAspectsPanel`, `ComputationInterstitial`, and the module styles of the method, guides and synastry pages. The pair reading keeps its prompts, its route and its six sections; it now stops at the first section that fails, as the natal one does, instead of trying the rest.
+
+**Not measured:** what the model writes from the new brief, how long it takes to start, what it costs (estimated at $0.4–0.7 for the three parts), and how often the gate or `check.ts` keeps a part out of the cache. One paid run on the test chart answers all four.
+
+**Law.** DOCTRINE appendix A11 drafts what this changes. It is not ratified.

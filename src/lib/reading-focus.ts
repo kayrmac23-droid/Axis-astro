@@ -31,3 +31,15 @@ export function captionFor(rows: readonly ReadoutRow[], ids: readonly string[], 
   const at = (f: 'tropical' | 'sidereal') => shown.map(r => plainPlace(r, f, { short: narrow && shown.length > 1 })).join('\n')
   return { name: shown.map(r => bodyName(r.id)).join(' and '), tropical: at('tropical'), sidereal: at('sidereal') }
 }
+
+const NAMED: [string, RegExp][] = [
+  ['asc', /\b(?:Ascendant|Lagna|rising sign|(?:was|is) rising)\b/g], ['sun', /\bSun\b/g], ['moon', /\bMoon\b/g], ['mercury', /\bMercury\b/g],
+  ['venus', /\bVenus\b/g], ['mars', /\bMars\b/g], ['jupiter', /\bJupiter\b/g], ['saturn', /\bSaturn\b/g], ['rahu', /\b(?:Rahu|Ketu|[Nn]orth [Nn]ode)\b/g],
+]
+
+/** The placement a passage talks about most, and a second when it is named at
+ *  least half as often. For an account, whose sentences name them. */
+export function bodiesIn(text: string): string[] {
+  const n = NAMED.map(([id, re]) => ({ id, n: (text.match(re) ?? []).length })).filter(x => x.n > 0).sort((a, b) => b.n - a.n)
+  return n.slice(0, 2).filter(x => x.n * 2 >= n[0].n).map(x => x.id)
+}

@@ -12,7 +12,7 @@ import { writerFactsFor, planForWriter, divergenceFactsForWriter, timeKnownFor }
 import { MODEL, THINKING } from '@/lib/reading-model-config'
 import { getAnthropicKey } from '@/lib/env'
 import { assertNotRefusal } from '@/lib/reading-stream'
-import { logUsage } from '@/lib/usage-log'
+import { logUsage, type ModelCallKind } from '@/lib/usage-log'
 import { claimGate, formatClaimGateLog, type ClaimGateOptions, type ClaimGateResult } from '@/lib/claim-gate'
 import { LETTER_STYLE_BRIEF } from '@/lib/letter/brief'
 import { LETTER_EXAMPLES } from '@/lib/letter/examples'
@@ -29,7 +29,7 @@ export type LetterPart = 'tropical' | 'sidereal' | 'divergence'
 // Bump on any change to the writer's inputs (brief, examples, facts, plan
 // cleaning, part shapes, length): it binds the stored parts (thread.ts), so a
 // later part is never written after a part from an older writer.
-export const LETTER_WRITER_VERSION = 'letter-writer-v12'
+export const LETTER_WRITER_VERSION = 'letter-writer-v13'
 export const LETTER_PARTS: readonly LetterPart[] = ['tropical', 'sidereal', 'divergence']
 
 export interface PriorPart { part: LetterPart; text: string }
@@ -64,8 +64,8 @@ export const LETTER_WRITER_EFFORT: Anthropic.OutputConfig['effort'] = 'medium'
 // headroom above the shared 14k. The headroom is a cap, not a target: raising
 // it turns a part that would have been cut off into a finished one. A part cut
 // off reaches the reader marked incomplete with no retry; a part that overruns
-// the route's 292s deadline gets the retryable sentinel, and LetterPanel retries
-// it once with the plan already cached (plan.ts caches before the write), so
+// the route's 292s deadline gets the retryable sentinel, and the page retries it
+// once (lib/reading-parts.ts) with the plan already cached (plan.ts caches before the write), so
 // the cap errs high. Worst case, a first visit's Tropical request is the plan
 // (63s measured, 2026-12-09) plus 5,265 + 20,000 tokens at the plan pass's
 // ~130 tokens/s: ~257s of the 292s. The writer streams, so the SDK's 10-minute
@@ -325,23 +325,47 @@ export async function writeLetterPart(
     : options.plan ?? await buildLetterPlan(chartData, part, { ...options.planOptions, client, now })
   if (plan) options.onPlan?.(plan)
 
+  return streamProse({
+    label: `letter/${part}`, kind: options.revision ? 'letter-revise' : 'letter-write', prior: priorParts.length,
+    maxTokens: letterMaxTokens(part), system: letterSystemBlocks(),
+    content: letterUserBlocks({ part, chartData, priorParts, plan, revision: options.revision, now }),
+  }, { ...options, client })
+}
+
+export interface ProseRequest {
+  /** For the log lines, for example "letter/sidereal". */
+  label:     string
+  kind:      ModelCallKind
+  prior:     number
+  maxTokens: number
+  system:    Anthropic.TextBlockParam[]
+  content:   Anthropic.TextBlockParam[]
+}
+
+/**
+ * One streamed writing call, for the letter and the combined reading
+ * (lib/together/write.ts): model text → present-tense repair → heading
+ * normaliser → claim gate → the reader. The returned text is the same pipeline
+ * applied whole, so the reader, the thread and the cache hold the same words.
+ */
+export async function streamProse(
+  req: ProseRequest,
+  options: Pick<WriteLetterPartOptions, 'onText' | 'onUsage' | 'requestOptions' | 'claims'> & { client: Anthropic },
+): Promise<LetterPartResult> {
   const started = Date.now()
   let usage: Anthropic.Usage | null = null
   try {
-    const stream = client.messages.stream({
+    const stream = options.client.messages.stream({
       model:         MODEL,
-      max_tokens:    letterMaxTokens(part),
+      max_tokens:    req.maxTokens,
       thinking:      THINKING,
       output_config: { effort: LETTER_WRITER_EFFORT },
-      system:        letterSystemBlocks(),
-      messages:      [{ role: 'user', content: letterUserBlocks({ part, chartData, priorParts, plan, revision: options.revision, now }) }],
+      system:        req.system,
+      messages:      [{ role: 'user', content: req.content }],
     }, options.requestOptions)
     let raw = ''
-    // Model text → present-tense repair → heading normaliser → claim gate → the
-    // reader. The returned text is the same pipeline applied whole, so the
-    // reader, the thread and the cache hold the same words.
     const toReader = (t: string) => options.onText?.(t)
-    const gate = options.claims ? claimGate(toReader, { ...options.claims, label: `letter/${part}` }) : null
+    const gate = options.claims ? claimGate(toReader, { ...options.claims, label: req.label }) : null
     const headings = headingNormaliser(t => (gate ? gate.push(t) : toReader(t)))
     const out = futureHabitualRepairer(t => headings.push(t))
     for await (const event of stream) {
@@ -354,14 +378,14 @@ export async function writeLetterPart(
     headings.flush()
     const message = await stream.finalMessage()
     usage = message.usage
-    logUsage(`letter/${part}`, options.revision ? 'letter-revise' : 'letter-write', MODEL, message.usage, {
-      stop: message.stop_reason ?? 'none', prior: priorParts.length, ms: Date.now() - started,
+    logUsage(req.label, req.kind, MODEL, message.usage, {
+      stop: message.stop_reason ?? 'none', prior: req.prior, ms: Date.now() - started,
     })
-    assertNotRefusal(message.stop_reason, `letter/${part}`)
+    assertNotRefusal(message.stop_reason, req.label)
     const claims = gate ? await gate.finish() : undefined
-    if (claims) console.log(formatClaimGateLog(`letter/${part}`, claims))
+    if (claims) console.log(formatClaimGateLog(req.label, claims))
     const text = claims ? claims.text : normaliseHeadings(repairFutureHabitual(raw))
-    if (!text.trim()) throw new Error(`letter/${part}: empty generation (stop=${message.stop_reason})`)
+    if (!text.trim()) throw new Error(`${req.label}: empty generation (stop=${message.stop_reason})`)
     return { text, stopReason: message.stop_reason, truncated: message.stop_reason === 'max_tokens', usage, ...(claims ? { claims } : {}) }
   } finally {
     options.onUsage?.(usage)

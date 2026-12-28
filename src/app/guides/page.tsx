@@ -1,141 +1,82 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import styles from './guides.module.css'
+import styles from '@/components/axis/axis.module.css'
 
-// Guides used to restate the Method (Tropical, Sidereal, The Divergence, reading
-// order). It now does the job the Method does not: how to read the results page
-// (DOCTRINE.md: READING AND CHART). What each frame MEANS lives on /method only.
+// How to use the results page. What the two zodiacs are lives on /method only.
 export const metadata: Metadata = {
-  title: 'Guides — Reading the AXIS Dossier',
-  description: 'How to read the AXIS dossier: the Chart tab (the frame-shift wheel, the readout table, the entry for each body) and the Reading tab, one document in three parts.',
+  title: 'Guides — AXIS',
+  description: 'How to use your results: the reading, each account on its own, the wheel, the chart, and reading yourself with someone.',
 }
-
-const RAIL = [
-  { n: '01', id: 'tabs', label: 'CHART AND READING' },
-  { n: '02', id: 'wheel', label: 'THE WHEEL' },
-  { n: '03', id: 'readout', label: 'THE READOUT TABLE' },
-  { n: '04', id: 'entry', label: 'THE ENTRY' },
-  { n: '05', id: 'parts', label: 'THE READING' },
-]
 
 export default function GuidesPage() {
   return (
-    <main className={styles.main}>
-      <section className={styles.hero}>
-        <h1 className={styles.h1}>How to read an AXIS dossier</h1>
-        <p className={styles.lede}>
-          The Method explains what the two zodiacs are. This page explains the results page:
-          the Chart tab with its wheel, table and entries, and the Reading tab, one document
-          in three parts.
-        </p>
-      </section>
+    <main className={styles.page}>
+      <div className={styles.column}>
+        <h1>Finding your way around your results</h1>
+        <p>Your results have four tabs: You, Tropical, Sidereal and Chart. For what the two zodiacs are, read <Link href="/method" className={styles.lk}>how it works</Link>.</p>
 
-      <section className={styles.body}>
-        <div className={styles.prose}>
-          <div id="tabs" className={styles.entry}>
-            <h2 className={styles.entryH}>Two tabs: Chart and Reading</h2>
-            <p className={styles.para}>
-              Your results open on Chart: the wheel, the readout table, and an entry for any
-              body you tap. Reading holds the reading itself. The two are kept apart on
-              purpose. Chart is where the technique is shown: signs, houses, dignities,
-              aspects, nakshatras. Reading keeps that working out of the prose, so each
-              sentence says what the chart does in your life and the placement behind it
-              sits inside the sentence as its reason.
-            </p>
-          </div>
+        <section className={styles.s}>
+          <h2>You</h2>
+          <p className={styles.p}>
+            This is the reading: how your two accounts live together, in chapters. Each chapter opens with a line from the
+            Tropical account and a line from the Sidereal one, then follows the two of them into ordinary life. It’s written
+            as you wait, a few chapters at a time, and each part knows what the earlier ones said, so it reads best in
+            order.
+          </p>
+          <p className={styles.p}>
+            Under a chapter, open “Where this comes from” to see the placements it was written from. The strip shows the same
+            piece of sky measured both ways.
+          </p>
+        </section>
 
-          <div id="wheel" className={styles.entry}>
-            <h2 className={styles.entryH}>The wheel: one sky, a ring that turns</h2>
-            <p className={styles.para}>
-              The wheel is a map of the real sky, with the planets where they stood at the moment
-              of birth. Neither the stars nor the planets move when you change frame. What moves
-              is the ring of twelve signs around them: choosing Sidereal turns it by the offset
-              between the two zodiacs, about twenty-four degrees for a birth in living memory. A body early in a sign slides
-              back into the one before it. A body late in a sign stays where it was.
-            </p>
-            <p className={styles.para}>
-              When your chart arrives, the ring turns once from Tropical to Sidereal on its
-              own. The toggle above the wheel turns it back and forth after that, and SEE THE
-              ROTATION at the end of the reading brings you back here to watch it again.
-              Select any body and its aspect lines light up while the others fade. The lines
-              never change with the frame, because the angles between planets are the same in
-              both. LOOK CLOSER turns the wheel to that body and moves in until you can read its
-              degree off the scale.
-            </p>
-          </div>
+        <section className={styles.s}>
+          <h2>Tropical and Sidereal</h2>
+          <p className={styles.p}>
+            Each account on its own, whole, in the terms of its own tradition. Here the astrology is in the sentences. Each
+            is written the first time you open its tab.
+          </p>
+        </section>
 
-          <div id="readout" className={styles.entry}>
-            <h2 className={styles.entryH}>The readout: both frames, always</h2>
-            <p className={styles.para}>
-              Beside the wheel is a table that lists every body twice: its Tropical position
-              and its Sidereal position, each with its house. It shows both whichever frame the
-              wheel is in. The Sidereal column also carries the nakshatra and its pada, and
-              ℞ marks a retrograde body.
-            </p>
-            <p className={styles.para}>
-              The last column carries the comparison. An arrow between two sign glyphs means the
-              body changes sign between frames. HOLDS, in copper, means it does not, and the
-              figure after it is the margin: how far past the boundary it sits. Most bodies
-              shift, so a hold is the rare case, and a narrow margin is a body close to the edge.
-            </p>
-          </div>
+        <section className={styles.s}>
+          <h2>The wheel</h2>
+          <p className={styles.p}>
+            It’s a map of the real sky, with the planets where they stood when you were born. The copper ring around it is
+            the zodiac. Choose Sidereal and the ring turns by the offset between the two zodiacs, while the stars and planets
+            stay put. As you read, the sky moves to whatever the chapter is about.
+          </p>
+        </section>
 
-          <div id="entry" className={styles.entry}>
-            <h2 className={styles.entryH}>The entry: two accounts of one body</h2>
-            <p className={styles.para}>
-              Tap a body on the wheel or in the table and its entry opens below: a Tropical
-              account and a Sidereal account, side by side, neither marked as the active one.
-              This is where the working is shown. The Tropical account names the sign, house,
-              dignity, dispositor and the aspects the body receives, with their orbs. The
-              Sidereal account names its sign status, nakshatra with its lord and deity, the
-              houses it rules and occupies, the drishti it gives and receives, and the dasha
-              when the body rules it.
-            </p>
-            <p className={styles.para}>
-              Entries exist for the Ascendant, the Sun through Saturn, and the nodes. The
-              Midheaven and the outer planets have none. An entry is written the first time
-              you open it and kept after that. With an unknown birth time an entry gives no
-              houses and no lordships, and says so.
-            </p>
-          </div>
+        <section className={styles.s}>
+          <h2>Chart</h2>
+          <p className={styles.p}>
+            Every placement in both zodiacs, side by side. Violet marks a sign that changes. Pick a placement and the sky
+            turns to it, with a short account of what it means in each chart. Lower down are the exact positions, and your
+            dasha periods, which belong to the Sidereal chart.
+          </p>
+          <p className={styles.p}>
+            If you don’t know your birth time, there’s no rising sign and there are no houses or dasha periods, and the
+            reading leaves them out. If a planet changed sign on the day you were born, you’ll see both signs.
+          </p>
+        </section>
 
-          <div id="parts" className={`${styles.entry} ${styles.entryRule}`}>
-            <h2 className={styles.entryH}>One reading, three parts, written in sequence</h2>
-            <p className={styles.para}>
-              The reading is one continuous document. Part 1 is Tropical: it opens on the shape
-              of your whole chart, then follows three to five themes, each under a plain title
-              of its own. Part 2 is Sidereal and is built on its own technique: it opens on
-              your Lagna lord, follows its own themes, and ends on the chapter you are in now,
-              the dasha period, with its dates given once. The two parts are not given the
-              same skeleton, because neither frame is the template for the other.
-            </p>
-            <p className={styles.para}>
-              Part 3 is The Divergence. It reads the signs both frames hold, each in its own
-              terms, then where the two accounts part, the leading shifts first, then one
-              tension between them, and it ends on how you live with both. Each part is
-              written knowing the ones before it, so read them in order. An aspect is read
-              once, in the theme it belongs to, and named in a few words wherever it returns.
-              Violet anywhere on the page marks unresolved tension. It is not an error to fix.
-              For what each frame means, read <Link href="/method">the Method</Link>.
-            </p>
-          </div>
+        <section className={styles.s}>
+          <h2>With someone</h2>
+          <p className={styles.p}>
+            Add a second birth and the two charts share one wheel. The hollow violet marks are the other person’s planets, and
+            a line joins the two placements being read.
+          </p>
+        </section>
 
-          <div className={styles.ctas}>
-            <Link href="/cast" className={`${styles.btn} ${styles.btnSolid}`}>CAST YOUR CHART</Link>
-            <Link href="/method" className={`${styles.btn} ${styles.btnOutline}`}>THE METHOD</Link>
-          </div>
-        </div>
+        <section className={styles.s}>
+          <h2>Keeping it</h2>
+          <p className={styles.p}>
+            “Save as PDF” keeps every tab you’ve opened. This browser also remembers the last chart you cast for 30 days, and
+            the reading stays available for as long. <Link href="/privacy" className={styles.lk}>What’s kept, and where</Link>.
+          </p>
+        </section>
 
-        {/* Prose left, narrow index right — the same frame as the reading. */}
-        <aside className={styles.rail} aria-label="On this page">
-          <div className={styles.railHead}>ON THIS PAGE</div>
-          {RAIL.map(item => (
-            <a key={item.n} href={`#${item.id}`} className={styles.railItem}>
-              <span>{item.label}</span><span className={styles.railNum}>{item.n}</span>
-            </a>
-          ))}
-        </aside>
-      </section>
+        <div className={`${styles.row} ${styles.end}`}><Link href="/cast" className={styles.btn}>Cast your chart</Link></div>
+      </div>
     </main>
   )
 }

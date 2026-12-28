@@ -8,18 +8,19 @@ import { capture } from '@/lib/analytics'
 import type { DualChartData } from '@/lib/astro-calc'
 import { calculationErrorMessage } from '@/lib/calculation-error'
 import { birthLine, castLineFor, chartTitle } from '@/lib/cast-line'
-import { letterEnabled } from '@/lib/letter-flag'
 import type { Frame } from '@/lib/plain-place'
 import { buildReadoutRows, dms } from '@/lib/readout'
 import { forgetSavedChart, loadSavedChart, saveChart, type SavedForm } from '@/lib/saved-chart'
 import Casting from './Casting'
+import Results from './Results'
 import SkySplit from './SkySplit'
 import { useSkyNow } from './useSkyNow'
 import styles from './axis.module.css'
 
 const FAILED = "We couldn't calculate your chart. This usually means the birth data, location lookup, or ephemeris service failed. Please check the details and try again."
 
-export default function CastFlow() {
+/** `letter`: whether readings are on (lib/letter-flag.ts), read by the page. */
+export default function CastFlow({ letter }: { letter: boolean }) {
   const [step, setStep] = useState<'form' | 'casting' | 'results'>('form')
   const [form, setForm] = useState<SavedForm | null>(null)
   const [chart, setChart] = useState<DualChartData | null>(null)
@@ -103,11 +104,15 @@ export default function CastFlow() {
 
       {step === 'casting' && <Casting data={chart} onDone={() => setStep('results')} />}
 
-      {step === 'results' && chart && form && (
+      {step === 'results' && chart && form && letter && (
+        <Results data={chart} rows={rows} line={birthLine(form)} onCastAnother={startOver} />
+      )}
+
+      {step === 'results' && chart && form && !letter && (
         <DossierView
           chartData={chart} title={chartTitle(chart.birthData)} castLine={castLineFor(form)} ayanamsa={dms(chart.ayanamsa)}
           rows={rows} frame={frame} onFrameChange={setFrame} selected={selected} onSelect={setSelected}
-          readingReady onCastAnother={startOver} letter={letterEnabled()}
+          readingReady onCastAnother={startOver}
         />
       )}
     </main>

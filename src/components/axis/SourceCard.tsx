@@ -16,7 +16,7 @@ export function Half({ name, half }: { name: string; half: SourceHalf }) {
   return (
     <div className={styles.half}>
       <div><h4>{name}</h4>{half.facts.map(f => <p key={f} className={styles.deg}>{f}</p>)}</div>
-      {half.says && <p className={styles.m}>{half.says}</p>}
+      {half.says && <div className={styles.m}>{half.says.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}</div>}
     </div>
   )
 }

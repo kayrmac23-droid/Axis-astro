@@ -9,7 +9,16 @@ import { createHash } from 'node:crypto'
 import type { BirthData } from '@/lib/astro-calc'
 import { getRedis, makeCacheKey } from '@/lib/reading-cache'
 import { LETTER_PROMPT_VERSION } from '@/lib/letter/plan'
-import { LETTER_WRITER_VERSION, type LetterPart, type PriorPart } from '@/lib/letter/write'
+import { LETTER_WRITER_VERSION, type LetterPart } from '@/lib/letter/write'
+import { isTogetherPart, type TogetherPart } from '@/lib/together/chapters'
+import { TOGETHER_VERSION } from '@/lib/together/write'
+
+/** A part of the letter, or of the combined reading (lib/together/). */
+export type StoredPart = LetterPart | TogetherPart
+
+/** What a stored part is bound to besides its chart: the versions that wrote it. */
+export const versionOf = (part: StoredPart): string =>
+  isTogetherPart(part) ? TOGETHER_VERSION : `${LETTER_PROMPT_VERSION}|${LETTER_WRITER_VERSION}`
 
 const TTL_SECONDS = 24 * 60 * 60
 const MEMORY_CAP = 500
@@ -17,13 +26,13 @@ const memory = new Map<string, { text: string; expires: number }>()
 
 export interface LetterScope { birth: BirthData; dasha: string }
 
-function partKey({ birth, dasha }: LetterScope, part: LetterPart): string {
+function partKey({ birth, dasha }: LetterScope, part: StoredPart): string {
   const chart = makeCacheKey({ birth, section: '_letter', planetSection: '_', dasha })
-  const bind  = createHash('sha256').update(`${LETTER_PROMPT_VERSION}|${LETTER_WRITER_VERSION}|${chart}`).digest('hex').slice(0, 40)
+  const bind  = createHash('sha256').update(`${versionOf(part)}|${chart}`).digest('hex').slice(0, 40)
   return `axis:letter-part:${bind}:${part}`
 }
 
-export async function loadLetterParts(scope: LetterScope, parts: readonly LetterPart[]): Promise<PriorPart[]> {
+export async function loadLetterParts<P extends StoredPart>(scope: LetterScope, parts: readonly P[]): Promise<{ part: P; text: string }[]> {
   if (parts.length === 0) return []
   const keys = parts.map(p => partKey(scope, p))
   let texts: (string | null)[]
@@ -42,7 +51,7 @@ export async function loadLetterParts(scope: LetterScope, parts: readonly Letter
       return hit.text
     })
   }
-  const out: PriorPart[] = []
+  const out: { part: P; text: string }[] = []
   parts.forEach((part, i) => {
     const text = texts[i]
     if (typeof text === 'string' && text.trim()) out.push({ part, text })
@@ -50,7 +59,7 @@ export async function loadLetterParts(scope: LetterScope, parts: readonly Letter
   return out
 }
 
-export async function storeLetterPart(scope: LetterScope, part: LetterPart, text: string): Promise<void> {
+export async function storeLetterPart(scope: LetterScope, part: StoredPart, text: string): Promise<void> {
   if (!text.trim()) return
   const key = partKey(scope, part)
   const redis = getRedis()

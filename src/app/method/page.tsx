@@ -1,124 +1,102 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import EpochScrubber from '@/components/EpochScrubber'
-import styles from './method.module.css'
+import styles from '@/components/axis/axis.module.css'
 
 export const metadata: Metadata = {
-  title: 'The Method — AXIS',
-  description: 'How AXIS casts one birth in two zodiacs, Tropical and Sidereal, reads each in its own technique, and reads where they diverge.',
+  title: 'How it works — AXIS',
+  description: 'How AXIS casts one birth in two zodiacs, Tropical and Sidereal, reads each in its own technique, and reads how the two accounts live together.',
 }
 
 const STEPS = [
-  { n: '01', label: 'GEOCODE', desc: 'Suggestions from Photon as you type; the place resolved to coordinates by Nominatim when you search, from our server. Results cached 30 days.' },
-  { n: '02', label: 'TIMEZONE', desc: 'IANA zone from the coordinates, DST-aware for the birth date. Local time becomes one UT instant.' },
-  { n: '03', label: 'EPHEMERIS', desc: 'VSOP87 planets, ELP2000 Moon, True Node, all in Terrestrial Time. Pluto by Meeus (matches JPL DE440 to ~2″), from JPL Horizons outside 1885–2099.' },
-  { n: '04', label: 'TWO FRAMES', desc: 'Tropical as computed. Sidereal by subtracting the Lahiri ayanamsa — one sky, the band rotated. Whole Sign houses in both.' },
-  { n: '05', label: 'ONE READING', desc: 'One document in three parts: Tropical, Sidereal, then The Divergence, each written knowing the parts before it. The working stays out of the prose; tap a body on the Chart tab to see it.' },
+  ['The place', 'Suggestions come from Photon as you type, and from OpenStreetMap’s Nominatim when you search. The place becomes a latitude and a longitude.'],
+  ['The moment', 'The time zone is looked up from the place, with the daylight saving that applied on that date. Your local time becomes one instant.'],
+  ['The planets', 'Planets come from VSOP87, the Moon from ELP2000, and the node is the true node. Pluto comes from Meeus, or from JPL Horizons for births outside 1885 to 2099.'],
+  ['The two zodiacs', 'Tropical positions are as computed. Sidereal positions subtract the Lahiri offset for your date. Houses are whole sign in both.'],
 ]
 
 export default function MethodPage() {
   return (
-    <main className={styles.main}>
-      {/* Hero */}
-      <section className={styles.hero}>
-        <div>
-          <h1 className={styles.h1}>Two maps. One pressure point.</h1>
-          <p className={styles.heroBody}>
-            Most astrology tools flatten you into one system. AXIS does not. It computes one birth
-            against two zodiacs, reads each on its own terms, then reads where they diverge.
-            Nothing is averaged.
-          </p>
-        </div>
-        {/* The instrument with no chart on it: the two zodiacs agreed around
-            285 CE, and the year turns the ring. */}
+    <main className={styles.split}>
+      <div className={`${styles.sky} ${styles.skyFree}`}>
+        {/* No chart on it: the two zodiacs agreed around 285 CE, and the year turns the ring. */}
         <EpochScrubber />
-      </section>
-
-      {/* Two maps + divergence */}
-      <section className={styles.mapsSection}>
-        <div className={styles.twoMaps}>
-          <div className={styles.mapCol}>
-            <div className={styles.mapHead}>
-              <span className={styles.mapTitle}>TROPICAL</span>
-              <span className={styles.readTag}>01 · READ FIRST</span>
-            </div>
-            <div className={styles.mapAnchor}>ANCHOR · EQUINOX · PSYCHOLOGICAL ASTROLOGY</div>
-            <p className={styles.mapBody}>Personality, patterning, identity, read psychologically: ego structure, relational habits, cognitive style, the shape of the defences. It opens on the shape of the whole chart, then follows three to five themes with plain titles. It is never organised planet by planet.</p>
-          </div>
-          <div className={styles.neq}>≠</div>
-          <div className={`${styles.mapCol} ${styles.mapColRight}`}>
-            <div className={styles.mapHead}>
-              <span className={styles.mapTitle}>SIDEREAL</span>
-              <span className={styles.readTag}>02 · READ SECOND</span>
-            </div>
-            <div className={styles.mapAnchor}>ANCHOR · FIXED STARS · JYOTISH</div>
-            <p className={styles.mapBody}>A recalibrated sky, read with Jyotish technique only: sign status, house lordship, graha drishti, the nakshatras, and the dasha period in effect. It is built around the Lagna lord and ends on the chapter you are in now. A second account, with its own structure, that often moves a placement by a whole sign.</p>
-          </div>
-        </div>
-
-        <div className={styles.ritualRule} />
-
-        <div className={styles.divGrid}>
-          <div>
-            <div className={styles.divHead}>
-              <span className={styles.divTitle}>THE DIVERGENCE</span>
-              <span className={styles.readTag}>03 · READ LAST</span>
-            </div>
-            <div className={styles.divSub}>FRAME-INDEPENDENT · THE READING THAT DOESN&apos;T CLOSE</div>
-            <h2 className={styles.h2}>Not a third column. What happens between the two.</h2>
-          </div>
-          <dl className={styles.defList}>
-            <div className={styles.defRow}>
-              <dt className={styles.defTermCopper}>ONE SIGN, TWO READINGS</dt>
-              <dd className={styles.defDesc}>A planet in the same sign in both zodiacs, read once by each frame in its own terms. A shared sign adds no certainty. Where no sign is held, the reading says so and moves on.</dd>
-            </div>
-            <div className={styles.defRow}>
-              <dt className={styles.defTermViolet}><span className={styles.dot} />WHERE THEY PART</dt>
-              <dd className={styles.defDesc}>Every body that changes sign between frames, ranked by weight: the leading shifts read in depth, the rest named. Violet marks unresolved tension. It is not an error to fix.</dd>
-            </div>
-            <div className={styles.defRow}>
-              <dt className={styles.defTermViolet}>CENTRAL TENSION</dt>
-              <dd className={styles.defDesc}>One tension, the one the evidence linking the leading shifts supports. Stated as something that happens in your life, not as a trait.</dd>
-            </div>
-            <div className={`${styles.defRow} ${styles.defRowLast}`}>
-              <dt className={styles.defTermMuted}>LIVING THE DIVERGENCE</dt>
-              <dd className={styles.defDesc}>How you live with the two accounts side by side. Never which one is true.</dd>
-            </div>
-          </dl>
-        </div>
-      </section>
-
-      {/* Calculation standard band */}
-      <div className={styles.calcBand}>
-        <div className={styles.calcInner}>
-          <h2 className={styles.calcHeadRow}>One instant, two frames, one reading.</h2>
-          <div className={styles.steps}>
-            {STEPS.map(s => (
-              <div key={s.n} className={styles.step}>
-                <div className={styles.stepN}>{s.n}</div>
-                <div className={styles.stepLabel}>{s.label}</div>
-                <div className={styles.stepDesc}>{s.desc}</div>
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
+      <div className={styles.txt}>
+        <h1>One birth, two zodiacs</h1>
+        <p>
+          Every planet was in one place when you were born. Where that place falls in the zodiac depends on where you
+          start counting, and there are two long-lived answers. Axis casts both.
+        </p>
 
-      {/* Refusals closer */}
-      <section className={styles.closer}>
-        <div>
-          <h2 className={styles.h2Closer}>No horoscopes. No predictions. No affirmations.</h2>
-        </div>
-        <div className={styles.closerRight}>
-          <p className={styles.closerBody}>A reading names what your chart does: a cost where the evidence shows one, a capacity where it shows one, and the divergence left standing. It does not tell you what will happen, and it does not tell you that you are fine.</p>
-          {/* DOCTRINE: SENSITIVE SUBJECTS 8 — one generic line, no hotline numbers, never inside the reading. */}
-          <p className={styles.closerBody}>AXIS is not a substitute for medical, psychological or crisis care. If you are in danger, contact your local emergency services.</p>
-          <div className={styles.ctas}>
-            <Link href="/cast" className={`${styles.btn} ${styles.btnSolid}`}>CAST YOUR CHART</Link>
-            <Link href="/sample" className={`${styles.btn} ${styles.btnOutline}`}>SAMPLE DOSSIER</Link>
+        <section className={styles.s}>
+          <h2>Why there are two</h2>
+          <p className={styles.p}>
+            The Tropical zodiac starts from the March equinox, so it’s tied to the seasons. The Sidereal zodiac starts
+            from the stars. Around the year 285 the two agreed. The equinox has drifted against the stars ever since, and
+            they now sit about twenty-four degrees apart, which is most of a sign.
+          </p>
+          <p className={styles.p}>
+            Drag the year and the ring turns. The stars stay where they are. That offset is why most people’s Sun changes sign
+            from one chart to the other.
+          </p>
+        </section>
+
+        <section className={styles.s}>
+          <h2>What each one reads</h2>
+          <div className={styles.two}>
+            <div><b>TROPICAL</b><span>The Western tradition: signs, houses, and the angles planets make to each other.</span></div>
+            <div><b>SIDEREAL</b><span>Jyotish, the Indian tradition: sign status, house rulers, drishti, the nakshatras and the dasha periods.</span></div>
           </div>
-        </div>
-      </section>
+          <p className={styles.p}>
+            Each chart is read with its own tradition’s tools and never with the other’s. They come out as two different
+            accounts of one person, and both are about you.
+          </p>
+        </section>
+
+        <section className={styles.s}>
+          <h2>How they’re read together</h2>
+          <p className={styles.p}>
+            Your reading is about how the two get on. One starts something and the other finishes it. They take turns, they
+            get in each other’s way, and between them they manage things neither would alone. Both accounts are you, at the same
+            level, and nothing is averaged.
+          </p>
+          <p className={styles.p}>
+            It goes chapter by chapter: how you arrive, the two planets in your closest contact, then each of the others,
+            and last the thing that keeps happening across all of it. Under every chapter you can open where it comes from,
+            and see the exact placements in both charts. Each account can also be read on its own.
+          </p>
+          <p className={styles.p}>
+            The chart is calculated first, and the calculation decides what the reading may talk about. The words are
+            written by an AI model from those placements, and checked before you see them for claims a chart can’t support,
+            such as illness, death or a diagnosis.
+          </p>
+        </section>
+
+        <section className={styles.s}>
+          <h2>How your chart is worked out</h2>
+          <dl className={styles.steps}>
+            {STEPS.map(([name, what]) => <div key={name}><dt>{name}</dt><dd>{what}</dd></div>)}
+          </dl>
+        </section>
+
+        <section className={styles.s}>
+          <h2>No horoscopes, no predictions, no affirmations</h2>
+          <p className={styles.p}>
+            A reading says what your chart describes: a cost where the evidence shows one, a strength where it shows one. It
+            doesn’t tell you what will happen, and it doesn’t tell you that you’re fine.
+          </p>
+          {/* DOCTRINE: SENSITIVE SUBJECTS 8 — one generic line, no hotline numbers, never inside the reading. */}
+          <p className={styles.p}>
+            Axis isn’t a substitute for medical, psychological or crisis care. If you’re in danger, contact your local
+            emergency services.
+          </p>
+          <div className={`${styles.row} ${styles.end}`}>
+            <Link href="/cast" className={styles.btn}>Cast your chart</Link>
+            <Link href="/sample" className={`${styles.btn} ${styles.ghost}`}>Read a sample</Link>
+          </div>
+        </section>
+      </div>
     </main>
   )
 }

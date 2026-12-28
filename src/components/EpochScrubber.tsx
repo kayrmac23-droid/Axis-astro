@@ -2,9 +2,8 @@
 /* ============================================================
    EpochScrubber — the Lahiri offset against the year, on the
    Method page. The year turns the bare wheel: at 285 CE the two
-   zero points meet, and the offset opens from there. Its EPOCH /
-   OFFSET readout comes from the same formula as the chart, the dossier
-   and the footer (lib/ayanamsa.ts).
+   zero points meet, and the offset opens from there. The figure
+   comes from the same formula as the chart and the footer (lib/ayanamsa.ts).
    ============================================================ */
 import { useEffect, useState } from 'react'
 import { lahiriAyanamsaForDate } from '@/lib/ayanamsa'
@@ -52,26 +51,26 @@ export default function EpochScrubber() {
         ayanamsa={offset}
         turned
         anchors
-        label={`The two zodiacs in ${epoch} CE, ${offsetStr} apart: the Tropical set by the equinox, the Sidereal by the stars.`}
+        label={`The two zodiacs in the year ${epoch}, ${offsetStr} apart: the Tropical set by the equinox, the Sidereal by the stars.`}
       />
       <div className={styles.epoch}>
-        <span className={styles.eLab}>285 CE</span>
+        <span>285</span>
         <div className={styles.track}>
           <div className={styles.trackBase} />
           <div className={styles.trackFill} style={{ width: `${epochPct}%` }} />
           <input
             type="range" min={EPOCH_MIN} max={EPOCH_MAX} step={1} value={epoch}
             onChange={e => setEpoch(parseInt(e.target.value, 10))}
-            aria-label="Epoch year"
+            aria-label="Year"
             className={styles.slider}
           />
           <div className={styles.knob} style={{ left: `calc(${epochPct}% - 6px)` }} />
         </div>
-        <span className={styles.eLab}>2100 CE</span>
+        <span>2100</span>
       </div>
       <div className={styles.epochRead}>
-        <span>YEAR <b>{epoch} CE</b></span>
-        <span>OFFSET <b className={styles.epochOffset}>{offsetStr}</b></span>
+        <span>In {epoch}</span>
+        <b className={styles.epochOffset}>{offsetStr} apart</b>
       </div>
     </div>
   )

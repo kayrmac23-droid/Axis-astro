@@ -8,7 +8,7 @@ import {
 } from '@/lib/entries/write-entry'
 import { entryCacheKey, getCachedEntry, setCachedEntry, clearEntryMemoryCache } from '@/lib/entries/cache'
 import { detectBannedPhrasings } from '@/lib/reading-quality-gate'
-import { entryBodyFor } from '@/components/BodyEntryPanel'
+import { entryBodyFor } from '@/components/axis/Entry'
 
 const BIRTH = {
   year: 1999, month: 7, day: 23, hour: 23, minute: 45,

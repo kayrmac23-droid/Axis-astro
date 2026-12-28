@@ -17,8 +17,7 @@
 // check's tolerance, critique.ts), so a part that meets its evidence below the
 // target is complete (point 5).
 //
-// Pure and client-safe (no SDK, no engine): the READING tab's progress bar
-// reads the same figures (lib/letter-progress.ts).
+// Pure: no SDK, no engine.
 
 export type LetterPartName = 'tropical' | 'sidereal' | 'divergence'
 

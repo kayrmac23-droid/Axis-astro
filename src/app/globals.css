@@ -441,6 +441,10 @@ b, strong { font-weight: 600; color: var(--text); }
 
   h1, h2, h3, h4 { break-after: avoid; }
 
+  /* Every results tab that was opened is in the saved edition. */
+  [role="tabpanel"][hidden] { display: block !important; }
+  [role="tabpanel"] + [role="tabpanel"] { break-before: page; }
+
   /* Interactive controls do not print. Module print blocks hide the rest
      (the header nav, the footer links). */
   button, .ax-btn { display: none !important; }

@@ -87,6 +87,10 @@ export interface ClaimGateOptions {
   deadline: number
   /** Called once per finished call, for spend accounting. */
   onUsage?: (model: string, usage: Anthropic.Usage | null) => void
+  /** What may stand in front of the words on a line (a heading's marks, a label).
+   *  Given, headings are checked too, since they are claims, and each prefix is
+   *  held out of the check and put back. */
+  prefix?: RegExp
   /** False: do not check the first paragraph on its own (text that is not streamed). */
   firstAlone?: boolean
 }
@@ -145,17 +149,18 @@ const isProse   = (line: string) => line.trim() !== '' && !isHeading(line)
 
 type Block =
   | { kind: 'fixed'; text: string; gap: string }
-  | { kind: 'prose'; sentences: SentencePart[]; first: number; gap: string }
+  | { kind: 'prose'; prefix: string; sentences: SentencePart[]; first: number; gap: string }
 
 /** The passage's paragraphs with their sentences numbered from 1 across the passage. */
-function numbered(lines: Line[]): { blocks: Block[]; count: number } {
+function numbered(lines: Line[], prefixes?: RegExp): { blocks: Block[]; count: number } {
   let count = 0
   const blocks = lines.map((l): Block => {
-    if (!isProse(l.text)) return { kind: 'fixed', ...l }
-    const sentences = splitSentences(l.text)
+    const prefix = prefixes?.exec(l.text)?.[0] ?? ''
+    if (!prefix && !isProse(l.text)) return { kind: 'fixed', ...l }
+    const sentences = splitSentences(l.text.slice(prefix.length))
     const first = count + 1
     count += sentences.length
-    return { kind: 'prose', sentences, first, gap: l.gap }
+    return { kind: 'prose', prefix, sentences, first, gap: l.gap }
   })
   return { blocks, count }
 }
@@ -282,8 +287,9 @@ export function claimGate(onText: (text: string) => void, options: ClaimGateOpti
           kept.push({ text, gap: s.gap })
         }
       })
-      if (kept.length === 0) { lastKept = false; continue }
-      release(kept.map((s, i) => s.text + (i < kept.length - 1 ? s.gap : '')).join(''), b.gap)
+      // A heading that is cut still opens its section.
+      if (kept.length === 0 && !isHeading(b.prefix)) { lastKept = false; continue }
+      release(b.prefix + kept.map((s, i) => s.text + (i < kept.length - 1 ? s.gap : '')).join(''), b.gap)
     }
   }
 
@@ -294,7 +300,7 @@ export function claimGate(onText: (text: string) => void, options: ClaimGateOpti
   let firstDone = options.firstAlone === false
   const closePassage = () => {
     if (lines.length === 0) return
-    const { blocks, count } = numbered(lines)
+    const { blocks, count } = numbered(lines, options.prefix)
     lines = []; prose = 0
     if (count > 0) { result.passages++; firstDone = true }
     // Started now, applied in turn: a later verdict that lands first waits.

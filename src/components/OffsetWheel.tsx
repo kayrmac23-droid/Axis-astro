@@ -1,7 +1,6 @@
 'use client'
 // OffsetWheel — the astrolabe with no chart on it: the stars, the zodiac ring
-// and the offset between the two zero points. The loading screen turns it while
-// a chart is cast, and the Method page drives it from the year.
+// and the offset between the two zero points. /method drives it from the year.
 import { useEffect, useRef } from 'react'
 import { SkyWheel } from '@/lib/sky-wheel/engine'
 import { bareModel } from '@/lib/sky-wheel/geometry'

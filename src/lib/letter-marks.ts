@@ -1,34 +1,34 @@
 // lib/letter-marks.ts
 //
-// The reader's marks on the letter: under each paragraph, "THAT'S ME" or
-// "NOT ME". This is how AXIS measures whether a reading lands: the share of
-// paragraphs strangers mark true, by part, by theme and by writer version,
+// The reader's marks on the reading: under each chapter, "That's me" or
+// "Not me". This is how AXIS measures whether a reading lands: the share of
+// chapters strangers mark true, by part, by chapter and by writer version,
 // in place of an evaluator no human reading has validated
 // (docs/research/whole-chart-synthesis.md, "Accountability").
 //
 // A mark is one named analytics event (lib/analytics.ts), the channel the
 // privacy page already discloses; AXIS stores nothing new of its own (DOCTRINE:
-// IDENTITY & STORAGE TIERS, FREE). The event carries the paragraph's text,
+// IDENTITY & STORAGE TIERS, FREE). The event carries the chapter's text,
 // because "which interpretations land" cannot be read from an index alone; it
 // never carries birth data. /privacy says so.
 import { capture } from '@/lib/analytics'
 
 export type MarkVerdict = 'yes' | 'no'
-export type MarkPart = 'tropical' | 'sidereal' | 'divergence'
+export type MarkPart = 'together' | 'tropical' | 'sidereal'
 
 export const LETTER_MARK_EVENT = 'letter_mark'
-// Long enough for any paragraph the letter writes; a cap, not a summary.
-export const MARK_TEXT_MAX = 1600
+// Long enough for any chapter; a cap, not a summary.
+export const MARK_TEXT_MAX = 4000
 
 export interface LetterMark {
   part:      MarkPart
-  // The "## " heading the paragraph sits under ('' before the first one).
+  // The chapter's heading.
   theme:     string
-  // The paragraph's position in its part, counting paragraphs only, from 0.
+  // The chapter's position in its part, from 0.
   paragraph: number
   verdict:   MarkVerdict
   text:      string
-  // LETTER_WRITER_VERSION, from the route's X-Axis-Writer header.
+  // The writer's version, from the route's X-Axis-Writer header.
   writer:    string
 }
 
@@ -46,16 +46,4 @@ export function letterMarkProperties(m: LetterMark): Record<string, string | num
 
 export function recordLetterMark(m: LetterMark): void {
   capture(LETTER_MARK_EVENT, letterMarkProperties(m))
-}
-
-export interface MarkTarget { theme: string; paragraph: number }
-
-/** For each block of a part, the theme and paragraph index a mark on it carries; null for a heading. */
-export function markTargets(blocks: Array<{ kind: 'heading' | 'paragraph'; text: string }>): Array<MarkTarget | null> {
-  let theme = ''
-  let n = 0
-  return blocks.map(b => {
-    if (b.kind === 'heading') { theme = b.text; return null }
-    return { theme, paragraph: n++ }
-  })
 }

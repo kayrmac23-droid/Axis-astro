@@ -1,24 +1,9 @@
-// The reader's paragraph marks (lib/letter-marks.ts) and the gate that shows
+// The reader's chapter marks (lib/letter-marks.ts) and the gate that shows
 // them only where an event can be recorded (analyticsActive, lib/analytics.ts).
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { markTargets, letterMarkProperties, MARK_TEXT_MAX, LETTER_MARK_EVENT } from '@/lib/letter-marks'
-import { parseLetterBlocks } from '@/components/LetterPanel'
-
-describe('markTargets', () => {
-  it('numbers paragraphs only, and carries the heading each sits under', () => {
-    const blocks = parseLetterBlocks('Opening line.\n\n## First Theme\n\nOne.\n\nTwo.\n\n## Second Theme\n\nThree.')
-    expect(markTargets(blocks)).toEqual([
-      { theme: '', paragraph: 0 },
-      null,
-      { theme: 'First Theme', paragraph: 1 },
-      { theme: 'First Theme', paragraph: 2 },
-      null,
-      { theme: 'Second Theme', paragraph: 3 },
-    ])
-  })
-})
+import { letterMarkProperties, MARK_TEXT_MAX, LETTER_MARK_EVENT } from '@/lib/letter-marks'
 
 describe('letterMarkProperties', () => {
   const base = { part: 'tropical' as const, theme: 'A Theme', paragraph: 3, verdict: 'yes' as const, text: 'You start things.', writer: 'letter-writer-v5' }
@@ -69,10 +54,10 @@ describe('analyticsActive: marks show only where they can be recorded', () => {
 })
 
 describe('the privacy page states what a mark sends', () => {
-  it('names the mark, the paragraph text, and the absence of birth details', () => {
+  it('names the mark, the text of the chapter, and the absence of birth details', () => {
     const page = readFileSync(join(process.cwd(), 'src/app/privacy/page.tsx'), 'utf8')
     expect(page).toMatch(/Your marks on your reading/)
-    expect(page).toMatch(/with the text of that paragraph/)
+    expect(page).toMatch(/with the text of that chapter/)
     expect(page).toMatch(/never sent with your birth details/)
   })
 })
