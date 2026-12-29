@@ -14,7 +14,8 @@
 import { capture } from '@/lib/analytics'
 
 export type MarkVerdict = 'yes' | 'no'
-export type MarkPart = 'tropical' | 'sidereal' | 'divergence'
+/** 'main' is the main reading (MainReadingPanel): its theme is the planet's name. */
+export type MarkPart = 'tropical' | 'sidereal' | 'divergence' | 'main'
 
 export const LETTER_MARK_EVENT = 'letter_mark'
 // Long enough for any paragraph the letter writes; a cap, not a summary.

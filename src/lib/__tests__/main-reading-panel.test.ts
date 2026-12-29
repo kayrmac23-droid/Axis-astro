@@ -1,0 +1,90 @@
+// The READING tab with the main reading on: headings come from the chart and
+// are there before any prose, prose lands under its planet, and nothing the
+// reader has seen is lost to a failure.
+import { describe, it, expect } from 'vitest'
+import { createElement, createRef } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import DossierView from '@/components/DossierView'
+import { MainReadingView, type MainReadingViewProps } from '@/components/MainReadingPanel'
+import { calculateDualChart, type DualChartData } from '@/lib/astro-calc'
+import { EXAMPLE_BIRTH } from '@/lib/letter/examples'
+import { mainReadingFacts } from '@/lib/main-reading/facts'
+import { buildReadoutRows, dms } from '@/lib/readout'
+import { uncertainSigns } from '@/lib/sign-range'
+
+const known = calculateDualChart(EXAMPLE_BIRTH)
+/** As /api/calculate returns it: no birth time, with the unfixed signs listed. */
+function untimed(day: number): DualChartData {
+  const c = calculateDualChart({ ...EXAMPLE_BIRTH, day, hour: 12, minute: 0, birthTimeUnknown: true })
+  return { ...c, signUncertain: uncertainSigns(c) }
+}
+const view = (chart: DualChartData, over: Partial<MainReadingViewProps> = {}) => renderToStaticMarkup(createElement(MainReadingView, {
+  rows: buildReadoutRows(chart), timeKnown: chart.birthData.birthTimeUnknown !== true,
+  text: '', status: 'streaming', onRetry: () => {}, onSeeRotation: () => {}, ...over,
+}))
+const headings = (html: string) => Array.from(html.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)).map(m => m[1].replace(/<[^>]+>/g, ''))
+/** The markup between one planet's heading and the next. */
+const entry = (html: string, name: string) => html.split(/<h2/).find(s => s.replace(/<[^>]+>/g, '').includes(`${name}:`)) ?? ''
+
+describe('MainReadingView', () => {
+  it('shows all nine headings, from the chart, before any prose', () => {
+    expect(headings(view(known))).toEqual([
+      'Rising sign: Taurus (Tropical), Aries (Sidereal)',
+      'Sun: Pisces (Tropical), Pisces (Sidereal)',
+      'Moon: Cancer (Tropical), Gemini (Sidereal)',
+      ...mainReadingFacts(known).slice(3).map(b => expect.stringMatching(new RegExp(`: ${b.signs.tropical} \\(Tropical\\), ${b.signs.sidereal} \\(Sidereal\\)$`))),
+    ])
+  })
+  it('puts prose under its own planet, whatever heading the writer used', () => {
+    const html = view(known, { text: '### Moon\n\nYou keep in touch.\n\n## Rahu\n\nYou want more.', status: 'done' })
+    expect(entry(html, 'Moon')).toContain('You keep in touch.')
+    expect(entry(html, 'North node')).toContain('You want more.')
+    expect(entry(html, 'Sun')).not.toContain('You ')
+  })
+  it('leaves out the rising sign with no birth time, and says so', () => {
+    const fixed = [10, 11, 12, 13, 14, 15, 16].map(untimed).find(c => !c.signUncertain?.length)!
+    const html = view(fixed)
+    expect(headings(html)).toHaveLength(8)
+    expect(html).not.toContain('Rising sign:')
+    expect(html).toContain('Your birth time is unknown, so this reading leaves out the rising sign and the houses.')
+    expect(html).not.toContain('left out too')
+    expect(view(known)).not.toContain('Your birth time is unknown')
+  })
+  it('leaves out a planet that changes sign on the birth day, and says which', () => {
+    const c = [10, 11, 12, 13, 14, 15, 16].map(untimed).find(x => x.signUncertain?.some(u => u.name === 'Moon'))!
+    const html = view(c)
+    expect(headings(html).some(h => h.startsWith('Moon'))).toBe(false)
+    expect(html).toContain('The Moon changes sign on your birth day, so it is left out too.')
+    expect(headings(html)).toHaveLength(mainReadingFacts(c).length)
+  })
+  it('keeps what the reader has when the reading fails, and offers a retry', () => {
+    const text = '## Rising sign\n\nYou arrive early.\n\n## Sun\n\nYou keep promises.\n\n[AXIS_STREAM_ERROR: generation failed]'
+    const html = view(known, { text, status: 'failed', error: 'The connection dropped.' })
+    expect(html).toContain('You arrive early.')
+    expect(html).toContain('You keep promises.')
+    expect(html).toContain('RETRY')
+    expect(html).toContain('The connection dropped.')
+    expect(html).not.toContain('AXIS_STREAM_ERROR')
+  })
+  it('ends on the way back to the chart, once done', () => {
+    expect(view(known, { text: '## Sun\n\nYou wait.', status: 'done' })).toContain('SEE THE ROTATION')
+    expect(view(known)).not.toContain('SEE THE ROTATION')
+  })
+  it('offers a mark under each finished paragraph where marks are on', () => {
+    const text = '## Sun\n\nYou wait.\n\nYou finish.'
+    expect((view(known, { text, status: 'done', marks: {}, onMark: () => {} }).match(/THAT(?:'|&#x27;)S ME/g) ?? []).length).toBe(2)
+    expect(view(known, { text, status: 'done' })).not.toMatch(/THAT(?:'|&#x27;)S ME/)
+  })
+})
+
+describe('DossierView', () => {
+  const render = (over: Record<string, unknown>) => renderToStaticMarkup(createElement(DossierView, {
+    chartData: known, rootRef: createRef<HTMLDivElement>() as never, title: 'Chart', castLine: 'X', ayanamsa: dms(known.ayanamsa),
+    rows: buildReadoutRows(known), frame: 'tropical', onFrameChange: () => {}, selected: null, onSelect: () => {},
+    readingReady: true, onCastAnother: () => {}, letter: true, ...over,
+  }))
+  it('is unchanged with the main reading off', () => {
+    expect(render({ mainReading: false })).toBe(render({}))
+    expect(render({ letter: false, mainReading: true })).toBe(render({ letter: false }))
+  })
+})

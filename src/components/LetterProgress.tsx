@@ -22,7 +22,7 @@ export const PART_LABEL: Record<LetterPartKey, { n: string; title: string }> = {
 const ORDER: readonly LetterPartKey[] = ['tropical', 'sidereal', 'divergence']
 
 /** Re-renders its own text once a second; the letter around it does not. */
-function Elapsed({ since }: { since: number }) {
+export function Elapsed({ since }: { since: number }) {
   const [now, setNow] = useState(since)
   useEffect(() => {
     const tick = () => setNow(Date.now())
