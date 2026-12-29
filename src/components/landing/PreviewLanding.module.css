@@ -80,7 +80,7 @@
   margin-top: 40px;
 }
 
-/* What the reader gets, stated before they cast: price, sign-up, length. */
+/* What it costs the reader, stated before they cast: price and sign-up. */
 .terms {
   font-family: var(--font-mono);
   font-size: 12px;

@@ -108,7 +108,7 @@ export default function PreviewLanding({ onSubmit, loading, error, onRetry }: Pr
             <Link href="#get-reading" className={`${styles.btn} ${styles.btnSolid}`}>CAST YOUR CHART</Link>
             <Link href="/sample" className={`${styles.btn} ${styles.btnOutline}`}>SAMPLE DOSSIER</Link>
           </div>
-          <p className={styles.terms}>FREE · NO SIGN-UP · A 30-MINUTE READ</p>
+          <p className={styles.terms}>FREE · NO SIGN-UP</p>
           <div className={styles.facts}>
             <div className={styles.fact}>
               <div className={styles.factHead}>EPHEMERIS</div>
