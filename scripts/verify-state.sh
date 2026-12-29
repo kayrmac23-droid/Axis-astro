@@ -207,7 +207,7 @@ check_client_timeout() {
 }
 check_client_timeout "reading-client-timeout"   "$READING_ROUTE"               src/components/ReadingPanel.tsx          SECTION_TIMEOUT_MS
 check_client_timeout "synastry-client-timeout"  "$READING_ROUTE"               src/components/SynastryReadingPanel.tsx  SECTION_TIMEOUT_MS
-check_client_timeout "letter-client-timeout"    src/app/api/letter/route.ts    src/components/LetterPanel.tsx           PART_TIMEOUT_MS
+check_client_timeout "letter-client-timeout"    src/app/api/letter/route.ts    src/lib/letter-fetch.ts                PART_TIMEOUT_MS
 
 # ---------------------------------------------------------------------------
 printf '\n'

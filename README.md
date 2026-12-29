@@ -28,14 +28,14 @@ Readings are continuous prose: no bullet points, no generic affirmations and no 
 
 ## Where AXIS is going
 
-> **Ratified, not live.** Kay ruled on the new reading and the new look on 29 December 2026. The law is in [`DOCTRINE.md`](DOCTRINE.md) (*THE READING AS ONE DOCUMENT*, *READING AND CHART*, *COLOR SYSTEM*, *MOOD*), and [`DESIGN.md`](DESIGN.md) says how to apply the look. None of it is built on `main`. The rest of this file describes the site as it runs today.
+> **Ratified, not live.** Kay ruled on the new reading and the new look on 29 December 2026. The law is in [`DOCTRINE.md`](DOCTRINE.md) (*THE MAIN READING, PLANET BY PLANET*, *THE READING AS ONE DOCUMENT*, *READING AND CHART*, *COLOR SYSTEM*, *MOOD*), and [`DESIGN.md`](DESIGN.md) says how to apply the look. The main reading is built behind `NEXT_PUBLIC_AXIS_MAIN_READING`, which is off; the rest is not built. The rest of this file describes the site as it runs today.
 
 **The idea.** The part only AXIS can write currently comes last: The Divergence starts after about 5,800 words of Tropical and Sidereal. The new main reading is about that from its first line: one reading about one person, drawn from both charts, on what it is like to live with the two. Where the charts disagree, the disagreement stays in as a contradiction the person lives with.
 
 **Ruled on 29 December**
 
-- The main reading is organised by themes with plain-language titles, never by planet and never by chart. No theme gives one account and then the other.
-- Its prose names no planet, sign, house, aspect or period. Under each theme, "Where this comes from" lists what the theme rests on, Tropical and Sidereal side by side.
+- The main reading goes planet by planet, from the rising sign to the North node. Every heading gives both placements, and the entry describes what the two do together in the person. It never describes one chart and then the other.
+- Everyday life appears as habit, with no staged scenes. The evidence is named in the text, in plain words.
 - The full Tropical account and the full Sidereal account are separate readings, each in its own technique. They are paid, and one purchase unlocks both.
 - The Divergence is the name for how the two charts differ in one life, and what the main reading is about. It is no longer a third part.
 - The copper zodiac wheel is the one metal object on every page. The birth form is on the home page. Type and colours change with it.
@@ -229,6 +229,7 @@ The section pipeline's reading types:
 | `UPSTASH_REDIS_REST_TOKEN` | Recommended. Upstash Redis REST token (paired with the URL above). |
 | `KV_REST_API_URL` / `KV_REST_API_TOKEN` | Alternative to the two above — the names Vercel injects when an Upstash store is connected through the Vercel marketplace. Either pair works. |
 | `AXIS_LETTER` / `NEXT_PUBLIC_AXIS_LETTER` | `true` in production. The first gates `/api/letter` and `/api/entry` (404 otherwise); the second gives the results page its Chart and Reading tabs. Set both, or neither: with them off the page falls back to the section pipeline. `NEXT_PUBLIC_*` is inlined at build time, so a change needs a redeploy. |
+| `NEXT_PUBLIC_AXIS_MAIN_READING` | Optional, off by default, and only with both letter flags on. `true` puts the main reading (both charts, planet by planet, two calls) in the Reading tab in place of the letter's three parts. Inlined at build time, so a change needs a redeploy. |
 | `AXIS_LETTER_RUBRIC` / `AXIS_LETTER_REVISE` | Optional, both off by default. `AXIS_LETTER_RUBRIC=true` adds one evaluator call per part to the after-delivery check; `AXIS_LETTER_REVISE=true` lets that check rewrite a part once on a finding. |
 
 Operational switches for the reading pipeline are described in [`CLAUDE.md`](CLAUDE.md) under *Environment*: `AXIS_READINGS_ENABLED` (kill switch), `AXIS_PAYWALL_ENABLED`, `AXIS_PREFLIGHT_ENABLED`, the rate limits (`AXIS_READING_RATE_LIMIT_MAX`, `AXIS_READING_DAILY_PER_IP`, `AXIS_READING_DAILY_PER_CHART`) and the global spend caps (`AXIS_DAILY_READING_CALL_CAP`, `AXIS_DAILY_SPEND_CEILING_USD`). Analytics (`NEXT_PUBLIC_POSTHOG_KEY` / `_HOST`) is optional and a no-op when absent.

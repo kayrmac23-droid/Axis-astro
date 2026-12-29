@@ -738,3 +738,23 @@ A production letter (7,600 words, a test chart with a known time) carried two cl
 **What this does not do.** The scan runs after delivery (DOCTRINE point 7), so a claim it catches is not cached or served again, but the first reader has already seen it. Only the brief works on that reader's letter.
 
 **Cost:** `LETTER_WRITER_VERSION` → v11 for the brief, which also drops the letters cached with these claims: 3 writes per chart read again. The plans stay cached.
+
+## 2026-12-29 — the main reading, planet by planet (`main-v1`; unmeasured against the model)
+
+Kay on the live letter: "It reads like a story and I want a reading." An audit of the prompts found that they ask for the story.
+
+- **The letter's brief** (`lib/letter/brief.ts`) tells the writer to open a theme on a moment and to "start a moment inside the action", to show what the reader does "in an ordinary situation", to show other people "as your reader meets them today", and to close a theme on its most specific line and the Sidereal part on a question.
+- **The letter's examples** (`lib/letter/examples.ts`) carry a friend's bad day that turns "by lunchtime", a partner's hard year, a period that "thinks in images", and a last line that is a question. This model follows examples over rules, so these weigh most.
+- **The combined reading on PR #333** goes further: each account gets a character, each chapter follows "what happens between them", and three hand-written chapters are sent as the model to copy.
+
+The staged scene left the section prompts in v10.57. It never left the letter's.
+
+**What was tried on paper first.** Themes, heaviest first, was picked and then turned down by Kay: a personality statement comes first and the astrology sits underneath. Planet by planet with one chart after the other was turned down next, because it repeats the two separate accounts: "I want it to name the placements of both but describe how they interact together and what the result is within the person." The first samples in that shape were "much too thin" and are now about three times as long; the examples set the length as much as the word counts do.
+
+**What was built** (`lib/main-reading/`, design in `docs/superpowers/specs/2026-12-29-main-reading-design.md`). Facts with ids from both charts, one plan validated against them, one streamed writing call, and deterministic checks after delivery. Two calls, against the letter's five.
+
+- **Signs alone are not enough.** The Sidereal sign is always the Tropical one or the sign before, so a planet has only 24 possible pairs. The validator asks each entry for at least two facts beyond the signs and one point resting on both charts.
+- **`chart-by-chart`** has one counter-example, the Moon sample Kay turned down. **`staged-scene`** finds every story-style chapter it was given from PR #333 and nothing in the 20 rater-bench sections or the four examples. Quoted speech counts from three words, on a capital or after a verb of saying: the bench quotes a thought ("has this settled into balance yet"), which is a habit.
+- **The plan's cache row is text, not JSON.** Upstash parses a stored JSON object back into an object and `getCachedReading` returns only strings, so a bare JSON row is never read back. The letter's plan (`lib/letter/plan.ts`) is stored as bare JSON and has this fault: with Redis on, its plans are paid for again on every retry. Confirmed against the client with a stub server; not fixed here.
+
+**Not known until real readings are read:** how long the prose takes to start, whether the examples hold the scenes off, and whether nine entries repeat each other. Read `[AXIS_MAIN_CHECK]` and `[AXIS_LEN] section=letter/main`, and let Kay judge the voice.
