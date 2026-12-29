@@ -131,18 +131,15 @@ export default function PreviewLanding({ onSubmit, loading, error, onRetry }: Pr
             onFrameChange={chooseFrame}
             ayanamsa={dms(skyOffset)}
           />
-          {/* The box is sized by aspect-ratio, so nothing shifts while the sky
-              loads and the wheel builds in the browser. */}
           <div className={styles.wheelbox} ref={wheelRef}>
-            {sky && (
+            {sky ? (
               <FrameShiftWheel
                 data={sky}
                 frame={frame}
                 selected={selected}
                 onSelect={setSelected}
-                treatment="stellar"
               />
-            )}
+            ) : <div className={styles.wheelHold} />}
           </div>
           <div className={styles.skyLabel}>{sky ? skyLabel(sky) : 'SKY NOW · GREENWICH'}</div>
         </div>

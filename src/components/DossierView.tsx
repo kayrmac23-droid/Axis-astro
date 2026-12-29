@@ -229,7 +229,7 @@ function LetterDossier({ chartData, rootRef, onFrameChange, rows, entryId, heade
         >
           {frameControl}
           <div className={styles.instrument}>
-            <div className={tabStyles.wheelCol}>{wheel}</div>
+            {wheel}
             {rail}
           </div>
           <BodyEntryPanel

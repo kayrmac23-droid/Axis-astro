@@ -31,10 +31,10 @@
   padding: 40px 0 0;
 }
 
-/* Saved edition (DOCTRINE.md: PRINT SURFACE): the readout table first, then the
-   letter. Tabs, the wheel and every control stay on screen. A pane that is
-   hidden on screen prints. */
+/* Saved edition (DOCTRINE.md: PRINT SURFACE): the wheel and the readout table,
+   then the letter. Tabs and every control stay on screen. A pane that is hidden
+   on screen prints. */
 @media print {
-  .tabs, .wheelCol, .cta { display: none !important; }
+  .tabs, .cta { display: none !important; }
   .pane[data-hidden='true'] { display: block; }
 }

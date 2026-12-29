@@ -195,7 +195,6 @@ export default function SynastryPage() {
                   if (!r) return '—'
                   return posStr(r, c.frame)
                 }
-                const selRow = c.sel ? row(c.sel) : null
                 return (
                   <div key={c.tag} className={styles.wheelCol}>
                     <div className={styles.wheelHead}>
@@ -218,15 +217,8 @@ export default function SynastryPage() {
                       onSelect={c.setSel}
                     />
                     <div className={styles.wheelStats}>
-                      <span>FRAME</span><span>{c.frame.toUpperCase()}</span>
                       <span>SUN · MOON · ASC</span>
                       <span>{lon('sun')} · {lon('moon')} · {lon('asc')}</span>
-                      <span>SELECTED</span>
-                      <span>
-                        {selRow
-                          ? `${selRow.glyph ? selRow.glyph + ' ' : ''}${selRow.name} · ${posStr(selRow, c.frame)}`
-                          : 'NONE'}
-                      </span>
                     </div>
                   </div>
                 )

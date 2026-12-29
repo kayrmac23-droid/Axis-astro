@@ -145,12 +145,11 @@
   width: 100%;
   max-width: 700px;
   min-width: min(100%, 540px);
-  /* Reserved before the sky loads and the wheel builds: the square stage plus
-     its expand button and legend, so the page below does not move. The ratio
-     is measured, and the legend wraps to more lines on a narrow column. */
-  aspect-ratio: 1 / 1.16;
   position: relative;
 }
+/* The wheel's square, and the caption and key under it, held before the sky
+   loads so the page below does not move. */
+.wheelHold { aspect-ratio: 1 / 1; margin-bottom: 92px; }
 
 .skyLabel {
   margin-top: 14px;
@@ -315,7 +314,8 @@
     border-bottom: 1px solid var(--hairline);
   }
   .factVal { margin-top: 0; }
-  .wheelbox { min-width: 0; aspect-ratio: 1 / 1.36; }
+  .wheelbox { min-width: 0; }
+  .wheelHold { width: 100vw; margin-left: calc(50% - 50vw); margin-bottom: 116px; }
   .twoMaps { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .mapCol, .mapColRight { padding-left: 0; padding-right: 0; }
   .neq { transform: rotate(90deg); padding: 6px 0; }

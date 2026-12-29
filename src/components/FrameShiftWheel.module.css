@@ -1,191 +1,93 @@
-/* ============================================================
-   FrameShiftWheel — the instrument only: the SVG stage and its
-   legend. The dossier header, frame control and READOUT rail
-   are separate components; the page composes them (design:
-   AXIS_Standalone dossier view). Radius 0 everywhere
-   (instrument aesthetic); no shadows, no blur.
-   ============================================================ */
+/* FrameShiftWheel — the wheel's box, its caption and the key to its lines. The
+   wheel itself is painted by lib/sky-wheel. The box is a plain hard edge, close
+   up as well (DOCTRINE.md: FRAME-SHIFT WHEEL 5). */
+.root { width: 100%; min-width: 0; }
 
-.root {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
+.stage { position: relative; width: 100%; aspect-ratio: 1 / 1; }
+.canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  color: var(--text);
-}
-.root * { border-radius: 0 !important; }
-
-.stage {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  min-width: 0;
-}
-
-.wheel {
-  width: 100%;
-  max-width: 760px;
+  height: 100%;
   display: block;
+  font-family: var(--font-mono);   /* read by lib/sky-wheel/palette.ts for the figures */
+  touch-action: manipulation;
 }
 
-/* Desktop legibility. The stage is a 1000-unit viewBox, so at the old 700px
-   cap the degree labels (8.6–9.6u) and house numerals (10u) rendered at
-   6–7px. A wider cap plus larger units puts them at 9–10px. CSS font-size
-   overrides the SVG attribute; the mobile block below handles ≤760px. */
-@media (min-width: 761px) {
-  .root:not(.rootExpanded) .microLabel { font-size: 12px; }
-  .root:not(.rootExpanded) .houseNum { font-size: 13px; }
-}
-
-/* DESIGN.md, Responsive behaviour: "allow it to approach viewport width".
-   Below the stacking breakpoint the wheel breaks out of --page-pad and runs
-   edge to edge — every millimetre is legibility, since the SVG's smallest
-   type scales with the rendered width. */
-@media (max-width: 760px) {
-  .root { width: 100vw; margin-left: calc(50% - 50vw); margin-right: calc(50% - 50vw); }
-  .wheel { max-width: 100vw; }
-  .legend { padding: 0 var(--page-pad); }
-}
-
-/* ---------- legend ---------- */
-.legend {
+.foot {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px 32px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  min-height: 60px;   /* the button's height, so choosing a planet moves nothing */
   margin-top: 8px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  color: var(--text-3);
+  padding: 8px 0;
+  border-top: 1px solid var(--hairline-strong);
 }
-.legend span { white-space: nowrap; }
-
-.lineHard,
-.lineSoft,
-.dotSel,
-.deltaMark {
-  display: inline-block;
-  vertical-align: middle;
-  margin-right: 8px;
-}
-.lineHard { width: 18px; height: 1px; background: color-mix(in srgb, var(--text) 60%, transparent); }
-.lineSoft { width: 18px; border-top: 1px dashed color-mix(in srgb, var(--text) 60%, transparent); }
-.dotSel {
-  width: 8px;
-  height: 8px;
-  border: 1px solid var(--cyan);
-  border-radius: 50% !important;
-}
-.deltaMark { color: var(--copper-light); font-style: normal; }
-
-@media (max-width: 460px) {
-  .legend { gap: 8px 18px; font-size: 10px; }
-}
-
-/* ============================================================
-   MOBILE LEGIBILITY
-
-   The stage is a 1000-unit viewBox. Edge to edge on a 393px phone the
-   render scale is ~0.39, so the SVG's own type lands at:
-     nakshatra labels   8u → 3.1px
-     planet degrees   9.6u → 3.8px
-     house numerals    10u → 3.9px
-     planet glyphs     21u → 8.3px
-   To put an 8-unit label at a readable 10px you would need a 1250px-wide
-   render, which no phone has. So "make the wheel bigger" cannot fix this
-   and the smallest labels are dropped rather than shipped as grey texture:
-   on a phone the wheel's job is WHERE things sit, the READOUT rail beside
-   it carries every position in both frames, and EXPAND WHEEL restores the
-   full instrument. DESIGN.md's order — decoration before functional labels
-   — is honoured by the expand route: nothing is unreachable, only moved.
-   ============================================================ */
-@media (max-width: 760px) {
-  .root:not(.rootExpanded) .nakLabels,
-  .root:not(.rootExpanded) .signNames,
-  .root:not(.rootExpanded) .microLabel { display: none; }
-
-  .root:not(.rootExpanded) .signGlyph,
-  .root:not(.rootExpanded) .planetGlyph { font-size: 30px; }
-  .root:not(.rootExpanded) .houseNum { font-size: 20px; }
-  .root:not(.rootExpanded) .deltaLabel { font-size: 20px; }
-  .root:not(.rootExpanded) .angleLabel { font-size: 22px; }
-}
-
-/* ---------- expand control ---------- */
-/* Shown at every width (ruling 2026-11-17). On a phone it restores the labels
-   the inline wheel drops; on desktop it opens the same instrument at one CSS
-   pixel per viewBox unit, larger than the 760px inline cap. */
-.expandBtn {
-  display: inline-block;
-  margin-top: 10px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 20px;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 1.4;
   color: var(--text-2);
-  background: transparent;
-  border: 1px solid var(--copper-dim);
-  padding: 9px 16px;
+}
+.caption b { font-weight: 600; color: var(--cyan); }
+.caption i {
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 15px;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.closer {
+  flex: none;
+  min-height: 44px;
+  padding: 0 18px;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  color: var(--text);
+  background: none;
+  border: 1px solid var(--border-2);
+  border-radius: 0;
   cursor: pointer;
 }
-.expandBtn:hover { color: var(--text); border-color: var(--copper-bright); }
-.expandBtn:focus-visible { outline: 1px solid var(--cyan); outline-offset: 2px; }
+.closer:hover { border-color: var(--border-bright); }
+.closer:focus-visible { outline: 1px solid var(--cyan); outline-offset: 2px; }
 
-/* ---------- expanded stage ---------- */
-/* The wheel is drawn at a fixed 1000px — one CSS pixel per viewBox unit — and
-   the stage pans (and pinch-zooms), so labels are the size they were drawn
-   at instead of being scaled into illegibility. The degree labels and house
-   numerals get the same lift the desktop wheel gives them.
-   ⚠ `position: fixed` resolves against the nearest ancestor with a transform,
-   not the viewport. page.module.css keeps .dossier free of one once its
-   entrance animation ends; a lingering transform there turns this overlay
-   into a page-tall box with the wheel somewhere in the middle of it. */
-.rootExpanded {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  width: 100%;
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 24px;
   margin: 0;
-  background: var(--void, #02030a);
-  padding: 12px;
-  gap: 8px;
-  justify-content: center;
-  overscroll-behavior: contain;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text-3);
 }
-.rootExpanded .stage {
-  /* Block, not the inline wheel's centred flex row: centring an item wider
-     than its scroller pushes its left half to negative offsets, which a
-     scroll container cannot reach. */
-  display: block;
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  overflow: auto;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-x pan-y pinch-zoom;
+.lineHard,
+.lineSoft {
+  display: inline-block;
+  vertical-align: middle;
+  width: 20px;
+  margin-right: 8px;
+  border-top: 1px solid var(--text-2);
 }
-.rootExpanded .wheel {
-  width: 1000px;
-  max-width: none;
-  height: auto;
-  margin: 0 auto;
+.lineSoft { border-top-style: dashed; }
+
+@media (max-width: 760px) {
+  /* Edge to edge on a phone (DESIGN.md: it may approach viewport width). */
+  .stage { width: 100vw; margin-left: calc(50% - 50vw); }
 }
-.rootExpanded .microLabel { font-size: 12px; }
-.rootExpanded .houseNum { font-size: 13px; }
-.rootExpanded .expandBtn { flex: none; }
-.rootExpanded .legend { display: none; }
 
 @media print {
-  .expandBtn { display: none !important; }
-
-  /* The saved edition (DOCTRINE.md: PRINT SURFACE) keeps the screen paint.
-     Paint is inline CSS (see the component), so this needs !important. */
   .root { break-inside: avoid; }
-  .wheel * { filter: none !important; }   /* the selection ring's glow: nothing is selected in a kept copy */
-  /* The legend's solid line as a border, so it holds even where a browser
-     drops backgrounds. */
-  .lineHard { height: 0; background: none; border-top: 1px solid color-mix(in srgb, var(--text) 60%, transparent); }
+  .stage { width: 100%; max-width: 150mm; margin: 0 auto; }
+  .canvas { background: var(--void); }   /* no white seam at its edge */
+  .foot { display: none; }
 }

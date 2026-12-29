@@ -56,6 +56,9 @@
   --copper-subtle: rgba(194, 110, 46, 0.10);
   --copper-border: rgba(194, 110, 46, 0.28);
   --copper-rule:   rgba(216, 148, 85, 0.35);   /* the one copper hairline */
+  /* The metal of the wheel (DOCTRINE.md: COLOR SYSTEM, 29 December 2026). The
+     other new tokens are not in yet; lib/sky-wheel/palette.ts reads this one. */
+  --ring:          #CB6A43;
 
   /* ── Cyan accent — LIVE / SELECTED / NOW only ─────── */
   /* Doctrine: cyan means "this is happening now" or "this is selected" —
