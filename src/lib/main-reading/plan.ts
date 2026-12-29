@@ -113,7 +113,8 @@ function normalise(raw: MainPlan, facts: BodyFacts[]): MainPlan {
   }
 }
 
-export function mainPlanCacheKey(chart: DualChartData): string {
+/** What both of the main reading's rows are keyed on. No dasha: the facts hold none. */
+export function mainFingerprint(chart: DualChartData): string {
   const pluto = chart.tropical.planets.find(p => p.name === 'Pluto')
   const key = {
     ...normalizeBirthForKey(chart.birthData),
@@ -121,8 +122,9 @@ export function mainPlanCacheKey(chart: DualChartData): string {
     plutoSource: chart.plutoSource ?? 'local-meeus',
     plutoLon:    pluto ? Math.round(pluto.longitude * 100) / 100 : '',
   }
-  return 'axis:main-plan:' + createHash('sha256').update(JSON.stringify(key)).digest('hex').slice(0, 40)
+  return createHash('sha256').update(JSON.stringify(key)).digest('hex').slice(0, 40)
 }
+export const mainPlanCacheKey = (chart: DualChartData): string => `axis:main-plan:${mainFingerprint(chart)}`
 
 // Upstash parses a stored JSON object back into an object, and getCachedReading
 // takes only strings, so a bare JSON row would never be read. The prefix keeps it text.

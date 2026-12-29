@@ -17,6 +17,9 @@
 // deterministic one, no model call: the rubric is off unless
 // AXIS_LETTER_RUBRIC=true and revision unless AXIS_LETTER_REVISE=true. A cache
 // hit is free and bypasses every limit.
+//
+// Part "main" is the main reading, both charts together (lib/main-reading/),
+// behind NEXT_PUBLIC_AXIS_MAIN_READING. It needs no earlier part.
 import { NextRequest, NextResponse, after } from 'next/server'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -34,6 +37,8 @@ import type { LetterPlan } from '@/lib/letter/plan'
 import { loadLetterParts, storeLetterPart } from '@/lib/letter/thread'
 import { getCheckedLetterPart, setCheckedLetterPart } from '@/lib/letter/cache'
 import { countingClient, limitGeneration } from '@/lib/letter/route-guards'
+import { mainReadingEnabled } from '@/lib/letter-flag'
+import { serveMainReading } from '@/lib/main-reading/serve'
 import { checkLetterPart, formatLetterCheckLog, letterReviseEnabled, letterRubricEnabled } from '@/lib/letter/revise'
 
 // Measured worst case on the reference chart (plan not cached, longest part):
@@ -91,14 +96,6 @@ export async function POST(req: NextRequest) {
     if (process.env.AXIS_READINGS_ENABLED === 'false') {
       return NextResponse.json({ error: 'Readings are temporarily unavailable. Please check back shortly.' }, { status: 503 })
     }
-    // No purchase path exists and the letter is not split into free and paid
-    // sections, so with the paywall on, the whole letter is locked.
-    if (paywallEnabled()) {
-      return NextResponse.json(
-        { error: 'PAYWALL', message: 'The letter is part of the full dossier.' },
-        { status: PAYWALL_STATUS, headers: { [PAYWALL_HEADER]: 'locked' } },
-      )
-    }
 
     const parsedBody = await readLimitedJsonBody(req, MAX_PAYLOAD_BYTES)
     if (!parsedBody.ok) return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status })
@@ -107,13 +104,26 @@ export async function POST(req: NextRequest) {
     }
     const body = parsedBody.value as { birthData?: unknown; part?: unknown }
     const part = body.part
-    if (typeof part !== 'string' || !(LETTER_PARTS as readonly string[]).includes(part)) {
+    const main = part === 'main' && mainReadingEnabled()
+    if (!main && (typeof part !== 'string' || !(LETTER_PARTS as readonly string[]).includes(part))) {
       return NextResponse.json({ error: 'Invalid part' }, { status: 400 })
     }
-    const letterPart = part as LetterPart
+    // The main reading is free. No purchase path exists and the letter is not
+    // split into free and paid sections, so with the paywall on, the whole
+    // letter is locked.
+    if (!main && paywallEnabled()) {
+      return NextResponse.json(
+        { error: 'PAYWALL', message: 'The letter is part of the full dossier.' },
+        { status: PAYWALL_STATUS, headers: { [PAYWALL_HEADER]: 'locked' } },
+      )
+    }
     const parsed = parseBirthDataInput(body.birthData, { label: 'birthData', resolveTzName: false })
     if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 })
     const birth = parsed.data
+    if (main) {
+      return await serveMainReading({ req, birth, startedAt, deadlineAt: startedAt + GENERATION_HARD_DEADLINE_MS, anthropic: getAnthropic() })
+    }
+    const letterPart = part as LetterPart
 
     // The chart is recomputed here from validated birth data; nothing
     // positional is taken from the client.
