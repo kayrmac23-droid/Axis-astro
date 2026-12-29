@@ -77,6 +77,18 @@ describe('validateMainPlan', () => {
     const p = clone(PLAN); at(p, 'moon').points[0].facts.push('mars.t.house')
     expect(validateMainPlan(p, facts)).toEqual(['moon: "mars.t.house" belongs to mars'])
   })
+  // The writer joins a point's facts and names them as evidence, and a cached plan is
+  // checked by this same function, so a hole here would break the chart for 30 days.
+  it('rejects a point with no evidence, or with facts that are not a list', () => {
+    for (const bad of [undefined, 'moon.t.sign', [], [7]]) {
+      const p = clone(PLAN) as unknown as { entries: Array<{ body: string; points: Array<Record<string, unknown>> }> }
+      p.entries.find(e => e.body === 'moon')!.points[0].facts = bad
+      expect(validateMainPlan(p, facts), String(bad)).toContain('moon: a point has no "facts"; give the ids it rests on')
+    }
+    const q = clone(PLAN) as unknown as { entries: Array<{ body: string; points: unknown[] }> }
+    q.entries.find(e => e.body === 'moon')!.points.push('You wait.')
+    expect(validateMainPlan(q, facts)).toEqual(['moon: "points" holds something that is not an object'])
+  })
   it('rejects one relationship used by two planets', () => {
     const p = clone(PLAN)
     at(p, 'mars').points[0].facts.push('mars.t.conjunction-saturn')
@@ -138,6 +150,39 @@ describe('buildMainPlan', () => {
     expect(sent).toMatch(/Sun: Pisces \(Tropical\), Pisces \(Sidereal\)[^\n]*same sign in both/)
     expect(sent).toContain('Age: 34.')
   })
+  // Small slips code can mend: a second plan costs as much as the first.
+  it('drops a spare id that is another planet\'s, or used already, instead of paying for a retry', async () => {
+    const p = clone(PLAN)
+    at(p, 'moon').points[0].facts.push('mercury.s.condition')
+    at(p, 'mars').points[0].facts.push('mars.t.conjunction-saturn')
+    at(p, 'saturn').points[0].facts.push('saturn.t.conjunction-mars')
+    const { client, calls } = stubClient([JSON.stringify(p)])
+    const built = await buildMainPlan(chart, { client })
+    expect(calls).toHaveLength(1)
+    expect(at(built, 'moon').points[0].facts).toEqual(at(PLAN, 'moon').points[0].facts)
+    expect(at(built, 'mars').points[0].facts).toContain('mars.t.conjunction-saturn')
+    expect(at(built, 'saturn').points[0].facts).toEqual(at(PLAN, 'saturn').points[0].facts)
+  })
+  it('still retries when the spare id was all a point had', async () => {
+    const p = clone(PLAN); at(p, 'moon').points[0].facts = ['mars.t.house']
+    const { client, calls } = stubClient([JSON.stringify(p), JSON.stringify(PLAN)])
+    await buildMainPlan(chart, { client })
+    expect(calls).toHaveLength(2)
+    expect(userText(calls[1])).toContain('"mars.t.house" belongs to mars')
+  })
+  // The writer gives each point a paragraph, and one chart's paragraph straight
+  // after the other's is the reading Kay turned down.
+  it('never puts a Tropical-only point beside a Sidereal-only one', async () => {
+    const p = clone(PLAN)
+    const both = at(p, 'moon').points[0]
+    at(p, 'moon').points = [
+      { claim: 'S.', daily: 'D.', facts: ['moon.s.house'] }, { claim: 'T.', daily: 'D.', facts: ['moon.t.house'] }, { ...both, claim: 'B.' },
+    ]
+    const { client, calls } = stubClient([JSON.stringify(p)])
+    const claims = at(await buildMainPlan(chart, { client }), 'moon').points.map(x => x.claim)
+    expect(claims).toEqual(['S.', 'B.', 'T.'])
+    expect(calls).toHaveLength(1)
+  })
   it('puts the entries in reading order whatever order they came in', async () => {
     const shuffled = { entries: [...clone(PLAN).entries].reverse() }
     const { client } = stubClient([JSON.stringify(shuffled)])
@@ -181,6 +226,10 @@ describe('MAIN_PLAN_PROMPT', () => {
     expect(detectBannedPhrasings(MAIN_PLAN_PROMPT)).toEqual([])
     expect(detectRescuePhrasings(MAIN_PLAN_PROMPT)).toEqual([])
     expect(MAIN_PLAN_PROMPT).not.toMatch(/you['’]ll/i)
+  })
+  it('states every rule the checks apply', () => {
+    expect(MAIN_PLAN_PROMPT).toContain("from that planet's own lines")
+    expect(MAIN_PLAN_PROMPT).toContain('Tropical relationships are listed closest first')
   })
   it('asks what the two placements do together, before any point', () => {
     expect(MAIN_PLAN_PROMPT.indexOf('do together')).toBeGreaterThan(0)

@@ -153,11 +153,12 @@ When two planets would say the same thing, the plan gives it to the one with the
 
 **3. The writer (model call two, streamed).** One call writes all the entries, so it can see what it has already said. It gets the brief, the four examples, the plan with its facts, and a word count per entry. It does not get `test`, because the letter's version of that field leaked into a delivered reading.
 
-**4. The check (code, after delivery).** The letter's scans for ranking or blending the charts, sensitive subjects, gendered pronouns and "you'll", plus four new ones:
+**4. The check (code, after delivery).** The letter's scans for ranking or blending the charts, sensitive subjects, gendered pronouns and "you'll", plus five new ones:
 
 - **Chart by chart:** a paragraph about one chart next to a paragraph about the other, or a paragraph where more than half the sentences are about placements. The four samples pass. The first Moon sample Kay turned down for this fault fails, so it becomes the test's counter-example.
 - **Wrong placement:** an entry names a planet, sign or house that isn't in its facts.
-- **Staged scene:** quoted speech, jumps in time, a walk-on person doing something once.
+- **Staged scene:** quoted speech or a set, or two story steps in one paragraph (a jump in time, a person doing something). One alone is how a habit is told.
+- **Agreement as proof:** a shared sign or house offered as extra certainty or strength.
 - **Missing entry.**
 
 Any of these keeps the reading out of the cache. The first reader still keeps what they saw, as now. Entries that open the same way are counted and logged only.

@@ -739,7 +739,7 @@ A production letter (7,600 words, a test chart with a known time) carried two cl
 
 **Cost:** `LETTER_WRITER_VERSION` → v11 for the brief, which also drops the letters cached with these claims: 3 writes per chart read again. The plans stay cached.
 
-## 2026-12-29 — the main reading, planet by planet (`main-v1`; unmeasured against the model)
+## 2026-12-29 — the main reading, planet by planet (`main-v1`, then `main-v2`; unmeasured against the model)
 
 Kay on the live letter: "It reads like a story and I want a reading." An audit of the prompts found that they ask for the story.
 
@@ -756,5 +756,14 @@ The staged scene left the section prompts in v10.57. It never left the letter's.
 - **Signs alone are not enough.** The Sidereal sign is always the Tropical one or the sign before, so a planet has only 24 possible pairs. The validator asks each entry for at least two facts beyond the signs and one point resting on both charts.
 - **`chart-by-chart`** has one counter-example, the Moon sample Kay turned down. **`staged-scene`** finds every story-style chapter it was given from PR #333 and nothing in the 20 rater-bench sections or the four examples. Quoted speech counts from three words, on a capital or after a verb of saying: the bench quotes a thought ("has this settled into balance yet"), which is a habit.
 - **The plan's cache row is text, not JSON.** Upstash parses a stored JSON object back into an object and `getCachedReading` returns only strings, so a bare JSON row is never read back. The letter's plan (`lib/letter/plan.ts`) is stored as bare JSON and has this fault: with Redis on, its plans are paid for again on every retry. Confirmed against the client with a stub server; not fixed here.
+
+**`main-v2`, the same day, from a review before any reading was written:**
+
+- **The checks refused ordinary prose.** A refused reading is paid for again on every visit, and `staged-scene` refused "Days later you're still going over what you said" and a line Kay had already read and accepted. One time jump or one friend is how a habit is told, so those now count only when a paragraph has two. Speech and a set still count alone. `matching-house` refused "so you check a message twice", because its word list read the result; it now uses the letter's test alone.
+- **`agreement-as-proof` is new.** "It's in both charts, so it's doubly strong in you" passed every check. DOCTRINE rules that a shared sign or house adds no certainty, and the brief now says what to do with one.
+- **A sign given to the wrong chart** ("Gemini in the Tropical chart" for a Cancer Moon) is now `wrong-placement`.
+- **The plan's small slips are mended in code.** A spare id that belongs to another planet, or to a relationship already used, is dropped where the point stands without it. The retry costs a whole second plan. A point with no evidence is now a fault: it used to pass, be cached for 30 days and crash the writer. A Tropical-only point is never left beside a Sidereal-only one, since each point becomes a paragraph and `chart-by-chart` would refuse the pair.
+- **The deadline now ends a stream** (`lib/letter/route-guards.ts`, so the letter too). The SDK's timeout stops counting once the response headers arrive. With under 150 seconds left after a slow plan, writing does not start: the plan is kept and the browser's retry has the full time.
+- **A second attempt keeps the first one's finished entries.** It used to wipe the page.
 
 **Not known until real readings are read:** how long the prose takes to start, whether the examples hold the scenes off, and whether nine entries repeat each other. Read `[AXIS_MAIN_CHECK]` and `[AXIS_LEN] section=letter/main`, and let Kay judge the voice.

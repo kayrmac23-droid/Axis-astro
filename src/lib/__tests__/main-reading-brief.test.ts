@@ -14,6 +14,9 @@ import { detectSensitiveClaims } from '@/lib/sensitive-subjects-scan'
 const facts = mainReadingFacts(calculateDualChart(EXAMPLE_BIRTH))
 
 describe('MAIN_BRIEF', () => {
+  it('says what to do where the two charts share a sign or a house', () => {
+    expect(MAIN_BRIEF).toContain('Where the sign or the house is the same in both charts')
+  })
   it('is at most 600 words', () => {
     expect(countWords(MAIN_BRIEF)).toBeLessThanOrEqual(600)
   })

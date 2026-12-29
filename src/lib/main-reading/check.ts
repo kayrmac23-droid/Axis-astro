@@ -4,7 +4,9 @@
 // saw; a finding that isn't log-only keeps the text out of the 30-day cache.
 // No model call. Four checks are this reading's own (DOCTRINE: THE MAIN READING,
 // PLANET BY PLANET): one chart described and then the other, a placement the
-// facts don't hold, a staged scene, a missing entry. The rest are the letter's.
+// facts don't hold, agreement between the charts offered as proof, a staged
+// scene, a missing entry. The rest are the letter's. A reading refused here is
+// paid for again on every visit, so each check leaves ordinary prose alone.
 import { countWords, detectBannedPhrasings } from '@/lib/reading-quality-gate'
 import { summariseRuleScan } from '@/lib/reading-rule-scan'
 import { detectSensitiveClaims, summariseSensitiveClaims } from '@/lib/sensitive-subjects-scan'
@@ -13,7 +15,7 @@ import { splitEntries, type EntryText } from '@/lib/main-reading/entries'
 import { ordinalHouse, type BodyFacts, type MainBody } from '@/lib/main-reading/facts'
 
 export type MainCheck =
-  | 'banned-phrasing' | 'sensitive-subject' | 'gendered-pronoun' | 'matching-house' | 'unknown-time'
+  | 'banned-phrasing' | 'sensitive-subject' | 'gendered-pronoun' | 'matching-house' | 'agreement-as-proof' | 'unknown-time'
   | 'chart-by-chart' | 'wrong-placement' | 'staged-scene' | 'missing-entry'
   | 'future-habitual' | 'length' | 'same-opening'
 
@@ -33,35 +35,60 @@ const HOUSE_RE = new RegExp(`\\b(?:(\\d{1,2})(?:st|nd|rd|th)|(${ORDINALS.join('|
 const NAME_RE = new RegExp(`\\b(?:${SIGNS}|${PLANETS})\\b`, 'g')
 const NODE_RE = /\b(North|South)(?:ern)? node\b/gi
 const PLANET_IN_SIGN_RE = new RegExp(`\\b(${PLANETS})\\b(?:['’]s)?(?: is| sits| stands)? in (${SIGNS})\\b`, 'g')
+const SIGN_BY_CHART_RES: readonly RegExp[] = [
+  new RegExp(`\\b(?<sign>${SIGNS}) in (?:the|your) (?<chart>Tropical|Sidereal)\\b`, 'g'),
+  new RegExp(`\\b(?<chart>Tropical|Sidereal)(?: chart)?,? (?:your |the )?(?:${PLANETS})(?: is| sits)? in (?<sign>${SIGNS})\\b`, 'g'),
+]
 const PLACEMENT_RE = new RegExp(`\\b(?:${SIGNS}|${PLANETS}|Tropical|Sidereal|rising sign)\\b|\\bnode\\b|\\bhouse\\b(?= in\\b|[,.;:]|$)|${HOUSE_RE.source}`)
 
 const sentencesOf = (p: string) => p.split(/(?<=[.!?]["”’]?)\s+/).map(s => s.trim()).filter(Boolean)
 const quote = (s: string) => `"${s.slice(0, 140)}"`
 
 // ── A staged scene ───────────────────────────────────────────────────────────
-// Three marks of one: speech in quotation marks, a sentence that opens on a jump
-// in time, and a walk-on person who does something once. Each is anchored to a
-// sentence's opening or a full clause of speech, because habits use the same
-// words ("you ring back days later", "you say "fine"").
+// Speech in quotation marks or a set is a scene by itself. A sentence that opens on
+// a jump in time, or on a person who does something, is also how a habit is told
+// ("Days later you're still going over it"), so those count only where one
+// paragraph has two: that is a story moving.
 const PERSON = 'friend|colleague|stranger|neighbour|neighbor|partner|boss|manager|sister|brother|cousin|mother|father|parent|child|woman|man|waiter|client|customer|guest|teacher'
 const UNIT = 'minutes?|hours?|days?|evenings?|nights?|weeks?|months?|years?'
 const SCENE_RES: readonly RegExp[] = [
+  // A set: "A friend's kitchen, in the middle of a family argument."
+  new RegExp(`^(?:A|An|The) (?:${PERSON})['’]s [a-z]+, `, 'i'),
   // A spoken sentence, so three words or more, on a capital or after a verb of
   // saying: a habit quotes a word or a thought.
   /["“][A-Z][^"“”]*\s[^"“”]*\s[^"“”]*["”]/,
   /\b(?:say|says|said|ask|asks|asked|answer|answers|answered|reply|replies|replied|tell|tells|told)\b[^.!?"“”]{0,20}["“][^"“”]*\s[^"“”]*\s[^"“”]*["”]/i,
+]
+const STORY_STEP_RES: readonly RegExp[] = [
   new RegExp(`^(?:(?:about|almost|only|some|a|an|one|two|three|four|five|six|seven|eight|nine|ten|twenty|half|few|couple|of|several|\\d+) ){1,4}(?:${UNIT}) later\\b`, 'i'),
   new RegExp(`^(?:minutes|hours|days|weeks|months|years) later\\b`, 'i'),
   /^By (?:lunch(?:time)?|dinner(?:time)?|noon|midday|midnight|evening|nightfall|morning|supper|breakfast|the end of the (?:night|evening|day|week)|(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day)\b/i,
   /^(?:The )?(?:next|following) (?:morning|day|evening|night|week)\b/i,
   /^(?:That|One|Later that) (?:morning|afternoon|evening|night)\b/i,
   new RegExp(`^(?:A|An|One) (?:[a-z]+ )?(?:${PERSON}) (?!is\\b|was\\b|has\\b|as\\b|needs\\b|likes\\b|gets\\b|always\\b)[a-z]+s\\b`, 'i'),
-  // A set: "A friend's kitchen, in the middle of a family argument."
-  new RegExp(`^(?:A|An|The) (?:${PERSON})['’]s [a-z]+, `, 'i'),
 ]
 export function stagedSceneSentences(text: string): string[] {
-  return text.split(/\n+/).flatMap(sentencesOf).filter(s => SCENE_RES.some(re => re.test(s)))
+  return text.split(/\n+/).flatMap(p => {
+    const sentences = sentencesOf(p)
+    const steps = sentences.filter(s => STORY_STEP_RES.some(re => re.test(s)))
+    return sentences.filter(s => SCENE_RES.some(re => re.test(s)) || (steps.length > 1 && steps.includes(s)))
+  })
 }
+
+// ── Agreement offered as proof ───────────────────────────────────────────────
+// A sign or a house the charts share adds no certainty and no strength (DOCTRINE,
+// FRAME TECHNIQUE). The proof has to be about the match: "so you often agree to
+// things" and "a certain kind of silence" are about the person.
+const SHARED_RE = /\bboth (?:of your )?charts\b|\bin both\b|\bthe (?:two )?charts (?:agree|say)\b/i
+const PROOF_RES: readonly RegExp[] = [
+  /\b(?:both|the two|the) charts (?:agree|confirm|say the same|tell the same|point (?:to|the same))\b/i,
+  /\b(?:which|that|this|it) (?:only )?(?:confirms|proves|reinforces|strengthens|doubles)\b/i,
+  /\b(?:doubly|twice as|no doubt|beyond doubt|all the stronger|even stronger)\b/i,
+  /\bstronger (?:than (?:most|usual|average)|in you|for it)\b/i,
+  /\b(?:makes? (?:it|this|that)|(?:it|this|that)(?:['’]s| is)) (?:certain|definite|undeniable|doubled)\b/i,
+  /\byou can (?:trust|rely on|count on|be sure of) (?:it|this|that)\b/i,
+]
+const agreementAsProof = (s: string) => SHARED_RE.test(s) && PROOF_RES.some(re => re.test(s))
 
 // ── One chart, then the other ────────────────────────────────────────────────
 
@@ -104,6 +131,12 @@ function wrongPlacements(e: EntryText, b: BodyFacts, signsOf: Map<string, Set<st
     const signs = signsOf.get(m[1])
     if (signs && !signs.has(m[2])) out.add(m[0])
   }
+  // A sign the facts give to the other chart only.
+  for (const re of SIGN_BY_CHART_RES) for (const m of Array.from(text.matchAll(re))) {
+    const { sign, chart } = m.groups!
+    const holds = (frame: string) => b.facts.some(f => f.frame === frame && f.names.includes(sign))
+    if (known.has(sign) && !holds(chart.toLowerCase())) out.add(m[0])
+  }
   return Array.from(out)
 }
 
@@ -123,9 +156,11 @@ export function checkMainReading(text: string, facts: BodyFacts[], options: { ti
   if (sensitive.length) out.push({ check: 'sensitive-subject', detail: `${summariseSensitiveClaims(sensitive)}: ${quote(sensitive[0].sentence)}` })
   const pronoun = summariseRuleScan(prose, { frame: 'synthesis' }).findings.find(f => f.rule === 'gendered-pronoun' && f.severity === 'hard')
   if (pronoun) out.push({ check: 'gendered-pronoun', detail: pronoun.match })
-  const shared = prose.split(/\n+/).flatMap(sentencesOf).filter(s =>
-    sharedHouseSentences(s).length > 0 || (/\bhouse in both\b/i.test(s) && /\b(?:confirm|agree|prove|certain|double|twice)\w*\b/i.test(s)))
+  const sentences = prose.split(/\n+/).flatMap(sentencesOf)
+  const shared = sentences.filter(s => sharedHouseSentences(s).length > 0)
   if (shared.length) out.push({ check: 'matching-house', detail: quote(shared[0]) })
+  const proof = sentences.filter(agreementAsProof)
+  if (proof.length) out.push({ check: 'agreement-as-proof', detail: quote(proof[0]) })
   if (!options.timeKnown) {
     const stated = unknownTimeSentences(prose)
     if (stated.length) out.push({ check: 'unknown-time', detail: quote(stated[0]) })

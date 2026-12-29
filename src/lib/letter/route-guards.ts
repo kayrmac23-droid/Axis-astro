@@ -62,7 +62,9 @@ export async function limitGeneration(req: NextRequest, birth: BirthData, label:
  * Every call through this client is reserved as it is made (a plan retry
  * included, a cached plan costing nothing) and priced from its own usage; a
  * call that never returns usage is priced at the fallback. `records` collects
- * the counter writes for after() to wait on. Every call ends by `deadlineAt`.
+ * the counter writes for after() to wait on. Every call ends by `deadlineAt`: the
+ * SDK's own timeout stops counting once the response starts, so a stream still
+ * writing then is aborted, which the route reports as a failure worth retrying.
  */
 export function countingClient(base: Anthropic, deadlineAt: number, records: Promise<void>[]): Anthropic {
   return {
@@ -83,7 +85,11 @@ export function countingClient(base: Anthropic, deadlineAt: number, records: Pro
         s.finalMessage = async () => {
           try { const m = await finalMessage(); price(m.usage); return m } catch (e) { price(null); throw e }
         }
+        const cutOff = setTimeout(() => s.abort(), Math.max(5_000, deadlineAt - Date.now()))
+        cutOff.unref?.()
+        s.on('end', () => clearTimeout(cutOff))
         s.on('error', () => price(null))
+        s.on('abort', () => price(null))
         return s
       },
     },

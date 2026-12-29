@@ -29,6 +29,7 @@ import { calculateDualChart } from '@/lib/astro-calc'
 import { mainReadingEnabled } from '@/lib/letter-flag'
 import { MAIN_BODY_NAME } from '@/lib/main-reading/bodies'
 import { mainReadingFacts } from '@/lib/main-reading/facts'
+import { MAIN_READING_VERSION } from '@/lib/main-reading/plan'
 import { mainTargetWords, writeMainReading } from '@/lib/main-reading/write'
 import { checkRateLimit, consumeDailyQuota } from '@/lib/route-rate-limiter'
 
@@ -85,7 +86,7 @@ describe('/api/letter, part "main"', () => {
   it('streams the reading with no earlier part stored', async () => {
     const res = await post('main')
     expect(res.status).toBe(200)
-    expect(res.headers.get('X-Axis-Writer')).toBe('main-v1')
+    expect(res.headers.get('X-Axis-Writer')).toBe(MAIN_READING_VERSION)
     expect(res.headers.get('X-Axis-Target-Words')).toBe(String(mainTargetWords(FACTS)))
     expect(res.headers.get('X-Axis-Delivery')).toBe('stream')
     expect(await res.text()).toBe(CLEAN)
@@ -107,7 +108,7 @@ describe('/api/letter, part "main"', () => {
     vi.mocked(checkRateLimit).mockClear()
     const again = await post('main')
     expect(again.headers.get('X-Axis-Delivery')).toBe('cached')
-    expect(again.headers.get('X-Axis-Writer')).toBe('main-v1')
+    expect(again.headers.get('X-Axis-Writer')).toBe(MAIN_READING_VERSION)
     expect(await again.text()).toBe(CLEAN)
     expect(writeMainReading).not.toHaveBeenCalled()
     expect(consumeDailyQuota).not.toHaveBeenCalled()

@@ -60,9 +60,14 @@ function getAnthropic(): Anthropic {
   return anthropicClient
 }
 
+/** Less than this left after a slow plan and the reading would be cut off part way. */
+const MIN_WRITING_MS = 150_000
+
 export interface WriteMainOptions {
   client?: Anthropic
   now?:    number
+  /** When every model call has to have ended. */
+  deadlineAt?: number
   onText?: (delta: string) => void
   onPlan?: (plan: MainPlan) => void
 }
@@ -74,6 +79,10 @@ export async function writeMainReading(chart: DualChartData, options: WriteMainO
   options.onPlan?.(plan)
 
   const started = Date.now()
+  if (options.deadlineAt && options.deadlineAt - started < MIN_WRITING_MS) {
+    // The plan is kept, so the browser's retry starts here with the full time.
+    throw new Error(`letter/main: too little time left to write (${Math.round((options.deadlineAt - started) / 1000)}s)`)
+  }
   const stream = client.messages.stream({
     model:         MODEL,
     max_tokens:    mainTargetWords(facts) * 2 + LETTER_THINKING_HEADROOM_TOKENS,

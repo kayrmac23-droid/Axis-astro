@@ -52,20 +52,20 @@ Readings are continuous prose: no bullet points, no generic affirmations and no 
 |---|---|---|
 | Read first | The Tropical part | The main reading, from both charts |
 | The Divergence | The third part, read last | What the main reading is about |
-| Organised by | Themes within each chart, then the divergences | Themes drawn from both charts |
-| Technique | In the Chart tab | Under each theme, and in the Chart tab |
+| Organised by | Themes within each chart, then the divergences | Planet by planet, both placements in one entry |
+| Technique | In the Chart tab | In each entry's heading and as the reason inside its sentences, and in the Chart tab |
 | Paid | Nothing | The two full accounts, at least |
 | The look | Stellar wheel, Cormorant Garamond, mono labels | Copper wheel, Newsreader, sentence case |
 
 **What does not change.** The two zodiacs are never merged, averaged or ranked. The main reading never says what the two charts add up to. That meeting is AXIS's own interpretation: each account comes from its tradition's technique, but neither tradition has a technique for reading one zodiac against the other, and the product should say so.
 
-**The first build.** Draft pull request [#333](https://github.com/kayrmac23-droid/Axis-astro/pull/333) was written before these rulings, and its main reading does not follow them. Its chapters are one per placement, chosen in code, and each opens on a line from each account and names both.
+**The build.** The main reading is in the code (`src/lib/main-reading/`) behind `NEXT_PUBLIC_AXIS_MAIN_READING`, which is off. Draft pull request [#333](https://github.com/kayrmac23-droid/Axis-astro/pull/333) was an earlier version, written as scenes with a character for each account; this one replaces it.
 
 **Tests before it ships**
 
-1. **It can be wrong.** Now law: every theme carries a claim that a different chart would contradict. "Sometimes one, sometimes the other" fits everyone and fails.
+1. **It can be wrong.** Now law: every entry carries a claim that a different chart would contradict. "Sometimes one, sometimes the other" fits everyone and fails.
 2. **The roles move** (proposed). Across several charts, the evidence does not always give Tropical the wanting and Sidereal the checking.
-3. **A changed sign is not a finding** (proposed). The offset moves about four planets in five into the previous sign, whoever the reader is (79% of Sun to Saturn over 400 random births, 1950–2005; never fewer than two of the seven). A theme has to rest on what the placements are, not on the fact that they differ.
+3. **A changed sign is not a finding** (proposed). The offset moves about four planets in five into the previous sign, whoever the reader is (79% of Sun to Saturn over 400 random births, 1950–2005; never fewer than two of the seven). An entry has to rest on what the placements are, not on the fact that they differ.
 4. **The full accounts add something** (proposed). A reader who has finished the main reading does not meet the same claims again in the Tropical or Sidereal account.
 5. **It is measured** (proposed). Quality, wait and cost are read off real charts. None has been measured yet.
 

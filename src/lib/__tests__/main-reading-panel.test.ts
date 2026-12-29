@@ -1,13 +1,15 @@
 // The READING tab with the main reading on: headings come from the chart and
 // are there before any prose, prose lands under its planet, and nothing the
 // reader has seen is lost to a failure.
-import { describe, it, expect } from 'vitest'
+import { afterEach, describe, it, expect, vi } from 'vitest'
 import { createElement, createRef } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import DossierView from '@/components/DossierView'
 import { MainReadingView, type MainReadingViewProps } from '@/components/MainReadingPanel'
 import { calculateDualChart, type DualChartData } from '@/lib/astro-calc'
 import { EXAMPLE_BIRTH } from '@/lib/letter/examples'
+import { fetchLetterPart } from '@/lib/letter-fetch'
+import { acrossAttempts, splitEntries } from '@/lib/main-reading/entries'
 import { mainReadingFacts } from '@/lib/main-reading/facts'
 import { buildReadoutRows, dms } from '@/lib/readout'
 import { uncertainSigns } from '@/lib/sign-range'
@@ -22,9 +24,9 @@ const view = (chart: DualChartData, over: Partial<MainReadingViewProps> = {}) =>
   rows: buildReadoutRows(chart), timeKnown: chart.birthData.birthTimeUnknown !== true,
   text: '', status: 'streaming', onRetry: () => {}, onSeeRotation: () => {}, ...over,
 }))
-const headings = (html: string) => Array.from(html.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)).map(m => m[1].replace(/<[^>]+>/g, ''))
+const headings = (html: string) => Array.from(html.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)).map(m => m[1])
 /** The markup between one planet's heading and the next. */
-const entry = (html: string, name: string) => html.split(/<h2/).find(s => s.replace(/<[^>]+>/g, '').includes(`${name}:`)) ?? ''
+const entry = (html: string, name: string) => html.split(/<h2/).find(s => s.includes(`>${name}:`)) ?? ''
 
 describe('MainReadingView', () => {
   it('shows all nine headings, from the chart, before any prose', () => {
@@ -74,6 +76,38 @@ describe('MainReadingView', () => {
     const text = '## Sun\n\nYou wait.\n\nYou finish.'
     expect((view(known, { text, status: 'done', marks: {}, onMark: () => {} }).match(/THAT(?:'|&#x27;)S ME/g) ?? []).length).toBe(2)
     expect(view(known, { text, status: 'done' })).not.toMatch(/THAT(?:'|&#x27;)S ME/)
+  })
+})
+
+// A request that breaks is made again, and the second answer starts from the
+// first planet in different words. What the reader has finished stays put.
+describe('a reading that breaks and starts again', () => {
+  afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers() })
+  const entries = (say: string, names: string[]) => names.map(n => `## ${n}\n\n${say} ${n}.`).join('\n\n')
+  const BROKEN = '\n\n[AXIS_STREAM_ERROR: generation failed]'
+  /** Every text the page shows, through the real request loop. */
+  async function shownFor(replies: string[]) {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(replies.shift())))
+    const page = acrossAttempts()
+    const seen: string[] = []
+    const full = await fetchLetterPart({ birthData: known.birthData, part: 'main', onText: t => { seen.push(page.add(t)) }, onResponse: page.begin }).catch(() => null)
+    return { seen, last: full === null ? seen[seen.length - 1] : page.add(full), failed: full === null }
+  }
+  const said = (text: string) => splitEntries(text).map(e => e.paragraphs.join(' '))
+
+  it('keeps five finished entries when the second attempt breaks in its first', async () => {
+    const { last, failed } = await shownFor([entries('First', ['Rising sign', 'Sun', 'Moon', 'Mercury', 'Venus']) + '\n\n## Mars\n\nYou pu' + BROKEN, '## Rising sign\n\nSecond Ri' + BROKEN])
+    expect(failed).toBe(true)
+    expect(said(last)).toEqual(['First Rising sign.', 'First Sun.', 'First Moon.', 'First Mercury.', 'First Venus.', 'You pu'])
+  })
+  it('takes only what is missing from an attempt that finishes', async () => {
+    const { seen, last } = await shownFor([entries('First', ['Rising sign', 'Sun']) + '\n\n## Moon\n\nHalf a' + BROKEN, entries('Second', ['Rising sign', 'Sun', 'Moon', 'Mercury'])])
+    expect(said(last)).toEqual(['First Rising sign.', 'First Sun.', 'Second Moon.', 'Second Mercury.'])
+    expect(seen.slice(1).every(t => t.includes('First Rising sign.'))).toBe(true)
+  })
+  it('shows a reading that never breaks exactly as it came', async () => {
+    const whole = entries('First', ['Rising sign', 'Sun'])
+    expect((await shownFor([whole])).last).toBe(whole)
   })
 })
 

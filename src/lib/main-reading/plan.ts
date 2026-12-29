@@ -19,7 +19,7 @@ import { assertNotRefusal } from '@/lib/reading-stream'
 import { logUsage } from '@/lib/usage-log'
 
 /** In both of the main reading's cache keys. Bump on any change to its facts, prompts, examples or checks. */
-export const MAIN_READING_VERSION = 'main-v1'
+export const MAIN_READING_VERSION = 'main-v2'
 
 export interface MainPoint { claim: string; daily: string; facts: string[] }
 export interface MainEntryPlan {
@@ -74,7 +74,9 @@ export function validateMainPlan(raw: unknown, facts: BodyFacts[]): string[] {
       if (e[k] != null && typeof e[k] !== 'string') out.push(`${name}: "${k}" must be a sentence or null`)
     }
 
-    const points = Array.isArray(e.points) ? e.points.filter(isObject) : []
+    const listed = Array.isArray(e.points) ? e.points : []
+    const points = listed.filter(isObject)
+    if (points.length < listed.length) out.push(`${name}: "points" holds something that is not an object`)
     const [min, max] = pointRange(body.held)
     if (points.length < min || points.length > max) out.push(`${name}: has ${points.length} points; give ${min} to ${max}`)
 
@@ -83,9 +85,11 @@ export function validateMainPlan(raw: unknown, facts: BodyFacts[]): string[] {
     for (const p of points) {
       if (!filled(p.claim) || !filled(p.daily)) out.push(`${name}: a point has an empty "claim" or "daily"`)
       const frames = new Set<string>()
-      for (const id of Array.isArray(p.facts) ? p.facts : []) {
-        const f = factById.get(String(id))
-        if (!f) { out.push(`${name}: "${String(id)}" is not a fact id in <chart_facts>`); continue }
+      const ids = Array.isArray(p.facts) ? p.facts.filter(filled) : []
+      if (ids.length === 0 || ids.length < (p.facts as unknown[]).length) out.push(`${name}: a point has no "facts"; give the ids it rests on`)
+      for (const id of ids) {
+        const f = factById.get(id)
+        if (!f) { out.push(`${name}: "${id}" is not a fact id in <chart_facts>`); continue }
         if (f.body !== name) { out.push(`${name}: "${f.id}" belongs to ${f.body}`); continue }
         frames.add(f.frame)
         if (f.kind !== 'sign') beyondSigns.add(f.id)
@@ -103,12 +107,52 @@ export function validateMainPlan(raw: unknown, facts: BodyFacts[]): string[] {
   return Array.from(new Set(out))
 }
 
-/** A valid plan with its entries in reading order and an absent strength or cost as null. */
+/**
+ * Drops the ids a point can do without: another planet's fact, a repeat, or a
+ * relationship an earlier entry already owns. A point left with nothing keeps
+ * what it had, so validation names the fault. Changes `raw` in place.
+ */
+function dropSpareIds(raw: unknown, facts: BodyFacts[]): void {
+  if (!isObject(raw) || !Array.isArray(raw.entries)) return
+  const factById = new Map(facts.flatMap(b => b.facts).map(f => [f.id, f]))
+  const pairOwner = new Map<string, unknown>()
+  for (const e of raw.entries.filter(isObject)) {
+    for (const p of (Array.isArray(e.points) ? e.points : []).filter(isObject)) {
+      if (!Array.isArray(p.facts)) continue
+      const ids: unknown[] = p.facts
+      const kept = ids.filter((id, i) => {
+        const f = factById.get(String(id))
+        if (!f) return true   // not a fact at all: the claim may rest on it, so the retry hears about it
+        return f.body === e.body && ids.indexOf(id) === i && (!f.pair || (pairOwner.get(f.pair) ?? e.body) === e.body)
+      })
+      if (kept.length > 0) p.facts = kept
+      for (const id of p.facts as unknown[]) {
+        const pair = factById.get(String(id))?.pair
+        if (pair && !pairOwner.has(pair)) pairOwner.set(pair, e.body)
+      }
+    }
+  }
+}
+
+/** The points with no Tropical-only one beside a Sidereal-only one: those that rest on both charts go between. */
+function interleave(points: MainPoint[]): MainPoint[] {
+  const frames = (p: MainPoint) => {
+    const t = p.facts.some(id => id.includes('.t.')), s = p.facts.some(id => id.includes('.s.'))
+    return t && s ? 'both' : t ? 't' : 's'
+  }
+  const kinds = points.map(frames)
+  if (!kinds.some((k, i) => i > 0 && k !== 'both' && kinds[i - 1] !== 'both' && k !== kinds[i - 1])) return points
+  const first = kinds.find(k => k !== 'both')
+  const of = (want: (k: string) => boolean) => points.filter((_, i) => want(kinds[i]))
+  return [...of(k => k === first), ...of(k => k === 'both'), ...of(k => k !== first && k !== 'both')]
+}
+
+/** A valid plan with its entries in reading order, its points interleaved and an absent strength or cost as null. */
 function normalise(raw: MainPlan, facts: BodyFacts[]): MainPlan {
   return {
     entries: facts.map(b => {
       const e = raw.entries.find(x => x.body === b.body)!
-      return { ...e, strength: e.strength ?? null, cost: e.cost ?? null }
+      return { ...e, points: interleave(e.points), strength: e.strength ?? null, cost: e.cost ?? null }
     }),
   }
 }
@@ -160,6 +204,7 @@ function parse(text: string, stop: string | null, facts: BodyFacts[]): { plan?: 
   try { raw = extractJson(text) } catch (err) {
     return { failures: [`the reply is not valid JSON (${err instanceof Error ? err.message : String(err)})`] }
   }
+  dropSpareIds(raw, facts)
   const failures = validateMainPlan(raw, facts)
   return failures.length === 0 ? { plan: normalise(raw as MainPlan, facts), failures } : { failures }
 }

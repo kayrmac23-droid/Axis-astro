@@ -5,8 +5,8 @@
 //
 // The headings come from the chart, so they are on the page before a word is
 // written, and each paragraph is filed under its planet as it arrives. A
-// request that fails is retried once (lib/letter-fetch.ts); what the reader has
-// already seen stays on the page either way.
+// request that fails is retried once (lib/letter-fetch.ts); the entries the reader
+// already has stay on the page, and the new answer fills in the rest.
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { BirthData } from '@/lib/astro-calc'
 import { SIGN_NAMES, type ReadoutRow } from '@/lib/readout'
@@ -16,7 +16,7 @@ import { letterFixtureEnabled } from '@/lib/letter-flag'
 import { recordLetterMark, type MarkVerdict } from '@/lib/letter-marks'
 import { countLetterWords, STREAMING_CEILING } from '@/lib/letter-progress'
 import { MAIN_BODIES, MAIN_BODY_NAME, mainHeading, type MainBody } from '@/lib/main-reading/bodies'
-import { splitEntries } from '@/lib/main-reading/entries'
+import { acrossAttempts, splitEntries } from '@/lib/main-reading/entries'
 import { ReadingUnavailableError } from '@/lib/reading-stream'
 import { Elapsed } from '@/components/LetterProgress'
 import letter from './LetterPanel.module.css'
@@ -164,6 +164,7 @@ export default function MainReadingPanel({ birthData, onSeeRotation, rows, onPro
   const started = useRef(false)
   const running = useRef(false)
   const writer = useRef('')
+  const [page] = useState(acrossAttempts)
 
   const run = useCallback(async () => {
     if (running.current) return
@@ -175,17 +176,16 @@ export default function MainReadingPanel({ birthData, onSeeRotation, rows, onPro
         : await fetchLetterPart({
             birthData,
             part: 'main',
-            // An empty text means an attempt failed: what is on the page stays
-            // until the next attempt has words to put there.
-            onText: t => { if (alive.current && t.trim()) setText(t) },
+            onText: t => { if (alive.current) setText(page.add(t)) },
             onResponse: res => {
+              page.begin()
               writer.current = res.headers.get('X-Axis-Writer') ?? ''
               const words = Number(res.headers.get('X-Axis-Target-Words'))
               if (Number.isInteger(words) && words > 0 && alive.current) setTarget(words)
             },
           })
       if (!alive.current) return
-      setText(full); setStatus('done')
+      setText(page.add(full)); setStatus('done')
       capture('letter_part_complete', { part: 'main' })
     } catch (err) {
       const stopped = err instanceof ReadingUnavailableError
@@ -196,7 +196,7 @@ export default function MainReadingPanel({ birthData, onSeeRotation, rows, onPro
     } finally {
       running.current = false
     }
-  }, [birthData])
+  }, [birthData, page])
 
   useEffect(() => {
     alive.current = true

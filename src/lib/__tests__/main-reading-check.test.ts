@@ -78,14 +78,19 @@ describe('checkMainReading', () => {
     }
   })
 
-  it('staged-scene: catches dialogue, a jump in time and a walk-on person', () => {
-    for (const s of ['"Are you free on Friday?" she asks.', '“Are you free on Friday?” someone asks.', "By lunchtime you've changed your mind.", 'Three days later you ring back.', 'The next morning you say sorry.', "A friend cancels dinner and you say it's fine."]) {
-      expect(stagedSceneSentences(s), s).toHaveLength(1)
+  it('staged-scene: catches dialogue, a set, and two steps of a story in one paragraph', () => {
+    for (const s of ['"Are you free on Friday?" she asks.', '“Are you free on Friday?” someone asks.', "A friend's kitchen, in the middle of an argument.",
+      "By lunchtime you've changed your mind. Three days later you ring back.", "A friend cancels dinner and you say it's fine. The next morning you say sorry."]) {
+      expect(stagedSceneSentences(s).length, s).toBeGreaterThan(0)
       expect(kinds(reading({ moon: `${example('moon')}\n\n${s}` })), s).toContain('staged-scene')
     }
   })
+  // One time jump or one friend is how a habit is told. Refusing them would mean
+  // paying for a good reading again on every visit.
   it('staged-scene: leaves habits alone', () => {
-    for (const s of ['You answer fast when someone wants an opinion with no warning.', 'You ring back days later, and you mean it.', 'A friend who needs you gets you.', 'A colleague is safe with you.', 'You say "fine" and mean something else.', 'By nature you wait.', 'People find out later.']) {
+    for (const s of ['You answer fast when someone wants an opinion with no warning.', 'You ring back days later, and you mean it.', 'A friend who needs you gets you.', 'A colleague is safe with you.', 'You say "fine" and mean something else.', 'By nature you wait.', 'People find out later.',
+      "By the end of the week you're short with people you like.", "Days later you're still going over what you said.", 'A partner notices the silence before you do.', 'A friend sometimes hears about it months after.',
+      "Months later you find the thing you began so lightly has quietly become one of the commitments you can't put down.", "The next day you've forgotten it, and they haven't."]) {
       expect(stagedSceneSentences(s), s).toEqual([])
     }
   })
@@ -101,8 +106,27 @@ describe('checkMainReading', () => {
   })
 
   it('matching-house: catches a shared house read as agreement', () => {
-    expect(kinds(reading({ moon: `${example('moon')}\n\nYour Moon is in the 3rd house in both charts, which confirms it. You stay late.` }))).toContain('matching-house')
     expect(kinds(reading({ moon: `${example('moon')}\n\nBoth charts keep the same house for it. You stay late.` }))).toContain('matching-house')
+  })
+  // DOCTRINE, FRAME TECHNIQUE 2 and 3: a sign or a house the charts share adds no certainty.
+  it('agreement-as-proof: catches a shared placement offered as proof', () => {
+    for (const s of ["Your Moon is in the 3rd house in both charts, so it's doubly strong in you.", 'Your Moon is in the 3rd house in both charts, which confirms how gentle you are.',
+      "Both charts agree that you're a talker, so there's no doubt about it.", 'Both charts say the same thing about your Moon, so you can trust it.',
+      'Your Moon is in the 3rd house in both charts, so this side of you is stronger than most.', 'It holds in both charts, and that makes it certain.']) {
+      expect(kinds(reading({ moon: `${example('moon')}\n\n${s} You stay late.` })), s).toContain('agreement-as-proof')
+    }
+  })
+  it('agreement-as-proof: leaves a shared placement that is only named alone', () => {
+    for (const s of ["Your Moon is in the 3rd house in both charts, so you often agree to things before you've thought about them.", 'Your Moon is in the 3rd house in both charts, so a certain kind of silence suits you.',
+      'Your Moon is in the 3rd house in both charts, so you check a message twice.', 'Your Moon is in the 3rd house in both charts, and you give people time to finish.', 'You confirm the plan with both people, and you trust it.']) {
+      expect(others(reading({ moon: `${example('moon')}\n\n${s} You stay late.` })), s).toEqual([])
+    }
+  })
+  it('wrong-placement: catches a sign given to the wrong chart', () => {
+    for (const s of ['Your Moon is in Gemini in the Tropical chart and Cancer in the Sidereal.', 'In the Tropical chart your Moon is in Gemini.']) {
+      expect(kinds(reading({ moon: `${example('moon')}\n\n${s} You stay late.` })), s).toContain('wrong-placement')
+    }
+    expect(others(reading({ moon: `${example('moon')}\n\nYour Moon is in Cancer in the Tropical chart and Gemini in the Sidereal, so you stay late.` }))).toEqual([])
   })
   it('catches ranking, a sensitive subject and a pronoun for the reader', () => {
     expect(kinds(reading({ moon: `${example('moon')}\n\nThe Sidereal chart is the real you underneath the Tropical mask.` }))).toContain('banned-phrasing')
@@ -117,7 +141,7 @@ describe('checkMainReading', () => {
     const same = facts.map(b => `## ${MAIN_BODY_NAME[b.body]}\n\nYour ${b.body === 'asc' ? 'rising sign' : MAIN_BODY_NAME[b.body]} is in one sign, so you wait. You like it.`).join('\n\n')
     expect(kinds(same)).toEqual(expect.arrayContaining(['same-opening', 'length']))
     expect(mainCacheable([{ check: 'length', detail: '' }, { check: 'same-opening', detail: '' }, { check: 'future-habitual', detail: '' }])).toBe(true)
-    for (const c of ['chart-by-chart', 'wrong-placement', 'staged-scene', 'missing-entry', 'banned-phrasing', 'sensitive-subject', 'gendered-pronoun', 'matching-house', 'unknown-time'] as const) {
+    for (const c of ['chart-by-chart', 'wrong-placement', 'staged-scene', 'missing-entry', 'banned-phrasing', 'sensitive-subject', 'gendered-pronoun', 'matching-house', 'agreement-as-proof', 'unknown-time'] as const) {
       expect(mainCacheable([{ check: c, detail: '' }]), c).toBe(false)
     }
   })

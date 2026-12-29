@@ -70,6 +70,15 @@ describe('mainWriterBlocks', () => {
 })
 
 describe('writeMainReading', () => {
+  // A slow plan leaves the writing call to be cut off half way. The plan is kept, so
+  // stopping here costs nothing and the browser's own second try has the full time.
+  it('does not start writing with too little time left to finish', async () => {
+    const { client, calls } = stub('## Moon\n\nYou wait.')
+    await expect(writeMainReading(chart, { client, deadlineAt: Date.now() + 60_000 })).rejects.toThrow(/too little time/)
+    expect(calls).toHaveLength(1)
+    const again = stub('## Moon\n\nYou wait.')
+    await expect(writeMainReading(chart, { client: again.client, deadlineAt: Date.now() + 290_000 })).resolves.toMatchObject({ text: '## Moon\n\nYou wait.' })
+  })
   it('sends the brief and the examples, cached, and none of the section pipeline\'s rules', async () => {
     const { client, calls } = stub('## Moon\n\nYou wait.')
     await writeMainReading(chart, { client })

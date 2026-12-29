@@ -16,6 +16,7 @@ EACH ENTRY
 - Use the whole placement across the entry: the signs, the house, the condition, the planet it answers to, and the relationships in the plan.
 - Give most of each paragraph to the result: what your reader does, feels and gets because both placements are true of them at once, at equal weight.
 - Keep your reader as the subject: "you want", "you end up", "people trust you".
+- Where the sign or the house is the same in both charts, name it once, at the weight of any other fact, and give the paragraph to what differs.
 - Where the two placements pull apart, say how your reader lives with both, and what that costs or makes possible.
 - Open entries in different ways: some on the placements, some on what your reader does.
 - Follow the word count beside each entry. End on an ordinary sentence: the last useful thing there is to say.

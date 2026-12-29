@@ -12,8 +12,8 @@ THE TASK. Both of a planet's placements are true of the same person at the same 
 POINTS. A point is one thing about the person. It has:
 - claim: one sentence about what the person does, wants, feels or gets.
 - daily: how it shows in an ordinary week, as a habit: what they do, how often, with what kind of person, in what kind of situation.
-- facts: the ids of the facts it rests on, copied exactly from <chart_facts>.
-Give three to five points to a planet, and two or three where its line says "same sign in both charts". Work through the whole placement across an entry's points: the house, how strong the planet is there, the planet it answers to and how that one is placed, and its closest relationships. Relationships are listed closest first, and the closest carry the most weight. Bring a Tropical fact and a Sidereal fact into the same point wherever both bear on it. Every entry has at least one point like that, and most have more.
+- facts: the ids of the facts it rests on, copied exactly from that planet's own lines in <chart_facts>.
+Give three to five points to a planet, and two or three where its line says "same sign in both charts". Work through the whole placement across an entry's points: the house, how strong the planet is there, the planet it answers to and how that one is placed, and its closest relationships. Tropical relationships are listed closest first, and the closest carry the most weight. Bring a Tropical fact and a Sidereal fact into the same point wherever both bear on it. Every entry has at least one point like that, and most have more.
 
 TWO PLACEMENTS, ONE PERSON. Where the two placements pull apart, the point is how the person lives with both, and what that costs them or makes possible. Each placement keeps its full weight, and the plan leaves the pull open.
 

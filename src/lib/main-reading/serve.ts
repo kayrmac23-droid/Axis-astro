@@ -58,7 +58,7 @@ export async function serveMainReading({ req, birth, startedAt, deadlineAt, anth
       const records: Promise<void>[] = []
       try {
         const { text, truncated, stopReason } = await writeMainReading(chart, {
-          client: countingClient(anthropic, deadlineAt, records), now: startedAt, onText: send,
+          client: countingClient(anthropic, deadlineAt, records), now: startedAt, deadlineAt, onText: send,
         })
         if (truncated) send(`\n\n${TRUNCATION_SENTINEL}`)
         close()

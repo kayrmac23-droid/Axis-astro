@@ -5,7 +5,7 @@
 // read the same split. The model heads an entry with a planet's name; the page
 // prints its own heading from the chart, so any wording that names the planet
 // will do.
-import { MAIN_BODIES, mainHeading, type MainBody } from '@/lib/main-reading/bodies'
+import { MAIN_BODIES, MAIN_BODY_NAME, mainHeading, type MainBody } from '@/lib/main-reading/bodies'
 
 export { mainHeading }
 
@@ -48,4 +48,37 @@ export function splitEntries(text: string): EntryText[] {
   }
   close()
   return out
+}
+
+/**
+ * What the page shows when a request breaks and is made again. The second answer
+ * starts from the first planet in different words, so the entries the reader
+ * already has stay as they were and the new answer fills in the rest. An entry
+ * that was cut off stays until its replacement has words. `begin` is called as
+ * each answer starts; `add` takes that answer's text so far and gives the page's.
+ */
+export function acrossAttempts() {
+  const finished = new Map<MainBody, string[]>()
+  let half: EntryText | null = null
+  let current: EntryText[] = []
+  let shown = ''
+  return {
+    begin(): void {
+      const last = current.pop()
+      for (const e of current) if (!finished.has(e.body)) finished.set(e.body, e.paragraphs)
+      if (last && !finished.has(last.body)) half = last
+      current = []
+    },
+    add(text: string): string {
+      if (!text.trim()) return shown
+      current = splitEntries(text)
+      if (finished.size === 0 && !half) return shown = text
+      shown = MAIN_BODIES.flatMap(b => {
+        const now = current.find(e => e.body === b && e.paragraphs.length > 0)?.paragraphs
+        const paragraphs = finished.get(b) ?? now ?? (half?.body === b ? half.paragraphs : [])
+        return paragraphs.length ? [`## ${MAIN_BODY_NAME[b]}\n\n${paragraphs.join('\n\n')}`] : []
+      }).join('\n\n')
+      return shown
+    },
+  }
 }
