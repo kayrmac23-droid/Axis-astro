@@ -10,15 +10,15 @@ import { buildReadoutRows, dms } from '@/lib/readout'
 const BIRTH = { year: 1999, month: 7, day: 23, hour: 23, minute: 45, latitude: -37.65, longitude: 145.03, timezone: 10 }
 const chart = calculateDualChart(BIRTH as never)
 const OCT_5_2026 = Date.UTC(2026, 9, 5)
-// The heading sets SIDEREAL in its own face, so read the text without the tags.
-const text = (html: string) => html.replace(/<[^>]+>/g, '')
+// The heading sets SIDEREAL in its own face, so a tag closes inside the label.
+const HEADING = /SIDEREAL<\/span> · VIMSHOTTARI/
 const render = (c = chart, now = OCT_5_2026) => renderToStaticMarkup(createElement(DashaTimeline, { chartData: c, now }))
 
 describe('DashaTimeline — DOCTRINE.md: DASHA TIMELINE', () => {
   const html = render()
 
   it('is headed as a Sidereal technique', () => {
-    expect(text(html)).toContain('SIDEREAL · VIMSHOTTARI')
+    expect(html).toMatch(HEADING)
   })
 
   it('lists the mahadashas and the current antardashas, marking now and the transition', () => {
@@ -50,7 +50,7 @@ describe('DashaTimeline — DOCTRINE.md: DASHA TIMELINE', () => {
         readingReady: false, onCastAnother: () => {}, letter: true,
       }))
       const chartPane = page.slice(page.indexOf('id="pane-chart"'))
-      expect(text(chartPane)).toContain('SIDEREAL · VIMSHOTTARI')
+      expect(chartPane).toMatch(HEADING)
     }
   })
 })
