@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-> **Canonical for:** commands, architecture, API routes, core libs, the reading pipeline (models, gate, cost), tests, deployment — **as they are now**. **Lives elsewhere:** product law → `DOCTRINE.md` (binding; it wins on what the product may say or do); human-facing overview, methodology and accuracy → `README.md`; why each rule exists and what was measured when it landed → `docs/PIPELINE-HISTORY.md`; `AGENTS.md` is a pointer here. See *Docs map*.
+> **Canonical for:** commands, architecture, API routes, core libs, the reading pipeline (models, gate, cost), tests, deployment — **as they are now**. **Lives elsewhere:** product law → `DOCTRINE.md` (binding; rulings it marks *not implemented* are ahead of this code); overview, methodology and accuracy → `README.md`; why each rule exists → `docs/PIPELINE-HISTORY.md`. See *Docs map*.
 
 **Keep this file to current state** (`claude-md-size.test.ts` fails above 30 KB): it is loaded into every agent session. State what the code does and the constraint an editor must not break, in a sentence or two. How a rule was arrived at, eval numbers and version narrative go in `docs/PIPELINE-HISTORY.md` (append a dated entry) or a comment beside the code. Do not restate the prompt version here (`READING_PROMPT_VERSION`, `lib/reading-cache.ts`).
 
@@ -118,7 +118,7 @@ One greppable line each: `[AXIS_USAGE]` (every model call: tokens, cache, stop r
 
 ## The letter (`/api/letter`, `lib/letter/`)
 
-The natal reading when `AXIS_LETTER` is on (DOCTRINE: THE READING AS ONE DOCUMENT): three parts (`tropical`, `sidereal`, `divergence`), up to about 7,500 words, each part's target set by its chart (`lib/letter/length.ts`, ±10%), one request per part in that order. A missing prior part is a 409.
+The natal reading when `AXIS_LETTER` is on. **DOCTRINE retired this order on 29 December 2026 (A9)**; its replacement, THE READING AS ONE DOCUMENT, is not built. Three parts (`tropical`, `sidereal`, `divergence`), up to about 7,500 words, each part's target set by its chart (`lib/letter/length.ts`, ±10%), one request per part in that order. A missing prior part is a 409.
 
 - **Plan** (`plan.ts`): Tropical and Sidereal each get one call (`medium`) returning 3–4 themes, evidence and an aspect ledger. Its context is the frame's facts minus the section pipeline's stock glosses (`context-filter.ts`), plus sect for Tropical (`sect.ts`). `validatePlan` rejects evidence not in it; a moderate or wide aspect may go unused (owner `none`). Cached 30 days. Divergence: `buildDivergencePlan`.
 - **Writer** (`write.ts`): `MODEL`, adaptive thinking, effort `medium` and its own headroom (`LETTER_WRITER_EFFORT`, `LETTER_THINKING_HEADROOM_TOKENS`), streamed. System: `LETTER_STYLE_BRIEF` (≤600 words, **positive instruction only**) and two worked examples. User (tags, task last): `<earlier_part>` (one cached block each), `<reader>`, `<plan>` + `<chart_facts>` (sect, Tropical) or `<divergence_evidence>`, `<task>`. No birth time: no angle, house or ruler in the facts. **Never `SHARED_RULES` or the rubric** (tested). Prompt rule 2 applies.
@@ -181,7 +181,7 @@ The section pipeline's `SHARED_RULES` (cached) is a persona, THE VOICE, five num
 
 ## Tests
 
-`npm test` runs everything in `src/lib/__tests__/` with the SDK mocked. Files worth knowing before you edit:
+The SDK is mocked. Files worth knowing before you edit:
 
 | Editing | Run / read |
 |---|---|
@@ -210,7 +210,7 @@ One fact, one home.
 | `DOCTRINE.md` | Product law. Binding sections end at its *SUPERSEDED / NON-BINDING DRAFTS* appendix; only Kay ratifies law |
 | `README.md` | What AXIS is, methodology, accuracy, design tokens, setup |
 | `AUDIT.md`, `BENCHMARK.md`, `docs/PROMPT-REVIEW-*.md` | Dated snapshots |
-| `DESIGN.md` | Design direction |
+| `DESIGN.md` | Design direction: the look ratified 29 December 2026 (not built; `globals.css` holds the live one) |
 
 `AGENTS.md` is a stub, never a symlink (Windows checkouts break it) or a copy (drifts). The `nextjs-agent-rules` block stays **only** in this file; keep its markers out of `AGENTS.md` or `next dev` will write the block there instead.
 
@@ -220,7 +220,7 @@ One fact, one home.
 
 ## Deployment
 
-Set `ANTHROPIC_API_KEY` in the project's Environment Variables. `maxDuration` is an `export const` in each route file.
+`maxDuration` is an `export const` in each route file.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
