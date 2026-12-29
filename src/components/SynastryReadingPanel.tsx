@@ -273,8 +273,8 @@ export default function SynastryReadingPanel({ synastryData }: Props) {
   const activeIdx = SYNASTRY_SECTIONS.findIndex(s => stateOf(s) === 'loading')
   const streaming = activeIdx >= 0
   const counter = streaming
-    ? `SECTION ${activeIdx + 1} OF ${SYNASTRY_SECTIONS.length}`
-    : `${SYNASTRY_SECTIONS.length} SECTIONS`
+    ? `Writing section ${activeIdx + 1} of ${SYNASTRY_SECTIONS.length}`
+    : `${SYNASTRY_SECTIONS.length} sections`
 
   const railClass = (s: SynastrySection) => {
     const st = stateOf(s)
@@ -284,49 +284,39 @@ export default function SynastryReadingPanel({ synastryData }: Props) {
       : styles.railPending
   }
 
-  // Same frame as the natal reading: raised band, band head with the live
-  // counter, prose at the reading measure, section rail on the right.
+  // Same frame as the natal section reading: a head with the live counter, the
+  // section index, prose at the reading measure.
   return (
     <section className={styles.band} aria-label="Synastry reading">
-      <div role="status" aria-live="polite" aria-atomic="false" className={styles.srOnly}>
+      <div role="status" aria-live="polite" aria-atomic="false" className="ax-sr">
         {liveStatus}
       </div>
 
       <div className={styles.bandInner}>
         <div className={styles.bandHead}>
-          <span>{'// SYNASTRY READING · INTER-CHART ASPECTS · COMPOSITE CHART'}</span>
-          <span className={styles.bandHeadRight}>
-            <span>{counter}</span>
-            {streaming && <span className={styles.streaming}>● STREAMING</span>}
-          </span>
+          <h2 className={styles.divTitle}>Your reading</h2>
+          <span data-live={streaming || undefined}>{counter}</span>
         </div>
 
         <div className={styles.bandGrid}>
           <div className={styles.bandProse}>
-            <h2 className={styles.srOnly}>Synastry reading</h2>
-
-            <div className={`${styles.readingBody} ${styles.flatBody}`}>
+            <div className={styles.flatBody}>
               {error && (
                 <div className={styles.sectionErrorBlock}>
-                  <p className={styles.sectionErrorLabel}>Reading unavailable</p>
-                  <p className={styles.sectionErrorMsg}>{error}</p>
-                  <button className={styles.retrySectionBtn} onClick={generateReading}>Retry reading</button>
+                  <p>The reading did not load. {error}</p>
+                  <button type="button" className={styles.retrySectionBtn} onClick={generateReading}>Try again</button>
                 </div>
               )}
 
               {!loading && !error && !hasText && !anyFailed && (
                 <div className={styles.sectionErrorBlock}>
-                  <p className={styles.sectionErrorLabel}>Reading unavailable</p>
-                  <p className={styles.sectionErrorMsg}>No reading was generated. The service may be unavailable.</p>
-                  <button className={styles.retrySectionBtn} onClick={generateReading}>Retry reading</button>
+                  <p>No reading was written. The service may be unavailable.</p>
+                  <button type="button" className={styles.retrySectionBtn} onClick={generateReading}>Try again</button>
                 </div>
               )}
 
               {!error && streaming && !hasText && !anyFailed && (
-                <div className={styles.generating}>
-                  <div className={styles.generatingOrbit} />
-                  <p className={styles.generatingText}>Interpreting {SECTION_DISPLAY[SYNASTRY_SECTIONS[activeIdx]]}</p>
-                </div>
+                <p className={styles.writing}>Reading {SECTION_DISPLAY[SYNASTRY_SECTIONS[activeIdx]]}.</p>
               )}
 
               {SYNASTRY_SECTIONS.map(sec => {
@@ -338,12 +328,9 @@ export default function SynastryReadingPanel({ synastryData }: Props) {
                   return (
                     <div key={sec} id={id} className={styles.synSection}>
                       <div className={styles.sectionErrorBlock}>
-                        <p className={styles.sectionErrorLabel}>Section unavailable · {SECTION_DISPLAY[sec]}</p>
-                        <p className={styles.sectionErrorMsg}>
-                          {sectionErrors[sec] || 'This section could not be generated.'} The other sections are unaffected.
-                        </p>
-                        <button className={styles.retrySectionBtn} onClick={() => retrySection(sec)}>
-                          Retry this section
+                        <p>{SECTION_DISPLAY[sec]} did not load. {sectionErrors[sec]} The other sections are unaffected.</p>
+                        <button type="button" className={styles.retrySectionBtn} onClick={() => retrySection(sec)}>
+                          Try again
                         </button>
                       </div>
                     </div>
@@ -355,7 +342,7 @@ export default function SynastryReadingPanel({ synastryData }: Props) {
                   if (state !== 'loading' || (!hasText && !anyFailed)) return null
                   return (
                     <div key={sec} id={id} className={styles.synSection}>
-                      <div className={styles.sectionLoadingBlock}><div className={styles.generatingOrbit} /></div>
+                      <p className={styles.writing}>Reading {SECTION_DISPLAY[sec]}.</p>
                     </div>
                   )
                 }
@@ -382,12 +369,10 @@ export default function SynastryReadingPanel({ synastryData }: Props) {
                           )
                         }
                         return (
-                          <p key={i} className={styles.paragraph} style={{ animationDelay: `${Math.min(i * 0.02, 0.4)}s` }}>
-                            {block.content}
-                          </p>
+                          <p key={i} className={styles.paragraph}>{block.content}</p>
                         )
                       })}
-                      {state === 'loading' && <span className={styles.cursor} />}
+                      {state === 'loading' && <p className={styles.writing}>Still writing.</p>}
                     </div>
                   </div>
                 )
@@ -396,21 +381,18 @@ export default function SynastryReadingPanel({ synastryData }: Props) {
           </div>
 
           <aside className={styles.rail} aria-label="Sections in the synastry reading">
-            <div className={styles.railHead}>SECTIONS</div>
-            <div className={styles.railList}>
               {SYNASTRY_SECTIONS.map((s, i) => {
                 const st = stateOf(s)
                 const inner = (
                   <>
-                    <span>{st === 'loading' ? '● ' : ''}{SECTION_DISPLAY[s].toUpperCase()}</span>
-                    <span className={styles.railNum}>{String(i + 1).padStart(2, '0')}</span>
+                    <span className={styles.railNum}>{i + 1}</span>
+                    <span>{SECTION_DISPLAY[s]}{st === 'loading' && <span className="ax-sr">, being written</span>}</span>
                   </>
                 )
                 return st === 'done' || st === 'failed'
                   ? <a key={s} href={`#axis-syn-${s}`} className={`${styles.railRow} ${styles.railLink} ${railClass(s)}`}>{inner}</a>
                   : <span key={s} className={`${styles.railRow} ${railClass(s)}`}>{inner}</span>
               })}
-            </div>
           </aside>
         </div>
       </div>

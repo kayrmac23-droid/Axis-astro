@@ -29,14 +29,14 @@ describe('DossierView, flag off', () => {
   const html = render(false)
   it('renders the dossier with no tabs, no letter controls', () => {
     expect(html).not.toContain('role="tablist"')
-    expect(html).not.toContain('READ YOUR DOSSIER')
-    expect(html).not.toContain('SEE THE ROTATION')
+    expect(html).not.toContain('Open your reading')
+    expect(html).not.toContain('Watch the zodiac turn again')
     expect(html).not.toContain('role="tabpanel"')
   })
   it('keeps the wheel, the frame control, the readout and the actions', () => {
-    expect(html).toContain('READOUT')
+    expect(html).toContain('Choose one and the wheel marks it.')
     expect(html).toContain('Frame-shift chart wheel')
-    expect(html).toContain('CAST ANOTHER CHART')
+    expect(html).toContain('Cast another chart')
     expect(html).toContain('SAVE DOSSIER · PDF')
   })
   it('mounts the section reading, not the letter, once ready', () => {
@@ -46,17 +46,17 @@ describe('DossierView, flag off', () => {
 
 describe('DossierView, flag on', () => {
   const html = render(true, true)
-  it('has CHART and READING tabs and opens on CHART', () => {
+  it('has Chart and Reading tabs and opens on Chart', () => {
     expect(html).toContain('role="tablist"')
     expect(html).toMatch(/id="tab-chart"[^>]*aria-selected="true"/)
     expect(html).toMatch(/id="tab-reading"[^>]*aria-selected="false"/)
-    expect(html).toContain('READ YOUR DOSSIER')
+    expect(html).toContain('Open your reading')
   })
-  it('keeps the wheel and readout on CHART', () => {
-    expect(html).toContain('READOUT')
+  it('keeps the wheel and readout on Chart', () => {
+    expect(html).toContain('Choose one and the wheel marks it.')
     expect(html).toContain('Frame-shift chart wheel')
   })
-  it('does not request the letter until READING is opened', () => {
+  it('does not request the letter until Reading is opened', () => {
     expect(html).not.toContain('id="pane-reading"')
   })
 })

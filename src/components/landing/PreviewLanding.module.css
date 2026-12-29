@@ -1,326 +1,118 @@
+/* The home page. One object, the wheel; everything else is type and thin lines. */
 .root {
-  position: relative;
-  z-index: 1;
   width: 100%;
-}
-
-/* Shared bits ─────────────────────────────────────── */
-.kicker {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--copper-kicker);
-}
-
-.num {
-  font-family: var(--font-mono);
-  font-size: 15px;
-  color: var(--text);
-}
-
-.secH {
-  font-family: var(--font-serif);
-  font-size: clamp(27px, 3.6vw, 36px);
-  font-weight: 400;
-  line-height: 1.15;
-  margin: 0;
-  text-wrap: pretty;
-}
-
-.secLede {
-  font-family: var(--font-serif);
-  font-size: 18px;
-  line-height: 1.75;
-  color: var(--text-2);
-  margin: 8px 0 0;
-  max-width: 40ch;
-}
-
-/* ── HERO ──────────────────────────────────────────── */
-.hero {
   max-width: var(--page-max);
   margin: 0 auto;
+  padding: 0 var(--page-pad);
+}
+
+/* ─── Headline and wheel ──────────────────────────── */
+.hero {
   display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(min(100%, 540px), 6fr);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(32px, 4.5vw, 72px);
   align-items: center;
-  gap: 48px;
-  padding: 88px var(--page-pad) 64px;
+  padding: 28px 0 0;
 }
 
-.heroCopy {
-  max-width: 600px;
-  min-width: 0;
-  animation: axRise 0.9s cubic-bezier(0, 0, 0.2, 1) both;
-}
-
-.heroTitle {
-  font-family: var(--font-serif);
-  font-size: clamp(36px, 5.4vw, var(--t-display));
-  font-weight: 400;
+.headline {
+  font-size: var(--t-display);
   line-height: 1.04;
-  letter-spacing: -0.01em;
-  margin: 28px 0 0;
-  text-wrap: balance;
+  letter-spacing: -0.022em;
 }
+.headline span { display: block; }
+.headline span + span { margin-top: 0.36em; }
 
-.heroLede {
-  font-family: var(--font-serif);
-  font-size: 18px;
-  line-height: 1.75;
-  color: var(--text-2);
-  margin: 28px 0 0;
-  max-width: 46ch;
-}
-
-.ctas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 40px;
-}
-
-/* What it costs the reader, stated before they cast: price and sign-up. */
-.terms {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  color: var(--copper-light);
-  margin: 16px 0 0;
-}
-
-.btn {
-  composes: ax-btn from global;
-}
-
-.btnSolid {
-  composes: ax-btn-solid from global;
-}
-
-.btnOutline {
-  composes: ax-btn-line from global;
-}
-
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  margin-top: 56px;
-  border-top: 1px solid var(--hairline-strong);
-  font-family: var(--font-mono);
-}
-
-.fact {
-  padding: 14px 16px 0 0;
-  border-right: 1px solid var(--hairline);
-}
-.fact:nth-child(2) { padding: 14px 16px 0; }
-.factLast { padding: 14px 0 0 16px; border-right: none; }
-
-.factHead {
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  color: var(--text-3);
-}
-
-.factVal {
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: var(--text);
-  margin-top: 6px;
+.lede {
+  margin-top: 28px;
+  max-width: 32ch;
+  font-size: var(--t-lead);
   line-height: 1.5;
 }
-
-.factEmph { color: var(--copper-kicker); }
-
-/* Hero right — the wheel, its frame control and label ──────────────────── */
-.heroRight {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
-  animation: axRise 1.2s 0.15s cubic-bezier(0, 0, 0.2, 1) both;
-}
-
-.wheelbox {
-  width: 100%;
-  max-width: 700px;
-  min-width: min(100%, 540px);
-  position: relative;
-}
-/* The wheel's square, and the caption and key under it, held before the sky
-   loads so the page below does not move. */
-.wheelHold { aspect-ratio: 1 / 1; margin-bottom: 92px; }
-
-.skyLabel {
-  margin-top: 14px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  color: var(--text-3);
-  text-align: center;
-}
-
-/* ── TWO MAPS ──────────────────────────────────────── */
-.twoMapsSection {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: 96px var(--page-pad);
-  border-top: 1px solid var(--hairline);
-}
-
-.twoMapsGrid {
-  display: grid;
-  grid-template-columns: 5fr 7fr;
-  gap: 48px;
-  align-items: start;
-}
-
-.twoMapsCopy {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-width: 0;
-}
-.twoMapsCopy .secH { max-width: 16ch; }
-
-.twoMaps {
-  display: grid;
-  grid-template-columns: 1fr 56px 1fr;
-  align-items: stretch;
-  min-width: 0;
-}
-
-.mapCol {
-  padding: 0 28px 0 0;
-  border-top: 1px solid var(--copper);
-}
-.mapColRight { padding: 0 0 0 28px; }
-
-.mapTitle {
-  font-family: var(--font-display);
-  font-size: 12px;
-  letter-spacing: 0.3em;
-  color: var(--copper-kicker);
-  padding: 18px 0 14px;
-}
-
-.mapAnchor {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--text-3);
-}
-
-.mapBody {
-  font-family: var(--font-serif);
-  font-size: 18px;
-  line-height: 1.7;
-  color: var(--text);
-  margin: 16px 0 0;
-}
-
-.neq {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 40px;
-  font-weight: 300;
-  color: var(--copper-kicker);
-}
-
-/* ── CALIBRATION ───────────────────────────────────── */
-.calibSection {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: 96px var(--page-pad) 112px;
-  border-top: 1px solid var(--hairline);
-}
-
-.calibGrid {
-  display: grid;
-  grid-template-columns: 5fr 7fr;
-  gap: 48px;
-  align-items: start;
-}
-
-.calibIntro {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  position: sticky;
-  top: 96px;
-}
-
-.calibMeta {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  color: var(--text-3);
-  margin-top: 16px;
-  line-height: 1.9;
-}
-
-.calibForm { min-width: 0; }
-
-/* Error surfaced from the cast flow */
-.calcError {
-  margin-top: 24px;
-  border: 1px solid var(--copper-rule);
-  padding: 16px 18px;
+.actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
   align-items: center;
-  justify-content: space-between;
+  gap: 12px 28px;
+  margin-top: 32px;
 }
-.calcErrorMsg {
-  font-family: var(--font-serif);
-  font-size: 16px;
-  line-height: 1.55;
-  color: var(--copper-kicker);
-  margin: 0;
-  flex: 1;
-  min-width: 12ch;
+.primary { composes: ax-btn ax-btn-solid from global; }
+.link { composes: ax-link from global; }
+.terms { margin-top: 12px; color: var(--hint); }
+
+/* The whole wheel fits a laptop screen under the header, with its switch. */
+.instrument {
+  justify-self: end;
+  width: 100%;
+  max-width: max(460px, calc(100svh - 176px));
 }
-.calcRetryBtn {
-  composes: ax-btn ax-btn-sm ax-btn-line from global;
+/* Holds the wheel's box and its caption until the sky answers. */
+.wheelHold { width: 100%; padding-bottom: calc(100% + 88px); }
+
+/* ─── One sky, two zodiacs ────────────────────────── */
+.two,
+.cast {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+  margin-top: var(--section);
+  padding-top: clamp(48px, 5vw, 72px);
+  border-top: 1px solid var(--line);
+}
+.twoCopy p,
+.castCopy p { margin-top: 20px; max-width: 42ch; }
+.twoCopy .link { display: inline-block; margin-top: 12px; }
+.figure { font-family: var(--font-mono); font-size: 0.9em; color: var(--heading); white-space: nowrap; }
+
+.zodiacs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px clamp(24px, 3vw, 48px);
+}
+.zodiac {
+  font-family: var(--font-wordmark);
+  font-size: 1.3125rem;
+  letter-spacing: 0.08em;
+}
+.zodiacs p { margin-top: 10px; }
+
+.sky { width: 100%; margin-top: 40px; border-collapse: collapse; }
+.sky caption { padding-bottom: 14px; text-align: left; color: var(--hint); }
+.sky tr { border-top: 1px solid var(--line); }
+.sky th { width: 26%; padding: 11px 0; font-weight: 400; text-align: left; color: var(--heading); }
+.sky td { padding: 11px 0 11px 12px; font-family: var(--font-mono); font-size: 0.9375rem; color: var(--body); white-space: nowrap; }
+.sky .changed { color: var(--changed); }
+.glyph { display: inline-block; width: 1.8em; font-family: var(--font-mono); color: var(--copper); }
+
+/* ─── Birth form ──────────────────────────────────── */
+.cast {
+  padding-bottom: var(--section);
+  scroll-margin-top: 72px;
+}
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 24px;
+  margin-top: 24px;
+  color: var(--danger-text);
 }
 
-/* ── Responsive · 760px ────────────────────────────── */
-@media (max-width: 1100px) {
-  .hero { grid-template-columns: minmax(0, 1fr); }
-  .twoMapsGrid,
-  .calibGrid { grid-template-columns: minmax(0, 1fr); }
-  .calibIntro { position: static; }
+@media (max-width: 1040px) {
+  .hero, .two, .cast { grid-template-columns: minmax(0, 1fr); }
+  .hero { padding-top: 40px; }
+  .instrument { justify-self: center; max-width: 660px; }
+  .twoCopy p, .castCopy p { max-width: 60ch; }
 }
 
-@media (max-width: 760px) {
-  /* Hero: the 88px desktop top padding left a dead band under the header. */
-  .hero { padding-top: 40px; gap: 40px; }
-  /* Stacked CTAs at one width, not two content-sized boxes. */
-  .ctas { flex-direction: column; margin-top: 32px; }
-  .ctas .btn { width: 100%; }
-  /* Facts strip: three columns wrapped every value on a phone; stack it as
-     label / value rows. */
-  .facts { grid-template-columns: minmax(0, 1fr); margin-top: 40px; }
-  .fact,
-  .fact:nth-child(2),
-  .factLast {
-    display: grid;
-    grid-template-columns: 9.5em minmax(0, 1fr);
-    gap: 12px;
-    padding: 12px 0;
-    border-right: none;
-    border-bottom: 1px solid var(--hairline);
-  }
-  .factVal { margin-top: 0; }
-  .wheelbox { min-width: 0; }
-  .wheelHold { width: 100vw; margin-left: calc(50% - 50vw); margin-bottom: 116px; }
-  .twoMaps { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .mapCol, .mapColRight { padding-left: 0; padding-right: 0; }
-  .neq { transform: rotate(90deg); padding: 6px 0; }
-}
-
-@media print {
-  .wheelbox { display: none; }   /* saved edition: the landing wheel does not print */
+@media (max-width: 560px) {
+  .hero { padding-top: 28px; gap: 40px; }
+  .lede { margin-top: 20px; }
+  .actions { margin-top: 24px; }
+  .cast { scroll-margin-top: 16px; }
+  .sky { margin-top: 28px; }
+  .sky .glyph { display: none; }
+  .sky td { font-size: 0.8125rem; padding-left: 8px; }
+  .zodiacs { gap: 20px; }
 }

@@ -1,214 +1,69 @@
-/* ============================================================
-   LetterPanel — the READING tab. Reading-surface exception
-   (DOCTRINE.md): the raised surface, ~65ch, leading >= 1.6.
-   Existing tokens only; radius 0, hairline rules, no cards.
-   ============================================================ */
-.panel { position: relative; margin-top: 40px; }
-
-.surface { position: relative; }
-.surface::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  left: 50%;
-  transform: translateX(-50vw);
-  width: 100vw;
-  background: var(--reading-surface);
-  border-top: 1px solid var(--hairline);
-  border-bottom: 1px solid var(--hairline);
-  z-index: 0;
-  pointer-events: none;
-}
-.inner {
-  position: relative;
-  z-index: 1;
-  max-width: 1360px;
+/* The reading: one column on the void, 23px, about 65 characters
+   (DOCTRINE.md: READING SURFACE). */
+.panel {
+  max-width: var(--page-max);
   margin: 0 auto;
-  padding: 56px clamp(20px, 5vw, 56px) 72px;
+  padding: clamp(36px, 4vw, 56px) var(--page-pad) 0;
 }
+.head,
+.part,
+.end { max-width: 47rem; margin: 0 auto; }
 
-.head {
+.title { font-size: var(--t-h1); }
+.markNote { margin-top: 24px; font-size: var(--t-small); color: var(--hint); }
+
+.part { margin-top: clamp(64px, 7vw, 104px); }
+.partHead {
   display: flex;
-  justify-content: space-between;
   align-items: baseline;
-  flex-wrap: wrap;
-  gap: 10px 24px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  color: var(--text-3);
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--hairline-strong);
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--hint);
 }
-/* Cyan marks what is live. */
-.live { color: var(--cyan); min-height: 1em; }
+.zodiac { font-family: var(--font-wordmark); font-size: 1.75rem; line-height: 1.2; letter-spacing: 0.08em; }
+.partTitle { font-size: 1.875rem; line-height: 1.12; }
 
-.part {
-  max-width: 65ch;
-  margin: 0 auto;
-  padding-top: 56px;
-  scroll-margin-top: 96px;
-}
-.partHead { padding-bottom: 28px; }
-.kicker {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--text-3);
-  padding-bottom: 8px;
-}
-.partTitle {
-  margin: 0;
-  font-family: var(--font-cinzel);
-  font-size: 1.0625rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  color: var(--copper);
-}
-
-.body { max-width: 65ch; }
-.theme {
-  margin: 3rem 0 1.25rem;
-  font-family: var(--font-serif);
-  font-size: 1.375rem;
-  font-weight: 500;
-  line-height: 1.35;
-  color: var(--text);
-}
-.body > .theme:first-child { margin-top: 0; }
+.theme { margin-top: 2.4em; font-size: 1.75rem; line-height: 1.22; }
+.body > .theme:first-child { margin-top: 1.4em; }
 .paragraph {
-  margin: 0 0 1.5em;
-  font-family: var(--font-serif);
-  font-size: 1.1875rem;
-  line-height: 1.72;
-  font-weight: 400;
-  color: var(--text);
-  text-wrap: pretty;
+  margin-top: 1.1em;
+  font-size: var(--t-reading);
+  line-height: 1.52;
+  color: var(--reading);
 }
+.theme + .paragraph,
+.theme + .markable .paragraph { margin-top: 0.6em; }
 
-.cursor {
-  display: inline-block;
-  width: 1.5px;
-  height: 1.05em;
-  background: var(--cyan);
-  opacity: 0.85;
-  margin-left: 2px;
-  vertical-align: text-bottom;
-  animation: blink 1.1s step-end infinite;
-}
-@keyframes blink { 0%, 100% { opacity: 0.85; } 50% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
-
-.queued {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--text-4);
-}
-
-.error {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  max-width: 65ch;
-  margin: 32px auto 0;
-  padding-left: 1.1rem;
-  border-left: 1px solid var(--copper-border);
-  font-family: var(--font-serif);
-  font-size: 1.0625rem;
-  line-height: 1.6;
-  color: var(--text-2);
-}
-.errorLabel {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--text-3);
-}
-.retry {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--text);
-  background: none;
-  border: 1px solid var(--border-2);
-  border-radius: 0;
-  padding: 10px 16px;
-  cursor: pointer;
-}
-.retry:hover { border-color: var(--text); }
-
-/* The Divergence ends the document; the way back is a quiet mono line. */
-.end {
-  max-width: 65ch;
-  margin: 56px auto 0;
-  padding-top: 28px;
-  border-top: 1px solid var(--copper-rule);
-}
-.rotation {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  color: var(--copper-light);
-  background: none;
-  border: none;
-  border-bottom: 1px solid var(--copper-border);
-  border-radius: 0;
-  padding: 6px 0;
-  cursor: pointer;
-}
-.rotation:hover { color: var(--text); border-color: var(--text); }
-
-@media (max-width: 640px) {
-  .inner { padding: 40px clamp(16px, 5vw, 32px) 48px; }
-  .paragraph { font-size: 1.125rem; line-height: 1.68; }
-  .part { padding-top: 40px; }
-}
-
-/* Saved edition (DOCTRINE.md: PRINT SURFACE): screen colours; buttons are
-   hidden in globals.css. */
-/* The reader's marks (lib/letter-marks.ts): quiet until used. */
-.markNote {
-  max-width: 65ch;
-  margin: 20px auto 0;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1.6;
-  letter-spacing: 0.08em;
-  color: var(--text-3);
-}
-.markable > .paragraph { margin-bottom: 0.5em; }
-.marks {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin: 0 0 1.5em;
-}
+.marks { display: flex; gap: 4px; margin: 4px 0 0 -12px; }
 .markBtn {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  color: var(--text-4);
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: var(--t-small);
+  color: var(--hint);
   background: none;
-  border: 1px solid var(--hairline);
+  border: 0;
   border-radius: 0;
-  padding: 6px 10px;
-  min-height: 32px;
   cursor: pointer;
-  transition: color 120ms ease, border-color 120ms ease;
 }
-.markBtn:hover, .markBtn:focus-visible { color: var(--text-2); border-color: var(--border-2); }
-.markBtn[aria-pressed='true'] { color: var(--copper); border-color: var(--copper-border); }
+.markBtn:hover { color: var(--heading); }
+.markBtn[aria-pressed='true'] { color: var(--live); }
+
+.queued { margin-top: 24px; color: var(--hint); }
+.error { margin-top: 24px; color: var(--danger-text); }
+.link { composes: ax-link from global; }
+.end { margin-top: 48px; }
+
+@media (max-width: 760px) {
+  .paragraph { font-size: 1.3125rem; }
+  .theme { font-size: 1.5625rem; }
+}
 
 @media print {
-  .marks, .markNote { display: none; }
-  .surface::before { display: none; }
-  .inner { padding: 0; }
-  .part { break-inside: auto; }
-  .partHead, .theme { break-after: avoid; }
-  .paragraph { orphans: 3; widows: 3; }
-  .end { display: none; }
-  .live, .queued { display: none; }
+  .panel { padding: 12mm 0 0; }
+  .head, .part, .end { max-width: none; }
+  .part { margin-top: 12mm; }
+  .paragraph { font-size: 12.5pt; orphans: 3; widows: 3; }
+  .marks, .markNote, .queued { display: none; }
 }

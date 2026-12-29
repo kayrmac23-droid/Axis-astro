@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { DualChartData } from '@/lib/astro-calc'
 import { TROPICAL_DESCRIPTORS, SIDEREAL_DESCRIPTORS, SYNTHESIS_DESCRIPTORS } from '@/lib/planet-descriptors'
-import { buildReadoutRows, buildFlips, countBodies, countUnfixed, unfixedNote, posStr, deltaStr, type ReadoutRow } from '@/lib/readout'
+import { buildReadoutRows, buildFlips, countUnfixed, unfixedNote, posWords, houseWords, signChangeLine, deltaStr, type ReadoutRow } from '@/lib/readout'
 import styles from './ReadingPanel.module.css'
 import { capture } from '@/lib/analytics'
 import { detectStreamError, ReadingUnavailableError, retryDelayForStatus, quotaFailure } from '@/lib/reading-stream'
@@ -55,9 +55,9 @@ interface ReadingPanelProps {
 // 'synthesis' survives here as the internal reading-type identifier only
 // (cache keys, API contract). Everything rendered says "The Divergence". DOCTRINE.md: NAMING.
 const SECTION_LABELS: Record<string, { title: string; subtitle: string }> = {
-  tropical: { title: 'Tropical Reading', subtitle: 'Western · the zodiac of the seasons' },
-  sidereal: { title: 'Sidereal Reading', subtitle: 'Vedic · the zodiac of the stars' },
-  synthesis: { title: 'The Divergence', subtitle: 'held signs · where the two systems part · what stays open' }
+  tropical: { title: 'Tropical Reading', subtitle: 'Western, the zodiac of the seasons' },
+  sidereal: { title: 'Sidereal Reading', subtitle: 'Vedic, the zodiac of the stars' },
+  synthesis: { title: 'The Divergence', subtitle: 'held signs, where the two systems part, what stays open' }
 }
 
 const SECTION_DISPLAY: Record<string, string> = {
@@ -67,21 +67,21 @@ const SECTION_DISPLAY: Record<string, string> = {
   agree: 'Concordance', diverge: 'Divergence', tension: 'Tension', closing: 'Living the Divergence',
 }
 
-// The band kicker beside the frame name — the technique this frame is read
-// with. The labels it replaced cast one frame as the given, older version of
-// the other (audit 2026-12, P1-6; scripts/verify-thesis.sh now fails on them).
-const FRAME_KICKER: Record<string, string> = {
-  tropical: 'PSYCHOLOGICAL ASTROLOGY',
-  sidereal: 'JYOTISH',
+// The technique each frame is read with, beside its name. The labels it replaced
+// cast one frame as the given, older version of the other (audit 2026-12, P1-6;
+// scripts/verify-thesis.sh now fails on them).
+const FRAME_TECHNIQUE: Record<string, string> = {
+  tropical: 'read with psychological astrology',
+  sidereal: 'read with Jyotish',
 }
 
-// Rail labels. The Divergence's four movements are named as the design names
-// them; the planet sections reuse SECTION_DISPLAY, uppercased.
+// Index labels for The Divergence's four movements; the planet sections reuse
+// SECTION_DISPLAY.
 const DIVERGENCE_MOVEMENTS: { key: string; label: string }[] = [
-  { key: 'agree',   label: 'CONCORDANCE' },
-  { key: 'diverge', label: 'WHERE THEY PART' },
-  { key: 'tension', label: 'CENTRAL TENSION' },
-  { key: 'closing', label: 'LIVING THE DIVERGENCE' },
+  { key: 'agree',   label: 'Concordance' },
+  { key: 'diverge', label: 'Where they part' },
+  { key: 'tension', label: 'Central tension' },
+  { key: 'closing', label: 'Living the divergence' },
 ]
 
 // Must exceed the server's maxDuration so the server — not the client — decides
@@ -197,10 +197,10 @@ function parseReading(text: string, section: string): Block[] {
       continue
     }
 
-    // The length-limit notice is chrome, not prose: its own block, set in mono.
+    // The length-limit notice is chrome, not prose: its own block.
     if (trimmed.startsWith('[This section reached its generation limit')) {
       flush()
-      push({ type: 'note', content: 'Section reached its length limit · may be incomplete' })
+      push({ type: 'note', content: 'This section reached its length limit and may be incomplete.' })
       continue
     }
 
@@ -262,41 +262,32 @@ function groupPlacements(blocks: Block[]): PlacementGroup[] {
   return groups
 }
 
-// The per-section data block: one body's Tropical and Sidereal positions shown as
-// distinct data with a Δ-sign marker. DOCTRINE.md — THE LAW: both frames are
-// presented side by side and the divergence is marked; nothing is reconciled.
-// Chrome, not prose — mono type, dimmed, copper as the sole accent.
+// One body's position in both zodiacs, beside the prose about it (DOCTRINE.md:
+// THE LAW, CO-VISIBILITY). A changed Sidereal sign is marked; nothing is reconciled.
 function ReadoutCard({ row, ayanamsa }: { row: ReadoutRow; ayanamsa: number }) {
   return (
     <div className={styles.readoutCard}>
       <p className={styles.readoutName}>
-        {row.glyph && <span className={styles.readoutGlyph}>{row.glyph} </span>}{row.name}
-        {row.retro && <span className={styles.readoutRetro}> ℞</span>}
+        {row.name}{row.glyph && <span className={styles.readoutGlyph}>{row.glyph}</span>}
+        {row.retro && <span className={styles.readoutSub}>retrograde</span>}
       </p>
-      <div className={styles.readoutFrame}>
-        <span className={styles.readoutFrameLabel}>Tropical</span>
-        <span className={styles.readoutVal}>
-          {posStr(row, 'tropical')}
-          {row.tHouse != null && <span className={styles.readoutHouse}> · H{row.tHouse}</span>}
-          {row.tDignity && <span className={styles.readoutDignity}> · {row.tDignity}</span>}
-        </span>
-      </div>
-      <div className={styles.readoutFrame}>
-        <span className={styles.readoutFrameLabel}>Sidereal</span>
-        <span className={styles.readoutVal}>
-          {posStr(row, 'sidereal')}
-          {row.sHouse != null && <span className={styles.readoutHouse}> · H{row.sHouse}</span>}
-          {row.sDignity && <span className={styles.readoutDignity}> · {row.sDignity}</span>}
-        </span>
-        {row.nakshatra && (
-          <span className={styles.readoutNak}>{row.nakshatra}{row.nakPada != null ? ` · pada ${row.nakPada}` : ''}</span>
-        )}
-      </div>
-      <p className={styles.readoutDelta}>
-        <span className={styles.readoutDeltaLabel}>Δ SIGN</span>
-        <span className={row.flip ? styles.readoutFlip : styles.readoutHold}>
-          {deltaStr(row, ayanamsa)}
-        </span>
+      {(['tropical', 'sidereal'] as const).map(f => {
+        const house = f === 'tropical' ? row.tHouse : row.sHouse
+        const dignity = f === 'tropical' ? row.tDignity : row.sDignity
+        const under = [house != null && houseWords(house), dignity].filter(Boolean).join(', ')
+        return (
+          <div key={f} className={styles.readoutFrame}>
+            <span className={styles.zodiac}>{f.toUpperCase()}</span>
+            <span className={styles.readoutVal} data-changed={(f === 'sidereal' && row.flip) || undefined}>{posWords(row, f)}</span>
+            {under && <span className={styles.readoutSub}>{under}</span>}
+            {f === 'sidereal' && row.nakshatra && (
+              <span className={styles.readoutSub}>{row.nakshatra}{row.nakPada != null ? `, pada ${row.nakPada}` : ''}</span>
+            )}
+          </div>
+        )
+      })}
+      <p className={styles.readoutVal} data-changed={row.flip || undefined}>
+        <span className="ax-sr">Sign: </span>{deltaStr(row, ayanamsa)}
       </p>
     </div>
   )
@@ -769,9 +760,8 @@ export default function ReadingPanel({ chartData, frame }: ReadingPanelProps) {
   )
 
   // Bodies that change sign between the frames — the Divergence's evidence
-  // table. Derived from the same rows the READOUT rail renders.
+  // table. Derived from the same rows the readout renders.
   const flips = buildFlips(readoutRows)
-  const bodyCount = countBodies(readoutRows)
   const unfixed = unfixedNote(countUnfixed(readoutRows))
 
   // The wall: where the free reading ends and what is behind it. Screen-only
@@ -780,17 +770,15 @@ export default function ReadingPanel({ chartData, frame }: ReadingPanelProps) {
   const locked = lockedCounts()
   const wall = (
     <div className={styles.wall}>
-      <p className={styles.wallLabel}>THE FREE READING ENDS HERE</p>
-      <p className={styles.wallText}>
+      <h3 className={styles.wallTitle}>The free reading ends here</h3>
+      <p>
         The full dossier continues with {locked.tropical} more Tropical sections,
         the {locked.sidereal}-section Sidereal reading and the {locked.synthesis} movements
         of The Divergence.
       </p>
-      <p className={styles.wallCount}>
-        {flips.length} OF {bodyCount} BODIES CHANGE SIGN BETWEEN FRAMES{unfixed}
-      </p>
+      <p>{signChangeLine(readoutRows)} {unfixed}</p>
       {unlockAsked ? (
-        <p className={styles.wallText} role="status">The full dossier is not on sale yet.</p>
+        <p role="status">The full dossier is not on sale yet.</p>
       ) : (
         <button
           type="button"
@@ -822,24 +810,24 @@ export default function ReadingPanel({ chartData, frame }: ReadingPanelProps) {
     // What is being written right now, shown beside a queued part.
     const liveKey = streamingTab as SystemSectionKey | null
     const progressNote = liveKey && liveKey !== section && activePlanetSection
-      ? `PART ${liveKey === 'tropical' ? 1 : liveKey === 'sidereal' ? 2 : 3} · SECTION ${PLANET_SECTIONS[liveKey].indexOf(activePlanetSection) + 1} OF ${PLANET_SECTIONS[liveKey].length} IN PROGRESS`
+      ? `Part ${liveKey === 'tropical' ? 'one' : liveKey === 'sidereal' ? 'two' : 'three'} is being written now, section ${PLANET_SECTIONS[liveKey].indexOf(activePlanetSection) + 1} of ${PLANET_SECTIONS[liveKey].length}.`
       : ''
 
     // One parsed block → its element. Shared by the flat layout (side-by-side /
     // Divergence) and the grouped layout (single-frame, with data blocks).
-    const renderBlock = (block: Block, key: string | number, animIndex: number) => {
+    const renderBlock = (block: Block, key: string | number) => {
       if (block.type === 'sectionFailed') {
         const errMsg = planetSectionErrors[`${section}:${block.planetSection}`]
-          || 'This section could not be generated. Check your connection and retry.'
+          || 'Check your connection.'
         return (
           <div key={key} id={aid(block)} className={styles.sectionErrorBlock}>
-            <p className={styles.sectionErrorLabel}>Section Unavailable</p>
-            <p className={styles.sectionErrorMsg}>{errMsg}</p>
+            <p>This section did not load. {errMsg}</p>
             <button
+              type="button"
               className={styles.retrySectionBtn}
               onClick={() => retryPlanetSection(section, block.planetSection)}
             >
-              Retry
+              Try again
             </button>
           </div>
         )
@@ -847,9 +835,7 @@ export default function ReadingPanel({ chartData, frame }: ReadingPanelProps) {
 
       if (block.type === 'sectionLoading') {
         return (
-          <div key={key} id={aid(block)} className={styles.sectionLoadingBlock}>
-            <div className={styles.generatingOrbit} />
-          </div>
+          <p key={key} id={aid(block)} className={styles.writing}>Writing this section.</p>
         )
       }
 
@@ -886,85 +872,58 @@ export default function ReadingPanel({ chartData, frame }: ReadingPanelProps) {
       }
 
       return (
-        <p
-          key={key}
-          id={aid(block)}
-          className={styles.paragraph}
-          style={{ animationDelay: `${Math.min(animIndex * 0.02, 0.4)}s` }}
-        >
-          {block.content}
-        </p>
+        <p key={key} id={aid(block)} className={styles.paragraph}>{block.content}</p>
       )
     }
 
     return (
       <>
-        {/* The band head and the section rail carry this heading visually
-            (design: dossier reading band); it stays in the document for
+        {/* The part's head carries this visually; it stays in the document for
             structure and for screen readers. */}
-        <h2 className={styles.srOnly}>{label.title} — {label.subtitle}</h2>
+        <h2 className="ax-sr">{label.title}: {label.subtitle}</h2>
 
-        <div className={`${styles.readingBody} ${withData ? '' : styles.flatBody}`}>
+        <div className={withData ? undefined : styles.flatBody}>
 
           {/* Section-level error */}
           {currentError && (
             <div className={styles.sectionErrorBlock}>
-              <p className={styles.sectionErrorLabel}>Section Unavailable</p>
-              <p className={styles.sectionErrorMsg}>{currentError}</p>
-              <button className={styles.retrySectionBtn} onClick={() => retrySection(section)}>
-                Retry
+              <p>This part did not load. {currentError}</p>
+              <button type="button" className={styles.retrySectionBtn} onClick={() => retrySection(section)}>
+                Try again
               </button>
             </div>
           )}
 
-          {/* Pending — waiting for earlier sections to stream */}
-          {/* A spinner means "working on this now". Parts 2 and 3 wait for
-              minutes behind Part 1, so they get a still line that says so and
-              names what is actually in progress. */}
+          {/* Parts 2 and 3 wait for minutes behind Part 1, so they say so and
+              name what is actually in progress. */}
           {!currentError && currentStatus === 'pending' && (
-            section === 'tropical' ? (
-              <div className={styles.generating}>
-                <div className={styles.generatingOrbit} />
-                <p className={styles.generatingText}>Preparing reading</p>
-              </div>
-            ) : (
-              <div className={styles.queued}>
-                <span className={styles.queuedLabel}>
-                  {section === 'sidereal' ? 'QUEUED · WRITTEN AFTER PART 1' : 'QUEUED · WRITTEN AFTER PART 2'}
-                </span>
-                {progressNote && <span>{progressNote}</span>}
-              </div>
-            )
+            <p className={styles.writing}>
+              {section === 'tropical' ? 'Preparing your reading.'
+                : `${section === 'sidereal' ? 'Written once part one is finished.' : 'Written once part two is finished.'} ${progressNote}`}
+            </p>
           )}
 
-          {/* Locked — behind the wall. A still line, like a queued part. */}
           {currentStatus === 'locked' && (
-            <div className={styles.queued}>
-              <span className={styles.queuedLabel}>LOCKED · PART OF THE FULL DOSSIER</span>
-            </div>
+            <p className={styles.writing}>This part belongs to the full dossier.</p>
           )}
 
-          {/* Loading — this section is actively streaming */}
           {!currentError && currentStatus === 'loading' && !currentText && (
-            <div className={styles.generating}>
-              <div className={styles.generatingOrbit} />
-              <p className={styles.generatingText}>
+            <div className={styles.writing}>
+              <p>
                 {activePlanetSection && isStreaming
-                  ? `Interpreting ${SECTION_DISPLAY[activePlanetSection] ?? activePlanetSection}`
-                  : 'Interpreting chart'}
+                  ? `Reading ${SECTION_DISPLAY[activePlanetSection] ?? activePlanetSection}.`
+                  : 'Reading your chart.'}
               </p>
               {/* Only when the server says this section is BUFFERED for a
                   pre-serve check (X-Axis-Delivery). Then nothing appears until
                   the whole section is ready, and an unexplained twenty seconds
                   of nothing reads as broken. A streamed section starts within
-                  about a second and needs no note — and claiming a check that
+                  about a second and needs no note, and claiming a check that
                   did not run would be false. Every later section is written
                   while the reader is still on an earlier one, so the opening
                   section is the only place the wait is visible. */}
               {isOpeningSection && bufferedDelivery && (
-                <p className={styles.generatingNote}>
-                  Each section is written in full and checked against your chart before you see it.
-                </p>
+                <p>Each section is written in full and checked against your chart before you see it.</p>
               )}
             </div>
           )}
@@ -986,22 +945,22 @@ export default function ReadingPanel({ chartData, frame }: ReadingPanelProps) {
                       className={bodies.length > 0 ? styles.placement : styles.placementSolo}
                     >
                       <div className={styles.placementProse}>
-                        {group.blocks.map((b, bi) => renderBlock(b, `${gi}-${bi}`, bi))}
+                        {group.blocks.map((b, bi) => renderBlock(b, `${gi}-${bi}`))}
                       </div>
                       {bodies.length > 0 && (
-                        <aside className={styles.placementData} aria-label="Placement positions — both frames">
+                        <aside className={styles.placementData} aria-label="Positions in both zodiacs">
                           {bodies.map(row => <ReadoutCard key={row.id} row={row} ayanamsa={chartData.ayanamsa} />)}
                         </aside>
                       )}
                     </div>
                   )
                 })}
-                {isStreaming && currentStatus === 'loading' && <span className={styles.cursor} />}
+                {isStreaming && currentStatus === 'loading' && <p className={styles.writing}>Still writing.</p>}
               </div>
             ) : (
               <div className={styles.readingText}>
-                {blocks.map((block, i) => renderBlock(block, i, i))}
-                {isStreaming && currentStatus === 'loading' && <span className={styles.cursor} />}
+                {blocks.map((block, i) => renderBlock(block, i))}
+                {isStreaming && currentStatus === 'loading' && <p className={styles.writing}>Still writing.</p>}
               </div>
             )
           )}
@@ -1026,18 +985,14 @@ export default function ReadingPanel({ chartData, frame }: ReadingPanelProps) {
     const st = sectionStates[`${sec}:${key}`] ?? 'pending'
     const inner = (
       <>
-        <span>{st === 'loading' ? '● ' : ''}{label}</span>
-        <span className={styles.railNum}>{String(i + 1).padStart(2, '0')}</span>
+        <span className={styles.railNum}>{i + 1}</span>
+        <span>{label}{st === 'loading' && <span className="ax-sr">, being written</span>}</span>
       </>
     )
     return st === 'done' || st === 'failed'
       ? <a key={key} href={`#axis-${sec}-${key}`} className={`${styles.railRow} ${styles.railLink} ${railState(`${sec}:${key}`)}`}>{inner}</a>
       : <span key={key} className={`${styles.railRow} ${railState(`${sec}:${key}`)}`}>{inner}</span>
   }
-
-  // PART 2's header metadata. No reading-time estimate: a minute count on a
-  // collapsed part reads as a cost and gives the reader a reason to skip it.
-  const sidStreaming = streamingTab === 'sidereal' && tabStatus.sidereal === 'loading'
 
   // One frame's prose band. Called twice now, in reading order, rather than once
   // for whichever frame the toggle selected.
@@ -1046,26 +1001,23 @@ export default function ReadingPanel({ chartData, frame }: ReadingPanelProps) {
     const frameStreaming = streamingTab === f && tabStatus[f] === 'loading'
     const activeIdx      = frameStreaming && activePlanetSection ? frameSections.indexOf(activePlanetSection) : -1
     const counter = activeIdx >= 0
-      ? `SECTION ${activeIdx + 1} OF ${frameSections.length}`
-      : `${frameSections.length} SECTIONS`
+      ? `Writing section ${activeIdx + 1} of ${frameSections.length}`
+      : `${frameSections.length} sections`
     return (
       <div className={styles.bandInner}>
         <div className={styles.bandHead}>
-          <span>{`// PART ${part} · ${f.toUpperCase()} FRAME · ${FRAME_KICKER[f]}`}</span>
-          <span className={styles.bandHeadRight}>
-            <span>{counter}</span>
-            {frameStreaming && <span className={styles.streaming}>● STREAMING</span>}
+          <span className={styles.partName}>
+            <span className={styles.zodiac}>{f.toUpperCase()}</span>
+            <span>{FRAME_TECHNIQUE[f]}</span>
           </span>
+          <span data-live={frameStreaming || undefined}>Part {part === 1 ? 'one' : 'two'}, {counter.toLowerCase()}</span>
         </div>
         <div className={styles.bandGrid}>
           <div className={styles.bandProse}>
             {renderSection(f, true)}
           </div>
           <aside className={styles.rail} aria-label={`Sections in the ${f} reading`}>
-            <div className={styles.railHead}>SECTIONS</div>
-            <div className={styles.railList}>
-              {frameSections.map((key, i) => railItem(f, key, (SECTION_DISPLAY[key] ?? key).toUpperCase(), i))}
-            </div>
+            {frameSections.map((key, i) => railItem(f, key, SECTION_DISPLAY[key] ?? key, i))}
           </aside>
         </div>
       </div>
@@ -1075,16 +1027,14 @@ export default function ReadingPanel({ chartData, frame }: ReadingPanelProps) {
   return (
     <div className={styles.panel} ref={panelRef}>
       {/* Screen-reader live region */}
-      <div role="status" aria-live="polite" aria-atomic="false" className={styles.srOnly}>
+      <div role="status" aria-live="polite" aria-atomic="false" className="ax-sr">
         {liveStatus}
       </div>
 
       {/* ── PART 1 — the Tropical reading ───────────────────
-          The long-form prose takes the raised reading surface
-          (DOCTRINE.md: READING SURFACE EXCEPTION). Positional data is pinned
-          beside each placement in BOTH frames, as it always was
+          Positional data sits beside each placement in BOTH zodiacs
           (DOCTRINE.md: CO-VISIBILITY). */}
-      <section className={styles.band} aria-label="Part 1 — Tropical reading">
+      <section className={styles.band} aria-label="Part one, Tropical reading">
         {frameBand('tropical', 1)}
       </section>
 
@@ -1095,30 +1045,17 @@ export default function ReadingPanel({ chartData, frame }: ReadingPanelProps) {
           frame toggle could not tell them. The frame control opens it. */}
       <section
         className={styles.band}
-        aria-label="Part 2 — Sidereal reading"
+        aria-label="Part two, Sidereal reading"
       >
         <button
           type="button"
-          className={`${styles.partToggle}${part2Open ? ` ${styles.partToggleOpen}` : ''}`}
+          className={styles.partToggle}
           aria-expanded={part2Open}
           aria-controls="axis-part-2"
           onClick={() => setPart2Open(o => !o)}
         >
-          <span className={styles.partToggleMain}>
-            {/* No frame kicker here: the band head inside carries it, and the
-                band head is what survives into the printed dossier once this
-                control is hidden. Repeating it read as a duplicate heading the
-                moment PART 2 was open. */}
-            <span className={styles.partToggleTitle}>PART 2 — THE SIDEREAL READING</span>
-            <span className={styles.partToggleMeta}>
-              {`${PLANET_SECTIONS.sidereal.length} SECTIONS`}
-              {' · READ AFTER PART 1'}
-            </span>
-          </span>
-          <span className={styles.partToggleRight}>
-            {sidStreaming && <span className={styles.streaming}>● STREAMING</span>}
-            <span className={styles.partToggleChevron} aria-hidden="true">{part2Open ? '−' : '+'}</span>
-          </span>
+          <span>{part2Open ? 'Close part two, the Sidereal reading' : 'Open part two, the Sidereal reading'}</span>
+          <span className={styles.partToggleMeta}>{PLANET_SECTIONS.sidereal.length} sections, written after part one</span>
         </button>
         {/* ⚠ Rendered whether or not it is open, and collapsed with CSS rather
             than the `hidden` attribute or a conditional. SAVE DOSSIER · PDF is
@@ -1127,7 +1064,7 @@ export default function ReadingPanel({ chartData, frame }: ReadingPanelProps) {
             whole Sidereal reading out of the artefact people keep. The print
             stylesheet re-opens it; `display: none` still takes it out of the
             accessibility tree, which is what aria-expanded=false claims. */}
-        <div id="axis-part-2" className={part2Open ? styles.partBody : styles.partCollapsed}>
+        <div id="axis-part-2" className={part2Open ? undefined : styles.partCollapsed}>
           {frameBand('sidereal', 2)}
         </div>
       </section>
@@ -1135,39 +1072,36 @@ export default function ReadingPanel({ chartData, frame }: ReadingPanelProps) {
       {/* ── PART 3 — The Divergence ─────────────────────────
           Frame-independent: it never toggles off, and it is read after both.
           The flip table is the evidence; the prose below it is the reading. */}
-      <section className={styles.divergence} aria-label="Part 3 — The Divergence">
-        <div className={styles.divRule} />
+      <section className={styles.divergence} aria-label="Part three, The Divergence">
         <div className={styles.divTop}>
           <div>
-            <div className={styles.divKicker}>{'// PART 3'}</div>
-            <div className={styles.divTitle}>THE DIVERGENCE</div>
-            <div className={styles.divSub}>FRAME-INDEPENDENT · READ AFTER BOTH · NEVER TOGGLES OFF</div>
-            <div className={styles.divCount}>
-              {flips.length} OF {bodyCount} BODIES CHANGE SIGN BETWEEN FRAMES{unfixed}
-            </div>
+            <h2 className={styles.divTitle}>The Divergence</h2>
+            <p>Part three, read after both. {signChangeLine(readoutRows)} {unfixed}</p>
           </div>
-          <div className={styles.flipTable}>
-            <div className={styles.flipHead}>
-              <span>WHERE THEY PART</span><span>TROPICAL</span><span>SIDEREAL</span>
-              <span className={styles.flipRight}>SIGNAL</span>
-            </div>
-            {flips.map(f => (
-              <div key={f.id} className={styles.flipRow}>
-                <span><span className={styles.flipGlyph}>{f.glyph}</span>{f.name}</span>
-                <span>{f.tCell}</span>
-                <span>{f.sCell}</span>
-                <span className={`${styles.flipRight} ${styles.flipSignal}`}>
-                  <span className={styles.flipDot} />{f.signal}
-                </span>
-              </div>
-            ))}
-            {flips.length === 0 && (
-              <div className={styles.flipEmpty}>
-                NO BODY CHANGES SIGN BETWEEN FRAMES. THE DIVERGENCE IS IN DEGREE AND HOUSE, NOT SIGN.
-              </div>
-            )}
-            <div className={styles.flipNote}>VIOLET MARKS UNRESOLVED TENSION. IT IS NOT AN ERROR TO FIX.</div>
-          </div>
+          {flips.length > 0 ? (
+            <table className={styles.flipTable}>
+              <thead>
+                <tr>
+                  <th><span className="ax-sr">Placement</span></th>
+                  <th className={styles.zodiac}>TROPICAL</th>
+                  <th className={styles.zodiac}>SIDEREAL</th>
+                  <th>What changes</th>
+                </tr>
+              </thead>
+              <tbody>
+                {flips.map(f => (
+                  <tr key={f.id}>
+                    <th scope="row">{f.name}</th>
+                    <td>{f.tCell}</td>
+                    <td data-changed>{f.sCell}</td>
+                    <td className={styles.flipSignal}>{f.signal}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p>Every placement keeps its sign. The two charts differ in degree and house.</p>
+          )}
         </div>
       </section>
 
@@ -1178,10 +1112,7 @@ export default function ReadingPanel({ chartData, frame }: ReadingPanelProps) {
               {renderSection('synthesis')}
             </div>
             <aside className={styles.rail} aria-label="The four movements">
-              <div className={styles.railHead}>MOVEMENTS</div>
-              <div className={styles.railListSingle}>
-                {DIVERGENCE_MOVEMENTS.map((m, i) => railItem('synthesis', m.key, m.label, i))}
-              </div>
+              {DIVERGENCE_MOVEMENTS.map((m, i) => railItem('synthesis', m.key, m.label, i))}
             </aside>
           </div>
         </div>

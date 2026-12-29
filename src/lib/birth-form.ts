@@ -16,7 +16,7 @@ export interface FieldCheck {
 }
 
 /** The time is typed and only the half of the day is missing. */
-export const CHOOSE_HALF_DAY = 'CHOOSE AM OR PM'
+export const CHOOSE_HALF_DAY = 'Choose am or pm'
 
 const check = (state: FieldCheck['state'], note: string): FieldCheck => ({ state, note })
 const isDigits = (s: string) => /^\d*$/.test(s)
@@ -24,22 +24,22 @@ const isDigits = (s: string) => /^\d*$/.test(s)
 const isTyping = (s: string) => s === '' || s === '0'
 
 export function checkBirthDate({ day, month, year }: { day: string; month: string; year: string }): FieldCheck {
-  if (![day, month, year].every(isDigits)) return check('invalid', 'NUMBERS ONLY')
-  if (Number(month) > 12) return check('invalid', 'MONTH IS 1–12 · DAY GOES FIRST')
-  if (isTyping(day) || isTyping(month) || year.length < 4) return check('incomplete', 'DD · MM · YYYY')
+  if (![day, month, year].every(isDigits)) return check('invalid', 'Numbers only')
+  if (Number(month) > 12) return check('invalid', 'Months run 1 to 12, and the day goes first')
+  if (isTyping(day) || isTyping(month) || year.length < 4) return check('incomplete', '')
   // The API takes years 1–9999; isValidCalendarDate alone would pass year 0.
-  if (Number(year) < 1 || !isValidCalendarDate(Number(year), Number(month), Number(day))) return check('invalid', 'NO SUCH DATE')
-  return check('ok', '✓ SET')
+  if (Number(year) < 1 || !isValidCalendarDate(Number(year), Number(month), Number(day))) return check('invalid', 'There is no such date')
+  return check('ok', '')
 }
 
 export function checkBirthTime({ hour, minute, ampm }: { hour: string; minute: string; ampm: HalfDay | '' }): FieldCheck {
-  if (![hour, minute].every(isDigits)) return check('invalid', 'NUMBERS ONLY')
-  if (Number(hour) > 12) return check('invalid', 'HOUR IS 1–12')
-  if (hour === '00') return check('invalid', 'MIDNIGHT IS 12 AM')
-  if (Number(minute) > 59) return check('invalid', 'MINUTES ARE 0–59')
+  if (![hour, minute].every(isDigits)) return check('invalid', 'Numbers only')
+  if (Number(hour) > 12) return check('invalid', 'Hours run 1 to 12')
+  if (hour === '00') return check('invalid', 'Midnight is 12 am')
+  if (Number(minute) > 59) return check('invalid', 'Minutes run 0 to 59')
   if (isTyping(hour) || minute === '') return check('incomplete', '')
   if (!ampm) return check('incomplete', CHOOSE_HALF_DAY)
-  return check('ok', '✓ SET')
+  return check('ok', '')
 }
 
 /** A 12-hour clock hour (1–12) as 0–23. */

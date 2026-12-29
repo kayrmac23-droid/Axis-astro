@@ -3,7 +3,7 @@ import Link from 'next/link'
 import styles from '../guides/guides.module.css'
 
 export const metadata: Metadata = {
-  title: 'Privacy — AXIS',
+  title: 'Privacy, AXIS',
   description: 'What AXIS does with your birth details: what is sent where, what is kept, and for how long.',
 }
 
@@ -15,18 +15,17 @@ export const metadata: Metadata = {
 // reading-thread.ts (THREAD_TTL_SECONDS), api/geocode (GEO_CACHE_TTL_SECONDS),
 // route-rate-limiter.ts (QUOTA_TTL_SECS), saved-chart.ts, analytics.ts, layout.tsx.
 
-const RAIL = [
-  { n: '01', label: 'WHAT YOU GIVE US' },
-  { n: '02', label: 'WHERE IT GOES' },
-  { n: '03', label: 'WHAT IS KEPT' },
-  { n: '04', label: 'ANALYTICS' },
+const INDEX = [
+  { id: 'give', label: 'What you give us' },
+  { id: 'goes', label: 'Where it goes' },
+  { id: 'kept', label: 'What is kept' },
+  { id: 'analytics', label: 'Analytics' },
 ]
 
 export default function PrivacyPage() {
   return (
     <main className={styles.main}>
       <section className={styles.hero}>
-        <div className={styles.kicker}>{'// PRIVACY'}</div>
         <h1 className={styles.h1}>What happens to your birth details</h1>
         <p className={styles.lede}>
           A chart needs a date, a time and a place. Here is exactly where those go, what is
@@ -35,9 +34,12 @@ export default function PrivacyPage() {
       </section>
 
       <section className={styles.body}>
+        <nav className={styles.rail} aria-label="On this page">
+          {INDEX.map(item => <a key={item.id} href={`#${item.id}`} className={styles.railItem}>{item.label}</a>)}
+        </nav>
+
         <div className={styles.prose}>
-          <div className={styles.entry}>
-            <div className={styles.microLabel}>01 · WHAT YOU GIVE US</div>
+          <div id="give" className={styles.entry}>
             <h2 className={styles.entryH}>Date, time and place of birth</h2>
             <p className={styles.para}>
               You enter a birth date, a birth time (or mark it unknown) and a place. For synastry,
@@ -46,14 +48,13 @@ export default function PrivacyPage() {
             </p>
           </div>
 
-          <div className={styles.entry}>
-            <div className={styles.microLabel}>02 · WHERE IT GOES</div>
+          <div id="goes" className={styles.entry}>
             <h2 className={styles.entryH}>Outside services, each given only what it needs</h2>
             <p className={styles.para}>
               <strong>Place search.</strong> The text you type into the place field is sent, from
               our server, to two OpenStreetMap-based services to find coordinates: Komoot&rsquo;s
               Photon as you type, for suggestions, and OpenStreetMap&rsquo;s Nominatim when you
-              press Enter or SEARCH. Your own IP address is not passed on.
+              press Enter or Search. Your own IP address is not passed on.
             </p>
             <p className={styles.para}>
               <strong>Pluto&rsquo;s position.</strong> Only for a birth before 1885 or after 2099:
@@ -70,8 +71,7 @@ export default function PrivacyPage() {
             </p>
           </div>
 
-          <div className={`${styles.entry} ${styles.entryRule}`}>
-            <div className={styles.microLabel}>03 · WHAT IS KEPT</div>
+          <div id="kept" className={styles.entry}>
             <h2 className={styles.entryH}>Everything expires on its own</h2>
             <p className={styles.para}>
               <strong>Readings</strong> are cached for up to 30 days so that opening the same chart
@@ -100,8 +100,7 @@ export default function PrivacyPage() {
             </p>
           </div>
 
-          <div className={styles.entry}>
-            <div className={styles.microLabel}>04 · ANALYTICS</div>
+          <div id="analytics" className={styles.entry}>
             <h2 className={styles.entryH}>Counting visits, not reading charts</h2>
             <p className={styles.para}>
               AXIS uses Vercel Web Analytics and Speed Insights to count page views and measure load
@@ -120,21 +119,10 @@ export default function PrivacyPage() {
           </div>
 
           <div className={styles.ctas}>
-            <Link href="/#get-reading" className={`${styles.btn} ${styles.btnSolid}`}>CAST YOUR CHART</Link>
-            <Link href="/method" className={`${styles.btn} ${styles.btnOutline}`}>THE METHOD</Link>
+            <Link href="/#get-reading" className={styles.primary}>Cast your chart</Link>
+            <Link href="/method" className={styles.link}>The Method</Link>
           </div>
         </div>
-
-        <aside className={styles.rail}>
-          {RAIL.map(item => (
-            <span key={item.n} className={styles.railItem}>
-              <span>{item.label}</span><span className={styles.railNum}>{item.n}</span>
-            </span>
-          ))}
-          <div className={styles.railNote}>
-            NO ACCOUNTS.<br />NOTHING SOLD.<br />EVERYTHING EXPIRES.
-          </div>
-        </aside>
       </section>
     </main>
   )

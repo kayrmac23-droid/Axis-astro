@@ -57,7 +57,7 @@ export function dms(v: number): string {
   return d + '°' + String(m).padStart(2, '0') + '′'
 }
 
-export function lonStr(lon: number): string {
+function lonParts(lon: number): { deg: string; sign: number } {
   // Round to whole arcminutes FIRST, then split into sign/degree/minute. Deriving
   // the sign from the raw longitude and formatting the remainder separately lets a
   // value like 29.996° into a sign round its minutes up to 60 → an impossible
@@ -68,7 +68,13 @@ export function lonStr(lon: number): string {
   const s = Math.floor(total / 1800) % 12
   const d = Math.floor(within / 60)
   const m = within % 60
-  return d + '°' + String(m).padStart(2, '0') + '′ ' + ZODIAC_GLYPHS[s]
+  return { deg: d + '°' + String(m).padStart(2, '0') + '′', sign: s }
+}
+
+/** "12°05′ ♎︎" */
+export function lonStr(lon: number): string {
+  const { deg, sign } = lonParts(lon)
+  return deg + ' ' + ZODIAC_GLYPHS[sign]
 }
 
 export interface ReadoutRow {
@@ -121,12 +127,26 @@ export function posStr(r: ReadoutRow, frame: 'tropical' | 'sidereal'): string {
   return lonStr(frame === 'tropical' ? r.tLon : r.sLon)
 }
 
-/** The Δ cell: the shift, the hold with its margin, or that it turns on the birth time. */
+/** posStr with the sign written out, for a table a newcomer reads: "12°05′ Libra",
+ *  or "Virgo or Libra" when the birth day does not fix the sign. */
+export function posWords(r: ReadoutRow, frame: 'tropical' | 'sidereal'): string {
+  const range = frame === 'tropical' ? r.tRange : r.sRange
+  if (range) return `${SIGN_NAMES[range[0]]} or ${SIGN_NAMES[range[1]]}`
+  const { deg, sign } = lonParts(frame === 'tropical' ? r.tLon : r.sLon)
+  return `${deg} ${SIGN_NAMES[sign]}`
+}
+
+/** "1st house" */
+export function houseWords(house: number): string {
+  return `${house}${['st', 'nd', 'rd'][house - 1] ?? 'th'} house`
+}
+
+/** The change-of-sign cell: the shift, the hold with its margin, or that it turns on the birth time. */
 export function deltaStr(r: ReadoutRow, ayanamsa: number): string {
-  if (r.tRange || r.sRange) return 'SIGN UNFIXED'
+  if (r.tRange || r.sRange) return 'Not fixed'
   return r.flip
     ? `${ZODIAC_GLYPHS[r.tSign]} → ${ZODIAC_GLYPHS[r.sSign]}`
-    : `HOLDS · ${dms(Math.abs((norm(r.tLon) % 30) - ayanamsa))}`
+    : `Holds, ${dms(Math.abs((norm(r.tLon) % 30) - ayanamsa))}`
 }
 
 // Builds the readout rows (both frames, always) from a dual chart. ASC and MC
@@ -145,12 +165,12 @@ export function buildReadoutRows(data: DualChartData): ReadoutRow[] {
   const ranges = signRanges(data)
   const out: ReadoutRow[] = !timeKnown ? [] : [
     {
-      id: 'asc', glyph: '', name: 'ASC', tLon: tropical.ascendant, sLon: sidereal.ascendant,
+      id: 'asc', glyph: '', name: 'Ascendant', tLon: tropical.ascendant, sLon: sidereal.ascendant,
       tSign: Math.floor(norm(tropical.ascendant) / 30), sSign: Math.floor(norm(sidereal.ascendant) / 30),
       flip: false, tHouse: null, sHouse: null, retro: false, tDignity: '', sDignity: '', nakshatra: '', nakPada: null, isAngle: true, tRange: null, sRange: null,
     },
     {
-      id: 'mc', glyph: '', name: 'MC', tLon: tropical.midheaven, sLon: sidereal.midheaven,
+      id: 'mc', glyph: '', name: 'Midheaven', tLon: tropical.midheaven, sLon: sidereal.midheaven,
       tSign: Math.floor(norm(tropical.midheaven) / 30), sSign: Math.floor(norm(sidereal.midheaven) / 30),
       flip: false, tHouse: null, sHouse: null, retro: false, tDignity: '', sDignity: '', nakshatra: '', nakPada: null, isAngle: true, tRange: null, sRange: null,
     },
@@ -169,7 +189,7 @@ export function buildReadoutRows(data: DualChartData): ReadoutRow[] {
     const tRange = ranges.get(name.toLowerCase())?.tropical ?? null
     const sRange = ranges.get(name.toLowerCase())?.sidereal ?? null
     out.push({
-      id: name.toLowerCase(), glyph: PLANET_GLYPH[name] ?? '', name: name.toUpperCase(),
+      id: name.toLowerCase(), glyph: PLANET_GLYPH[name] ?? '', name,
       tLon: tp.longitude, sLon: sp.longitude,
       tSign, sSign, flip: !tRange && !sRange && tSign !== sSign,
       tRange, sRange,
@@ -198,7 +218,7 @@ export interface FlipRow {
   name: string
   tCell: string
   sCell: string
-  /** 'SIGN + HOUSE' when the whole-sign house moves too, else 'SIGN'. */
+  /** 'Sign and house' when the whole-sign house moves too, else 'Sign'. */
   signal: string
 }
 
@@ -215,12 +235,12 @@ export function buildFlips(rows: ReadoutRow[]): FlipRow[] {
       tCell: cell(r.tSign, r.tHouse),
       sCell: cell(r.sSign, r.sHouse),
       signal: r.tHouse != null && r.sHouse != null && r.tHouse !== r.sHouse
-        ? 'SIGN + HOUSE'
-        : 'SIGN',
+        ? 'Sign and house'
+        : 'Sign',
     }))
 }
 
-/** Bodies counted for the "N OF M BODIES CHANGE SIGN" line — angles excluded,
+/** Bodies counted for the "N of your M placements change sign" line — angles excluded,
  *  matching buildFlips, and so is a body whose sign the birth day does not fix:
  *  whether it changes sign is not known, so it is in neither number. */
 export function countBodies(rows: ReadoutRow[]): number {
@@ -232,20 +252,35 @@ export function countUnfixed(rows: ReadoutRow[]): number {
   return rows.filter(r => !r.isAngle && (r.tRange || r.sRange)).length
 }
 
-/** The suffix for the count line when some bodies are unfixed. */
-export const unfixedNote = (n: number) => n > 0 ? ` · ${n} MORE TURN ON THE BIRTH TIME` : ''
+const COUNT_WORDS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
+const count = (n: number) => COUNT_WORDS[n] ?? String(n)
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+
+/** "Seven of your twelve placements change sign." `whose` is "your", or "the"
+ *  where the chart is not the reader's. With bodies the date does not fix, the
+ *  total is left out: unfixedNote gives the rest. */
+export function signChangeLine(rows: ReadoutRow[], whose = 'your'): string {
+  const n = rows.filter(r => r.flip && !r.isAngle).length
+  if (countUnfixed(rows)) return `${capital(count(n))} of ${whose} placements ${n < 2 ? 'changes' : 'change'} sign.`
+  if (n === countBodies(rows)) return `All ${count(n)} of ${whose} placements change sign.`
+  return `${capital(count(n))} of ${whose} ${count(countBodies(rows))} placements ${n < 2 ? 'changes' : 'change'} sign.`
+}
+
+/** The sentence after it when some bodies are unfixed, else ''. */
+export const unfixedNote = (n: number) =>
+  n > 0 ? `${capital(count(n))} more ${n === 1 ? 'depends' : 'depend'} on the birth time.` : ''
 
 // ── The Ascendant's margin (DOCTRINE: BIRTH-TIME PRECISION 2) ────────────────
 //
 // Data only, as the polar-circle flag is: for each frame, how many minutes
 // before and after the stated time the Ascendant changes sign, and into which
 // sign. Shown on every chart with a known birth time; a side within
-// ASC_MARGIN_MARK_MINUTES is marked and its neighbouring sign named. No
+// ASC_MARGIN_MARK_MINUTES is marked. No
 // threshold guesses how exact the reader's time is: the reader reads the
 // margin against what they know of it. Nothing here reaches the reading.
 
 export interface MarginSideView {
-  /** "♊︎ −12 MIN", or "NONE WITHIN 6 H". */
+  /** "Gemini 12 minutes earlier", or "no change in the 6 hours before". */
   label: string
   tight: boolean
 }
@@ -253,21 +288,14 @@ export interface MarginFrameView {
   frame: 'tropical' | 'sidereal'
   before: MarginSideView
   after: MarginSideView
-  /** "SIDEREAL ASC IS ARIES 4 MIN EARLIER", for each tight side. */
-  notes: string[]
 }
 
 export function ascendantMarginView(m: AscendantMargin | undefined): MarginFrameView[] | null {
   if (!m) return null
-  const glyph = (sign: string) => ZODIAC_GLYPHS[(SIGN_NAMES as readonly string[]).indexOf(sign)] ?? sign
-  const side = (s: AscendantMarginSide | null, sign: '−' | '+'): MarginSideView => s
-    ? { label: `${glyph(s.sign)} ${sign}${s.minutes} MIN`, tight: s.minutes <= ASC_MARGIN_MARK_MINUTES }
-    : { label: `NONE WITHIN ${ASC_MARGIN_SEARCH_MINUTES / 60} H`, tight: false }
-  return (['tropical', 'sidereal'] as const).map(frame => {
-    const { before, after } = m[frame]
-    const notes = ([[before, 'EARLIER'], [after, 'LATER']] as const)
-      .filter(([s]) => !!s && s.minutes <= ASC_MARGIN_MARK_MINUTES)
-      .map(([s, when]) => `${frame.toUpperCase()} ASC IS ${s!.sign.toUpperCase()} ${s!.minutes} MIN ${when}`)
-    return { frame, before: side(before, '−'), after: side(after, '+'), notes }
-  })
+  const side = (s: AscendantMarginSide | null, when: 'earlier' | 'later'): MarginSideView => s
+    ? { label: `${s.sign} ${s.minutes} ${s.minutes === 1 ? 'minute' : 'minutes'} ${when}`, tight: s.minutes <= ASC_MARGIN_MARK_MINUTES }
+    : { label: `no change in the ${ASC_MARGIN_SEARCH_MINUTES / 60} hours ${when === 'earlier' ? 'before' : 'after'}`, tight: false }
+  return (['tropical', 'sidereal'] as const).map(frame => ({
+    frame, before: side(m[frame].before, 'earlier'), after: side(m[frame].after, 'later'),
+  }))
 }

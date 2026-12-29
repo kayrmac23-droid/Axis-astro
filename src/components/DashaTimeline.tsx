@@ -5,13 +5,13 @@
 // in every frame-toggle state; it hides nothing Tropical, and no Tropical
 // timeline is drawn beside it. Without a birth time there is no timeline, only
 // a notice.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { DualChartData } from '@/lib/astro-calc'
 import { computeVimshottariTimeline, type DashaPeriod } from '@/lib/interpretation-engine'
+import { MONTHS } from '@/lib/cast-line'
 import styles from './DashaTimeline.module.css'
 
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
-const month = (ms: number) => { const d = new Date(ms); return `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}` }
+const month = (ms: number) => { const d = new Date(ms); return `${MONTHS[d.getUTCMonth()].slice(0, 3)} ${d.getUTCFullYear()}` }
 
 interface Props {
   chartData: DualChartData
@@ -19,18 +19,22 @@ interface Props {
   now?: number
 }
 
-function Rows({ periods, current, mark }: { periods: DashaPeriod[]; current: number; mark?: string }) {
+function Periods({ title, periods, current, mark }: { title: string; periods: DashaPeriod[]; current: number; mark?: string }) {
   return (
-    <tbody>
-      {periods.map((p, i) => (
-        <tr key={`${p.lord}-${p.startMS}`} className={styles.row} data-current={i === current} aria-current={i === current ? 'true' : undefined}>
-          <td className={styles.lord}>{p.lord.toUpperCase()}</td>
-          <td className={styles.date}>{p.fromBirth ? `${month(p.startMS)} · BIRTH` : month(p.startMS)}</td>
-          <td className={styles.date}>{month(p.endMS)}</td>
-          <td className={styles.now}>{i === current ? (mark ? `NOW · ${mark}` : 'NOW') : ''}</td>
-        </tr>
-      ))}
-    </tbody>
+    <table className={styles.table}>
+      <caption>{title}</caption>
+      <thead className="ax-sr"><tr><th>Lord</th><th>From</th><th>Until</th><th>Now</th></tr></thead>
+      <tbody>
+        {periods.map((p, i) => (
+          <tr key={`${p.lord}-${p.startMS}`} aria-current={i === current ? 'true' : undefined}>
+            <th scope="row">{p.lord}</th>
+            <td>{p.fromBirth ? 'Birth' : month(p.startMS)}</td>
+            <td>{month(p.endMS)}</td>
+            <td>{i === current ? (mark ? `Now, ${mark}` : 'Now') : ''}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   )
 }
 
@@ -47,23 +51,18 @@ export default function DashaTimeline({ chartData, now }: Props) {
   const at = now ?? clock
   const tl = useMemo(() => (at === null ? undefined : computeVimshottariTimeline(chartData, at)), [chartData, at])
 
-  const head = (
-    <div className={styles.head}>
-      <span className={styles.title}>SIDEREAL · VIMSHOTTARI</span>
-      <span className={styles.note}>DASHA PERIODS FROM BIRTH</span>
-    </div>
+  const shell = (body: ReactNode) => (
+    <section className={styles.timeline} aria-label="Sidereal Vimshottari dasha timeline">
+      <h2 className={styles.title}><span>SIDEREAL</span> · VIMSHOTTARI</h2>
+      {body}
+    </section>
   )
 
-  if (tl === undefined || at === null) {
-    return <section className={styles.timeline} aria-label="Sidereal Vimshottari dasha timeline">{head}</section>
-  }
+  if (tl === undefined || at === null) return shell(null)
 
   if (!tl) {
-    return (
-      <section className={styles.timeline} aria-label="Sidereal Vimshottari dasha timeline">
-        <div className={styles.head}><span className={styles.title}>SIDEREAL · VIMSHOTTARI</span></div>
-        <p className={styles.notice}>The dasha periods need a birth time. Without one the Moon&rsquo;s position, and with it every period boundary, can move by years, so no timeline is shown.</p>
-      </section>
+    return shell(
+      <p className={styles.intro}>The dasha periods need a birth time. Without one the Moon&rsquo;s position, and with it every period boundary, can move by years, so no timeline is shown.</p>,
     )
   }
 
@@ -71,46 +70,35 @@ export default function DashaTimeline({ chartData, now }: Props) {
   const span  = tl.mahadashas[8].endMS - first
   const maha  = tl.currentMaha >= 0 ? tl.mahadashas[tl.currentMaha] : null
   const nowAt = maha ? (at - first) / span : -1
-  const transition = tl.transition === 'began' ? 'TRANSITION · JUST BEGAN' : tl.transition === 'ending' ? 'TRANSITION · CLOSING' : undefined
+  const transition = tl.transition === 'began' ? 'TRANSITION, just began' : tl.transition === 'ending' ? 'TRANSITION, closing' : undefined
 
-  return (
-    <section className={styles.timeline} aria-label="Sidereal Vimshottari dasha timeline">
-      {head}
+  return shell(
+    <>
+      <p className={styles.intro}>
+        The Sidereal tradition divides a life into periods, each under one planet. These are yours, from birth.
+        They are given in months, not days: each arcminute of the Moon moves these boundaries by about nine days.
+      </p>
 
       <div className={styles.strip} aria-hidden="true">
         {tl.mahadashas.map((p, i) => (
           <span
             key={p.lord}
-            className={styles.seg}
-            data-current={i === tl.currentMaha}
+            data-current={i === tl.currentMaha || undefined}
             style={{ flexGrow: p.endMS - p.startMS }}
-            title={`${p.lord} ${month(p.startMS)} – ${month(p.endMS)}`}
+            title={`${p.lord}, ${month(p.startMS)} to ${month(p.endMS)}`}
           >
-            <span className={styles.segLabel}>{p.lord.slice(0, 2).toUpperCase()}</span>
+            {p.lord}
           </span>
         ))}
-        {nowAt >= 0 && nowAt <= 1 && <span className={styles.tick} style={{ left: `${nowAt * 100}%` }} />}
+        {nowAt >= 0 && nowAt <= 1 && <i className={styles.tick} style={{ left: `${nowAt * 100}%` }} />}
       </div>
 
-      <div className={styles.tableScroll}>
-        <table className={styles.table}>
-          <caption className={styles.caption}>MAHADASHA</caption>
-          <thead><tr><th>LORD</th><th>FROM</th><th>UNTIL</th><th /></tr></thead>
-          <Rows periods={tl.mahadashas} current={tl.currentMaha} />
-        </table>
+      <div className={styles.tables}>
+        <Periods title="Mahadasha, the long periods" periods={tl.mahadashas} current={tl.currentMaha} />
+        {maha && (
+          <Periods title={`Antardasha, within the ${maha.lord} mahadasha`} periods={tl.antardashas} current={tl.currentAntar} mark={transition} />
+        )}
       </div>
-
-      {maha && (
-        <div className={styles.tableScroll}>
-          <table className={styles.table}>
-            <caption className={styles.caption}>{`ANTARDASHA · ${maha.lord.toUpperCase()} MAHADASHA`}</caption>
-            <thead><tr><th>LORD</th><th>FROM</th><th>UNTIL</th><th /></tr></thead>
-            <Rows periods={tl.antardashas} current={tl.currentAntar} mark={transition} />
-          </table>
-        </div>
-      )}
-
-      <p className={styles.method}>Months, not days: each arcminute of the Moon moves these boundaries by about nine days.</p>
-    </section>
+    </>,
   )
 }

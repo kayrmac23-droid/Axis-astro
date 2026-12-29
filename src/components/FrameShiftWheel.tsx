@@ -19,9 +19,9 @@
    • LOOK CLOSER turns the wheel to the selected body and moves in
      until its degree can be read off the scale, at any width.
    ============================================================ */
-import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import type { DualChartData } from '@/lib/astro-calc'
-import { buildReadoutRows, dms, posStr } from '@/lib/readout'
+import { buildReadoutRows, dms, posWords } from '@/lib/readout'
 import { SkyWheel } from '@/lib/sky-wheel/engine'
 import { buildSkyModel } from '@/lib/sky-wheel/geometry'
 import { paletteOf } from '@/lib/sky-wheel/palette'
@@ -34,9 +34,11 @@ interface FrameShiftWheelProps {
   selected?: string | null
   /** Called with the clicked id; null clears. */
   onSelect?: (id: string | null) => void
+  /** Said under the wheel while nothing is selected. */
+  prompt?: ReactNode
 }
 
-export default function FrameShiftWheel({ data, frame, selected = null, onSelect }: FrameShiftWheelProps) {
+export default function FrameShiftWheel({ data, frame, selected = null, onSelect, prompt = 'Choose a planet to see its aspects.' }: FrameShiftWheelProps) {
   const stageRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const wheelRef = useRef<SkyWheel | null>(null)
@@ -58,15 +60,17 @@ export default function FrameShiftWheel({ data, frame, selected = null, onSelect
     wheelRef.current = wheel
     const fit = () => wheel.resize(stage.clientWidth, stage.clientHeight)
     const show = () => {
+      fit()
       wheel.setFrame(now.current.frame, true)
       wheel.select(now.current.selected, true)
       wheel.aim(now.current.closeOn, true)
     }
-    fit()
     show()
     // A canvas prints as the picture it holds, with white wherever it is clear.
-    // The kept copy gets the whole wheel, nothing selected, on the page's dark.
+    // The kept copy gets the whole wheel, nothing selected, on the page's dark,
+    // and at three pixels to one, whatever screen it is saved from.
     const forPrint = () => {
+      wheel.resize(stage.clientWidth, stage.clientHeight, 3)
       wheel.select(null, true)
       wheel.aim(null, true)
       c.save()
@@ -106,7 +110,7 @@ export default function FrameShiftWheel({ data, frame, selected = null, onSelect
 
   const label = 'Frame-shift chart wheel: the real sky inside a zodiac ring that turns between tropical and sidereal alignment.'
     + ` Offset ${dms(data.ayanamsa)}. Now set to ${frame}.`
-    + (row ? ` Selected: ${row.name}, tropical ${posStr(row, 'tropical')}, sidereal ${posStr(row, 'sidereal')}.` : '')
+    + (row ? ` Selected: ${row.name}, tropical ${posWords(row, 'tropical')}, sidereal ${posWords(row, 'sidereal')}.` : '')
 
   return (
     <div className={styles.root}>
@@ -126,21 +130,23 @@ export default function FrameShiftWheel({ data, frame, selected = null, onSelect
           {row ? (
             <>
               <b>{row.name}</b>
-              <span>Tropical <i>{posStr(row, 'tropical')}</i></span>
-              <span>Sidereal <i>{posStr(row, 'sidereal')}</i></span>
+              <span>Tropical <i>{posWords(row, 'tropical')}</i></span>
+              <span>Sidereal <i>{posWords(row, 'sidereal')}</i></span>
             </>
-          ) : <span>Choose a planet to see its aspects.</span>}
+          ) : <span>{prompt}</span>}
         </p>
         {row && (
           <button type="button" className={styles.closer} aria-pressed={closeOn !== null} onClick={() => setClose(v => !v)}>
             {closeOn ? 'Whole wheel' : 'Look closer'}
           </button>
         )}
+        {row && (
+          <p className={styles.key}>
+            <span><i className={styles.lineHard} />Conjunction, square, opposition</span>
+            <span><i className={styles.lineSoft} />Trine, sextile</span>
+          </p>
+        )}
       </div>
-      <p className={styles.key}>
-        <span><i className={styles.lineHard} />Conjunction, square, opposition</span>
-        <span><i className={styles.lineSoft} />Trine, sextile</span>
-      </p>
     </div>
   )
 }

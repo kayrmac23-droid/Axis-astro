@@ -19,12 +19,12 @@ describe('checkBirthDate', () => {
 
   it('refuses a date that never happened', () => {
     for (const [d, m, y] of [['31', '02', '1990'], ['29', '02', '1999'], ['31', '4', '1985'], ['32', '1', '1990'], ['00', '5', '1990'], ['1', '1', '0000']]) {
-      expect(date(d, m, y), `${d}.${m}.${y}`).toEqual({ state: 'invalid', note: 'NO SUCH DATE' })
+      expect(date(d, m, y), `${d}.${m}.${y}`).toEqual({ state: 'invalid', note: 'There is no such date' })
     }
   })
 
   it('tells a reader who typed the month first which way round it goes', () => {
-    expect(date('12', '25', '1990')).toEqual({ state: 'invalid', note: 'MONTH IS 1–12 · DAY GOES FIRST' })
+    expect(date('12', '25', '1990')).toEqual({ state: 'invalid', note: 'Months run 1 to 12, and the day goes first' })
   })
 
   it('refuses anything that is not a number', () => {
@@ -35,26 +35,26 @@ describe('checkBirthDate', () => {
 
   it('says nothing is wrong while the date is still being typed', () => {
     for (const [d, m, y] of [['', '', ''], ['3', '', ''], ['31', '2', ''], ['31', '2', '199'], ['0', '', ''], ['1', '0', '']]) {
-      expect(date(d, m, y), `${d}.${m}.${y}`).toEqual({ state: 'incomplete', note: 'DD · MM · YYYY' })
+      expect(date(d, m, y), `${d}.${m}.${y}`).toEqual({ state: 'incomplete', note: '' })
     }
   })
 })
 
 describe('checkBirthTime', () => {
   it('is not complete until AM or PM is chosen', () => {
-    expect(time('7', '30', '')).toEqual({ state: 'incomplete', note: 'CHOOSE AM OR PM' })
+    expect(time('7', '30', '')).toEqual({ state: 'incomplete', note: 'Choose am or pm' })
     expect(time('7', '30', 'PM').state).toBe('ok')
     expect(time('12', '0', 'AM').state).toBe('ok')
   })
 
   it('refuses a 24-hour time, which used to cast hour 26', () => {
-    expect(time('14', '30', 'PM')).toEqual({ state: 'invalid', note: 'HOUR IS 1–12' })
-    expect(time('14', '30', '')).toEqual({ state: 'invalid', note: 'HOUR IS 1–12' })
-    expect(time('00', '15', 'AM')).toEqual({ state: 'invalid', note: 'MIDNIGHT IS 12 AM' })
+    expect(time('14', '30', 'PM')).toEqual({ state: 'invalid', note: 'Hours run 1 to 12' })
+    expect(time('14', '30', '')).toEqual({ state: 'invalid', note: 'Hours run 1 to 12' })
+    expect(time('00', '15', 'AM')).toEqual({ state: 'invalid', note: 'Midnight is 12 am' })
   })
 
   it('refuses minutes past 59 and anything that is not a number', () => {
-    expect(time('7', '60', 'AM')).toEqual({ state: 'invalid', note: 'MINUTES ARE 0–59' })
+    expect(time('7', '60', 'AM')).toEqual({ state: 'invalid', note: 'Minutes run 0 to 59' })
     expect(time('7', 'x', 'AM').state).toBe('invalid')
     expect(time('b', '10', 'AM').state).toBe('invalid')
   })
@@ -77,7 +77,7 @@ describe('BirthForm, before anything is typed', () => {
   const html = renderToStaticMarkup(createElement(BirthForm, { onSubmit: () => {}, loading: false }))
 
   it('chooses neither AM nor PM for the reader', () => {
-    expect(html).toMatch(/aria-pressed="false"[^>]*>AM</)
-    expect(html).toMatch(/aria-pressed="false"[^>]*>PM</)
+    expect(html).toMatch(/aria-pressed="false"[^>]*>am</)
+    expect(html).toMatch(/aria-pressed="false"[^>]*>pm</)
   })
 })

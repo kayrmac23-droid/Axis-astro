@@ -1,40 +1,87 @@
-/* The results tabs (flag on only). Mono labels, radius 0, hairline rules, no
-   cards; cyan marks the selected tab (cyan = selected). */
-.tabs {
-  display: flex;
-  gap: 0;
-  margin-top: 28px;
-  border-bottom: 1px solid var(--hairline-strong);
+/* The results page: header, wheel beside positions, entries, timeline. */
+.dossier { width: 100%; }
+.page {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 28px var(--page-pad) 0;
 }
+
+/* ─── Tabs ────────────────────────────────────────── */
+.tabs { display: flex; gap: 32px; flex: none; }
 .tab {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  color: var(--text-3);
+  min-height: 48px;
+  margin-bottom: -1px;
+  padding: 8px 0 12px;
+  font-size: 1.25rem;
+  color: var(--body);
   background: none;
-  border: none;
+  border: 0;
   border-bottom: 2px solid transparent;
   border-radius: 0;
-  margin-bottom: -1px;
-  padding: 14px 22px;
   cursor: pointer;
 }
-.tab:hover { color: var(--text); }
-.tab[data-active='true'] { color: var(--text); border-bottom-color: var(--cyan); }
-.tab:focus-visible { outline: 1px solid var(--cyan); outline-offset: -1px; }
+.tab:hover { color: var(--heading); }
+.tab[aria-selected='true'] { color: var(--live); border-bottom-color: var(--live); }
 
 .pane[data-hidden='true'] { display: none; }
 
-.cta {
-  display: flex;
-  justify-content: center;
-  padding: 40px 0 0;
+/* ─── Wheel and positions ─────────────────────────── */
+.instrument {
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 7fr);
+  gap: clamp(32px, 4vw, 64px);
+  align-items: start;
+  padding-top: 20px;
+}
+.wheel {
+  position: sticky;
+  top: 88px;
+  width: 100%;
+  max-width: max(460px, calc(100svh - 190px));
+  justify-self: center;
 }
 
-/* Saved edition (DOCTRINE.md: PRINT SURFACE): the wheel and the readout table,
-   then the letter. Tabs and every control stay on screen. A pane that is hidden
-   on screen prints. */
+.entry { scroll-margin-top: 88px; }
+
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 48px;
+  margin-top: var(--section);
+  padding: 40px 0;
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+}
+.primary { composes: ax-btn ax-btn-solid from global; }
+
+/* ─── Actions ─────────────────────────────────────── */
+.actions {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 48px var(--page-pad) 80px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px 32px;
+}
+.quiet { composes: ax-link from global; }
+.secondary { composes: ax-btn from global; }
+
+@media (max-width: 1040px) {
+  .instrument { grid-template-columns: minmax(0, 1fr); }
+  .wheel { position: static; max-width: 660px; }
+  .actions { justify-content: flex-start; }
+}
+
+/* Saved edition (DOCTRINE.md: PRINT SURFACE): the wheel and the positions, then
+   the reading. Controls stay on screen. A pane hidden on screen prints. */
 @media print {
-  .tabs, .cta { display: none !important; }
+  .tabs, .next, .actions { display: none !important; }
+  .page { padding: 0; }
   .pane[data-hidden='true'] { display: block; }
+  .instrument { display: block; }
+  .wheel { position: static; max-width: none; }
 }

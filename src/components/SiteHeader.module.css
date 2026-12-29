@@ -1,130 +1,72 @@
-/* ─── Header shell ────────────────────────────────── */
 .header {
   position: sticky;
   top: 0;
   z-index: 200;
   width: 100%;
-  background: var(--void);   /* fully opaque: at .92 the hero CTAs showed through on scroll, and blur is banned */
-  border-bottom: 1px solid var(--hairline);
+  background: var(--void);   /* opaque: a translucent header shows scrolled text through the links */
+  border-bottom: 1px solid var(--line);
 }
 
 .inner {
   max-width: var(--page-max);
   margin: 0 auto;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  padding: 0 var(--page-pad);
+  min-height: 72px;
+  display: flex;
   align-items: center;
-  gap: 32px;
-  padding: 18px var(--page-pad);
-  font-family: var(--font-mono);
+  gap: 8px 36px;
 }
 
-/* ─── Wordmark ────────────────────────────────────── */
-.logoBlock {
+.brand {
   display: flex;
   align-items: baseline;
-  gap: 14px;
-  text-decoration: none;
+  gap: 18px;
+  margin-right: auto;
   color: inherit;
-  justify-self: start;
+  text-decoration: none;
 }
-
 .logo {
   font-family: var(--font-wordmark);
-  /* Fluid: the wordmark is the only display-type anchor in the chrome. 28px
-     on a phone (Kay, Dec 2026: 21px read too small beside the CTA). */
-  font-size: clamp(28px, 7.2vw, 34px);
-  letter-spacing: 0.34em;
-  color: var(--text);
+  font-size: 1.75rem;
   line-height: 1;
-  font-weight: 400;
+  letter-spacing: 0.26em;
+  color: var(--heading);
+}
+.logo i { font-style: normal; color: var(--copper); }
+.descriptor {
+  font-size: 0.8125rem;
+  letter-spacing: 0.1em;
+  color: var(--hint);
 }
 
-.logoSub {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: var(--copper-kicker);
-  white-space: nowrap;
-}
-
-/* ─── Centre nav ──────────────────────────────────── */
-.nav {
+.nav { display: flex; gap: 30px; }
+.link,
+.cast {
   display: flex;
-  justify-content: center;
-  white-space: nowrap;
-  gap: clamp(18px, 2.4vw, 36px);
-}
-
-.navLink {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-2);
+  align-items: center;
+  min-height: 48px;
+  font-size: 1.125rem;
+  color: var(--body);
   text-decoration: none;
-  cursor: pointer;
-  transition: color 120ms ease;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;   /* tap target; the text alone was ~13px tall */
-}
-
-.navLink:hover { color: var(--text); }
-
-.navLinkActive { color: var(--cyan); }      /* active route = live cyan */
-
-/* ─── Right actions ───────────────────────────────── */
-.navActions {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 18px;
-}
-
-
-.ctaBtn {
-  composes: ax-btn ax-btn-sm ax-btn-solid from global;
   white-space: nowrap;
 }
+.link:hover { color: var(--heading); }
+.link[aria-current] { color: var(--live); }
+.cast { color: var(--copper); }
+.cast:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
 
+@media (max-width: 1040px) {
+  .descriptor { display: none; }
+}
 
-/* ─── Responsive · breakpoint 760px ───────────────── */
 @media (max-width: 760px) {
-  .inner {
-    grid-template-columns: 1fr auto;
-    gap: 14px 20px;
-  }
-  /* nav wraps to a full-width second row */
-  .nav {
-    grid-column: 1 / -1;
-    order: 3;
-    justify-content: flex-start;
-    flex-wrap: wrap;
-    gap: 22px;
-  }
-  .navActions { grid-column: 2; }
+  .header { position: relative; }   /* two rows of links are too much to keep over a reading */
+  .inner { flex-wrap: wrap; min-height: 0; padding-top: 8px; }
+  .logo { font-size: 1.625rem; }
+  .cast { font-size: 1.0625rem; }
+  .nav { order: 3; width: 100%; justify-content: space-between; gap: 12px; }
+  .link { min-height: 44px; font-size: 1.0625rem; }
 }
 
-/* Below 560px the wordmark's descriptor and the CTA cannot both fit on one
-   row without pushing the header past the viewport — the descriptor goes. */
-@media (max-width: 560px) {
-  .logoSub { display: none; }
-}
-
-/* Just above the 760px breakpoint the nav shares the row again, and with the
-   larger wordmark the descriptor pushed the CTA past the right edge at
-   ~770–850px. It returns once there is room. */
-@media (min-width: 761px) and (max-width: 940px) {
-  .logoSub { display: none; }
-}
-
-/* ─── Print — the saved edition (DOCTRINE.md: PRINT SURFACE) ───
-   The wordmark prints; the navigation and the CTA do not. */
-@media print {
-  .header { position: static; }
-  .nav, .navActions { display: none; }
-}
+/* Site chrome is not part of the saved PDF. */
+@media print { .header { display: none; } }

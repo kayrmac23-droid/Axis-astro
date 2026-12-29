@@ -70,7 +70,7 @@ components:
 
 # AXIS Design System
 
-> **Canonical for:** design direction, meaning how to apply the look `DOCTRINE.md` ratified on 29 December 2026 (READING SURFACE, COLOR SYSTEM, MOOD, FRAME-SHIFT WHEEL). Doctrine wins wherever the two differ. **Not built yet:** the live site still runs the July look (Doctrine appendix A10), and `src/app/globals.css` holds its tokens.
+> **Canonical for:** design direction, meaning how to apply the look `DOCTRINE.md` ratified on 29 December 2026 (READING SURFACE, COLOR SYSTEM, MOOD, FRAME-SHIFT WHEEL). Doctrine wins wherever the two differ. The look is built; `src/app/globals.css` holds its tokens and every size.
 
 ## Overview
 
@@ -161,7 +161,7 @@ Three faces, each with one job.
 
 **Capitals** appear only in AXIS, TROPICAL, SIDEREAL and the descriptor beside the wordmark. Everything else is sentence case. No small capital label sits above a heading.
 
-Sizes other than the reading's are not ruled. The live sizes were set for Cormorant Garamond, which runs smaller at the same number, so refit them in Newsreader instead of copying them over.
+Sizes other than the reading's are not ruled. The ones in use were fitted for Newsreader and are the `--t-*` tokens in `globals.css`.
 
 ### Reading typography
 
@@ -298,7 +298,7 @@ Movement answers the reader.
 - Degrees, signs and houses on the wheel are in Courier Prime.
 - No curved decorative text, no inscriptions.
 - With no birth time there is no Ascendant, Midheaven or house on it.
-- The Stellar, graticule and plate treatments are deleted when the copper wheel ships.
+- Inside the ring is the real sky for that moment: the stars, the Milky Way and each planet where it stood. The sky holds still while the ring turns.
 
 ### Readout and tables
 
@@ -332,7 +332,7 @@ Movement answers the reader.
 
 - It keeps the screen theme (Doctrine: PRINT SURFACE). `@media print` forces backgrounds (`print-color-adjust: exact`) and paints `@page` with the void, so the margins stay dark. No token is remapped.
 - Controls, the starfield and the grain do not print. The whole reading prints in reading order, whatever was open on screen, so anything missing from the DOM is missing from the PDF.
-- Wheel paint uses inline CSS tokens, never SVG presentation attributes. Check any change by rendering a PDF.
+- The wheel is a canvas that reads its colours from the tokens (`lib/sky-wheel/palette.ts`). It is repainted for print, whole, on the void. Check any change by rendering a PDF.
 
 ### Footer
 

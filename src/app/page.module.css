@@ -1,111 +1,35 @@
-/* ============================================================
-   Home route — the landing shell and the chart dossier.
+/* The home route's frame and the resume row. The home page and the results page
+   own their modules (landing/PreviewLanding, DossierView). */
+.main { width: 100%; min-height: 100vh; overflow-x: clip; }   /* hidden would stop every sticky child */
+.home[hidden] { display: none; }
 
-   The landing body owns its own module (landing/PreviewLanding);
-   the dossier's parts own theirs (DossierHeader, FrameControl,
-   FrameShiftWheel, ReadoutRail, ReadingPanel). What is left here
-   is the page frame and the dossier's composition grid.
-   ============================================================ */
-
-.main {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  overflow-x: clip;   /* hidden makes .main a scroll container → every sticky child stops sticking */
-}
-
-/* ─── Dossier ─────────────────────────────────────── */
-.dossier {
-  width: 100%;
-  /* The header is sticky — keep the dossier kicker clear of it when the cast
-     flow scrolls this into view. */
-  scroll-margin-top: 116px;   /* clears the two-row mobile header (~100px) as well as the desktop one */
-  /* `backwards`, not `both`: a forwards fill leaves an identity transform on
-     this element for good, and any transform makes it the containing block for
-     `position: fixed` descendants, which would then not cover the screen. */
-  animation: axRise 0.7s cubic-bezier(0, 0, 0.2, 1) backwards;
-}
-
-.dossierHead {
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 64px clamp(20px, 5vw, 56px) 0;
-}
-
-/* The instrument beside the readout. 7fr wheel / 5fr rail, as the design
-   sets it; both collapse to one column below 1100px. */
-.instrument {
-  display: grid;
-  grid-template-columns: 7fr 5fr;
-  gap: 48px;
-  align-items: start;
-}
-
-/* ─── Footer actions ──────────────────────────────── */
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 16px;
-  padding: 56px clamp(20px, 5vw, 56px) 96px;
-}
-
-.btnOutline { composes: ax-btn ax-btn-line from global; }
-.btnGhost { composes: ax-btn ax-btn-ghost from global; }
-
-@keyframes axRise {
-  from { opacity: 0; transform: translateY(14px); }
-  to   { opacity: 1; transform: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dossier { animation: none; }
-}
-
-/* ─── Responsive ──────────────────────────────────── */
-@media (max-width: 1100px) {
-  .instrument { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-}
-
-@media (max-width: 560px) {
-  .dossierHead { padding-top: 40px; }
-  .actions { padding-bottom: 64px; }
-}
-
-/* ─── Print ───────────────────────────────────────── */
-@media print {
-  .actions { display: none !important; }
-  .dossierHead { padding: 0; }
-}
-
-/* ─── Resume prompt (lib/saved-chart) ─────────────── */
+/* ─── Resume row (lib/saved-chart) ────────────────── */
 .resume {
-  width: 100%;
-  max-width: 1360px;
-  margin: 24px auto 0;
-  padding: 16px clamp(16px, 5vw, 56px);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  border-bottom: 1px solid var(--copper-rule);
+  gap: 4px 32px;
+  padding: 8px max(var(--page-pad), calc((100% - var(--page-max)) / 2 + var(--page-pad)));
+  border-bottom: 1px solid var(--line);
 }
-.resumeText { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.resumeKicker {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--copper-kicker);
+.resume p { overflow-wrap: anywhere; }
+.resumeActions { display: flex; align-items: center; gap: 24px; }
+.again {
+  min-height: 44px;
+  padding: 0 18px;
+  color: var(--heading);
+  background: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  cursor: pointer;
 }
-.resumeLine {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  color: var(--text);
-  overflow-wrap: anywhere;
+.again:hover { border-color: var(--line-bright); }
+.quiet {
+  min-height: 44px;
+  color: var(--hint);
+  background: none;
+  border: 0;
+  cursor: pointer;
 }
-.resumeActions { display: flex; flex-wrap: wrap; gap: 12px; }
+.quiet:hover { color: var(--heading); }

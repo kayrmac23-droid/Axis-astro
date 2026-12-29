@@ -38,9 +38,9 @@ describe('both flags off', () => {
   it('the results page is the stacked dossier: no tabs, the section reading mounted', () => {
     const html = page(false)
     expect(html).not.toContain('role="tablist"')
-    expect(html).not.toContain('READ YOUR DOSSIER')
-    expect(html).toContain('READOUT')
-    expect(html).toContain('CAST ANOTHER CHART')
+    expect(html).not.toContain('Open your reading')
+    expect(html).toContain('Choose one and the wheel marks it.')
+    expect(html).toContain('Cast another chart')
     // The section pipeline's panel is mounted: the page is longer with it than the letter page is.
     expect(html.length).toBeGreaterThan(page(true).length)
   })

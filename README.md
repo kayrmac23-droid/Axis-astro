@@ -28,7 +28,7 @@ Readings are continuous prose: no bullet points, no generic affirmations and no 
 
 ## Where AXIS is going
 
-> **Ratified, not live.** Kay ruled on the new reading and the new look on 29 December 2026. The law is in [`DOCTRINE.md`](DOCTRINE.md) (*THE READING AS ONE DOCUMENT*, *READING AND CHART*, *COLOR SYSTEM*, *MOOD*), and [`DESIGN.md`](DESIGN.md) says how to apply the look. None of it is built on `main`. The rest of this file describes the site as it runs today.
+> **Ratified, not live.** Kay ruled on the new reading and the new look on 29 December 2026. The law is in [`DOCTRINE.md`](DOCTRINE.md) (*THE READING AS ONE DOCUMENT*, *READING AND CHART*, *COLOR SYSTEM*, *MOOD*), and [`DESIGN.md`](DESIGN.md) says how to apply the look. The look is built. The new reading is not, and the rest of this file describes the site as it runs today.
 
 **The idea.** The part only AXIS can write currently comes last: The Divergence starts after about 5,800 words of Tropical and Sidereal. The new main reading is about that from its first line: one reading about one person, drawn from both charts, on what it is like to live with the two. Where the charts disagree, the disagreement stays in as a contradiction the person lives with.
 
@@ -55,7 +55,6 @@ Readings are continuous prose: no bullet points, no generic affirmations and no 
 | Organised by | Themes within each chart, then the divergences | Themes drawn from both charts |
 | Technique | In the Chart tab | Under each theme, and in the Chart tab |
 | Paid | Nothing | The two full accounts, at least |
-| The look | Stellar wheel, Cormorant Garamond, mono labels | Copper wheel, Newsreader, sentence case |
 
 **What does not change.** The two zodiacs are never merged, averaged or ranked. The main reading never says what the two charts add up to. That meeting is AXIS's own interpretation: each account comes from its tradition's technique, but neither tradition has a technique for reading one zodiac against the other, and the product should say so.
 
@@ -111,7 +110,7 @@ AXIS uses two complementary ephemeris sources:
 | Rahu/Ketu | True node: Meeus Ch. 47 mean node + five periodic terms | Not independently benchmarked; the formula's terms are complete |
 | Lahiri ayanamsa | Linear precession formula | Within ~0.01° of the IAU reference value |
 
-Every generated chart displays the Pluto source in the dossier header: "MEEUS CH.37 ≈ DE440" inside 1885–2099, "JPL HORIZONS DE440/DE441" outside it, or "LOCAL MEEUS APPROXIMATE" when an out-of-span JPL lookup failed.
+Every generated chart names its Pluto source in the results header: "Pluto Meeus" inside 1885–2099, "Pluto JPL Horizons DE440" (or DE441) outside it, or "Pluto Meeus, approximate for this year" when an out-of-span JPL lookup failed.
 
 ### Pluto: what Horizons returns
 
@@ -140,35 +139,26 @@ The JPL Horizons API is the practical equivalent — same JPL data, same accurac
 | Geocoding | Photon (type-ahead suggestions) and OpenStreetMap Nominatim (explicit search) |
 | Timezone | tz-lookup (offline IANA lookup) |
 | Deployment | Vercel |
-| Fonts | Cormorant Garamond · Cinzel · Courier Prime |
+| Fonts | Newsreader · Cinzel · Courier Prime |
 
 ---
 
 ## Design system
 
-> **These are the live tokens, and they are being replaced.** On 29 December 2026 Kay ratified new colours, type and a copper wheel. The new values are in [`DOCTRINE.md`](DOCTRINE.md) (*COLOR SYSTEM*) and how to use them is in [`DESIGN.md`](DESIGN.md). Neither is built yet. Build new design work to those, not to this table.
-
-The live site uses a restrained dark-void palette. **Copper is the primary accent, ratified July 2026** (there is no gold token). Cyan signals active computation, selected states, streaming, and focus. Violet marks unresolved tension, dissonance, and liminal states.
+The look is a copper instrument in a night sky: the zodiac wheel is the one metal object on a page, and everything else is dark ground, one serif and thin neutral lines. [`DOCTRINE.md`](DOCTRINE.md) (*COLOR SYSTEM*, *MOOD*, *READING SURFACE*) holds the ruling, and [`DESIGN.md`](DESIGN.md) how to apply it. Each accent has one meaning and is never decoration.
 
 | Token | Value | Role |
 |---|---|---|
-| `--void` | `#02030A` | True background black-blue |
-| `--bg` | `#030212` | Page base |
-| `--surface` | `#0C0B0E` | Panels and form surfaces (neutral lifted base) |
-| `--surface-2` | `#131114` | Raised cards |
-| `--reading-surface` | `#0C0B0E` | Raised neutral surface behind long-form reading prose only |
-| `--text` | `#EAE8F8` | Primary star-white text |
-| `--text-2` | `#CBC7E8` | Body support text |
-| `--text-3` | `#A59FD6` | Labels and metadata |
-| `--copper` | `#C26E2E` | Base identity accent — wordmark, primary CTAs, offset wedge, section rituals, symbolic emphasis |
-| `--copper-bright` | `#D89455` | Fine linework, hairlines, chart ticks, small mono labels on void |
-| `--copper-light` | `#F0B978` | Finest / dimmest-context lines; rare highlight or glow edge |
-| `--copper-dim` | `#5A2F18` | Borders, shadows, subdued rules |
-| `--copper-glow` | `rgba(194, 110, 46, 0.18)` | Soft ambient accent |
-| `--cyan` | `#2CC8C0` | Active computation and focus state |
-| `--violet` | `#7844FF` | Dissonance, contradiction, liminal insight |
+| `--void` | `#02030A` | The floor of every page |
+| `--panel` | `#131114` | Fields and panels |
+| `--heading` / `--body` / `--reading` / `--hint` | `#F1EFF6` / `#CFCBD8` / `#D3CFDA` / `#A6A2B2` | Text |
+| `--copper` | `#CB6A43` | What you press or follow, and degrees |
+| `--ring` | `#CB6A43` | The metal of the wheel |
+| `--live` | `#2CC8C0` | On now: chosen, open, selected, focused |
+| `--changed` | `#B79CFF` | A sign that differs between the two charts |
+| `--other-person` | `#C8B3FF` | The second person, when two are read together |
 
-**Two-tier linework rule:** base copper `#C26E2E` is too dim for 1px lines and tiny type on the void. ALL fine linework, hairlines, chart ticks, and small mono labels use `--copper-bright` (or `--copper-light` for the finest/dimmest contexts). Only identity elements — wordmark, primary CTA fill, the offset wedge, section ritual rules — stay base `--copper`. No gradient blends two accent colours. All tokens are defined in `src/app/globals.css`.
+**Type:** Newsreader for everything read, pressed or filled in; Courier Prime for degrees, signs and houses; Cinzel for AXIS, TROPICAL and SIDEREAL. All tokens, sizes included, are in `src/app/globals.css`.
 
 ---
 
@@ -318,6 +308,6 @@ This section describes what is hardened now and what requires distributed infras
 - [x] One-document reading — the letter, with Chart and Reading tabs and per-body entries
 - [ ] Save / share reading — persistent URL for generated readings. Today the last chart is kept in the browser for 30 days and SAVE DOSSIER · PDF prints the dossier; there is no server-side saved reading or share link
 - [ ] The main reading drawn from both charts, and the two separate accounts (ratified 29 December 2026; see *Where AXIS is going*)
-- [ ] The copper wheel, Newsreader and the new colours (ratified 29 December 2026; see [`DESIGN.md`](DESIGN.md))
+- [x] The copper wheel, Newsreader and the new colours (ratified 29 December 2026; see [`DESIGN.md`](DESIGN.md))
 - [ ] Compatibility as two parallel frames (ratified 18 December 2026; DOCTRINE *COMPATIBILITY*)
 - [ ] Sign-in, payment, email and the monthly reading (not designed; see *Still open* above)

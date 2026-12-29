@@ -34,5 +34,5 @@ export function paletteOf(el: Element, c: CanvasRenderingContext2D): Palette {
   c.fillStyle = v('--ring')
   const hex = String(c.fillStyle)
   const ring = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)) as Rgb
-  return { text: v('--text'), text2: v('--text-2'), ring: hex, live: v('--cyan'), mono: css.fontFamily, metal: metalFrom(ring) }
+  return { text: v('--heading'), text2: v('--body'), ring: hex, live: v('--live'), mono: css.fontFamily, metal: metalFrom(ring) }
 }

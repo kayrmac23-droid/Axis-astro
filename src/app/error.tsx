@@ -15,16 +15,15 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
 
   return (
     <main className={styles.main}>
-      <section className={styles.hero}>
-        <div className={styles.kicker}>{'// SOMETHING BROKE'}</div>
+      <section className={`${styles.hero} ${styles.only}`}>
         <h1 className={styles.h1}>This page hit an error</h1>
         <p className={styles.lede}>
           Nothing you entered is lost on our side, and your chart is not the problem. Try the
-          page again; if it keeps failing, start from the beginning.
+          page again. If it keeps failing, start from the home page.
         </p>
         <div className={styles.ctas}>
-          <button type="button" onClick={() => retry()} className={`${styles.btn} ${styles.btnSolid}`}>TRY AGAIN</button>
-          <Link href="/" className={`${styles.btn} ${styles.btnOutline}`}>BACK TO THE START</Link>
+          <button type="button" onClick={() => retry()} className={styles.primary}>Try again</button>
+          <Link href="/" className={styles.link}>Go to the home page</Link>
         </div>
       </section>
     </main>

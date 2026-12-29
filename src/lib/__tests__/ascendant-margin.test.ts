@@ -78,16 +78,15 @@ describe('ascendantMarginView (the readout, DOCTRINE: BIRTH-TIME PRECISION 2)', 
   it('shows both sides in both frames, with the neighbouring sign', () => {
     const v = ascendantMarginView(m)!
     expect(v.map(f => f.frame)).toEqual(['tropical', 'sidereal'])
-    expect(v[0].before.label).toBe('♉︎ −42 MIN')
-    expect(v[0].after.label).toBe('♋︎ +71 MIN')
-    expect(v[0].notes).toEqual([])
+    expect(v[0].before.label).toBe('Taurus 42 minutes earlier')
+    expect(v[0].after.label).toBe('Cancer 71 minutes later')
   })
 
   it('marks a side within five minutes and names the sign', () => {
     const v = ascendantMarginView(m)!
     expect(v[1].before.tight).toBe(true)
     expect(v[1].after.tight).toBe(false)
-    expect(v[1].notes).toEqual(['SIDEREAL ASC IS ARIES 4 MIN EARLIER'])
+    expect(v[1].before.label).toBe('Aries 4 minutes earlier')
   })
 
   it('five is marked and six is not', () => {
@@ -98,7 +97,7 @@ describe('ascendantMarginView (the readout, DOCTRINE: BIRTH-TIME PRECISION 2)', 
 
   it('shows nothing without a margin (no birth time) and says so when a side finds no change', () => {
     expect(ascendantMarginView(undefined)).toBeNull()
-    expect(ascendantMarginView({ ...m, tropical: { before: null, after: m.tropical.after } })![0].before.label).toBe('NONE WITHIN 6 H')
+    expect(ascendantMarginView({ ...m, tropical: { before: null, after: m.tropical.after } })![0].before.label).toBe('no change in the 6 hours before')
   })
 })
 

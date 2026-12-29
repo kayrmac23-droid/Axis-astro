@@ -46,7 +46,7 @@ Grep `process.env` to confirm. Integer vars go through `intEnv` (`lib/env.ts`), 
 
 Next.js 16 App Router, TypeScript. Vercel, auto-deploys from `main`.
 
-**Data flow:** `BirthForm` → `/api/geocode` + `/api/timezone` → `/api/calculate` → `DualChartData` → `DossierView`. Letter on: a CHART tab (`FrameShiftWheel` + `ReadoutRail` + `BodyEntryPanel` → `/api/entry`) and a READING tab (`LetterPanel` → `/api/letter`, three parts, sequential). Letter off: the stacked dossier (`ReadingPanel` → `/api/reading`, one request per section, sequential). Synastry: two births → `/api/synastry` → `SynastryAspectsPanel` + `SynastryReadingPanel`.
+**Data flow:** `BirthForm` → `/api/geocode` + `/api/timezone` → `/api/calculate` → `DualChartData` → `DossierView`. Letter on: a Chart tab (`FrameShiftWheel` + `ReadoutRail` + `BodyEntryPanel` → `/api/entry`) and a Reading tab (`LetterPanel` → `/api/letter`, three parts, sequential). Letter off: the stacked dossier (`ReadingPanel` → `/api/reading`, one request per section, sequential). Synastry: two births → `/api/synastry` → `SynastryAspectsPanel` + `SynastryReadingPanel`.
 
 Page routes: `/` (main app), `/method`, `/guides`, `/sample`, `/synastry`, `/privacy`.
 
@@ -172,12 +172,12 @@ The section pipeline's `SHARED_RULES` (cached) is a persona, THE VOICE, five num
 ## React components
 
 - **`BirthForm.tsx`**: geocode search, `birthTimeUnknown`; checks in `lib/birth-form.ts`.
-- **`DossierView.tsx`** (`app/page.tsx` renders it): `DossierHeader` → `FrameControl` → `FrameShiftWheel` + `ReadoutRail` → the reading → actions row; frame and selection are page state. Letter on, CHART opens first and the zodiac turns once (`ROTATION_DELAY_MS`); READING mounts `LetterPanel` the first time it opens and **keeps it mounted**, so the print carries it. Selecting a body opens `BodyEntryPanel`.
-- **`LetterPanel.tsx`**: the three parts in order, one retry each, stopping at the first failure; a quota or fatal sentinel ends the run. `PART_TIMEOUT_MS` must stay above the route's `maxDuration`. The Divergence ends with a link back to the chart. Done paragraphs carry THAT'S ME / NOT ME marks (`lib/letter-marks.ts`) when analytics is on.
+- **`DossierView.tsx`** (`app/page.tsx` renders it): `DossierHeader` → `FrameControl` → `FrameShiftWheel` + `ReadoutRail` → the reading → actions row; frame and selection are page state. Letter on, Chart opens first and the zodiac turns once (`ROTATION_DELAY_MS`); Reading mounts `LetterPanel` the first time it opens and **keeps it mounted**, so the print carries it. Selecting a body opens `BodyEntryPanel`.
+- **`LetterPanel.tsx`**: the three parts in order, one retry each, stopping at the first failure; a quota or fatal sentinel ends the run. `PART_TIMEOUT_MS` must stay above the route's `maxDuration`. The Divergence ends with a link back to the chart. Done paragraphs carry That's me / Not me marks (`lib/letter-marks.ts`) when analytics is on.
 - **`ReadingPanel.tsx`** (letter off): sequential fetch per section with one retry; `SECTION_TIMEOUT_MS` must stay above the route's `maxDuration`. The prose is **stacked in reading order** (PART 1 Tropical, PART 2 Sidereal, collapsed by default, PART 3 The Divergence), each part written assuming the earlier ones were read. **PART 2 is always in the DOM and collapsed with CSS**, never `hidden` or a conditional render: SAVE DOSSIER · PDF is `window.print()`, and anything absent from the DOM is absent from it.
-- **`FrameShiftWheel.tsx`**, **`ReadoutRail.tsx`**: the instrument and the both-frames readout; no angles or houses with an unknown birth time. Close glyphs are fanned apart (`lib/wheel-layout.ts`); the pointer line marks the true longitude.
-- **Print** (SAVE DOSSIER · PDF, DOCTRINE *PRINT SURFACE*): `globals.css` `@media print` keeps the screen theme, backgrounds forced. Wheel paint is inline-CSS tokens via `mk()`, never SVG attributes (`var()` there is unreliable). Verify by rendering a PDF.
-- Also: the synastry panels, site chrome and landing (`landing/`).
+- **`FrameShiftWheel.tsx`**: a canvas painted by `lib/sky-wheel/` (`palette.ts` reads the tokens). The sky is real and still; only the ring turns. **`ReadoutRail.tsx`**: the both-frames table. No angles or houses without a birth time.
+- **Look**: each colour token in `globals.css` has one meaning (DOCTRINE *COLOR SYSTEM*, *MOOD*). Never set a colour in a module.
+- **Print** (SAVE DOSSIER · PDF, DOCTRINE *PRINT SURFACE*): `@media print` keeps the screen theme; the wheel repaints whole on `beforeprint`. Verify by rendering a PDF.
 
 ## Tests
 
@@ -190,7 +190,8 @@ The SDK is mocked. Files worth knowing before you edit:
 | The letter | `letter-write`, `letter-brief`, `letter-critique`, `letter-route-revise`, `letter-tense-repair`, `letter-dossier-view`, `letter-rollback` (the flag off restores the stacked dossier), `entry-route` |
 | The route | `reading-route-budget`, `-quota`, `-thread`, `-preflight`, `eval-harness-parity`, `paywall` |
 | Scans | `reading-rule-scan`, `reading-fact-check`, `reading-preflight`, `audit-2026-12-*` — false-positive controls are first-class cases |
-| Calculation | `astro-calc` (pinned to JPL reference values), `pluto-source`, `interpretation-engine`, `synastry-calc`, `tz`, `readout` |
+| The wheel, results page | `sky-wheel`, `readout`, `ascendant-margin`, `unknown-time-instruments`, `frame-control` |
+| Calculation | `astro-calc` (pinned to JPL reference values), `pluto-source`, `interpretation-engine`, `synastry-calc`, `tz` |
 | Security / limits | `security-hardening`, `api-routes`, `route-rate-limiter`, `place-suggest` |
 
 Fixtures that include prose must contain a second-person sentence, or `register-drift` fires on every one.
@@ -210,7 +211,7 @@ One fact, one home.
 | `DOCTRINE.md` | Product law. Binding sections end at its *SUPERSEDED / NON-BINDING DRAFTS* appendix; only Kay ratifies law |
 | `README.md` | What AXIS is, methodology, accuracy, design tokens, setup |
 | `AUDIT.md`, `BENCHMARK.md`, `docs/PROMPT-REVIEW-*.md` | Dated snapshots |
-| `DESIGN.md` | Design direction: the look ratified 29 December 2026 (not built; `globals.css` holds the live one) |
+| `DESIGN.md` | How to apply the look; `globals.css` holds its tokens |
 
 `AGENTS.md` is a stub, never a symlink (Windows checkouts break it) or a copy (drifts). The `nextjs-agent-rules` block stays **only** in this file; keep its markers out of `AGENTS.md` or `next dev` will write the block there instead.
 

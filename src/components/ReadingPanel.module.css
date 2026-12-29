@@ -1,795 +1,160 @@
-/* ============================================================
-   ReadingPanel — the dossier's prose. One frame's reading in a
-   raised band beside a sticky section rail, then The Divergence:
-   its flip table on the void, its prose in a second band.
-
-   Design: AXIS_Standalone, dossier view. The band colour is the
-   neutral lifted surface (#0C0B0E), not the design file's navy —
-   the navy band was retired in the color-scheme update.
-   ============================================================ */
+/* The section reading (natal fallback, and synastry): an index of sections, the
+   prose straight on the void at the reading size, and each body's position in
+   both zodiacs beside the prose about it (DOCTRINE.md: READING SURFACE). */
 .panel { position: relative; }
 
-/* ─── Reading band ────────────────────────────────────
-   Full-bleed raised surface behind long-form prose only
-   (DOCTRINE.md: READING SURFACE EXCEPTION). */
-.band {
-  position: relative;
-  margin-top: 56px;
-  scroll-margin-top: 96px;   /* the frame control scrolls Part 2 here; clear the sticky header */
-}
-.band::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  left: 50%;
-  transform: translateX(-50vw);
-  width: 100vw;
-  background: var(--reading-surface);
-  border-top: 1px solid var(--hairline);
-  border-bottom: 1px solid var(--hairline);
-  z-index: 0;
-  pointer-events: none;
-}
-
+.band { scroll-margin-top: 88px; }
 .bandInner {
-  position: relative;
-  z-index: 1;
-  max-width: 1360px;
+  max-width: var(--page-max);
   margin: 0 auto;
-  padding: 56px clamp(20px, 5vw, 56px) 72px;
+  padding: var(--section) var(--page-pad) 0;
 }
-
 .bandHead {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
   flex-wrap: wrap;
-  gap: 10px 24px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.12em;
-  color: var(--text-3);
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--hairline-strong);
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 32px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--hint);
 }
-.bandHeadRight { display: flex; gap: 18px; align-items: center; }
-.streaming { color: var(--cyan); }
+.bandHead [data-live] { color: var(--live); }
+.partName { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; color: var(--body); }
+.zodiac { font-family: var(--font-wordmark); font-weight: 400; letter-spacing: 0.08em; color: var(--heading); }
+.partName .zodiac { font-size: 1.75rem; line-height: 1.2; }
 
-/* ─── PART 2 disclosure ───────────────────────────────
-   The Sidereal reading's heading when collapsed. It is a heading first and a
-   control second: it states what PART 2 is and how long it runs, so a reader
-   who scrolls past it knows there is a part they skipped. Instrument aesthetic
-   — radius 0, hairline, no card, no shadow (DOCTRINE.md); the raised reading
-   surface belongs to the prose inside, not to this row. */
+.bandGrid { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 56px; align-items: start; padding-top: 44px; }
+.bandProse { grid-column: 2; grid-row: 1; min-width: 0; }
+
+/* ─── Part two's control ──────────────────────────── */
 .partToggle {
   display: flex;
-  width: 100%;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  position: relative;
-  z-index: 1;
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 36px clamp(20px, 5vw, 56px);
+  gap: 4px 32px;
+  width: calc(100% - 2 * var(--page-pad));
+  max-width: calc(var(--page-max) - 2 * var(--page-pad));
+  margin: var(--section) auto 0;
+  padding: 22px 0;
+  text-align: left;
+  font-size: var(--t-lead);
+  color: var(--copper);
   background: none;
   border: 0;
-  border-bottom: 1px solid var(--hairline-strong);
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
   border-radius: 0;
-  text-align: left;
-  color: inherit;
   cursor: pointer;
-  font: inherit;
 }
-/* Open, the row is a heading above its own band head, so its rule would be the
-   second hairline in 56px. Drop it and close the gap. */
-.partToggleOpen { border-bottom: 0; padding-bottom: 8px; }
-.partBody .bandInner { padding-top: 24px; }
-
-.partToggle:hover .partToggleTitle,
-.partToggle:focus-visible .partToggleTitle { color: var(--copper); }
-.partToggle:focus-visible { outline: 1px solid var(--cyan); outline-offset: -1px; }
-
-.partToggleMain { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.partToggleMeta {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--text-3);
-}
-.partToggleTitle {
-  font-family: var(--font-wordmark);
-  font-size: 14px;
-  letter-spacing: 0.3em;
-  color: var(--text);
-  transition: color 120ms linear;
-}
-.partToggleRight {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  flex: none;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.12em;
-}
-.partToggleChevron {
-  font-family: var(--font-mono);
-  font-size: 16px;
-  line-height: 1;
-  color: var(--copper);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .partToggleTitle { transition: none; }
-}
-
-/* The one-line explanation under the opening section's spinner. Secondary to
-   the section name above it: it is reassurance, not a status. */
-.generatingNote {
-  margin-top: 10px;
-  max-width: 44ch;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1.6;
-  letter-spacing: 0.06em;
-  color: var(--text-3);
-  text-align: center;
-}
-
-.bandGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 240px);
-  gap: 64px;
-  align-items: start;
-  padding-top: 40px;
-}
-.bandProse { min-width: 0; }
-
-/* ─── Section rail ────────────────────────────────────
-   The index of this reading's sections, live-marked as they
-   stream. Sticky, so it stays with the prose. */
-.rail {
-  position: sticky;
-  top: 96px;   /* same offset as .placementData, so the two pin level */
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  line-height: 1.7;
-  min-width: 0;
-}
-.railHead {
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  color: var(--text-3);
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--hairline-strong);
-}
-.railList,
-.railListSingle {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 6px;
-  padding-top: 12px;
-}
-.railRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  text-decoration: none;
-}
-.railNum { color: var(--text-3); flex: none; }
-.railLink > span:first-child { border-bottom: 1px solid var(--copper-rule); }
-.railLink:hover > span:first-child { color: var(--copper-bright); border-bottom-color: var(--copper-bright); }
-.railPending { color: var(--text-4); }
-.railDone    { color: var(--text); }
-.railLive    { color: var(--cyan); }
-.railFailed  { color: var(--danger-text); }
-
-/* ─── The Divergence — evidence on the void ───────────
-   The flip table is frame-independent and never toggles off. */
-.divergence {
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 80px clamp(20px, 5vw, 56px) 56px;
-}
-.divRule { height: 1.5px; background: var(--copper); }
-
-.divTop {
-  display: grid;
-  grid-template-columns: 5fr 7fr;
-  gap: 48px;
-  padding-top: 28px;
-  align-items: start;
-}
-
-.divKicker {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--text-3);
-  padding-bottom: 8px;
-}
-
-.divTitle {
-  font-family: var(--font-wordmark);
-  font-size: 14px;
-  letter-spacing: 0.3em;
-  color: var(--copper);
-}
-.divSub {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--text-3);
-  margin-top: 10px;
-}
-.divCount {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  color: var(--copper-light);
-  margin-top: 28px;
-}
-
-.flipTable { display: flex; flex-direction: column; font-family: var(--font-mono); }
-.flipHead {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1fr;
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  color: var(--text-3);
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--hairline-strong);
-}
-.flipRow {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1fr;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  padding: 9px 0;
-  border-bottom: 1px solid var(--hairline);
-  align-items: center;
-  color: var(--text);
-}
-.flipRight { text-align: right; }
-.flipGlyph { color: var(--copper-kicker); margin-right: 6px; }
-.flipSignal { color: var(--violet-light); }
-.flipDot {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  background: var(--violet);
-  border-radius: 50%;
-  margin-right: 8px;
-  vertical-align: middle;
-}
-.flipEmpty {
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--text-3);
-  padding: 14px 0;
-  border-bottom: 1px solid var(--hairline);
-}
-.flipNote {
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--text-3);
-  margin-top: 12px;
-}
-
-/* ─── Header ──────────────────────────────────────── */
-
-
-
-
-
-
-
-
-
-/* ─── Loading ─────────────────────────────────────── */
-.generating {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2rem;
-  padding: 5rem 0;
-}
-
-.generatingOrbit {
-  position: relative;
-  width: 46px;
-  height: 46px;
-}
-
-.generatingOrbit::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px solid var(--border-2);
-  border-top-color: var(--copper);
-  animation: spin 2s linear infinite;
-}
-
-.generatingOrbit::after {
-  content: '';
-  position: absolute;
-  inset: 12px;
-  border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--copper-bright) 12%, transparent);
-  border-top-color: color-mix(in srgb, var(--copper-bright) 45%, transparent);
-  animation: spin 1.2s linear infinite reverse;
-}
-
-@keyframes spin { to { transform: rotate(360deg); } }
-
-.generatingText {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-3);
-}
-
-/* ─── Error ───────────────────────────────────────── */
-
-
-
-
-/* ─── Section error block (tab-level + inline) ────── */
-.sectionErrorBlock {
-  border: 1px solid color-mix(in srgb, var(--danger-text) 35%, transparent);
-  padding: 14px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 1.5rem 0;
-  font-family: var(--font-mono);
-}
-
-.sectionErrorLabel {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--danger-text);
-}
-
-.sectionErrorMsg {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.7;
-  letter-spacing: 0.06em;
-  color: var(--text-2);
-}
-
-.retrySectionBtn {
-  composes: ax-btn ax-btn-sm ax-btn-ghost from global;
-  align-self: flex-start;
-}
-
-
-/* ─── Queued part (not started; no spinner) ───────── */
-.queued {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 24px;
-  padding: 8px 0;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--text-3);
-}
-.queuedLabel { font-weight: 700; color: var(--text); }
-
-/* ─── The wall (where the free reading ends) ──────── */
-.wall {
-  border: 1px solid var(--copper-rule);
-  padding: 18px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 2.5rem 0 1rem;
-  font-family: var(--font-mono);
-}
-.wallLabel {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--text);
-}
-.wallText {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.7;
-  letter-spacing: 0.06em;
-  color: var(--text-2);
-}
-.wallCount {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--text-3);
-}
-.wallBtn {
-  composes: ax-btn ax-btn-sm ax-btn-solid from global;
-  align-self: flex-start;
-}
-
-/* ─── Length-limit note ───────────────────────────── */
-.sectionNote {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-3);
-  padding-top: 12px;
-  border-top: 1px solid var(--hairline);
-  margin-bottom: 1.5em;
-}
-
-/* Rail links land here; clear the sticky site header. */
-.sectionBlock, .sectionErrorBlock, .sectionLoadingBlock, .paragraph, .synSection { scroll-margin-top: 110px; }
-
-/* ─── Synastry: one block per section, divided like placements ── */
-.synSection + .synSection {
-  margin-top: 5rem;
-  padding-top: 2.5rem;
-  border-top: 1px solid var(--copper-rule);
-}
-
-/* ─── Section loading block (during inline retry) ─── */
-.sectionLoadingBlock {
-  display: flex;
-  justify-content: center;
-  padding: 2.5rem 0;
-}
-
-/* ─── Reading body ────────────────────────────────────
-   Prose measure ~65ch, line-height ≥ 1.6, body type sized
-   for sustained reading (DOCTRINE.md: READING SURFACE
-   EXCEPTION).                                            */
-/* The single-frame body is the full prose column — each placement controls
-   its own measure (prose stays ~65ch beside its data). Flat sections (The
-   Divergence) keep the 65ch measure directly. */
-.readingBody { max-width: none; }
-.flatBody { max-width: 68ch; margin-inline: auto; }
-
-.readingText { display: flex; flex-direction: column; gap: 0; }
-
-.sectionBlock { margin-top: 0; }
-
-/* ─── Single-frame: placement prose + pinned readout data ──
-   Prose keeps the ~65ch measure (READING SURFACE EXCEPTION); the body's
-   Tropical + Sidereal data is pinned to its right, aligned to the section it
-   describes. DOCTRINE.md — THE LAW: both frames are shown as distinct data and
-   the Δ marks the divergence; nothing is reconciled. The block is chrome —
-   mono, dimmed, copper the sole accent, zero radius, no blur. */
-.placement {
-  display: grid;
-  grid-template-columns: minmax(0, 65ch) minmax(0, 22rem);
-  gap: 3rem;
-  align-items: start;
-}
-.placementProse { min-width: 0; }
-.placementSolo { max-width: 65ch; }
-
-/* Divider between placements; the heading's own top rule is suppressed so the
-   two don't double up. First placement carries neither. */
-.placement,
-.placementSolo {
-  margin-top: 5rem;
-  padding-top: 2.5rem;
-  border-top: 1px solid var(--copper-rule);
-}
-.placement:first-child,
-.placementSolo:first-child {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: none;
-}
-.placement .planetHeading,
-.placementSolo .planetHeading {
-  margin: 0 0 2.5rem;
-  padding-top: 0;
-  border-top: none;
-}
-
-/* Sticky so the data stays beside its section while the long prose scrolls. */
-.placementData {
-  position: sticky;
-  top: 96px;   /* clear the sticky site header */
-  align-self: start;
-  max-width: 22rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.6rem;
-}
-
-.readoutCard {
-  border-left: 1px solid var(--copper-border);
-  padding: 0.15rem 0 0.15rem 1.1rem;
-}
-.readoutName {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text);
-  margin-bottom: 12px;
-}
-.readoutGlyph {
-  color: var(--copper-kicker);
-}
-.readoutRetro { color: var(--copper-bright); }
-
-.readoutFrame {
-  display: flex;
-  flex-direction: column;
-  gap: 0.12rem;
-  margin-bottom: 0.65rem;
-}
-.readoutFrameLabel {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-3);
-}
-.readoutVal {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  color: var(--text);
-  line-height: 1.6;
-  font-variant-numeric: tabular-nums;
-}
-.readoutHouse {
-  color: var(--text-3);
-}
-.readoutDignity { color: var(--copper-bright); }
-.readoutNak {
-  display: block;
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  color: var(--text-3);
-  margin-top: 2px;
-}
-
-.readoutDelta {
-  display: flex;
-  align-items: baseline;
-  gap: 0.55rem;
-  margin-top: 0.7rem;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.04em;
-}
-.readoutDeltaLabel {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-3);
-}
-.readoutFlip { color: var(--text-2); }
-.readoutHold { color: var(--copper-light); }   /* the hold is the marked case, as in ReadoutRail */
-
-/* ─── Headings ─────────────────────────────────────────
-   Two levels the reader can tell apart. PLACEMENT (##)
-   opens a new placement — Cinzel, copper, divided from the
-   text above by a rule that sits ABOVE it. SUBSECTION (###)
-   is a label inside a placement — smaller Courier, dimmed
-   copper, no rule. Differentiation is by value + typeface
-   only; copper stays the sole accent (DOCTRINE.md).       */
-
-/* Child: a label inside a placement */
-.planetSubheading {
-  font-family: var(--font-courier);
-  font-size: 0.6875rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--copper-bright);   /* --copper-muted is ≈3.4:1 at 11px */
-  margin: 3rem 0 1rem;
-  border: none;
-  animation: fadeIn 0.5s ease both;
-}
-
-/* Parent: opens a new placement. The rule divides above,
-   so the first placement in a reading carries neither the
-   top border nor the top margin. */
-.planetHeading {
-  font-family: var(--font-cinzel);
-  font-size: 1.0625rem;
-  font-weight: 700;   /* layout.tsx loads Cinzel 400 + 700 only */
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--copper);
-  margin: 7rem 0 2.5rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--copper-rule);
-  animation: fadeIn 0.5s ease both;
-}
-
-.sectionBlock:first-child .planetHeading {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: none;
-}
-
-/* ─── Info box ────────────────────────────────────── */
-/* Option 20b: a caption under the heading, then a rule, then the reading.
-   No fill, no box, no italic. */
-.infoBox {
-  margin-top: -1.4rem;
-  padding: 0 0 1.2rem;
-  border-bottom: 1px solid var(--hairline);
-  margin-bottom: 1.8rem;
-  animation: fadeIn 0.5s ease 0.1s both;
-}
-
-.infoKeywords {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--copper-kicker);
-  margin-bottom: 8px;
-}
-
-.infoText {
-  font-family: var(--font-serif);
-  font-size: 1rem;
-  line-height: 1.6;
-  font-weight: 400;
-  color: var(--fg-2);
-}
-
-/* ─── Paragraph ───────────────────────────────────── */
-.paragraph {
-  font-family: var(--font-serif);
-  font-size: 1.1875rem;   /* 19px */
-  line-height: 1.72;
-  font-weight: 400;
-  color: var(--fg);
-  margin-bottom: 1.5em;   /* the break is now larger than the leading */
-  text-wrap: pretty;
-  hanging-punctuation: first;
-  animation: fadeIn 0.45s ease both;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* ─── Birth time warning ──────────────────────────── */
-
-
-
-/* ─── Cursor ──────────────────────────────────────── */
-/* Streaming cursor is cyan — it marks live output ("this is being written
-   now"), the one place cyan belongs in the reading (color-scheme doctrine). */
-.cursor {
-  display: inline-block;
-  width: 1.5px;
-  height: 1.05em;
-  background: var(--cyan);
-  opacity: 0.85;
-  margin-left: 2px;
-  vertical-align: text-bottom;
-  animation: blink 1.1s step-end infinite;
-}
-
-@keyframes blink {
-  0%, 100% { opacity: 0.85; }
-  50% { opacity: 0; }
-}
-
-/* ─── SR-only utility ─────────────────────────────── */
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0,0,0,0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* ─── Single-frame placement: collapse to one column ──
-   Below this width the prose + data grid can't hold both comfortably, so the
-   data block reflows directly BELOW the prose it belongs to (never hidden,
-   never pushed off-screen). Prose keeps its ~65ch measure, centred. */
-@media (max-width: 1024px) {
-  .placement { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .placementProse { max-width: 65ch; margin-inline: auto; }
-  .placementData {
-    position: static;
-    max-width: 65ch;
-    margin: 2rem auto 0;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
-  }
-}
-
-/* ─── Band + Divergence: collapse the rails ───────── */
-@media (max-width: 1100px) {
-  .bandGrid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-  .rail { position: static; }
-  .railList, .railListSingle { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px 40px; }
-  .divTop { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-}
-
-/* PART 2 collapsed. Not the `hidden` attribute and not a conditional render:
-   the prose must stay in the DOM so window.print() (SAVE DOSSIER · PDF) carries
-   it into the saved dossier. See the print query below. */
+.partToggle:hover { border-color: var(--line-bright); }
+.partToggleMeta { font-size: var(--t-body); color: var(--hint); }
+/* Collapsed with CSS, never unmounted: window.print() (SAVE DOSSIER · PDF)
+   carries only what is in the DOM. See the print block. */
 .partCollapsed { display: none; }
 
-@media (max-width: 640px) {
-  .paragraph { font-size: 1.125rem; line-height: 1.68; }
-  .infoText { font-size: 0.92rem; }
-  .bandInner { padding: 40px clamp(16px, 5vw, 32px) 48px; }
-  .partToggle { padding: 28px clamp(16px, 5vw, 32px); gap: 16px; }
-  .partToggleTitle { letter-spacing: 0.2em; }
-  .flipHead, .flipRow { grid-template-columns: 1.2fr 1fr 1fr; font-size: 11px; }
-  .flipHead > span:last-child, .flipRow > span:last-child { grid-column: 1 / -1; text-align: left; }
-}
+/* ─── Section index ───────────────────────────────── */
+.rail { grid-column: 1; grid-row: 1; position: sticky; top: 104px; font-size: var(--t-small); }
+.railRow { display: flex; gap: 12px; padding: 5px 0; line-height: 1.4; text-decoration: none; }
+.railNum { flex: none; width: 1.3em; color: var(--hint); font-variant-numeric: tabular-nums; }
+.railPending { color: var(--hint); }
+.railDone { color: var(--body); }
+.railLive, .railLive .railNum { color: var(--live); }
+.railFailed { color: var(--danger-text); }
+.railLink:hover { color: var(--heading); }
 
-/* Below 760px the site header wraps to two rows (~100px). */
+/* ─── Prose ───────────────────────────────────────── */
+.flatBody, .placementSolo, .placementProse { max-width: 47rem; }
+.readingText { display: block; }
+.paragraph { margin-top: 1.1em; font-size: var(--t-reading); line-height: 1.52; color: var(--reading); }
+.planetHeading { font-size: 2.125rem; line-height: 1.14; }
+.planetSubheading { margin-top: 2.2em; font-size: 1.625rem; line-height: 1.22; }
+.planetSubheading + .paragraph { margin-top: 0.6em; }
+.infoBox { margin-top: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--line); font-size: var(--t-small); line-height: 1.5; color: var(--hint); }
+.infoKeywords { color: var(--body); }
+.infoText { margin-top: 4px; }
+.sectionBlock, .sectionErrorBlock, .paragraph, .synSection { scroll-margin-top: 104px; }
+.paragraph + .sectionBlock { margin-top: 72px; }   /* The Divergence runs its sections in one flow */
+
+.placement, .placementSolo, .synSection { margin-top: 72px; }
+.placement { display: grid; grid-template-columns: minmax(0, 47rem) minmax(0, 15rem); gap: 48px; align-items: start; }
+.placement:first-child, .placementSolo:first-child, .synSection:first-child { margin-top: 0; }
+.placementData { position: sticky; top: 104px; display: grid; gap: 28px; }
+
+/* ─── A body's position in both zodiacs ───────────── */
+.readoutCard { padding-top: 12px; border-top: 1px solid var(--line-strong); }
+.readoutName { font-size: 1.1875rem; color: var(--heading); }
+.readoutGlyph { margin-left: 8px; font-family: var(--font-mono); color: var(--copper); }
+.readoutFrame { margin: 10px 0; }
+.readoutFrame .zodiac { display: block; font-size: 0.875rem; color: var(--body); }
+.readoutVal { font-family: var(--font-mono); font-size: 0.9375rem; color: var(--heading); }
+.readoutVal[data-changed] { color: var(--changed); }
+.readoutSub { display: block; font-size: 0.9375rem; line-height: 1.4; color: var(--hint); }
+
+/* ─── States ──────────────────────────────────────── */
+.writing { margin-top: 20px; color: var(--hint); }
+.writing p + p { margin-top: 6px; }
+.sectionNote { margin-top: 20px; font-size: var(--t-small); color: var(--hint); }
+.sectionErrorBlock { margin: 24px 0; color: var(--danger-text); }
+.retrySectionBtn { composes: ax-link from global; margin-top: 4px; }
+
+.wall { max-width: 47rem; margin-top: 72px; padding: 32px 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); }
+.wallTitle { font-size: 1.875rem; }
+.wall p { margin-top: 12px; }
+.wallBtn { composes: ax-btn ax-btn-solid from global; margin-top: 24px; }
+
+/* ─── The Divergence: what changes, then the reading ── */
+.divergence { max-width: var(--page-max); margin: 0 auto; padding: var(--section) var(--page-pad) 0; }
+.divTop {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 32px clamp(40px, 6vw, 96px);
+  padding-top: 32px;
+  border-top: 1px solid var(--line-strong);
+  align-items: start;
+}
+.divTitle { font-size: var(--t-h1); }
+.divTop .divTitle { margin-bottom: 16px; }
+.flipTable { width: 100%; border-collapse: collapse; }
+.flipTable th, .flipTable td { padding: 9px 12px 10px 0; font-weight: 400; text-align: left; }
+.flipTable thead th { font-size: var(--t-small); color: var(--hint); }
+.flipTable thead .zodiac { font-size: 1rem; color: var(--body); }
+.flipTable tbody tr { border-top: 1px solid var(--line); }
+.flipTable tbody th { color: var(--heading); }
+.flipTable td { font-family: var(--font-mono); font-size: 0.9375rem; }
+.flipTable td[data-changed] { color: var(--changed); }
+.flipTable .flipSignal { font-family: inherit; font-size: inherit; color: var(--hint); }
+.divergence + .band .bandInner { padding-top: 24px; }
+
+@media (max-width: 1240px) {
+  .placement { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .placementData { position: static; max-width: 47rem; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+}
+@media (max-width: 900px) {
+  .bandGrid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .bandProse, .rail { grid-column: 1; grid-row: auto; }
+  .rail { order: -1; position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 20px; }
+  .divTop { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 760px) {
-  .band { scroll-margin-top: 116px; }
-  .sectionBlock, .sectionErrorBlock, .sectionLoadingBlock, .paragraph, .synSection { scroll-margin-top: 124px; }
+  .paragraph { font-size: 1.3125rem; }
+  .planetHeading { font-size: 1.75rem; }
+  .planetSubheading { font-size: 1.4375rem; }
+  .flipTable td { font-size: 0.8125rem; }
+  .flipTable th, .flipTable td { padding-right: 8px; }
 }
 
-/* ─── Print ───────────────────────────────────────── */
+/* The saved edition is the whole reading, whatever was open on screen
+   (DOCTRINE.md: PRINT SURFACE). */
 @media print {
-  .band::before { display: none; }
-  .wall { display: none; }
-  .rail { display: none; }
-  .bandGrid { grid-template-columns: minmax(0, 1fr); }
-  /* The saved dossier is the whole reading, in reading order, whatever the
-     reader had open on screen. The disclosure control itself is screen-only;
-     PART 2's heading survives as the band head inside it. */
+  .wall, .rail, .partToggle, .writing { display: none; }
+  .bandGrid { display: block; padding-top: 6mm; }
+  .bandInner, .divergence { padding: 12mm 0 0; }
   .partCollapsed { display: block; }
-  /* Every block of prose fades in. Inside a part that was `display: none` on
-     screen the animation has never run, so it starts when print reveals the
-     part and the page is captured on its first frame, at opacity 0: the saved
-     dossier came out with PART 2's placement cards and none of its prose
-     (reproduced in headless Chromium, 2026-11-10). */
-  .planetHeading, .planetSubheading, .infoBox, .paragraph {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
-  .partToggle { display: none; }
-  .partBody .bandInner { padding-top: 56px; }
-
-  /* ── The saved edition (DOCTRINE.md: PRINT SURFACE) keeps screen colour ── */
-  /* The rule and the dot as borders, so they hold even where a browser drops
-     backgrounds. */
-  .divRule { height: 0; background: none; border-top: 1.5px solid var(--copper); }
-  .flipDot { width: 0; height: 0; background: none; border: 3px solid var(--violet); }
-  /* A saved copy does not scroll: the data sits beside its prose, unpinned. */
-  .placementData { position: static; }
-
-  .planetHeading,
-  .planetSubheading,
-  .bandHead,
-  .divKicker,
-  .divTitle,
-  .flipHead { break-after: avoid; }
-  .readoutCard,
-  .infoBox,
-  .flipRow,
-  .sectionErrorBlock { break-inside: avoid; }
+  .placement { grid-template-columns: minmax(0, 1fr) 46mm; gap: 8mm; margin-top: 10mm; }
+  .placementData { position: static; grid-template-columns: 1fr; }
+  .paragraph { font-size: 12.5pt; orphans: 3; widows: 3; }
+  .planetHeading, .planetSubheading, .bandHead, .divTitle { break-after: avoid; }
+  .readoutCard, .infoBox, .flipTable tr, .sectionErrorBlock { break-inside: avoid; }
 }

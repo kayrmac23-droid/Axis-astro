@@ -1,5 +1,5 @@
 import type { Metadata,Viewport } from 'next'
-import { Cinzel, Cormorant_Garamond, Courier_Prime } from 'next/font/google'
+import { Cinzel, Courier_Prime, Newsreader } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import SiteHeader from '@/components/SiteHeader'
@@ -9,24 +9,24 @@ import './globals.css'
 
 const cinzel = Cinzel({
   subsets: ['latin'],
-  weight: ['400', '700'],
+  weight: '400',
   variable: '--font-cinzel',
   display: 'swap',
 })
 
-const cormorantGaramond = Cormorant_Garamond({
+const newsreader = Newsreader({
   subsets: ['latin'],
-  // Variable (wght 300–700), so body text can sit between 400 and 500.
   weight: 'variable',
+  // The optical-size axis: finer strokes in headings, sturdier ones in text.
+  axes: ['opsz'],
   style: ['normal', 'italic'],
-  variable: '--font-cormorant',
+  variable: '--font-newsreader',
   display: 'swap',
 })
 
 const courierPrime = Courier_Prime({
   subsets: ['latin'],
   weight: ['400', '700'],
-  style: ['normal', 'italic'],
   variable: '--font-courier',
   display: 'swap',
 })
@@ -60,7 +60,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${cinzel.variable} ${cormorantGaramond.variable} ${courierPrime.variable}`}>
+    <html lang="en" className={`${cinzel.variable} ${newsreader.variable} ${courierPrime.variable}`}>
       <body>
         <Starfield />
         <SiteHeader />

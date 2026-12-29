@@ -112,8 +112,7 @@ export class SkyWheel {
   }
 
   // ── state ──
-  resize(w: number, h: number) {
-    const d = Math.min(2, window.devicePixelRatio || 1)
+  resize(w: number, h: number, d = Math.min(2, window.devicePixelRatio || 1)) {
     if (!w || !h) return
     if (w !== this.w || h !== this.h || d !== this.d) {
       this.w = w; this.h = h; this.d = d
@@ -587,13 +586,17 @@ export class SkyWheel {
       if (!S) return
       c.globalAlpha = names
       const sid = C.band > .5
-      // Beside its mark, on the first side where it covers no planet.
+      // Beside its mark, on the first side where it covers no planet and no
+      // planet's label, which is wider and taller once it carries a degree.
+      const [lw, lh] = z > LABELS_FROM ? [38, 26] : [12, 16]
       const clear = (p: [number, number], half: number) => {
         const sides: [number, number][] = [[-half - 14, 0], [half + 14, 0], [0, 20], [0, -20]]
         if (p[0] < 0) [sides[0], sides[1]] = [sides[1], sides[0]]
         return sides.find(([x, y]) => m.bodies.every(b => {
           const q = this.pt(b.lon, EC), l = this.pt(b.at, R_LABEL)
-          return [q, l].every(k => Math.abs((k[0] - p[0]) * z - x) > half + 12 || Math.abs((k[1] - p[1]) * z - y) > 16)
+          const off = (k: [number, number], w: number, h: number) =>
+            Math.abs((k[0] - p[0]) * z - x) > half + w || Math.abs((k[1] - p[1]) * z - y) > h
+          return off(q, 9, 15) && off(l, lw, lh)
         })) ?? sides[0]
       }
       for (const [p, label, on] of [[[S.x, S.y], 'Spica', sid], [E, 'Equinox', !sid]] as [[number, number], string, boolean][]) {

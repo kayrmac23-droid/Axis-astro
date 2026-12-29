@@ -1,162 +1,33 @@
-/* ─── Panel shell ──────────────────────────────────── */
 .panel {
-  width: 100%;
-  padding: 2.2rem 0 2.4rem;
-  border-bottom: 1px solid var(--border);
-  animation: fadeIn 0.5s ease;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to   { opacity: 1; transform: translateY(0);   }
-}
-
-.panelLabel {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--copper-kicker);
-  margin-bottom: 1.4rem;
-}
-
-/* ─── Composite summary bar ────────────────────────── */
-.compositeBar {
-  display: flex;
-  align-items: baseline;
-  gap: 1rem;
-  padding: 0.9rem 0;
-  border-bottom: 1px solid var(--hairline);
-  margin-bottom: 1.6rem;
-  flex-wrap: wrap;
-}
-
-.compositeLabel {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--copper-kicker);
-  flex-shrink: 0;
-}
-
-.compositePlacements {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: var(--text);
-  flex: 1;
-}
-
-.compositeCount {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-3);
-  flex-shrink: 0;
-}
-
-.noAspects {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: var(--text-3);
-}
-
-/* ─── Aspect groups ────────────────────────────────── */
-.group {
-  margin-bottom: 1.2rem;
-}
-
-.groupHeader {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.4rem 0;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 0.3rem;
-}
-
-.aspectSymbol {
-  font-size: 1rem;
-  line-height: 1;
-}
-
-.sym_harmonious { color: var(--copper-light); }
-.sym_tense      { color: var(--violet-light); }
-.sym_neutral    { color: var(--fg); }
-
-/* Harmony is carried by the glyph colour and the group heading (copper =
-   harmonious, violet = tense, white = conjunction). The 2px row stripe that
-   repeated it was the one heavy rule in a system of hairlines; removed. */
-
-.groupLabel {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-3);
-}
-
-/* ─── Aspect rows ──────────────────────────────────── */
-.aspectList {
-  display: flex;
-  flex-direction: column;
-}
-
-.aspectRow {
   display: grid;
-  grid-template-columns: 1fr 1.6rem 1fr 3.5rem;
-  align-items: center;
-  padding: 0.38rem 0;
-  border-bottom: 1px solid var(--hairline);
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 40px clamp(40px, 5vw, 80px);
+  align-items: start;
+  margin-top: var(--section);
+  padding-top: 40px;
+  border-top: 1px solid var(--line-strong);
 }
+.head h2 { font-size: var(--t-h2); }
+.head p { margin-top: 16px; }
 
-.aspectRow:last-child {
-  border-bottom: none;
+.groups { columns: 2; column-gap: clamp(40px, 5vw, 72px); }
+.groups table { width: 100%; margin-bottom: 36px; border-collapse: collapse; break-inside: avoid; }
+.groups caption { padding-bottom: 10px; text-align: left; font-size: 1.1875rem; color: var(--heading); }
+.line { display: inline-block; width: 28px; margin-right: 12px; vertical-align: middle; border-top: 1.5px solid var(--body); }
+.line[data-flowing] { border-top-style: dashed; }
+.groups tbody tr { border-top: 1px solid var(--line); }
+.groups td { width: 40%; padding: 8px 10px 9px 0; }
+.a { color: var(--heading); }
+.b { color: var(--other-person); }
+.groups .orb { width: 20%; padding-right: 0; text-align: right; font-family: var(--font-mono); font-size: 0.9375rem; color: var(--hint); }
+
+@media (max-width: 900px) {
+  .panel { grid-template-columns: minmax(0, 1fr); }
 }
-
-.planetA,
-.planetB {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: var(--text);
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
+@media (max-width: 560px) {
+  .groups { columns: 1; }
 }
-
-.planetB {
-  padding-left: 0.4rem;
-}
-
-.aspectGlyph {
-  text-align: center;
-  font-size: 0.95rem;
-  line-height: 1;
-}
-
-.glyph_harmonious { color: var(--copper-light); }
-.glyph_tense      { color: var(--violet-light); }
-.glyph_neutral    { color: var(--fg); }
-
-.orb {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  color: var(--text-3);
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.legend {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--text-3);
-  margin-top: 1.4rem;
-  line-height: 1.9;
+@media print {
+  .panel { display: block; }
+  .groups { margin-top: 8mm; }
 }

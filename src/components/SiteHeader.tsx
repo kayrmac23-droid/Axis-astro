@@ -10,39 +10,31 @@ const NAV = [
   { href: '/guides', label: 'Guides' },
 ]
 
-// Chrome-display ayanamsa. The live value comes from the chart; this is the
-// current-epoch label shown in the header pill (matches the design system).
-
 export default function SiteHeader() {
   const pathname = usePathname()
 
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
-        <Link href="/" className={styles.logoBlock} aria-label="AXIS — home">
-          <span className={styles.logo}>AXIS</span>
-          <span className={styles.logoSub}>Dual-System Astrology</span>
+        <Link href="/" className={styles.brand} aria-label="AXIS, home">
+          <span className={styles.logo}>A<i>X</i>IS</span>
+          <span className={styles.descriptor}>DUAL-SYSTEM ASTROLOGY</span>
         </Link>
 
         <nav className={styles.nav} aria-label="Main navigation">
-          {NAV.map(item => {
-            const active = pathname === item.href || pathname.startsWith(`${item.href}/`)
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`${styles.navLink} ${active ? styles.navLinkActive : ''}`}
-                aria-current={active ? 'page' : undefined}
-              >
-                {item.label}
-              </Link>
-            )
-          })}
+          {NAV.map(item => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={styles.link}
+              aria-current={pathname === item.href || pathname.startsWith(`${item.href}/`) ? 'page' : undefined}
+            >
+              {item.label}
+            </Link>
+          ))}
         </nav>
 
-        <div className={styles.navActions}>
-          <Link href="/#get-reading" className={styles.ctaBtn}>Cast your chart</Link>
-        </div>
+        <Link href="/#get-reading" className={styles.cast}>Cast your chart</Link>
       </div>
     </header>
   )

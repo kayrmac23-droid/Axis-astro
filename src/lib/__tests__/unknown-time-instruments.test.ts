@@ -26,7 +26,7 @@ describe('readout rows', () => {
     expect(moon.tDignity).toBe('')
     expect(posStr(moon, 'tropical')).toBe('♈︎/♉︎')
     expect(posStr(moon, 'tropical')).not.toMatch(/°/)
-    expect(deltaStr(moon, 24)).toBe('SIGN UNFIXED')
+    expect(deltaStr(moon, 24)).toBe('Not fixed')
   })
   it('a Sidereal-only crossing (1990-03-02) withholds the nakshatra, keeps the Tropical degree', () => {
     const moon = buildReadoutRows(at(2)).find(r => r.id === 'moon')!

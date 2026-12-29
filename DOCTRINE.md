@@ -96,7 +96,7 @@ moving the buttons. Each screen has one filled copper button. The two-tier coppe
 
 No gradient may blend two accent colors (e.g. copper→cyan). Use a single-accent treatment.
 
-Status: ratified, not implemented. The live site still runs the previous tokens (appendix A10).
+Status: implemented. The tokens are in `src/app/globals.css`.
 
 ## PRINT SURFACE — SAVED EDITION (December 2026, Kay's ruling; replaces the November paper edition)
 
@@ -118,7 +118,8 @@ camera on the wheel before adding anything new.
 - **Home page.** It leads with the headline, and AXIS signs it at a smaller size. The whole wheel
   shows, clear of the birth form, which is on the page.
 
-Status: ratified, not implemented. The live site still runs Cormorant Garamond and mono chrome.
+Status: implemented, except the camera moving to what the reader is reading about: today it moves on
+"Look closer", on the Chart tab.
 
 ## PROOF (no fabrication)
 
@@ -153,13 +154,13 @@ Future runs must not "correct" the single-panel layout back to two columns.
 
 5. **The production wheel is the copper zodiac wheel** (amended 29 December 2026). Its crop is
    always a hard edge, never a fade. The Stellar, graticule and plate treatments are deleted when it
-   ships. Status: not implemented; the live wheel is still Stellar.
+   ships. Status: implemented (`src/lib/sky-wheel/`); the older treatments are deleted.
 
 6. **The turn is the signature movement** (MOOD). It runs long enough for the divergence to be
    legible in motion; under `prefers-reduced-motion` it is instant, with the offset still legible
    via the static Δ callout arc.
 
-7. **The landing hero uses the reading wheel** (ratified December 2026; amended 29 December 2026). The landing page shows the same copper wheel, whole, on the sky as it is right now, computed for the Royal Observatory, Greenwich and labelled as such, with the frame toggle. The dual-ring explanatory instrument is retired on the landing page too. Status: implemented with the Stellar wheel; the copper wheel is not built yet.
+7. **The landing hero uses the reading wheel** (ratified December 2026; amended 29 December 2026). The landing page shows the same copper wheel, whole, on the sky as it is right now, computed for the Royal Observatory, Greenwich and labelled as such, with the frame toggle. The dual-ring explanatory instrument is retired on the landing page too. Status: implemented.
 
 ## SIGN-BOUNDARY CUSPS — DEREGISTERED (ratified August 2026)
 

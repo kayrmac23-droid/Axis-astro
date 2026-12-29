@@ -55,18 +55,18 @@ describe('buildFlips', () => {
     expect(sun.sCell).toBe('Cancer · H4')
   })
 
-  it('marks SIGN + HOUSE when the whole-sign house moves too', () => {
+  it('marks both when the whole-sign house moves too', () => {
     const [sun] = buildFlips(buildReadoutRows(mkDual()))
-    expect(sun.signal).toBe('SIGN + HOUSE')
+    expect(sun.signal).toBe('Sign and house')
   })
 
-  it('marks SIGN alone when only the sign changes', () => {
+  it('marks the sign alone when only the sign changes', () => {
     const data = mkDual()
     // Same house in both frames, different sign.
     data.tropical.planets = [mkPlanet('Sun', 125, 5)]
     data.sidereal.planets = [mkPlanet('Sun', 101, 5)]
     const [sun] = buildFlips(buildReadoutRows(data))
-    expect(sun.signal).toBe('SIGN')
+    expect(sun.signal).toBe('Sign')
   })
 
   it('returns nothing when no body changes sign', () => {
@@ -111,6 +111,6 @@ describe('buildReadoutRows — unknown birth time', () => {
     expect(rows.some(r => r.isAngle)).toBe(false)
     expect(rows.every(r => r.tHouse === null && r.sHouse === null)).toBe(true)
     expect(rows.every(r => Number.isFinite(r.tLon) && Number.isFinite(r.sLon))).toBe(true)
-    expect(buildFlips(rows).every(f => f.signal === 'SIGN')).toBe(true)
+    expect(buildFlips(rows).every(f => f.signal === 'Sign')).toBe(true)
   })
 })

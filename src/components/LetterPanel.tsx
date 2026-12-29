@@ -1,8 +1,7 @@
 'use client'
-// LetterPanel — the READING tab: the letter, streamed from /api/letter as three
+// LetterPanel — the Reading tab: the letter, streamed from /api/letter as three
 // parts in order (Tropical, Sidereal, The Divergence), each written knowing the
-// ones before it. Reading-surface rules apply (DOCTRINE.md: READING SURFACE
-// EXCEPTION): ~65ch, leading at least 1.6, the raised surface.
+// ones before it. One column straight on the void (DOCTRINE.md: READING SURFACE).
 //
 // Failure handling is /api/reading's, reused from lib/reading-stream.ts: a
 // sentinel in the body is retryable once, a fatal one (billing, auth) or a
@@ -12,7 +11,7 @@ import type { BirthData } from '@/lib/astro-calc'
 import type { ReadoutRow } from '@/lib/readout'
 import { letterPartProgress, letterOverallFraction, type LetterTargets } from '@/lib/letter-progress'
 import { letterTargetWords, DIVERGENCE_MAX_DEPTH } from '@/lib/letter/length'
-import { LetterProgressTrack, LetterWait } from '@/components/LetterProgress'
+import { LetterProgressTrack, LetterWait, PART_TITLE } from '@/components/LetterProgress'
 import { detectStreamError, quotaFailure, retryDelayForStatus, ReadingUnavailableError } from '@/lib/reading-stream'
 import { isPaywallResponse } from '@/lib/paywall'
 import { letterFixtureEnabled } from '@/lib/letter-flag'
@@ -22,11 +21,7 @@ import styles from './LetterPanel.module.css'
 
 export type LetterPartId = 'tropical' | 'sidereal' | 'divergence'
 const PARTS: readonly LetterPartId[] = ['tropical', 'sidereal', 'divergence']
-const LABEL: Record<LetterPartId, { kicker: string; title: string }> = {
-  tropical:   { kicker: 'PART 1', title: 'TROPICAL' },
-  sidereal:   { kicker: 'PART 2', title: 'SIDEREAL' },
-  divergence: { kicker: 'PART 3', title: 'THE DIVERGENCE' },
-}
+const ORDINAL: Record<LetterPartId, string> = { tropical: 'Part one', sidereal: 'Part two', divergence: 'Part three' }
 
 // Above the route's maxDuration (300s), as ReadingPanel's is above its own.
 const PART_TIMEOUT_MS = 305_000
@@ -62,7 +57,7 @@ interface Props {
   /** Readout rows: the wait card shows the chart's positions while a part prepares. */
   rows?: ReadoutRow[]
   /** The whole letter's progress, 0..1, while it is being written; null once
-   *  it is finished or has stopped. Feeds the READING tab label. */
+   *  it is finished or has stopped. Feeds the Reading tab label. */
   onProgress?: (fraction: number | null) => void
 }
 
@@ -233,91 +228,84 @@ export default function LetterPanel({ birthData, onSeeRotation, rows, onProgress
 
   return (
     <section className={styles.panel} aria-label="Your reading">
-      <div className={styles.surface}>
-        <div className={styles.inner}>
-          <div className={styles.head}>
-            <span>{'// YOUR READING'}</span>
-            <span className={styles.live} role="status" aria-live="polite">
-              {writing
-                ? `${progress[writing].phase === 'preparing' ? 'PREPARING' : 'WRITING'} ${LABEL[writing].kicker} · ${LABEL[writing].title}`
-                : ''}
-            </span>
-          </div>
-          {showTrack && <LetterProgressTrack progress={progress} startedAt={startedAt} />}
-          {marksOn && (
-            <p className={styles.markNote}>
-              Under each paragraph, mark whether it describes you. Your marks are how AXIS learns which readings land.
-            </p>
-          )}
-
-          {PARTS.map(id => {
-            const s = parts[id]
-            const blocks = parseLetterBlocks(s.text)
-            const targets = markTargets(blocks)
-            const markable = marksOn && s.status === 'done'
-            const hidden = s.status === 'queued' && !s.text
-            return (
-              <article key={id} className={styles.part} data-part={id} hidden={hidden && !!fatal}>
-                <header className={styles.partHead}>
-                  <div className={styles.kicker}>{LABEL[id].kicker}</div>
-                  <h2 className={styles.partTitle}>{LABEL[id].title}</h2>
-                </header>
-                <div className={styles.body}>
-                  {blocks.map((b, i) => {
-                    if (b.kind === 'heading') return <h3 key={i} className={styles.theme}>{b.text}</h3>
-                    const t = targets[i]
-                    if (!markable || !t) return <p key={i} className={styles.paragraph}>{b.text}</p>
-                    const current = marks[`${id}:${t.paragraph}`]
-                    return (
-                      <div key={i} className={styles.markable}>
-                        <p className={styles.paragraph}>{b.text}</p>
-                        <div className={styles.marks} role="group" aria-label="Does this paragraph describe you?">
-                          {(['yes', 'no'] as const).map(v => (
-                            <button
-                              key={v}
-                              type="button"
-                              className={styles.markBtn}
-                              aria-pressed={current === v}
-                              onClick={() => mark(id, t.theme, t.paragraph, b.text, v)}
-                            >
-                              {v === 'yes' ? "THAT'S ME" : 'NOT ME'}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )
-                  })}
-                  {s.status === 'streaming' && !s.text.trim() && (
-                    <LetterWait part={id} since={startedAt[id]} rows={rows} />
-                  )}
-                  {s.status === 'streaming' && !!s.text.trim() && <span className={styles.cursor} aria-hidden="true" />}
-                  {s.status === 'queued' && !fatal && <p className={styles.queued}>QUEUED</p>}
-                  {s.status === 'failed' && (
-                    <div className={styles.error} role="alert">
-                      <span className={styles.errorLabel}>THIS PART DID NOT LOAD</span>
-                      <span>{s.error}</span>
-                      <button type="button" className={styles.retry} onClick={() => retryFrom(id)}>RETRY</button>
-                    </div>
-                  )}
-                </div>
-              </article>
-            )
-          })}
-
-          {fatal && (
-            <div className={styles.error} role="alert">
-              <span className={styles.errorLabel}>THE READING STOPPED</span>
-              <span>{fatal}</span>
-            </div>
-          )}
-
-          {divergenceDone && (
-            <div className={styles.end}>
-              <button type="button" className={styles.rotation} onClick={onSeeRotation}>SEE THE ROTATION</button>
-            </div>
-          )}
-        </div>
+      <div className={styles.head}>
+        <h2 className={styles.title}>Your reading</h2>
+        <p className="ax-sr" role="status" aria-live="polite">
+          {writing ? `${progress[writing].phase === 'preparing' ? 'Preparing' : 'Writing'} ${ORDINAL[writing].toLowerCase()}, ${PART_TITLE[writing]}` : ''}
+        </p>
+        {showTrack && <LetterProgressTrack progress={progress} startedAt={startedAt} />}
+        {marksOn && (
+          <p className={styles.markNote}>
+            Under each paragraph, mark whether it describes you. Your marks are how AXIS learns which readings land.
+          </p>
+        )}
       </div>
+
+      {PARTS.map(id => {
+        const s = parts[id]
+        const blocks = parseLetterBlocks(s.text)
+        const targets = markTargets(blocks)
+        const markable = marksOn && s.status === 'done'
+        const hidden = s.status === 'queued' && !s.text
+        return (
+          <article key={id} className={styles.part} data-part={id} hidden={hidden && !!fatal}>
+            <header className={styles.partHead}>
+              <h3 className={id === 'divergence' ? styles.partTitle : styles.zodiac}>{PART_TITLE[id]}</h3>
+              <span>{ORDINAL[id]}</span>
+            </header>
+            <div className={styles.body}>
+              {blocks.map((b, i) => {
+                if (b.kind === 'heading') return <h4 key={i} className={styles.theme}>{b.text}</h4>
+                const t = targets[i]
+                if (!markable || !t) return <p key={i} className={styles.paragraph}>{b.text}</p>
+                const current = marks[`${id}:${t.paragraph}`]
+                return (
+                  <div key={i} className={styles.markable}>
+                    <p className={styles.paragraph}>{b.text}</p>
+                    <div className={styles.marks} role="group" aria-label="Does this paragraph describe you?">
+                      {(['yes', 'no'] as const).map(v => (
+                        <button
+                          key={v}
+                          type="button"
+                          className={styles.markBtn}
+                          aria-pressed={current === v}
+                          onClick={() => mark(id, t.theme, t.paragraph, b.text, v)}
+                        >
+                          {v === 'yes' ? 'That’s me' : 'Not me'}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )
+              })}
+              {s.status === 'streaming' && !s.text.trim() && (
+                <LetterWait part={id} since={startedAt[id]} rows={rows} />
+              )}
+              {s.status === 'queued' && !fatal && (
+                <p className={styles.queued}>Written next, once the part before it is finished.</p>
+              )}
+              {s.status === 'failed' && (
+                <div className={styles.error} role="alert">
+                  <p>This part did not load. {s.error}</p>
+                  <button type="button" className={styles.link} onClick={() => retryFrom(id)}>Try again</button>
+                </div>
+              )}
+            </div>
+          </article>
+        )
+      })}
+
+      {fatal && (
+        <div className={`${styles.part} ${styles.error}`} role="alert">
+          <p>The reading stopped here. {fatal}</p>
+        </div>
+      )}
+
+      {divergenceDone && (
+        <div className={styles.end}>
+          <button type="button" className={styles.link} onClick={onSeeRotation}>Watch the zodiac turn again</button>
+        </div>
+      )}
     </section>
   )
 }

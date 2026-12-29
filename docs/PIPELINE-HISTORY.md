@@ -738,3 +738,17 @@ A production letter (7,600 words, a test chart with a known time) carried two cl
 **What this does not do.** The scan runs after delivery (DOCTRINE point 7), so a claim it catches is not cached or served again, but the first reader has already seen it. Only the brief works on that reader's letter.
 
 **Cost:** `LETTER_WRITER_VERSION` → v11 for the brief, which also drops the letters cached with these claims: 3 writes per chart read again. The plans stay cached.
+
+## 2026-12-29 — the look: a copper wheel, Newsreader, one meaning to a colour (no prompt change)
+
+Builds the look ruled on 29 December (DOCTRINE: COLOR SYSTEM, MOOD, READING SURFACE, FRAME-SHIFT WHEEL 5 and 7). No prompt, model call, cache key or reading text changed.
+
+**The wheel** is a canvas (`lib/sky-wheel/`) in place of the Stellar SVG. It draws the stars, the Milky Way and the planets where they stood at the moment of birth, inside a copper ring. Only the ring turns, by the Lahiri offset; "Look closer" moves the camera to the chosen body.
+
+**The pages** were rewritten around it: home, results, letter, section reading, synastry, method, sample, guides, privacy and the error pages. The old tokens (`--copper-bright`, `--copper-light`, `--violet`, `--cyan`, `--surface`) and Cormorant Garamond are gone. The headline over the readout is computed (`signChangeLine`): "Eight of your twelve placements change sign." With an unknown birth time it leaves the total out and says how many bodies depend on the time.
+
+**Four labels stay in capitals** although MOOD limits them to AXIS, TROPICAL, SIDEREAL and the descriptor, because other sections spell them that way: `LAHIRI OFFSET`, `SIDEREAL · VIMSHOTTARI`, `TRANSITION`, `SAVE DOSSIER · PDF`. Kay has not ruled on them (DESIGN.md, *Open for Kay*).
+
+**Found by rendering.**
+- A printed canvas keeps the resolution of the screen it was saved from, so the wheel is repainted at three pixels to one on `beforeprint`.
+- Poppler (`pdftoppm`) draws a pale line down one side of the wheel in the PDF. PDFium, the engine in Chrome, does not.

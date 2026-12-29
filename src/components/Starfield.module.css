@@ -1,18 +1,12 @@
 .field {
   position: fixed;
   inset: 0;
-  pointer-events: none;
-  /* Behind all content but in front of the body background gradient. Avoids
-     forcing every page's content into an explicit stacking context. */
-  z-index: -1;
-}
-
-.svg {
   width: 100%;
   height: 100%;
-  display: block;
+  pointer-events: none;
+  z-index: -1;   /* behind all content, in front of the body background */
 }
 
 @media print {
-  .field { display: none; }   /* saved edition: the starfield is a fixed layer that would repeat on every page */
+  .field { display: none; }   /* a fixed layer would repeat on every page */
 }
