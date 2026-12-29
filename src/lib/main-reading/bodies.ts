@@ -12,3 +12,8 @@ export const MAIN_BODY_NAME: Record<MainBody, string> = {
   asc: 'Rising sign', sun: 'Sun', moon: 'Moon', mercury: 'Mercury', venus: 'Venus',
   mars: 'Mars', jupiter: 'Jupiter', saturn: 'Saturn', rahu: 'North node',
 }
+
+/** An entry's heading. Printed by code from the chart, never by the model. */
+export function mainHeading(name: string, tropicalSign: string, siderealSign: string): string {
+  return `${name}: ${tropicalSign} (Tropical), ${siderealSign} (Sidereal)`
+}

@@ -18,7 +18,7 @@ import {
 } from '@/lib/interpretation-engine'
 import { GRAHAS } from '@/lib/jyotish-status'
 import { dayEnds, uncertainSigns } from '@/lib/sign-range'
-import { MAIN_BODIES, MAIN_BODY_NAME, type MainBody } from '@/lib/main-reading/bodies'
+import { mainHeading, MAIN_BODIES, MAIN_BODY_NAME, type MainBody } from '@/lib/main-reading/bodies'
 
 export { MAIN_BODIES, MAIN_BODY_NAME, type MainBody }
 
@@ -201,4 +201,13 @@ export function mainReadingFacts(chart: DualChartData): BodyFacts[] {
   })
   const words = targetWords(chart, bodies)
   return bodies.map(b => ({ ...b, targetWords: words.get(b.body)! }))
+}
+
+/** The facts as both calls receive them: one block per body, each line led by its id. `only` keeps the ids a plan cites. */
+export function formatChartFacts(facts: BodyFacts[], only?: Set<string>): string {
+  return facts.map(b => {
+    const lines = b.facts.filter(f => !only || only.has(f.id)).map(f => `${f.id}: ${f.text}`)
+    const head = `[${b.body}] ${mainHeading(MAIN_BODY_NAME[b.body], b.signs.tropical, b.signs.sidereal)}${b.held ? ' (same sign in both charts)' : ''}`
+    return [head, ...lines].join('\n')
+  }).join('\n\n')
 }
