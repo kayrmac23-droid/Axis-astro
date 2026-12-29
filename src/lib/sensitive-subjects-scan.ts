@@ -63,6 +63,14 @@ const EVENT_RES: readonly RegExp[] = [
   /\b(?:bankrupt(?:cy)?|foreclos\w*|lawsuits?|sued|court case|convicted|(?:was|were|get|got|been|be|being) arrested|(?:went|sent|go|going|time) (?:to|in) (?:prison|jail))\b/i,
   /\b(?:divorc(?:e|ed|es|ing)|infidelity|unfaithful|cheat(?:s|ed|ing)? on)\b/i,
   /\b(?:nervous|mental) breakdown\b/i,
+  // A bare "health" names an arena of the sixth house; these name an event in it.
+  /\b(?:health (?:scares?|cris[ie]s|emergenc(?:y|ies))|medical emergenc(?:y|ies))\b/i,
+  // Financial loss, and the loss of work that brings it. "A redundancy" is the
+  // event; "redundancy" alone and "redundant" are ordinary words for repetition.
+  /\b(?:financial (?:loss(?:es)?|ruin|collapse|crisis|hardship)|a redundancy|(?:was|were|been|be|being|get|got) made redundant|laid off)\b/i,
+  /(?<!\brather )\b(?:los(?:e|es|ing|t)|loss of) (?:your|their) (?:job|savings|livelihood|income|home)\b/i,
+  // Point 4: an inferred past, for money. "You've seen how quickly money…" passes.
+  /\b(?:you['’]ve|you have) (?:\w+ )?(?:seen|had|watched) your (?:finances|money|savings|income|livelihood) (?!in\b)\w+ed\b/i,
 ]
 
 // Point 1: death, which needs a person in the construction itself.

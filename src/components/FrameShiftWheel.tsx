@@ -24,7 +24,7 @@
 
    Every astrological glyph carries VS-15 (U+FE0E); no emoji.
    ============================================================ */
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { DualChartData } from '@/lib/astro-calc'
 import {
   ZODIAC_GLYPHS as SG, PLANET_GLYPH, PLANET_ORDER, norm, dms, signRanges, rangeStr,
@@ -85,14 +85,11 @@ interface FrameShiftWheelProps {
   selected?: string | null
   /** Toggle selection. Called with the clicked id; null clears. */
   onSelect?: (id: string | null) => void
-  /** Element that receives the live Δ value (dms only, no prefix) during the
-   *  rotation, so the frame control's pill counts up with the animation. */
-  deltaRef?: RefObject<HTMLSpanElement>
   treatment?: 'graticule' | 'plate' | 'stellar'
 }
 
 export default function FrameShiftWheel({
-  data, frame, selected = null, onSelect, deltaRef, treatment = 'stellar',
+  data, frame, selected = null, onSelect, treatment = 'stellar',
 }: FrameShiftWheelProps) {
   const svgRef = useRef<SVGSVGElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
@@ -394,7 +391,6 @@ export default function FrameShiftWheel({
       const q = AY > 0 ? a / AY : 0
       gNumT.setAttribute('opacity', ((1 - q) * NUMOP).toFixed(3))
       gNumS.setAttribute('opacity', (q * NUMOP).toFixed(3))
-      if (deltaRef?.current) deltaRef.current.textContent = dms(a)
       SWEEP.forEach(sw => {
         const dl = norm(sw.lon - a), s = Math.floor(dl / 30)
         const range = sw.range && (q < 0.5 ? sw.range.tropical : sw.range.sidereal)

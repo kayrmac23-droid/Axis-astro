@@ -69,6 +69,7 @@
   color: var(--text-4);
 }
 .rowStatusLive { color: var(--cyan); }
+.rowStatusError { color: var(--danger-text); }
 
 /* ── Time / AM-PM ──────────────────────────────────── */
 .timeStack {

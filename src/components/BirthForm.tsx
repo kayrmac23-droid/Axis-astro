@@ -2,6 +2,9 @@
 import { useState, useRef, useEffect, useId } from 'react'
 import styles from './BirthForm.module.css'
 import { SUGGEST_MIN_CHARS, SUGGEST_DEBOUNCE_MS } from '@/lib/place-suggest'
+import {
+  checkBirthDate, checkBirthTime, to24Hour, CHOOSE_HALF_DAY, type FieldCheck, type HalfDay,
+} from '@/lib/birth-form'
 
 interface BirthFormProps {
   onSubmit: (data: Record<string, string>) => void
@@ -15,6 +18,13 @@ interface GeoResult {
   lon: string
 }
 
+// Beside a row: what is missing, what is wrong, or that it is set. Announced, so
+// a reader who cannot see the row turn red still hears why READY never comes.
+function RowStatus({ check }: { check: FieldCheck }) {
+  const tone = check.state === 'ok' ? styles.rowStatusLive : check.state === 'invalid' ? styles.rowStatusError : ''
+  return <span className={`${styles.rowStatus} ${tone}`} role="status">{check.note}</span>
+}
+
 export default function BirthForm({ onSubmit, loading, submitLabel = 'Begin the AXIS reading' }: BirthFormProps) {
   const [formData, setFormData] = useState({
     year: '',
@@ -22,7 +32,8 @@ export default function BirthForm({ onSubmit, loading, submitLabel = 'Begin the 
     day: '',
     hour: '',
     minute: '',
-    ampm: 'AM',
+    // Never a default: the wrong half of the day casts someone else's chart.
+    ampm: '' as HalfDay | '',
     location: '',
     latitude: '',
     longitude: '',
@@ -43,19 +54,21 @@ export default function BirthForm({ onSubmit, loading, submitLabel = 'Begin the 
   const placeId = `${formId}-birth-place`
   const listboxId = `${formId}-location-listbox`
 
+  // Noon stands in for an unknown time. What the reader typed is kept, so
+  // switching the card off again never leaves noon behind as their birth time.
+  const time = birthTimeUnknown ? { hour: '12', minute: '0', ampm: 'PM' as const } : formData
+  const dateCheck = checkBirthDate(formData)
+  const timeCheck = checkBirthTime(time)
+  const time24 = timeCheck.state === 'ok' && time.ampm
+    ? { hour: to24Hour(time.hour, time.ampm), minute: Number(time.minute) }
+    : null
+
   useEffect(() => {
     return () => {
       geocodeAbortRef.current?.abort()
       if (suggestTimerRef.current) clearTimeout(suggestTimerRef.current)
     }
   }, [])
-
-  const to24Hour = (hour: string, ampm: string): number => {
-    const hRaw = parseInt(hour)
-    const h = isNaN(hRaw) ? 12 : hRaw
-    if (ampm === 'AM') return h === 12 ? 0 : h
-    return h === 12 ? 12 : h + 12
-  }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
@@ -189,8 +202,8 @@ export default function BirthForm({ onSubmit, loading, submitLabel = 'Begin the 
       const year = parseInt(formData.year) || new Date().getFullYear()
       const month = parseInt(formData.month) || 1
       const day = parseInt(formData.day) || 1
-      const hour = formData.hour ? to24Hour(formData.hour, formData.ampm) : 12
-      const minute = parseInt(formData.minute) || 0
+      const hour = time24?.hour ?? 12
+      const minute = time24?.minute ?? 0
       const offset = getUtcOffsetFromTzName(tzName, year, month, day, hour, minute)
       if (offset !== null) tz = offset
     }
@@ -208,37 +221,29 @@ export default function BirthForm({ onSubmit, loading, submitLabel = 'Begin the 
     setLocationConfirmed(true)
   }
 
-  const handleToggleBirthTimeUnknown = () => {
-    const next = !birthTimeUnknown
-    setBirthTimeUnknown(next)
-    if (next) {
-      // Auto-set noon when birth time is flagged as unknown
-      setFormData(prev => ({ ...prev, hour: '12', minute: '0', ampm: 'PM' }))
-    }
-  }
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!formData.latitude || !formData.longitude) {
       setSubmitError('Please select a location from the suggestions.')
       return
     }
+    if (!isValid || !time24) return
     setSubmitError(null)
-    const { ampm, ...rest } = formData
-    const hour24 = birthTimeUnknown ? '12' : String(to24Hour(formData.hour, ampm))
-    const minute = birthTimeUnknown ? '0' : rest.minute
-    onSubmit({ ...rest, hour: hour24, minute, birthTimeUnknown: String(birthTimeUnknown) })
+    const payload: Record<string, string> = {
+      ...formData, hour: String(time24.hour), minute: String(time24.minute),
+      birthTimeUnknown: String(birthTimeUnknown),
+    }
+    delete payload.ampm
+    onSubmit(payload)
   }
 
-  // Time is required unless the user has explicitly flagged the birth time as unknown.
-  // Without this, a user who left hour/minute blank would silently get a noon chart
-  // without the birth-time-unknown notice attached, so the unreliability of Ascendant,
-  // MC, and houses would not surface in the reading.
-  const dateOk = !!(formData.year && formData.year.length === 4 && formData.month && formData.day)
-  const timeOk = !!(birthTimeUnknown || (formData.hour && formData.minute))
+  // Time is required unless the reader has said it is unknown: a blank time sent
+  // as noon would carry no birth-time-unknown notice into the reading.
+  const dateOk = dateCheck.state === 'ok'
+  const timeOk = timeCheck.state === 'ok'
   const placeOk = locationConfirmed
   const setCount = [dateOk, timeOk, placeOk].filter(Boolean).length
-  const missing = !dateOk ? 'DATE' : !timeOk ? 'TIME' : !placeOk ? 'PLACE' : null
+  const missing = !dateOk ? 'DATE' : !timeOk ? (timeCheck.note === CHOOSE_HALF_DAY ? 'AM OR PM' : 'TIME') : !placeOk ? 'PLACE' : null
   const isValid = dateOk && timeOk && placeOk
   const placeMeta = placeOk
     ? `${parseFloat(formData.latitude).toFixed(3)} · ${parseFloat(formData.longitude).toFixed(3)}${formData.tzName ? ' · ' + formData.tzName.toUpperCase() : ''}`
@@ -269,9 +274,7 @@ export default function BirthForm({ onSubmit, loading, submitLabel = 'Begin the 
             value={formData.year} onChange={handleChange} required aria-label="Year"
             className={`${styles.numInput} ${styles.numInputWide}`}
           />
-          <span className={`${styles.rowStatus} ${dateOk ? styles.rowStatusLive : ''}`}>
-            {dateOk ? '✓ SET' : 'DD · MM · YYYY'}
-          </span>
+          <RowStatus check={dateCheck} />
         </div>
       </div>
 
@@ -282,32 +285,33 @@ export default function BirthForm({ onSubmit, loading, submitLabel = 'Begin the 
           <div className={styles.rowField} style={{ opacity: birthTimeUnknown ? 0.35 : 1 }}>
             <input
               type="text" inputMode="numeric" name="hour" placeholder="HH" maxLength={2}
-              value={formData.hour} onChange={handleChange} disabled={birthTimeUnknown}
+              value={time.hour} onChange={handleChange} disabled={birthTimeUnknown}
               required={!birthTimeUnknown} aria-label="Hour" className={styles.numInput}
             />
             <span className={styles.colon}>:</span>
             <input
               type="text" inputMode="numeric" name="minute" placeholder="MM" maxLength={2}
-              value={formData.minute} onChange={handleChange} disabled={birthTimeUnknown}
+              value={time.minute} onChange={handleChange} disabled={birthTimeUnknown}
               required={!birthTimeUnknown} aria-label="Minute" className={styles.numInput}
             />
             <div className={styles.ampmGroup} role="group" aria-label="AM or PM">
               <button
                 type="button"
-                className={`${styles.ampmButton} ${formData.ampm === 'AM' ? styles.ampmButtonActive : ''}`}
+                className={`${styles.ampmButton} ${time.ampm === 'AM' ? styles.ampmButtonActive : ''}`}
                 onClick={() => !birthTimeUnknown && setFormData(prev => ({ ...prev, ampm: 'AM' }))}
-                disabled={birthTimeUnknown} aria-pressed={formData.ampm === 'AM'}
+                disabled={birthTimeUnknown} aria-pressed={time.ampm === 'AM'}
               >AM</button>
               <button
                 type="button"
-                className={`${styles.ampmButton} ${formData.ampm === 'PM' ? styles.ampmButtonActive : ''}`}
+                className={`${styles.ampmButton} ${time.ampm === 'PM' ? styles.ampmButtonActive : ''}`}
                 onClick={() => !birthTimeUnknown && setFormData(prev => ({ ...prev, ampm: 'PM' }))}
-                disabled={birthTimeUnknown} aria-pressed={formData.ampm === 'PM'}
+                disabled={birthTimeUnknown} aria-pressed={time.ampm === 'PM'}
               >PM</button>
             </div>
+            {!birthTimeUnknown && <RowStatus check={timeCheck} />}
           </div>
 
-          <button type="button" className={styles.unknownCard} onClick={handleToggleBirthTimeUnknown} aria-pressed={birthTimeUnknown}>
+          <button type="button" className={styles.unknownCard} onClick={() => setBirthTimeUnknown(u => !u)} aria-pressed={birthTimeUnknown}>
             <span className={`${styles.unknownBox} ${birthTimeUnknown ? styles.unknownBoxOn : ''}`} />
             <span>
               <span className={styles.unknownTitle}>BIRTH TIME UNKNOWN</span>

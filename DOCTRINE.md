@@ -2,8 +2,9 @@
 
 > **Canonical for:** product law, meaning what the product, its copy and its prompts may say or do. Every section above the *SUPERSEDED / NON-BINDING DRAFTS* appendix at the bottom is binding. Nothing in that appendix is. Only Kay ratifies law; agents may draft, but a draft stays in the appendix until she ratifies it. **Lives elsewhere:** how the code implements this → `CLAUDE.md`; overview and methodology → `README.md`.
 
-The product thesis: the ~23.85° gap between Tropical and Sidereal **is the deliverable**.
-It is never resolved, merged, averaged, or closed. Every line of copy serves that thesis.
+The product thesis: the divergence between Tropical and Sidereal **is the deliverable**.
+It is never resolved, merged, averaged, or closed. The reading shows what it is like to live
+with it. Every line of copy serves that thesis.
 
 ## THE LAW (claim-level)
 
@@ -14,6 +15,12 @@ This is the test every line is judged by. It is a claim-level test, not a word t
 copy containing none of the banned words can still fail it — "the complete picture",
 "one truth", "the full story of who you are", "discover your truth" all fail THE LAW
 while passing any grep.
+
+**One life, two charts (ratified 29 December 2026).** The main reading draws on both charts
+to describe how one person experiences life. That does not breach THE LAW: the person is one,
+and the charts stay two. Where the charts disagree, the disagreement stays in the reading as a
+contradiction the person lives with. The reading never picks a side, never averages the two,
+and never says the charts agree in the end or add up to who the reader really is.
 
 ## THE SMOKE DETECTOR (word-level)
 
@@ -31,9 +38,11 @@ wording.
 
 ## NAMING
 
-The third reading is **"The Divergence"** (ratified July 2026 — supersedes both the
-old "Synthesis" and the interim "The Gap"). Never "Synthesis". Never "Integration".
-Never "The Gap".
+**"The Divergence"** is the name for how the two charts differ in one life (ratified July
+2026 — supersedes both the old "Synthesis" and the interim "The Gap"). Since 29 December 2026
+it is what the main reading is about, and no longer a third part read after the other two.
+Never "Synthesis". Never "Integration". Never "The Gap". The two separate readings are
+**the Tropical account** and **the Sidereal account**.
 
 **Vocabulary hierarchy (strict):**
 - **Offset** = the geometric quantity only — the `24°13′ LAHIRI OFFSET` wheel callout,
@@ -50,61 +59,66 @@ CSS class names (which are renamed to the Divergence family).
 ## CO-VISIBILITY
 
 No UI may hide one system while showing the other. Tropical and Sidereal are always
-presented together — wheels, fact tables, readings. The Divergence is read after and below
-both, because it presupposes both.
+presented together — wheels, fact tables, readings.
 
-## READING SURFACE EXCEPTION
+The main reading names neither chart in its prose, and "Where this comes from" names both under
+every theme (THE READING AS ONE DOCUMENT 4). The Tropical account and the Sidereal account are
+unlocked together, never one without the other.
 
-The instrument aesthetic — radius 0, hairline rules, void background, no cards, no
-shadows — governs all chrome and the wheel. But the long-form reading column is
-optimized for sustained reading:
+## READING SURFACE (rewritten 29 December 2026)
 
-- measure ~65ch
-- line-height ≥ 1.6
-- raised neutral surface (`#0C0B0E`) behind text, not raw void
-- body type sized for prose
+The chrome rules hold everywhere: radius 0, hairline rules, void background, no cards, no shadows. The long-form reading column is sized for sustained reading:
 
-Doctrine everywhere; comfort where the reading lives.
+- measure ~65 characters
+- 23px at a line height of about 1.5, in Newsreader
+- set straight on void, with no raised panel behind it
 
-## COLOR SYSTEM (copper ratified — July 2026)
+## COLOR SYSTEM (copper ratified — July 2026; values replaced 29 December 2026)
 
-**Copper is the primary accent, ratified July 2026.** The copper→gold migration is
-CANCELLED. Gold `#FFC030` is no longer canonical anywhere. There is no gold token.
-
-**Amended December 2026 (Kay):** base copper moves from `#B87333` to the cleaner
-`#C26E2E`. Same hue and the same role; still copper, not gold.
+**Copper is the primary accent, ratified July 2026.** There is no gold token. Copper must look
+like copper, never brass or pale yellow.
 
 | Token | Value | Role |
 |---|---|---|
-| `--copper` | `#C26E2E` | Base identity accent — wordmark, primary CTAs, the offset wedge, section rituals, symbolic emphasis |
-| `--copper-bright` | `#D89455` | Fine linework, hairlines, chart ticks, small mono labels on void |
-| `--copper-light` | `#F0B978` | The finest / dimmest-context lines; rare highlight or glow edge |
-| `--copper-dim` | `#5A2F18` | Subdued borders, shadows |
-| `--copper-glow` | `rgba(194,110,46,0.18)` | Soft ambient accent |
-| `--cyan` | `#2CC8C0` | Active computation, selected state, streaming, focus |
-| `--violet` | `#7844FF` | Unresolved tension, dissonance, liminal states |
+| `--copper` | `#CB6A43` | Things you press or follow: the button fill, links, small copper labels, degrees. The X of AXIS, flat |
+| `--ring` | `#CB6A43` | The metal of the wheel |
+| `--live` | `#2CC8C0` | On now: the chosen zodiac, the open tab, the selected placement, keyboard focus. Never decoration |
+| `--changed` | `#B79CFF` | A sign that differs between the two charts |
+| `--other-person` | `#C8B3FF` | The second person when two people are read together |
 
-Surfaces: void `#02030A`, bg `#030212`. Primary text `#EAE8F8`.
+Surfaces: void `#02030A`; fields and panels `#131114`, neutral and never a lighter navy. Text:
+headings `#F1EFF6`, body `#CFCBD8`, long reading `#D3CFDA`, hints `#A6A2B2`. Hairlines are neutral
+(`--line`), not copper.
 
-**Two-tier linework rule:** base copper `#C26E2E` is too dim for 1px lines and tiny
-type on void. ALL fine linework, hairlines, chart ticks, and small mono labels use
-`--copper-bright` (or `--copper-light` for the finest/dimmest-context lines). Only
-identity elements — wordmark, primary CTA fill, the offset wedge, section ritual rules —
-stay base `--copper`.
+`--copper` and `--ring` share a value and stay two tokens, so the metal can be tuned without
+moving the buttons. Each screen has one filled copper button. The two-tier copper linework rule,
+`--copper-bright`, `--copper-light` and `--violet` are deleted.
 
 No gradient may blend two accent colors (e.g. copper→cyan). Use a single-accent treatment.
+
+Status: ratified, not implemented. The live site still runs the previous tokens (appendix A10).
 
 ## PRINT SURFACE — SAVED EDITION (December 2026, Kay's ruling; replaces the November paper edition)
 
 SAVE DOSSIER · PDF makes a copy to keep, not to print, so it stays dark like the site. The saved PDF keeps the screen theme as it is: the void and the screen palette, with no remap for paper. Backgrounds are forced, so the dark ground and the light text always print together, page margins included. Interactive controls do not print, nor do the starfield and the noise grain. The whole reading prints in reading order, whatever was open on screen.
 
-## MOOD (live telemetry, not antique)
+## MOOD (a copper instrument in a night sky; replaces "live telemetry", 29 December 2026)
 
-Live telemetry, not antique. Mission control, not museum. AXIS reads as spacecraft
-instrumentation currently running a measurement; the classical voice is confined to the
-reading prose. Cinzel is a trace element (wordmark + the three movement labels only);
-mono (Courier Prime) carries all chrome; no curved ring text; no Latin blocks (one trace
-line max); motion reads as telemetry (≤400ms, degrades under reduced-motion).
+One thing on every page is made of metal: the zodiac wheel. Everything else is dark ground, one
+serif and thin lines, so the wheel stays the only object. When a page needs more interest, move the
+camera on the wheel before adding anything new.
+
+- **Type.** Newsreader sets everything you read, press or fill in. Cinzel appears in AXIS, TROPICAL
+  and SIDEREAL, nowhere else. Courier Prime sets positions only: degrees, signs, houses.
+- **Capitals.** Only AXIS, TROPICAL, SIDEREAL and the descriptor beside the wordmark. No small
+  capital label above a heading.
+- **Motion.** Movement answers the reader: the ring turns when they switch zodiac, and the camera
+  moves to what they are reading about. Nothing fades or slides in on scroll. Under
+  `prefers-reduced-motion` the wheel goes straight to its place.
+- **Home page.** It leads with the headline, and AXIS signs it at a smaller size. The whole wheel
+  shows, clear of the birth form, which is on the page.
+
+Status: ratified, not implemented. The live site still runs Cormorant Garamond and mono chrome.
 
 ## PROOF (no fabrication)
 
@@ -134,21 +148,18 @@ Future runs must not "correct" the single-panel layout back to two columns.
    frame-shift wheel: prose can be single-frame precisely because the positional
    readout is not.
 
-4. **The Divergence is frame-independent.** It renders full-width below the reading
-   panel, always, in every toggle state — it never swaps and never hides, because it
-   presupposes both frames.
+4. **The main reading is frame-independent** (amended 29 December 2026). It draws on both
+   charts, so turning the wheel never changes it and never hides it.
 
-5. **Production wheel treatment is locked to Stellar.** The prototype's treatment
-   picker (graticule / plate / stellar) is a prototyping control, not a user feature;
-   it is removed from the UI. The implementations remain behind a `treatment` prop
-   (default `stellar`) so the ruling is reversible without re-porting.
+5. **The production wheel is the copper zodiac wheel** (amended 29 December 2026). Its crop is
+   always a hard edge, never a fade. The Stellar, graticule and plate treatments are deleted when it
+   ships. Status: not implemented; the live wheel is still Stellar.
 
-6. **The frame-shift rotation is a ratified exception to the ≤400ms telemetry-motion
-   guideline** (MOOD). The shift is the signature interaction and runs longer so the
-   divergence is legible in motion; under `prefers-reduced-motion` it is instant, with
-   the offset still legible via the static Δ callout arc.
+6. **The turn is the signature movement** (MOOD). It runs long enough for the divergence to be
+   legible in motion; under `prefers-reduced-motion` it is instant, with the offset still legible
+   via the static Δ callout arc.
 
-7. **The landing hero uses the reading wheel** (ratified December 2026). The landing page shows the same FrameShiftWheel (Stellar) on the sky as it is right now, computed for the Royal Observatory, Greenwich and labelled as such, with the frame toggle. The dual-ring explanatory instrument is retired on the landing page too. Status: implemented.
+7. **The landing hero uses the reading wheel** (ratified December 2026; amended 29 December 2026). The landing page shows the same copper wheel, whole, on the sky as it is right now, computed for the Royal Observatory, Greenwich and labelled as such, with the frame toggle. The dual-ring explanatory instrument is retired on the landing page too. Status: implemented with the Stellar wheel; the copper wheel is not built yet.
 
 ## SIGN-BOUNDARY CUSPS — DEREGISTERED (ratified August 2026)
 
@@ -266,6 +277,8 @@ ONE-OFF (Dossier)
 - Buyer identity = the email Stripe already collects at checkout, read
   server-side from the Stripe session. No custom email field is built; no email
   input UI is added; Stripe's collection notice is the point-of-capture notice.
+- One purchase unlocks the Tropical account and the Sidereal account together
+  (THE READING AS ONE DOCUMENT 8).
 - Purchase binds to a durably stored reading. Identity model is email ->
   [readings] (one email may own several readings with distinct birth data),
   never email -> single reading.
@@ -311,29 +324,36 @@ A section's closing paragraph lands on what living the section's central pattern
 ## NO SHOWN WORKING (ratified December 2026)
 
 The chart is the reason for a claim, never the content of a sentence on its own. Reading prose never contains: an orb figure or orb class (tight, close, moderate, wide, "exact in orb"); aspect motion (applying, separating); a gloss of what a house means; a bare list of the houses a planet rules; a nakshatra's lord and deity given as a pair. Orb and motion set an aspect's weight silently. A lordship, nakshatra lord or deity appears only where it is the reason for the claim, inside the sentence that makes it. A reason never gets its own sentence after the claim. A dasha's dates appear once in a reading. Technique may be shown in full in the Chart tab's entries.
-Status: implemented in v10.67; completed in v10.68, including the dasha clause (the Lagna section names the period once, with its dates).
+
+Amended 29 December 2026: the main reading goes further. Its prose names no planet, sign, house, aspect or period at all; the evidence sits under "Where this comes from" (THE READING AS ONE DOCUMENT 4). The rule above governs the Tropical account and the Sidereal account, where the reason stays inside the sentence. The dasha's dates appear once, in the Sidereal account.
+Status: the amendment is not implemented. The rule above: implemented in v10.67; completed in v10.68, including the dasha clause (the Lagna section names the period once, with its dates).
 
 ---
 
-## THE READING AS ONE DOCUMENT (ratified December 2026)
+## THE READING AS ONE DOCUMENT (ratified December 2026; rewritten 29 December 2026)
 
-A natal reading is one continuous document of about 8,000 words, read in order: the Tropical part, the Sidereal part, then The Divergence.
-- The Tropical part opens on the shape of the chart and is organised by three to five themes with plain-language titles, never by planet.
-- The Sidereal part is organised by its own technique: the Lagna lord as the spine, the house lords, and whether the strongest indications point the same way or tilt. It ends on the current chapter (FRAME TECHNIQUE 4).
-- The frames are not given the same skeleton. Each is organised by its own technique, and neither is the template for the other.
-- Each aspect belongs to one theme and is referred to elsewhere by a short handle, never re-derived. This meets LENGTH (2).
-- An analysis pass the reader never sees chooses the themes before any prose is written. The writer receives the theme plan, a short style brief and examples, never the rubric. The rubric checks finished prose only.
+The rewrite deletes the fixed order of the Tropical part, the Sidereal part, then The Divergence. That version is kept for history as appendix A9.
+
+1. **One reading about one person.** The main reading takes in everything both charts hold and describes how this person experiences life. It is organised by themes with plain-language titles, never by planet and never by chart.
+2. **No turn-taking.** No theme gives the Tropical account and then the Sidereal one. A theme is built from whatever bears on it in either chart.
+3. **Contradictions stay in** (THE LAW: One life, two charts).
+4. **The evidence is shown, apart from the prose.** Under each theme, "Where this comes from" lists what the theme rests on, Tropical and Sidereal side by side at the same size. A claim that neither chart supports is deleted.
+5. **Statement first, no scenes.** Every theme opens on a plain statement about the reader. Everyday life appears as a habit, never as a staged scene with a cast, a place or a jump in time.
+6. **Specific enough to be wrong.** Every theme carries at least one claim that a different chart would contradict.
+7. **One plan from both charts.** An analysis pass the reader never sees reads both charts in full and chooses the themes before any prose is written. It records where the charts point the same way, where they differ and where they pull against each other. Pointing the same way is never written as proof (FRAME TECHNIQUE 3). The writer receives the plan, a short style brief and examples, never the rubric. The rubric checks finished prose only.
+8. **The Tropical account and the Sidereal account** are two separate readings, available after payment. Neither is the template for the other. The Tropical account opens on the shape of the chart and is organised by three to five themes, never by planet. The Sidereal account is organised by its own technique: the Lagna lord as the spine, the house lords, and whether the strongest indications point the same way or tilt. It ends on the current chapter (FRAME TECHNIQUE 4). In each account an aspect belongs to one theme and is never re-derived. This meets LENGTH (2).
+9. **Not ruled yet:** how much of the main reading is free, and how long it is. Compatibility keeps its own order (COMPATIBILITY 7) until Kay rules on it.
 
 Amended December 2026: without a birth time by THE READING WITHOUT A BIRTH TIME; the length by LENGTH FOLLOWS EVIDENCE.
 
-Status: implemented; the letter is the production reading (live since December 2026).
+Status: ratified, not implemented. The live letter still writes three parts in the order this rewrite deletes.
 
 ---
 
 ## READING AND CHART (ratified December 2026)
 
-The results page has two tabs. Chart holds the frame-shift wheel and readout, unchanged (FRAME-SHIFT WHEEL 1, 3, 5, 6). Selecting a body opens its entry in both frames side by side, where technique may be shown. Reading is the one-document reading (THE READING AS ONE DOCUMENT); The Divergence ends it and never hides. The results page opens on Chart, where the wheel turns once, with a link to the Reading. This replaces FRAME-SHIFT WHEEL 2 and restates FRAME-SHIFT WHEEL 4 for this layout. CO-VISIBILITY is unchanged.
-Status: implemented; the letter is the production reading (live since December 2026).
+The results page has two tabs. Chart holds the frame-shift wheel and readout, unchanged (FRAME-SHIFT WHEEL 1, 3, 5, 6). Selecting a body opens its entry in both frames side by side, where technique may be shown. Reading holds the main reading (THE READING AS ONE DOCUMENT). The Tropical account and the Sidereal account each have their own place, open after payment (amended 29 December 2026). The results page opens on Chart, where the wheel turns once, with a link to the Reading. This replaces FRAME-SHIFT WHEEL 2 and restates FRAME-SHIFT WHEEL 4 for this layout.
+Status: the two tabs are implemented. The main reading and the two separate accounts are not.
 
 ---
 
@@ -342,11 +362,11 @@ Status: implemented; the letter is the production reading (live since December 2
 A natal reading targets about 8,000 words. Length is cut by removing requirements, never by lowering budgets alone (v10.30 lowered the bands and kept every requirement, and the model overran them). The ruled cuts:
 (1) The tropical Key Aspects section is deleted. Aspects between outer planets that only it covered (for example Neptune–Pluto) are dropped, not moved. They are generational, and a claim built on one excludes almost no one (FALSIFIABILITY).
 (2) Each aspect is interpreted once, in its owning section, and named in a clause elsewhere. Only aspects a section owns count toward its aspect allowance.
-(3) The Divergence spends its words on where the two accounts part. It keeps one clause per side naming the placement, because Part 2 can be collapsed and skipped.
+(3) Deleted 29 December 2026 with the three-part order (THE READING AS ONE DOCUMENT).
 (4) Each cut lowers the affected band in SECTION_WORD_BANDS by what it removes, in the same change.
 (5) The landing copy states the MEASURED length of real readings, never the target (PROOF).
 Amended December 2026 by LENGTH FOLLOWS EVIDENCE: about 8,000 words is a ceiling, not a quota.
-Status: (1) implemented in v10.61. (2), (3) and (5) pending. (2) will be met by the letter's aspect ledger (THE READING AS ONE DOCUMENT); it is not built for the section pipeline.
+Status: (1) implemented in v10.61. (2) and (5) pending. (2) will be met by the letter's aspect ledger (THE READING AS ONE DOCUMENT); it is not built for the section pipeline.
 
 ---
 
@@ -356,7 +376,7 @@ Ratified by Kay on 6 December 2026, as proposed in PR #283 (prompt audit 2026-12
 
 1. **Houses.** Whole Sign houses in both frames.
 2. **A matching house is arithmetic.** A body keeps its house number exactly when it and the Ascendant both change sign or both keep it. A matching house number is never interpreted, never "the same arena" and never agreement. Only a changed house is divergence content.
-3. **THE LAW applies to agreement too.** No sentence may rank one frame over the other, stack one on the other, confirm one by the other, or flatten the two into one picture. A sign held in both frames is read twice, once by each frame in its own terms, and adds no certainty.
+3. **THE LAW applies to agreement too.** No sentence may rank one frame over the other, stack one on the other, confirm one by the other, or flatten the two into one picture. A sign held in both frames is read twice, once by each frame in its own terms, and adds no certainty. In the main reading it is listed under both charts as evidence and never offered as confirmation (amended 29 December 2026).
 4. **The Sidereal frame uses Jyotish technique only**: whole-sign graha drishti and same-sign conjunction; Jyotish sign status (exalted, moolatrikona, own, friend's, neutral, enemy's, debilitated); nakshatra lord and deity; house lordship; the dasha read as a chapter: the mahadasha and antardasha lords read through their natal condition, the houses they rule and occupy, and what the period brings to the foreground, in the present tense, with no events and no forecasts. Its dates appear once. No Tropical analogue is computed or written without its own ruling (amended December 2026). It uses no Western degree aspects, no Uranus, Neptune or Pluto as grahas, and no domicile, detriment, fall or peregrine.
 5. **The Divergence is written in the second person**, like the rest of the reading (amended December 2026; previously third person). No gendered pronoun is ever used of the reader. Status: implemented in v10.69.
 6. **Unknown birth time.** A body whose sign changes during the birth day has no single sign; copy and prose name both signs or neither. Extended December 2026 by THE READING WITHOUT A BIRTH TIME, and to a known but imprecise time by BIRTH-TIME PRECISION.
@@ -367,7 +387,7 @@ Ratified by Kay on 6 December 2026, as proposed in PR #283 (prompt audit 2026-12
 
 Kay's rulings on the three questions the 2026-12 prompt audit left open (PR #283, implemented in PR #284).
 
-1. **The Concordance is "One Sign, Two Readings".** It replaces "Where the Chart Is Least Negotiable". When no body holds its sign, the section is a fixed notice and no model call is made.
+1. **The Concordance is "One Sign, Two Readings".** It replaces "Where the Chart Is Least Negotiable". When no body holds its sign, the section is a fixed notice and no model call is made. The main reading has no such section (29 December 2026); this governs the section pipeline only.
 2. **The central tension is one tension, the one the linking evidence supports.** No instruction asks for the "single most defining" friction. The section ends on how the divergence is lived, never on which account is true.
 3. **The Ascendant is the eastern horizon point**, at every latitude. A birth inside a polar circle is flagged in the readout.
 
@@ -377,7 +397,7 @@ Kay's rulings on the three questions the 2026-12 prompt audit left open (PR #283
 
 Ratified by Kay on 18 December 2026. The Chart tab carries a Vimshottari dasha timeline: the Sidereal frame's chapters laid out in time.
 
-1. **Where.** The Chart tab only, below the body entries. The Reading is unchanged: the current period's dates still appear once there (NO SHOWN WORKING). The timeline adds nothing to the letter or to The Divergence.
+1. **Where.** The Chart tab only, below the body entries. The current period's dates appear once in prose, in the Sidereal account (NO SHOWN WORKING). The timeline adds nothing to the main reading.
 2. **What it shows.** The nine mahadashas from birth, each with its lord and its start and end month, and the antardashas of the mahadasha in effect. The period in effect is marked as now. Past, current and future periods are all shown. Nothing finer than the antardasha is shown: the data cannot carry it.
 3. **Data, not prose.** No period carries interpretive text, past, present or future. A future period is a lord and two dates, never what it will bring (FRAME TECHNIQUE 4: no events, no forecasts). No model call is made for the timeline.
 4. **Precision.** Months, never days. A boundary within 60 days of today is marked TRANSITION, as the reading's dasha context is. One line states that the boundaries move about nine days for each arcminute of the Moon.
@@ -400,6 +420,8 @@ Amends THE READING AS ONE DOCUMENT for a chart with no birth time. That ruling m
 4. **Each of the two parts says once, in its opening, that the birth time is unknown** and what that leaves out. A body whose sign changes during the birth day is named in both signs, or left out, in every part (FRAME TECHNIQUE 6).
 5. **Length follows the removed requirements** (LENGTH 4; LENGTH FOLLOWS EVIDENCE 4).
 
+Amended 29 December 2026: points 2 and 3 govern the Tropical account and the Sidereal account. The main reading is planned from the time-free facts of both charts, and says once, near its start, that the birth time is unknown and what that leaves out.
+
 Status: points 1–4 implemented in the letter (PR #320, `letter-writer-v6`), not yet measured against the model. Point 5 implemented in `letter-writer-v9` (LENGTH FOLLOWS EVIDENCE 4).
 
 ---
@@ -416,6 +438,8 @@ Amends LENGTH and THE READING AS ONE DOCUMENT. Both fix a natal reading at about
 4. **Without a birth time** (THE READING WITHOUT A BIRTH TIME), the Tropical part loses its angles, houses and chart ruler, and the Sidereal part loses its spine, its house lords and its chapter. Starting values: Tropical 2,600, Sidereal 1,800.
 5. **The band's floor catches a part cut short.** It is set below the scaled target, never above it, and a part that meets its evidence below the target is complete.
 6. **The figures live in code** (`LETTER_PART_TARGET_WORDS` and the scaling beside it) and move with measurement without a new ruling. The principle in points 1–5 is the law. LENGTH 5 is unchanged: the landing copy states the measured length, never the target.
+
+Amended 29 December 2026: point 3 is deleted for the natal reading, since The Divergence is no longer a third part. The main reading's length is set by measurement under points 1, 2, 5 and 6, and is not ruled yet. The Tropical and Sidereal figures now belong to the two separate accounts.
 
 This ruling governs length only. A reading that opens or closes every theme the same way has a template problem, and a shorter band does not fix it.
 
@@ -563,3 +587,65 @@ VOCABULARY: Synastry closing section identifier is `central_dynamic` (renamed fr
 ### A8. BIRTH-TIME PRECISION — RATIFIED (December 2026)
 
 *Ratified by Kay on 19 December 2026 and moved above as BIRTH-TIME PRECISION. The draft's window, its birth-form question and its sentence in the reading were replaced by a margin shown in the readout on every chart, marked within 5 minutes, and nothing in the reading. The draft text is in commit 045620b.*
+
+### A9. THE READING AS ONE DOCUMENT, THREE PARTS IN ORDER — SUPERSEDED (December 2026)
+
+*Retired by the 29 December 2026 rewrite of THE READING AS ONE DOCUMENT: Kay wants one reading of how a person lives with both charts, with the two accounts read separately. It is kept for history only. Do not implement it.*
+
+A natal reading is one continuous document of about 8,000 words, read in order: the Tropical part, the Sidereal part, then The Divergence.
+- The Tropical part opens on the shape of the chart and is organised by three to five themes with plain-language titles, never by planet.
+- The Sidereal part is organised by its own technique: the Lagna lord as the spine, the house lords, and whether the strongest indications point the same way or tilt. It ends on the current chapter (FRAME TECHNIQUE 4).
+- The frames are not given the same skeleton. Each is organised by its own technique, and neither is the template for the other.
+- Each aspect belongs to one theme and is referred to elsewhere by a short handle, never re-derived. This meets LENGTH (2).
+- An analysis pass the reader never sees chooses the themes before any prose is written. The writer receives the theme plan, a short style brief and examples, never the rubric. The rubric checks finished prose only.
+
+Amended December 2026: without a birth time by THE READING WITHOUT A BIRTH TIME; the length by LENGTH FOLLOWS EVIDENCE.
+
+Status: implemented; the letter is the production reading (live since December 2026).
+
+### A10. THE JULY LOOK — SUPERSEDED (December 2026)
+
+*Retired by the 29 December 2026 rewrites of READING SURFACE, COLOR SYSTEM and MOOD. It is kept for history only. Do not implement it. The Stellar wheel lock (FRAME-SHIFT WHEEL 5) went with it.*
+
+**Reading surface exception.** The instrument aesthetic — radius 0, hairline rules, void background, no cards, no
+shadows — governs all chrome and the wheel. But the long-form reading column is
+optimized for sustained reading:
+
+- measure ~65ch
+- line-height ≥ 1.6
+- raised neutral surface (`#0C0B0E`) behind text, not raw void
+- body type sized for prose
+
+Doctrine everywhere; comfort where the reading lives.
+
+**Color system.** **Copper is the primary accent, ratified July 2026.** The copper→gold migration is
+CANCELLED. Gold `#FFC030` is no longer canonical anywhere. There is no gold token.
+
+**Amended December 2026 (Kay):** base copper moves from `#B87333` to the cleaner
+`#C26E2E`. Same hue and the same role; still copper, not gold.
+
+| Token | Value | Role |
+|---|---|---|
+| `--copper` | `#C26E2E` | Base identity accent — wordmark, primary CTAs, the offset wedge, section rituals, symbolic emphasis |
+| `--copper-bright` | `#D89455` | Fine linework, hairlines, chart ticks, small mono labels on void |
+| `--copper-light` | `#F0B978` | The finest / dimmest-context lines; rare highlight or glow edge |
+| `--copper-dim` | `#5A2F18` | Subdued borders, shadows |
+| `--copper-glow` | `rgba(194,110,46,0.18)` | Soft ambient accent |
+| `--cyan` | `#2CC8C0` | Active computation, selected state, streaming, focus |
+| `--violet` | `#7844FF` | Unresolved tension, dissonance, liminal states |
+
+Surfaces: void `#02030A`, bg `#030212`. Primary text `#EAE8F8`.
+
+**Two-tier linework rule:** base copper `#C26E2E` is too dim for 1px lines and tiny
+type on void. ALL fine linework, hairlines, chart ticks, and small mono labels use
+`--copper-bright` (or `--copper-light` for the finest/dimmest-context lines). Only
+identity elements — wordmark, primary CTA fill, the offset wedge, section ritual rules —
+stay base `--copper`.
+
+No gradient may blend two accent colors (e.g. copper→cyan). Use a single-accent treatment.
+
+**Mood.** Live telemetry, not antique. Mission control, not museum. AXIS reads as spacecraft
+instrumentation currently running a measurement; the classical voice is confined to the
+reading prose. Cinzel is a trace element (wordmark + the three movement labels only);
+mono (Courier Prime) carries all chrome; no curved ring text; no Latin blocks (one trace
+line max); motion reads as telemetry (≤400ms, degrades under reduced-motion).

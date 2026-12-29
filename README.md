@@ -1,6 +1,6 @@
 # AXIS — Dual-System Astrology
 
-> **Canonical for:** what AXIS is, methodology, calculation accuracy, design tokens, setup and deployment basics. **Lives elsewhere:** architecture, core libs, the reading pipeline (models, quality gate, cost) and tests → [`CLAUDE.md`](CLAUDE.md); product law → [`DOCTRINE.md`](DOCTRINE.md). If this file and `CLAUDE.md` disagree about code, `CLAUDE.md` and the code win. Fix this file, don't follow it.
+> **Canonical for:** what AXIS is, methodology, calculation accuracy, design tokens, setup and deployment basics. **Lives elsewhere:** architecture, core libs, the reading pipeline (models, quality gate, cost) and tests → [`CLAUDE.md`](CLAUDE.md); product law → [`DOCTRINE.md`](DOCTRINE.md); design direction → [`DESIGN.md`](DESIGN.md). If this file and `CLAUDE.md` disagree about code, `CLAUDE.md` and the code win. Fix this file, don't follow it.
 
 > *Two zodiacs, two accounts of one person, each read in its own technique. AXIS holds both open and never merges them.*
 
@@ -10,19 +10,73 @@ Live: [axis-astro.vercel.app](https://axis-astro.vercel.app)
 
 ## What it is
 
-AXIS generates natal chart readings using both the Western Tropical and Vedic Sidereal zodiac systems simultaneously — and never merges them. The two systems disagree by the ayanamsa (~23.85°), and that disagreement is the product: AXIS computes both charts in full and holds open the distance between them. Divergence is not noise to be averaged out; it is the most informative part of the chart.
+Western astrology measures the zodiac from the seasons (Tropical). Vedic astrology measures it from the stars (Sidereal). The two are about 24° apart, so most of a person's planets sit in a different sign in each, and each system gives its own account of that person.
 
-Most astrology apps pick one system. AXIS treats them as two maps of one person, drawn on different coordinates, that do not resolve into one picture:
+AXIS casts both charts in full from one birth, reads each in its own technique, and reads how the two accounts live side by side in one person. It never merges, averages or ranks them. Most astrology apps pick one system. AXIS keeps both, because the difference between them is the point.
 
-- **Tropical** — read with psychological astrology: ego structure, relational patterns, cognitive style, the shape of a person's defences. Western dignity, aspects by degree, Whole Sign houses.
-- **Sidereal** — read with Jyotish technique only: sign status, house lordship, graha drishti and same-sign conjunction, nakshatra lord and deity, and the dasha period in effect as context. No Western aspects, and Uranus, Neptune and Pluto are not read as grahas.
-- **The Divergence** — the third part, and the reason AXIS exists: the two accounts side by side. Where a planet holds its sign in both, each frame reads that sign in its own terms, and the agreement adds no certainty. Where they diverge, the reading names the divergence exactly and lets it stand; it is no error to be reconciled.
+- **Tropical** — read with Western technique and an eye for psychology: what drives a person, how they relate, how they think, what they protect. It uses dignities, aspects by degree and Whole Sign houses.
+- **Sidereal** — read with Vedic (Jyotish) technique only: sign status, house lordship, graha drishti and same-sign conjunction, nakshatras, and the dasha period in effect. It uses no Western aspects, and does not read Uranus, Neptune or Pluto.
+- **The Divergence** — the two accounts together, and the reason AXIS exists. Where a planet keeps its sign in both, each account reads that sign in its own terms, and the agreement adds no certainty. Where they part, the reading says exactly how, and what it is like to live with both. The difference is not an error to be fixed.
 
-AXIS is written for readers who take astrology seriously — students of the technical literature, therapy-adjacent practitioners, those formed by the contemplative traditions. The interpretive vocabulary assumes a working understanding of both the Tropical and Sidereal frameworks before arriving. The chart is read once at depth rather than re-explained across a daily push notification.
+Readings are long, and written in plain words for the person they are about, who does not need to know either system. The technique is there for anyone who wants to check it: the Chart tab shows every placement in both zodiacs. There is no daily horoscope.
 
-A natal reading is **one continuous document in three parts** (Tropical, Sidereal, then The Divergence), each written knowing the parts before it. The Tropical part opens on the shape of the whole chart and is organised by three to five themes with plain-language titles, never planet by planet. The Sidereal part is organised by its own technique: the Lagna lord, the house lords, and the current dasha chapter. The results page has two tabs: **Chart** (the frame-shift wheel, the both-frames readout, and a Tropical and a Sidereal entry for any body you tap, where the technique is shown) and **Reading** (the document, which keeps that working out of the prose).
+Today a natal reading is **one continuous document in three parts** (Tropical, Sidereal, then The Divergence), each written knowing the parts before it. The Tropical part opens on the shape of the whole chart and is organised by three to five themes with plain-language titles, never planet by planet. The Sidereal part is organised by its own technique: the Lagna lord, the house lords, and the current dasha chapter. The results page has two tabs: **Chart** (the frame-shift wheel, the both-frames readout, and a Tropical and a Sidereal entry for any body you tap, where the technique is shown) and **Reading** (the document, which keeps that working out of the prose).
 
-Readings are written in continuous analytical prose. No bullet points. No generic affirmations. No predictions. Every sentence earns its place.
+Readings are continuous prose: no bullet points, no generic affirmations and no predictions.
+
+---
+
+## Where AXIS is going
+
+> **Ratified, not live.** Kay ruled on the new reading and the new look on 29 December 2026. The law is in [`DOCTRINE.md`](DOCTRINE.md) (*THE READING AS ONE DOCUMENT*, *READING AND CHART*, *COLOR SYSTEM*, *MOOD*), and [`DESIGN.md`](DESIGN.md) says how to apply the look. None of it is built on `main`. The rest of this file describes the site as it runs today.
+
+**The idea.** The part only AXIS can write currently comes last: The Divergence starts after about 5,800 words of Tropical and Sidereal. The new main reading is about that from its first line: one reading about one person, drawn from both charts, on what it is like to live with the two. Where the charts disagree, the disagreement stays in as a contradiction the person lives with.
+
+**Ruled on 29 December**
+
+- The main reading is organised by themes with plain-language titles, never by planet and never by chart. No theme gives one account and then the other.
+- Its prose names no planet, sign, house, aspect or period. Under each theme, "Where this comes from" lists what the theme rests on, Tropical and Sidereal side by side.
+- The full Tropical account and the full Sidereal account are separate readings, each in its own technique. They are paid, and one purchase unlocks both.
+- The Divergence is the name for how the two charts differ in one life, and what the main reading is about. It is no longer a third part.
+- The copper zodiac wheel is the one metal object on every page. The birth form is on the home page. Type and colours change with it.
+
+**Decided on 28 December, not written into DOCTRINE**
+
+- There are no love, money or work sections, for one person or for two.
+- Each full account has its own tab.
+- The reading is not short.
+- There will be a monthly reading, and email.
+- The sample has its own page and is not a full reading.
+
+| | Live today | Ruled |
+|---|---|---|
+| Read first | The Tropical part | The main reading, from both charts |
+| The Divergence | The third part, read last | What the main reading is about |
+| Organised by | Themes within each chart, then the divergences | Themes drawn from both charts |
+| Technique | In the Chart tab | Under each theme, and in the Chart tab |
+| Paid | Nothing | The two full accounts, at least |
+| The look | Stellar wheel, Cormorant Garamond, mono labels | Copper wheel, Newsreader, sentence case |
+
+**What does not change.** The two zodiacs are never merged, averaged or ranked. The main reading never says what the two charts add up to. That meeting is AXIS's own interpretation: each account comes from its tradition's technique, but neither tradition has a technique for reading one zodiac against the other, and the product should say so.
+
+**The first build.** Draft pull request [#333](https://github.com/kayrmac23-droid/Axis-astro/pull/333) was written before these rulings, and its main reading does not follow them. Its chapters are one per placement, chosen in code, and each opens on a line from each account and names both.
+
+**Tests before it ships**
+
+1. **It can be wrong.** Now law: every theme carries a claim that a different chart would contradict. "Sometimes one, sometimes the other" fits everyone and fails.
+2. **The roles move** (proposed). Across several charts, the evidence does not always give Tropical the wanting and Sidereal the checking.
+3. **A changed sign is not a finding** (proposed). The offset moves about four planets in five into the previous sign, whoever the reader is (79% of Sun to Saturn over 400 random births, 1950–2005; never fewer than two of the seven). A theme has to rest on what the placements are, not on the fact that they differ.
+4. **The full accounts add something** (proposed). A reader who has finished the main reading does not meet the same claims again in the Tropical or Sidereal account.
+5. **It is measured** (proposed). Quality, wait and cost are read off real charts. None has been measured yet.
+
+**Still open**
+
+- **Length.** The main reading's length is not ruled. Today's reading asks for about 7,500 words on a full chart.
+- **What is free and what is paid.** How much of the main reading is free, the prices, and how long a buyer keeps access.
+- **Compatibility.** It keeps its own order (Tropical, Sidereal, then The Divergence) until Kay rules on it.
+- **The monthly reading.** What it is computed from in each zodiac. DOCTRINE (*DASHA TIMELINE*) requires a ruling before any Tropical timing technique is used, and no reading may forecast events.
+- **Accounts.** How people sign in, what is stored and for how long, and the privacy page that has to say so.
+- **The look.** The points `DESIGN.md` lists under *Open for Kay*.
 
 ---
 
@@ -92,7 +146,9 @@ The JPL Horizons API is the practical equivalent — same JPL data, same accurac
 
 ## Design system
 
-AXIS uses a restrained dark-void palette. **Copper is the primary accent, ratified July 2026** (the copper→gold migration is cancelled; there is no gold token). Cyan signals active computation, selected states, streaming, and focus. Violet marks unresolved tension, dissonance, and liminal states.
+> **These are the live tokens, and they are being replaced.** On 29 December 2026 Kay ratified new colours, type and a copper wheel. The new values are in [`DOCTRINE.md`](DOCTRINE.md) (*COLOR SYSTEM*) and how to use them is in [`DESIGN.md`](DESIGN.md). Neither is built yet. Build new design work to those, not to this table.
+
+The live site uses a restrained dark-void palette. **Copper is the primary accent, ratified July 2026** (there is no gold token). Cyan signals active computation, selected states, streaming, and focus. Violet marks unresolved tension, dissonance, and liminal states.
 
 | Token | Value | Role |
 |---|---|---|
@@ -100,7 +156,7 @@ AXIS uses a restrained dark-void palette. **Copper is the primary accent, ratifi
 | `--bg` | `#030212` | Page base |
 | `--surface` | `#0C0B0E` | Panels and form surfaces (neutral lifted base) |
 | `--surface-2` | `#131114` | Raised cards |
-| `--reading-surface` | `#0C0B0E` | Raised neutral surface behind long-form reading prose only (see DOCTRINE.md) |
+| `--reading-surface` | `#0C0B0E` | Raised neutral surface behind long-form reading prose only |
 | `--text` | `#EAE8F8` | Primary star-white text |
 | `--text-2` | `#CBC7E8` | Body support text |
 | `--text-3` | `#A59FD6` | Labels and metadata |
@@ -141,7 +197,7 @@ The evidence-weighted approach (rather than categorical rules) means Claude rece
 
 ### Reading Generation
 
-**The natal reading is the letter** (`/api/letter`, `src/lib/letter/`; DOCTRINE *THE READING AS ONE DOCUMENT*). `LetterPanel` requests its three parts in order, one streamed request each, and each part is written with the earlier parts in front of it:
+**The natal reading is the letter** (`/api/letter`, `src/lib/letter/`). It follows the three-part order DOCTRINE retired on 29 December 2026 (appendix A9); the reading that replaces it is not built. `LetterPanel` requests its three parts in order, one streamed request each, and each part is written with the earlier parts in front of it:
 
 1. **Analysis pass** (never shown): one model call per frame reads that frame's whole context and returns a plan: the themes, the evidence behind each, and an aspect ledger that gives every aspect to exactly one theme. Plans are validated against the context and cached for 30 days.
 2. **Writing:** the writer receives the plan, a short style brief, two worked examples and the frame's chart facts, never the rubric. Tropical opens on the shape of the chart, then one `## ` theme per plan entry. Sidereal opens on the Lagna lord, then its themes, and ends on the dasha chapter with its dates given once. The Divergence works from `buildDivergencePlan`: the signs held in both frames, the ranked divergences, one tension, and how the reader lives with both accounts. A full chart is asked for about 7,500 words in all (`LETTER_PART_TARGET_WORDS`), a chart with no birth time and a Divergence with fewer divergences to read less (`lib/letter/length.ts`, DOCTRINE: LENGTH FOLLOWS EVIDENCE); the one measured run, on the reference chart, came to about 7,900.
@@ -160,7 +216,7 @@ The section pipeline's reading types:
 1. **Tropical** — psychological astrology, sign positions and psychological meaning. Sections: The Shape of Your Chart (the whole chart read as one system, before any single placement), Sun, Moon, Ascendant, Mercury, Venus, Mars, Jupiter/Saturn, Rahu/Ketu.
 2. **Sidereal** — Jyotish technique only: sign status, lordship, drishti, nakshatras. Sections: Lagna, Sun, Moon, Mercury, Venus, Mars, Jupiter/Saturn, Rahu/Ketu.
 3. **The Divergence** (legacy internal reading-type identifier: `synthesis`, kept for cache-key stability) — One Sign, Two Readings (a deterministic notice, no model call, when no sign is held), Where They Part, The Central Tension, Living the Divergence. Its context block is a single deterministic SHARED DIVERGENCE PLAN (`buildDivergencePlan`) used unchanged by all four sections: every body in both frames with degree, dignity, retrogradation, sidereal nakshatra and sign-ruler condition; each held sign (SIGN HELD), read once per frame; divergences ranked by interpretive weight of the body and structural size of the shift; the aspects that link them; dasha timing and sidereal yogas; and explicit reliability limits when birth time is unknown. The reading names where the systems agree and where they pull apart, names the divergences it did not walk as still unresolved, and never averages the two charts into one answer.
-4. **Synastry** — inter-chart compatibility reading for two people. `synastry-calc.ts` computes inter-aspects (orb-limited, 5 major aspects) and a midpoint composite chart from both natal charts. For the composite-focused sections (`composite_chart`, `central_dynamic`), an elite chart block for the composite — dignity labels, chart ruler, and direction — is appended to the prompt context alongside the position table. The tropical inter-aspects and composite are the spine; a sidereal sign-shift overlay names each contact where a participating planet changes sign in that person's sidereal chart, and what the shift does to the contact, leaving the two framings unreconciled (DOCTRINE *COMPATIBILITY*). The composite is tropical only: a sidereal midpoint composite is undefined and not computed. The `/api/synastry` route handles calculation; `SynastryReadingPanel` streams the interpretation in six sections, written to both people in the second person plural.
+4. **Synastry** — inter-chart compatibility reading for two people. `synastry-calc.ts` computes inter-aspects (orb-limited, 5 major aspects) and a midpoint composite chart from both natal charts. For the composite-focused sections (`composite_chart`, `central_dynamic`), an elite chart block for the composite — dignity labels, chart ruler, and direction — is appended to the prompt context alongside the position table. The tropical inter-aspects and composite are the spine; a sidereal sign-shift overlay names each contact where a participating planet changes sign in that person's sidereal chart, and what the shift does to the contact, leaving the two framings unreconciled. This is the August overlay; DOCTRINE *COMPATIBILITY* now rules two parallel frames with neither primary, which is not built. The composite is tropical only: a sidereal midpoint composite is undefined and not computed. The `/api/synastry` route handles calculation; `SynastryReadingPanel` streams the interpretation in six sections, written to both people in the second person plural.
 
 ---
 
@@ -261,3 +317,7 @@ This section describes what is hardened now and what requires distributed infras
 - [x] Dasha timeline view — the Sidereal Vimshottari periods in the Chart tab, lords and months only (DOCTRINE.md: DASHA TIMELINE)
 - [x] One-document reading — the letter, with Chart and Reading tabs and per-body entries
 - [ ] Save / share reading — persistent URL for generated readings. Today the last chart is kept in the browser for 30 days and SAVE DOSSIER · PDF prints the dossier; there is no server-side saved reading or share link
+- [ ] The main reading drawn from both charts, and the two separate accounts (ratified 29 December 2026; see *Where AXIS is going*)
+- [ ] The copper wheel, Newsreader and the new colours (ratified 29 December 2026; see [`DESIGN.md`](DESIGN.md))
+- [ ] Compatibility as two parallel frames (ratified 18 December 2026; DOCTRINE *COMPATIBILITY*)
+- [ ] Sign-in, payment, email and the monthly reading (not designed; see *Still open* above)
