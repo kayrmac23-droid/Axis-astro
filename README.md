@@ -26,6 +26,51 @@ Readings are written in continuous analytical prose. No bullet points. No generi
 
 ---
 
+## Where AXIS is going
+
+> **Direction, not the live product.** Kay's decisions as of 28 December 2026. The rest of this file describes the site as it runs today. The first build is draft pull request [#333](https://github.com/kayrmac23-droid/Axis-astro/pull/333). It changes product law, so it waits on Kay's rulings on the drafts it adds to [`DOCTRINE.md`](DOCTRINE.md) (A9, A10, A11). Nothing in this section is law.
+
+**The idea.** The part only AXIS can write currently comes last: The Divergence starts after about 5,800 words of Tropical and Sidereal. The new direction opens on it. The main reading is about how the two accounts live together in one person: where one starts something and the other takes over, where they take turns, where they get in each other's way.
+
+**Decided**
+
+- Both accounts are named throughout the main reading, and neither is ranked.
+- Chapters follow placements, never departments of life. There are no love, money or work sections, for one person or for two.
+- The full Tropical and full Sidereal readings stay, each in its own technique and its own tab. They are paid.
+- The reading is not short.
+- There will be a monthly reading, and email.
+- The copper wheel stays. The birth form is on the home page. The sample has its own page and is not a full reading.
+
+| | Live today | Direction |
+|---|---|---|
+| Read first | The Tropical part | The two accounts together |
+| The Divergence | The third part, read last | Its subject becomes the main reading |
+| Results tabs | Chart, Reading | You, Tropical, Sidereal, Chart |
+| Technique | In the Chart tab | Under each chapter, closed until opened, and in the Chart tab |
+| Paid | Nothing | The two full accounts, at least |
+| Coming back | Read once | A monthly reading |
+
+**What does not change.** The two zodiacs are never merged, averaged or ranked. The main reading describes what happens between the two accounts. It never says what they add up to. That meeting is AXIS's own interpretation: each account comes from its tradition's technique, but neither tradition has a technique for reading one zodiac against the other, and the product should say so.
+
+**Tests before it ships** (proposed, not ruled)
+
+1. **It can be wrong.** A chapter says when each account shows, in terms a different chart would contradict. "Sometimes one, sometimes the other" fits everyone and fails.
+2. **The roles move.** Across several charts, Tropical is not always the one that wants and Sidereal the one that checks.
+3. **A changed sign is not a finding.** The offset moves about four planets in five into the previous sign, whoever the reader is (79% of Sun to Saturn over 400 random births, 1950–2005; never fewer than two of the seven). The chapter has to rest on what the two placements are, not on the fact that they differ.
+4. **The full accounts add something.** A reader who has finished the main reading does not meet the same scenes again in the Tropical or Sidereal tab.
+5. **It is measured.** Quality, wait and cost are read off real charts. None has been measured yet.
+
+**Still open**
+
+- **Length.** The first build asks for about 4,650 words, against 7,500 for today's reading on a full chart.
+- **What is paid.** Whether the main reading is free, part-free or paid; the prices; and what a buyer keeps.
+- **Who it is for.** The live site assumes a reader who knows both systems. The first build is written in plain words for someone who may know neither.
+- **The Divergence.** Whether the name and the separate third part are retired.
+- **The monthly reading.** What it is computed from in each zodiac. DOCTRINE (*DASHA TIMELINE*) requires a ruling before any Tropical timing technique is used, and no reading may forecast events.
+- **Accounts.** How people sign in, what is stored and for how long, and the privacy page that has to say so.
+
+---
+
 ## Methodology
 
 | Parameter | Choice | Rationale |
@@ -261,3 +306,5 @@ This section describes what is hardened now and what requires distributed infras
 - [x] Dasha timeline view — the Sidereal Vimshottari periods in the Chart tab, lords and months only (DOCTRINE.md: DASHA TIMELINE)
 - [x] One-document reading — the letter, with Chart and Reading tabs and per-body entries
 - [ ] Save / share reading — persistent URL for generated readings. Today the last chart is kept in the browser for 30 days and SAVE DOSSIER · PDF prints the dossier; there is no server-side saved reading or share link
+- [ ] The main reading as the two accounts living together, with each full account in its own tab (draft [#333](https://github.com/kayrmac23-droid/Axis-astro/pull/333); see *Where AXIS is going*)
+- [ ] Sign-in, payment, email and the monthly reading (not designed; see *Still open* above)
