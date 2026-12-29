@@ -10,19 +10,19 @@ Live: [axis-astro.vercel.app](https://axis-astro.vercel.app)
 
 ## What it is
 
-AXIS generates natal chart readings using both the Western Tropical and Vedic Sidereal zodiac systems simultaneously — and never merges them. The two systems disagree by the ayanamsa (~23.85°), and that disagreement is the product: AXIS computes both charts in full and holds open the distance between them. Divergence is not noise to be averaged out; it is the most informative part of the chart.
+Western astrology measures the zodiac from the seasons (Tropical). Vedic astrology measures it from the stars (Sidereal). The two are about 24° apart, so most of a person's planets sit in a different sign in each, and each system gives its own account of that person.
 
-Most astrology apps pick one system. AXIS treats them as two maps of one person, drawn on different coordinates, that do not resolve into one picture:
+AXIS casts both charts in full from one birth, reads each in its own technique, and reads how the two accounts live side by side in one person. It never merges, averages or ranks them. Most astrology apps pick one system. AXIS keeps both, because the difference between them is the point.
 
-- **Tropical** — read with psychological astrology: ego structure, relational patterns, cognitive style, the shape of a person's defences. Western dignity, aspects by degree, Whole Sign houses.
-- **Sidereal** — read with Jyotish technique only: sign status, house lordship, graha drishti and same-sign conjunction, nakshatra lord and deity, and the dasha period in effect as context. No Western aspects, and Uranus, Neptune and Pluto are not read as grahas.
-- **The Divergence** — the third part, and the reason AXIS exists: the two accounts side by side. Where a planet holds its sign in both, each frame reads that sign in its own terms, and the agreement adds no certainty. Where they diverge, the reading names the divergence exactly and lets it stand; it is no error to be reconciled.
+- **Tropical** — read with Western technique and an eye for psychology: what drives a person, how they relate, how they think, what they protect. It uses dignities, aspects by degree and Whole Sign houses.
+- **Sidereal** — read with Vedic (Jyotish) technique only: sign status, house lordship, graha drishti and same-sign conjunction, nakshatras, and the dasha period in effect. It uses no Western aspects, and does not read Uranus, Neptune or Pluto.
+- **The Divergence** — the two accounts together, and the reason AXIS exists. Where a planet keeps its sign in both, each account reads that sign in its own terms, and the agreement adds no certainty. Where they part, the reading says exactly how, and what it is like to live with both. The difference is not an error to be fixed.
 
-AXIS is written for readers who take astrology seriously — students of the technical literature, therapy-adjacent practitioners, those formed by the contemplative traditions. The interpretive vocabulary assumes a working understanding of both the Tropical and Sidereal frameworks before arriving. The chart is read once at depth rather than re-explained across a daily push notification.
+Readings are long, and written in plain words for the person they are about, who does not need to know either system. The technique is there for anyone who wants to check it: the Chart tab shows every placement in both zodiacs. There is no daily horoscope.
 
 A natal reading is **one continuous document in three parts** (Tropical, Sidereal, then The Divergence), each written knowing the parts before it. The Tropical part opens on the shape of the whole chart and is organised by three to five themes with plain-language titles, never planet by planet. The Sidereal part is organised by its own technique: the Lagna lord, the house lords, and the current dasha chapter. The results page has two tabs: **Chart** (the frame-shift wheel, the both-frames readout, and a Tropical and a Sidereal entry for any body you tap, where the technique is shown) and **Reading** (the document, which keeps that working out of the prose).
 
-Readings are written in continuous analytical prose. No bullet points. No generic affirmations. No predictions. Every sentence earns its place.
+Readings are continuous prose: no bullet points, no generic affirmations and no predictions.
 
 ---
 
@@ -64,7 +64,6 @@ Readings are written in continuous analytical prose. No bullet points. No generi
 
 - **Length.** The first build asks for about 4,650 words, against 7,500 for today's reading on a full chart.
 - **What is paid.** Whether the main reading is free, part-free or paid; the prices; and what a buyer keeps.
-- **Who it is for.** The live site assumes a reader who knows both systems. The first build is written in plain words for someone who may know neither.
 - **The Divergence.** Whether the name and the separate third part are retired.
 - **The monthly reading.** What it is computed from in each zodiac. DOCTRINE (*DASHA TIMELINE*) requires a ruling before any Tropical timing technique is used, and no reading may forecast events.
 - **Accounts.** How people sign in, what is stored and for how long, and the privacy page that has to say so.
