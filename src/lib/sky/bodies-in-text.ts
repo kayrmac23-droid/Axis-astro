@@ -44,3 +44,10 @@ export function focusForBlocks(blocks: readonly { kind: 'heading' | 'paragraph';
     return last = found.length ? found : last
   })
 }
+
+/** The bodies a paragraph of one planet's entry is about: that planet always,
+ *  and the first other one the paragraph names. */
+export function focusForEntry(body: string, text: string, known: ReadonlySet<string>): string[] {
+  const other = bodiesInText(text, known, known.size).find(id => id !== body)
+  return other ? [body, other] : [body]
+}

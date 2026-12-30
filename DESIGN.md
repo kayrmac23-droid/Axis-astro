@@ -97,7 +97,7 @@ The feeling is **a copper instrument in a night sky**. One thing on every page i
 - **The Divergence** names how the two charts differ in one life. It is what the main reading is about. It is not a part, a panel, a tab or a toggle state of its own.
 - "Offset" is geometric only: the live Lahiri angular quantity.
 - One frame-shift wheel, never two functional wheels side by side.
-- The main reading is one reading about one person, organised by themes. Its prose names neither chart; "Where this comes from" names both under every theme.
+- The main reading is one reading about one person, one entry per planet. Every heading names both placements, Tropical and Sidereal, at the same size.
 - The Tropical account and the Sidereal account are separate readings, unlocked together.
 - Positions in both zodiacs stay visible in every state, through the readout and the offset.
 - Turning the wheel never changes or hides the main reading.
@@ -202,9 +202,9 @@ Two tabs. It opens on Chart, where the wheel turns once, with a link to the Read
 
 **Reading**
 
-- One column of themes with plain-language titles, never titled by planet or by chart.
-- Every theme opens on a plain statement about the reader.
-- Under each theme, "Where this comes from" lists what it rests on, Tropical and Sidereal side by side at the same size.
+- One column of entries, one per planet, in a fixed order from the rising sign to the North node.
+- Each heading gives the planet and both placements: "Moon: Cancer (Tropical), Gemini (Sidereal)". Headings come from the chart and are on the page before the prose.
+- The prose under a heading is about the reader, with no list of evidence beside it.
 - The toggle never changes it.
 
 **The Tropical account and the Sidereal account** are two separate readings, open after payment and unlocked together. Neither is styled as the main one or as the other's template.
@@ -233,7 +233,7 @@ Two tabs. It opens on Chart, where the wheel turns once, with a link to the Read
 
 - Keep the wheel large enough to read; it may approach viewport width.
 - The readout may scroll sideways if it must. It never drops a system's column.
-- "Where this comes from" keeps both charts in view at the same size. Neither goes behind a tab.
+- An entry's heading keeps both placements in view at the same size, wrapping if it must.
 - Prose stays in a single column with comfortable side padding.
 - Remove decoration before removing functional labels.
 
@@ -306,11 +306,11 @@ Movement answers the reader.
 - Thin neutral rules, no boxed cells, no rounded container.
 - A changed sign is `{colors.changed}`. The selected row is `{colors.live}`, as a thin line or a point, never a full fill.
 
-### Where this comes from
+### Entry headings
 
-- Sits under each theme, apart from the prose.
-- Tropical and Sidereal side by side, at the same size and weight. Neither is first in emphasis.
-- A list, not an argument. Two charts pointing the same way are never presented as proof.
+- The planet, then its Tropical and its Sidereal sign, at the same size and weight.
+- A heading still waiting for its prose is quieter, so the list reads as contents.
+- A sign the two charts share is given twice, like any other, and is never marked as proof.
 
 ### Failure and streaming
 

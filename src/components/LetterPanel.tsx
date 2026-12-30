@@ -4,17 +4,17 @@
 // ones before it. Each passage carries the bodies it is about, which is how the
 // wheel beside it knows where to look (lib/reading-focus.ts).
 //
-// Failure handling is /api/reading's, reused from lib/reading-stream.ts: a
-// sentinel in the body is retryable once, a fatal one (billing, auth) or a
-// quota refusal ends the run, and nothing already shown is thrown away.
+// Requests and their failures are lib/letter-fetch.ts's: a part is retried
+// once, and a fatal failure (billing, auth) or a quota refusal ends the run.
+// Nothing already shown is thrown away.
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { BirthData } from '@/lib/astro-calc'
 import type { ReadoutRow } from '@/lib/readout'
 import { letterPartProgress, letterOverallFraction, type LetterTargets } from '@/lib/letter-progress'
 import { letterTargetWords, DIVERGENCE_MAX_DEPTH } from '@/lib/letter/length'
 import { LetterProgressTrack, LetterWait, PartName } from '@/components/LetterProgress'
-import { detectStreamError, quotaFailure, retryDelayForStatus, ReadingUnavailableError } from '@/lib/reading-stream'
-import { isPaywallResponse } from '@/lib/paywall'
+import { fetchLetterPart } from '@/lib/letter-fetch'
+import { ReadingUnavailableError } from '@/lib/reading-stream'
 import { letterFixtureEnabled } from '@/lib/letter-flag'
 import { capture, analyticsActive } from '@/lib/analytics'
 import { markTargets, recordLetterMark, type MarkVerdict } from '@/lib/letter-marks'
@@ -23,8 +23,6 @@ import styles from './LetterPanel.module.css'
 
 export type LetterPartId = 'tropical' | 'sidereal' | 'divergence'
 const PARTS: readonly LetterPartId[] = ['tropical', 'sidereal', 'divergence']
-// Above the route's maxDuration (300s), as ReadingPanel's is above its own.
-const PART_TIMEOUT_MS = 305_000
 
 type Status = 'queued' | 'streaming' | 'done' | 'failed'
 interface PartState { text: string; status: Status; error?: string; writer?: string }
@@ -100,68 +98,16 @@ export default function LetterPanel({ birthData, onSeeRotation, rows, onProgress
       writers.current[id] = 'fixture'
       return LETTER_FIXTURE[id]
     }
-    let lastError = 'This part could not be written. Please try again.'
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const res = await fetch('/api/letter', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ birthData, part: id }),
-          signal: AbortSignal.timeout(PART_TIMEOUT_MS),
-        })
-        if (!res.ok) {
-          const body = await res.json().catch(() => ({} as Record<string, unknown>))
-          const quota = quotaFailure(res.status, res.headers.get('X-Axis-Quota'), typeof body.message === 'string' ? body.message : undefined)
-          if (quota) throw new ReadingUnavailableError(quota)
-          if (isPaywallResponse(res)) {
-            throw new ReadingUnavailableError({ fatal: true, code: 'paywall', message: 'The letter is part of the full dossier.' })
-          }
-          if (res.status === 404) {
-            throw new ReadingUnavailableError({ fatal: true, code: 'off', message: 'The letter is not available right now. Your chart is unaffected.' })
-          }
-          lastError = typeof body.message === 'string' && body.message ? body.message : `This part failed (${res.status}).`
-          const wait = attempt === 0 ? retryDelayForStatus(res.status, res.headers.get('Retry-After')) : null
-          if (wait == null) break
-          await new Promise(r => setTimeout(r, wait))
-          continue
-        }
-        if (!res.body) { lastError = 'No response body.'; break }
+    return fetchLetterPart({
+      birthData,
+      part: id,
+      onText: text => patch(id, { text, status: 'streaming' }),
+      onResponse: res => {
         writers.current[id] = res.headers.get('X-Axis-Writer') ?? ''
         const target = Number(res.headers.get('X-Axis-Target-Words'))
         if (Number.isInteger(target) && target > 0 && alive.current) setTargets(prev => prev[id] === target ? prev : { ...prev, [id]: target })
-        const reader = res.body.getReader()
-        const decoder = new TextDecoder()
-        let text = ''
-        for (;;) {
-          const { done, value } = await reader.read()
-          if (done) break
-          text += decoder.decode(value, { stream: true })
-          // Never show the sentinel itself, even for the instant it streams.
-          patch(id, { text: text.split('[AXIS_STREAM_ERROR:')[0], status: 'streaming' })
-        }
-        text += decoder.decode()
-        const failure = detectStreamError(text)
-        if (failure) {
-          if (failure.fatal) throw new ReadingUnavailableError(failure)
-          lastError = failure.message
-          patch(id, { text: '', status: 'streaming' })
-          if (attempt === 0) continue
-          break
-        }
-        if (text.includes('[AXIS_TRUNCATED]')) {
-          text = text.replace('[AXIS_TRUNCATED]', '').trimEnd() + '\n\n[This part reached its generation limit and may be incomplete.]'
-          capture('letter_truncated', { part: id })
-        }
-        return text
-      } catch (err) {
-        if (err instanceof ReadingUnavailableError) throw err
-        lastError = err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError')
-          ? 'This part timed out. Please try again.'
-          : err instanceof Error ? err.message : String(err)
-        if (attempt === 0) await new Promise(r => setTimeout(r, 1500))
-      }
-    }
-    throw new Error(lastError)
+      },
+    })
   }, [birthData, patch])
 
   // Runs the parts in order from `from`, stopping at the first that fails: a

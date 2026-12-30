@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest'
 import { calculateDualChart } from '@/lib/astro-calc'
 import { castLine } from '@/lib/cast-line'
 import { passageAt } from '@/lib/reading-focus'
-import { bodiesInText, focusForBlocks } from '@/lib/sky/bodies-in-text'
+import { bodiesInText, focusForBlocks, focusForEntry } from '@/lib/sky/bodies-in-text'
 import { aspectsOf, computeAspects, inAspect, skyChartFrom } from '@/lib/sky/chart'
 
 const ALL = new Set(['asc', 'mc', 'sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto', 'rahu', 'ketu'])
@@ -34,6 +34,14 @@ describe('focusForBlocks', () => {
   })
   it('does not look past the next heading', () => {
     expect(focusForBlocks([h('One'), p('Quiet.'), h('Two'), p('Mars.')], ALL)[0]).toEqual([])
+  })
+})
+
+describe('focusForEntry', () => {
+  it('stays with the entry’s own planet, and brings in the first other one named', () => {
+    expect(focusForEntry('moon', 'You go quiet.', ALL)).toEqual(['moon'])
+    expect(focusForEntry('moon', 'Uranus sits opposite your Moon, and Ketu beside it.', ALL)).toEqual(['moon', 'uranus'])
+    expect(focusForEntry('moon', 'Your Moon answers to Mercury.', new Set(['moon']))).toEqual(['moon'])
   })
 })
 

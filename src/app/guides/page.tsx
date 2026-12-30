@@ -7,7 +7,7 @@ import styles from '@/app/pages.module.css'
 // (DOCTRINE.md: READING AND CHART). What each frame MEANS lives on /method only.
 export const metadata: Metadata = {
   title: 'Guides — Reading your AXIS results',
-  description: 'How to read your AXIS results: the Chart tab (the wheel, the placements, the entry for each body) and the Reading tab, one document in three parts.',
+  description: 'How to read your AXIS results: the Chart tab (the wheel, the placements, the entry for each body) and the Reading tab, one entry for each planet.',
 }
 
 const INDEX = [
@@ -25,8 +25,8 @@ export default function GuidesPage() {
         <h1 className="t-page">How to read your results</h1>
         <p className="t-standfirst">
           The Method explains what the two zodiacs are. This page explains the results page:
-          the Chart tab with its wheel, table and entries, and the Reading tab, one document
-          in three parts.
+          the Chart tab with its wheel, table and entries, and the Reading tab, one entry for
+          each planet.
         </p>
       </section>
 
@@ -41,9 +41,8 @@ export default function GuidesPage() {
               Your results open on Chart: the wheel, the placements, and an entry for any
               body you tap. Reading holds the reading itself. The two are kept apart on
               purpose. Chart is where the technique is shown: signs, houses, dignities,
-              aspects, nakshatras. Reading keeps that working out of the prose, so each
-              sentence says what the chart does in your life and the placement behind it
-              sits inside the sentence as its reason.
+              aspects, nakshatras. Reading names a placement in plain words, as the reason for
+              what it says about you, and leaves the rest of the working on Chart.
             </p>
           </div>
 
@@ -65,8 +64,8 @@ export default function GuidesPage() {
             </p>
             <p className="t-body">
               Beside the reading, the wheel follows you. As you scroll, it turns and moves in to
-              the body the passage is about, or to two bodies and the sky between them, and it
-              takes the zodiac of the part you are in.
+              the planet the entry is about, or to two bodies and the sky between them. The ring
+              stays in whichever zodiac you last chose.
             </p>
           </div>
 
@@ -107,23 +106,25 @@ export default function GuidesPage() {
           </div>
 
           <div id="parts" className={styles.entry}>
-            <h2 className="t-chapter">One reading, three parts, written in sequence</h2>
+            <h2 className="t-chapter">One reading, planet by planet</h2>
             <p className="t-body">
-              The reading is one continuous document. Part 1 is Tropical: it opens on the shape
-              of your whole chart, then follows three to five themes, each under a plain title
-              of its own. Part 2 is Sidereal and is built on its own technique: it opens on
-              your Lagna lord, follows its own themes, and ends on the chapter you are in now,
-              the dasha period, with its dates given once. The two parts are not given the
-              same skeleton, because neither frame is the template for the other.
+              The reading has one entry each for your rising sign, the Sun, the Moon, Mercury,
+              Venus, Mars, Jupiter, Saturn and the North node, always in that order, so any planet
+              is easy to find. The heading gives its Tropical sign and its Sidereal sign. The
+              entry says what the two placements do together in you. It does not read one chart
+              and then the other.
             </p>
             <p className="t-body">
-              Part 3 is The Divergence. It reads the signs both frames hold, each in its own
-              terms, then where the two accounts part, the leading shifts first, then one
-              tension between them, and it ends on how you live with both. Each part is
-              written knowing the ones before it, so read them in order. An aspect is read
-              once, in the theme it belongs to, and named in a few words wherever it returns.
-              The tension between the two is left open. It is not an error to fix.
-              For what each frame means, read <Link href="/method">the Method</Link>.
+              An entry rests on more than the two signs: the house, how well placed the planet
+              is, the planet it answers to, and its closest relationships in each chart. The
+              planets whose placements differ most get the longest entries. One in the same
+              sign in both charts gets a short one. Where the two pull apart, the tension is left
+              open. It is not an error to fix.
+            </p>
+            <p className="t-body">
+              With an unknown birth time there is no rising sign and no houses, and a planet that
+              changes sign during your birth day is left out. The reading says so at the top.
+              For what each zodiac means, read <Link href="/method">the Method</Link>.
             </p>
           </div>
 

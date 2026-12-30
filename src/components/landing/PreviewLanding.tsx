@@ -104,7 +104,7 @@ export default function PreviewLanding({ onSubmit, loading, error, onRetry, resu
 
         <div className={styles.form} id="get-reading">
           {resume}
-          <BirthForm onSubmit={onSubmit} loading={loading} layout="row" note="The first part is free. No sign-up to start." />
+          <BirthForm onSubmit={onSubmit} loading={loading} layout="row" note="Free to read. No sign-up to start." />
           {error && (
             <p className={styles.failed} role="alert">
               {error} <button type="button" className="ax-link" onClick={onRetry} disabled={loading}>Try again</button>

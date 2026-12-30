@@ -5,7 +5,7 @@ import styles from '@/app/pages.module.css'
 
 export const metadata: Metadata = {
   title: 'The Method — AXIS',
-  description: 'How AXIS casts one birth in two zodiacs, Tropical and Sidereal, reads each in its own technique, and reads where they diverge.',
+  description: 'How AXIS casts one birth in two zodiacs, Tropical and Sidereal, reads each in its own technique, and says what the two do together in one person.',
 }
 
 const STEPS = [
@@ -13,7 +13,7 @@ const STEPS = [
   ['Time', 'IANA zone from the coordinates, DST-aware for the birth date. Local time becomes one UT instant.'],
   ['Positions', 'VSOP87 planets, ELP2000 Moon, True Node, all in Terrestrial Time. Pluto by Meeus (matches JPL DE440 to ~2″), from JPL Horizons outside 1885–2099.'],
   ['Two zodiacs', 'Tropical as computed. Sidereal by subtracting the Lahiri ayanamsa — one sky, the band rotated. Whole Sign houses in both.'],
-  ['One reading', 'One document in three parts: Tropical, Sidereal, then The Divergence, each written knowing the parts before it. The working stays out of the prose; tap a body on the Chart tab to see it.'],
+  ['One reading', 'One entry for each planet, from the rising sign to the North node, planned from both charts before any of it is written. Each names its placements in plain words. The rest of the working is on the Chart tab; tap a body to see it.'],
 ]
 
 export default function MethodPage() {
@@ -23,8 +23,8 @@ export default function MethodPage() {
         <h1 className="t-page">Two maps of one birth.</h1>
         <p className="t-standfirst">
           Most astrology tools flatten you into one system. AXIS does not. It computes one birth
-          against two zodiacs, reads each on its own terms, then reads where they diverge.
-          Nothing is averaged.
+          against two zodiacs, reads each in its own technique, then says what the two do
+          together in you. Nothing is averaged.
         </p>
       </section>
 
@@ -32,25 +32,25 @@ export default function MethodPage() {
         <div className={styles.stack}>
           <h2 className={`t-chart ${styles.zodiac}`}>TROPICAL</h2>
           <p className="t-account">Anchored to the equinox. Read with psychological astrology.</p>
-          <p className="t-body">Personality, patterning, identity, read psychologically: ego structure, relational habits, cognitive style, the shape of the defences. It opens on the shape of the whole chart, then follows three to five themes with plain titles. It is never organised planet by planet.</p>
+          <p className="t-body">Personality, patterning, identity, read psychologically: ego structure, relational habits, cognitive style, the shape of the defences. It works from a planet’s sign and house, how well placed it is there, the planet it answers to, and the aspects it makes.</p>
         </div>
         <div className={styles.stack}>
           <h2 className={`t-chart ${styles.zodiac}`}>SIDEREAL</h2>
           <p className="t-account">Anchored to the fixed stars. Read with Jyotish.</p>
-          <p className="t-body">A recalibrated sky, read with Jyotish technique only: sign status, house lordship, graha drishti, the nakshatras, and the dasha period in effect. It is built around the Lagna lord and ends on the chapter you are in now. A second account, with its own structure, that often moves a placement by a whole sign.</p>
+          <p className="t-body">A recalibrated sky, read with Jyotish technique only: sign status, house lordship, graha drishti, the nakshatras, and the dasha period in effect. A second account of the same planets, and one that often moves a placement by a whole sign.</p>
         </div>
       </section>
 
       <section className={styles.two}>
         <div className={styles.stack}>
           <h2 className="t-section">The Divergence</h2>
-          <p className="t-body">Read last. Not a third column: what happens between the two.</p>
+          <p className="t-body">How the two charts differ in one life. It is what the reading is about, from the first entry.</p>
         </div>
         <dl className={styles.rows}>
-          <div><dt className="t-label">One sign, two readings</dt><dd className="t-body">A planet in the same sign in both zodiacs, read once by each frame in its own terms. A shared sign adds no certainty. Where no sign is held, the reading says so and moves on.</dd></div>
-          <div><dt className="t-label">Where they part</dt><dd className="t-body">Every body that changes sign between frames, ranked by weight: the leading shifts read in depth, the rest named. The tension between the two is left open. It is not an error to fix.</dd></div>
-          <div><dt className="t-label">Central tension</dt><dd className="t-body">One tension, the one the evidence linking the leading shifts supports. Stated as something that happens in your life, not as a trait.</dd></div>
-          <div><dt className="t-label">Living the Divergence</dt><dd className="t-body">How you live with the two accounts side by side. Never which one is true.</dd></div>
+          <div><dt className="t-label">One entry, both placements</dt><dd className="t-body">Every heading gives a planet’s two signs. The entry under it says what the two do together in you. It never describes one chart and then the other.</dd></div>
+          <div><dt className="t-label">Where they part</dt><dd className="t-body">Most planets change sign between the charts. Where the two pull apart, the entry says how you live with both, and what that costs you or makes possible. The tension is left open. It is not an error to fix.</dd></div>
+          <div><dt className="t-label">Where the sign is the same</dt><dd className="t-body">A planet in one sign in both charts gets a shorter entry, built from what still differs. A shared sign adds no certainty.</dd></div>
+          <div><dt className="t-label">Never settled</dt><dd className="t-body">The reading never says which chart is true, and never blends them into one.</dd></div>
         </dl>
       </section>
 

@@ -9,12 +9,14 @@
 //
 // With the letter on (lib/letter-flag.ts) the page has two tabs (DOCTRINE.md:
 // READING AND CHART): CHART opens first, where the zodiac turns once; READING
-// is the letter. With it off, the placements and the section reading are one
-// column.
+// is the main reading, one entry per planet across both charts, or the letter's
+// three parts where that is switched off. With the letter off, the placements
+// and the section reading are one column.
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import ReadingPanel from '@/components/ReadingPanel'
 import ReadingErrorBoundary from '@/components/ReadingErrorBoundary'
 import LetterPanel from '@/components/LetterPanel'
+import MainReadingPanel from '@/components/MainReadingPanel'
 import BodyEntryPanel from '@/components/BodyEntryPanel'
 import DashaTimeline from '@/components/DashaTimeline'
 import FrameShiftWheel from '@/components/FrameShiftWheel'
@@ -25,6 +27,7 @@ import type { DualChartData } from '@/lib/astro-calc'
 import { degreeStr, type ReadoutRow } from '@/lib/readout'
 import { useReadingPlace, type ReadingPlace } from '@/lib/reading-focus'
 import { capture } from '@/lib/analytics'
+import { MAIN_BODY_NAME, type MainBody } from '@/lib/main-reading/bodies'
 import styles from './DossierView.module.css'
 
 type Frame = 'tropical' | 'sidereal'
@@ -49,13 +52,15 @@ interface Props {
   onCastAnother: () => void
   /** lib/letter-flag.ts letterEnabled(), passed in so a test can set it. */
   letter: boolean
+  /** mainReadingEnabled(): READING is the main reading in place of the letter's parts. */
+  mainReading?: boolean
 }
 
 const NOWHERE: readonly string[] = []
 
 export default function DossierView({
   chartData, rootRef, title, castLine, ayanamsa, rows, frame, onFrameChange,
-  selected, onSelect, readingReady, onCastAnother, letter,
+  selected, onSelect, readingReady, onCastAnother, letter, mainReading = false,
 }: Props) {
   const b = chartData.birthData
   const [tab, setTab] = useState<Tab>('chart')
@@ -81,7 +86,8 @@ export default function DossierView({
     if (!place.part || place.part === partRef.current) return
     partRef.current = place.part
     // Only on entering a part, so a reader who turns the ring themselves keeps
-    // it where they put it. The Divergence belongs to neither frame.
+    // it where they put it. The Divergence and the main reading belong to
+    // neither frame.
     if (place.part === 'tropical' || place.part === 'sidereal') onFrameChange(place.part)
   }, [onFrameChange]))
   const following = reading && bodies.length > 0
@@ -89,6 +95,8 @@ export default function DossierView({
   const chosen = letter && reading ? null : selected
   const inView = following ? bodies : chosen ? [chosen] : NOWHERE
   const named = inView.map(id => rows.find(r => r.id === id)).filter((r): r is ReadoutRow => !!r)
+  // Over the main reading a body goes by the name its entry has.
+  const nameOf = (r: ReadoutRow) => (following && mainReading && MAIN_BODY_NAME[r.id as MainBody]) || r.name
   const notes = useMemo(() => named.length === 1
     ? { tropical: degreeStr(named[0], 'tropical'), sidereal: degreeStr(named[0], 'sidereal') }
     : null, [named])
@@ -127,6 +135,7 @@ export default function DossierView({
     { id: 'reading', label: letterProgress === null ? 'Reading' : `Reading, ${Math.round(letterProgress * 100)}% written` },
   ]
 
+  const Reading = mainReading ? MainReadingPanel : LetterPanel
   const placements = (
     <>
       <ReadoutRail
@@ -171,7 +180,7 @@ export default function DossierView({
               onFrameChange={f => { clearTimeout(turned.current); onFrameChange(f) }}
               ayanamsa={ayanamsa}
               notes={notes}
-              title={named.map(r => r.name).join(' and ')}
+              title={named.map(nameOf).join(' and ')}
             />
             <div className={styles.wheel}>
               <FrameShiftWheel
@@ -207,7 +216,7 @@ export default function DossierView({
               {opened && (
                 <div id="pane-reading" role="tabpanel" aria-labelledby="tab-reading" className={styles.pane} data-hidden={tab !== 'reading'}>
                   <ReadingErrorBoundary>
-                    <LetterPanel birthData={b} onSeeRotation={replayRotation} rows={rows} onProgress={setLetterProgress} />
+                    <Reading birthData={b} onSeeRotation={replayRotation} rows={rows} onProgress={setLetterProgress} />
                   </ReadingErrorBoundary>
                 </div>
               )}
