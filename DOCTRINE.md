@@ -45,7 +45,7 @@ Never "Synthesis". Never "Integration". Never "The Gap". The two separate readin
 **the Tropical account** and **the Sidereal account**.
 
 **Vocabulary hierarchy (strict):**
-- **Offset** = the geometric quantity only — the `24°13′ LAHIRI OFFSET` wheel callout,
+- **Offset** = the geometric quantity only — the `Lahiri offset 24°13′` wheel callout,
   the Δ column. Never the meaning.
 - **Divergence** = the meaning — the reading layer and the brand term.
 - **"Gap" and "distance" are NOT product terms.** Remove them from copy where they name
@@ -100,7 +100,7 @@ Status: implemented (`src/app/globals.css`).
 
 ## PRINT SURFACE — SAVED EDITION (December 2026, Kay's ruling; replaces the November paper edition)
 
-SAVE DOSSIER · PDF makes a copy to keep, not to print, so it stays dark like the site. The saved PDF keeps the screen theme as it is: the void and the screen palette, with no remap for paper. Backgrounds are forced, so the dark ground and the light text always print together, page margins included. Interactive controls do not print, nor do the starfield and the noise grain. The whole reading prints in reading order, whatever was open on screen.
+"Save as PDF" makes a copy to keep, not to print, so it stays dark like the site. The saved PDF keeps the screen theme as it is: the void and the screen palette, with no remap for paper. Backgrounds are forced, so the dark ground and the light text always print together, page margins included. Interactive controls do not print, nor do the starfield and the noise grain. The whole reading prints in reading order, whatever was open on screen.
 
 ## MOOD (a copper instrument in a night sky; replaces "live telemetry", 29 December 2026)
 
@@ -111,12 +111,14 @@ camera on the wheel before adding anything new.
 - **Type.** Newsreader sets everything you read, press or fill in. Cinzel appears in AXIS, TROPICAL
   and SIDEREAL, nowhere else. Courier Prime sets positions only: degrees, signs, houses.
 - **Capitals.** Only AXIS, TROPICAL, SIDEREAL and the descriptor beside the wordmark. No small
-  capital label above a heading.
+  capital label above a heading. Every other label is in sentence case, "Lahiri offset" and
+  "Save as PDF" included (Kay, December 2026).
 - **Motion.** Movement answers the reader: the ring turns when they switch zodiac, and the camera
   moves to what they are reading about. Nothing fades or slides in on scroll. Under
   `prefers-reduced-motion` the wheel goes straight to its place.
 - **Home page.** It leads with the headline, and AXIS signs it at a smaller size. The whole wheel
-  shows, clear of the birth form, which is on the page.
+  shows, clear of the birth form, which is on the page. The faint copper rings in the
+  ground behind it stay (Kay, December 2026).
 
 Status: implemented (`src/app/globals.css`, `lib/sky/`, `lib/reading-focus.ts`).
 
@@ -142,8 +144,8 @@ Future runs must not "correct" the single-panel layout back to two columns.
 
 3. **Co-visibility is redefined.** It is satisfied by (a) the always-rendered readout
    table — every body with its Tropical column, Sidereal column, and Δ-sign column,
-   shown in *every* toggle state — and (b) the persistent Δ chip / `LAHIRI OFFSET`
-   label in the toggle bar. Interpretive **prose** may follow the active frame;
+   shown in *every* toggle state — and (b) the persistent
+   `Lahiri offset` line beside the wheel. Interpretive **prose** may follow the active frame;
    **positional data never hides.** This is the CO-VISIBILITY section applied to the
    frame-shift wheel: prose can be single-frame precisely because the positional
    readout is not.
@@ -400,9 +402,9 @@ Ratified by Kay on 18 December 2026. The Chart tab carries a Vimshottari dasha t
 1. **Where.** The Chart tab only, below the body entries. The current period's dates appear once in prose, in the Sidereal account (NO SHOWN WORKING). The timeline adds nothing to the main reading.
 2. **What it shows.** The nine mahadashas from birth, each with its lord and its start and end month, and the antardashas of the mahadasha in effect. The period in effect is marked as now. Past, current and future periods are all shown. Nothing finer than the antardasha is shown: the data cannot carry it.
 3. **Data, not prose.** No period carries interpretive text, past, present or future. A future period is a lord and two dates, never what it will bring (FRAME TECHNIQUE 4: no events, no forecasts). No model call is made for the timeline.
-4. **Precision.** Months, never days. A boundary within 60 days of today is marked TRANSITION, as the reading's dasha context is. One line states that the boundaries move about nine days for each arcminute of the Moon.
+4. **Precision.** Months, never days. A boundary within 60 days of today is marked "in transition", as the reading's dasha context is. One line states that the boundaries move about nine days for each arcminute of the Moon.
 5. **Unknown birth time.** No timeline is computed. Its place shows a fixed notice that the dasha periods need a birth time. It is never left blank, and never filled with dates cast from a noon birth.
-6. **A Sidereal technique, labelled as one.** The timeline is headed SIDEREAL · VIMSHOTTARI and shows in every frame-toggle state, as the readout does. It hides and replaces nothing Tropical: the wheel and the readout stay co-visible (CO-VISIBILITY, FRAME-SHIFT WHEEL 3). No Tropical timeline (progressions, profections, transits) is computed beside it. Under FRAME TECHNIQUE 4 that needs its own ruling, and its absence is deliberate, not a missing feature. The timeline is never presented as the chart's timeline, and never ranked against the Tropical frame.
+6. **A Sidereal technique, labelled as one.** The timeline is headed "SIDEREAL Vimshottari periods" and shows in every frame-toggle state, as the readout does. It hides and replaces nothing Tropical: the wheel and the readout stay co-visible (CO-VISIBILITY, FRAME-SHIFT WHEEL 3). No Tropical timeline (progressions, profections, transits) is computed beside it. Under FRAME TECHNIQUE 4 that needs its own ruling, and its absence is deliberate, not a missing feature. The timeline is never presented as the chart's timeline, and never ranked against the Tropical frame.
 
 Status: ratified and implemented (`computeVimshottariTimeline`, `components/DashaTimeline.tsx`).
 

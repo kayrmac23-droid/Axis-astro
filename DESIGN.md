@@ -107,11 +107,9 @@ The feeling is **a copper instrument in a night sky**. One thing on every page i
 
 Doctrine is unsettled or silent on these. Do not settle them in a build.
 
-1. **Capitals.** MOOD allows capitals only in AXIS, TROPICAL, SIDEREAL and the descriptor beside the wordmark. Other sections still specify `LAHIRI OFFSET`, `SIDEREAL · VIMSHOTTARI`, `TRANSITION` and `SAVE DOSSIER · PDF`. The build follows MOOD: "Lahiri offset", "SIDEREAL Vimshottari periods", "in transition", "Save as PDF".
-2. **The two violets.** `changed` and `otherPerson` are the same hue at slightly different lightness, and a two-person reading shows both.
-3. **Where the two accounts live.** READING AND CHART gives the results page two tabs, and each account "its own place" without naming it.
-4. **The copper plate behind the home page.** The hero carries faint turned rings, from Kay's kit. If "one thing is made of metal" rules them out, set `--plate-strength` to 0.
-5. **How much of the main reading is free, and how long it is** (THE READING AS ONE DOCUMENT 9).
+1. **The two violets.** `changed` and `otherPerson` are the same hue at slightly different lightness, and a two-person reading shows both.
+2. **Where the two accounts live.** READING AND CHART gives the results page two tabs, and each account "its own place" without naming it.
+3. **How much of the main reading is free, and how long it is** (THE READING AS ONE DOCUMENT 9).
 
 ## Colors
 
@@ -149,7 +147,7 @@ Most of a screen is void, light text and thin neutral lines. Each accent has one
 ### Background atmosphere
 
 - Stars are sparse and low in contrast behind text. Grain disappears at a glance.
-- No copper arcs, orbits or other metal in the background: the wheel is the only object.
+- No copper arcs, orbits or other metal in the background: the wheel is the only object. The one exception is the faint copper rings behind the home page's wheel (`--plate-strength`).
 - No readable constellation names or strong silhouettes behind text.
 
 ## Typography
@@ -333,7 +331,7 @@ Movement answers the reader.
 
 - It keeps the screen theme (Doctrine: PRINT SURFACE). `@media print` forces backgrounds (`print-color-adjust: exact`) and paints `@page` with the void, so the margins stay dark. No token is remapped.
 - Controls, the starfield and the grain do not print. The whole reading prints in reading order, whatever was open on screen, so anything missing from the DOM is missing from the PDF.
-- Wheel paint uses inline CSS tokens, never SVG presentation attributes. Check any change by rendering a PDF.
+- The wheel is a canvas (`src/lib/sky/`) and prints as a bitmap of the whole wheel. Check any change by rendering a PDF.
 
 ### Footer
 
