@@ -70,7 +70,7 @@ components:
 
 # AXIS Design System
 
-> **Canonical for:** design direction, meaning how to apply the look `DOCTRINE.md` ratified on 29 December 2026 (READING SURFACE, COLOR SYSTEM, MOOD, FRAME-SHIFT WHEEL). Doctrine wins wherever the two differ. **Not built yet:** the live site still runs the July look (Doctrine appendix A10), and `src/app/globals.css` holds its tokens.
+> **Canonical for:** design direction, meaning how to apply the look `DOCTRINE.md` ratified on 29 December 2026 (READING SURFACE, COLOR SYSTEM, MOOD, FRAME-SHIFT WHEEL). Doctrine wins wherever the two differ. **Built:** `src/app/globals.css` holds the tokens and type classes, `src/lib/sky/` draws the wheel.
 
 ## Overview
 
@@ -107,10 +107,11 @@ The feeling is **a copper instrument in a night sky**. One thing on every page i
 
 Doctrine is unsettled or silent on these. Do not settle them in a build.
 
-1. **Capitals.** MOOD allows capitals only in AXIS, TROPICAL, SIDEREAL and the descriptor beside the wordmark. Other sections still specify `LAHIRI OFFSET`, `SIDEREAL · VIMSHOTTARI`, `TRANSITION` and `SAVE DOSSIER · PDF`.
+1. **Capitals.** MOOD allows capitals only in AXIS, TROPICAL, SIDEREAL and the descriptor beside the wordmark. Other sections still specify `LAHIRI OFFSET`, `SIDEREAL · VIMSHOTTARI`, `TRANSITION` and `SAVE DOSSIER · PDF`. The build follows MOOD: "Lahiri offset", "SIDEREAL Vimshottari periods", "in transition", "Save as PDF".
 2. **The two violets.** `changed` and `otherPerson` are the same hue at slightly different lightness, and a two-person reading shows both.
 3. **Where the two accounts live.** READING AND CHART gives the results page two tabs, and each account "its own place" without naming it.
-4. **How much of the main reading is free, and how long it is** (THE READING AS ONE DOCUMENT 9).
+4. **The copper plate behind the home page.** The hero carries faint turned rings, from Kay's kit. If "one thing is made of metal" rules them out, set `--plate-strength` to 0.
+5. **How much of the main reading is free, and how long it is** (THE READING AS ONE DOCUMENT 9).
 
 ## Colors
 

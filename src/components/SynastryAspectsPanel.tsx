@@ -1,32 +1,19 @@
 'use client'
-import { SynastryData, SynastryAspect, AspectType, ASPECT_SYMBOLS, synastryTimeUnknown } from '@/lib/synastry-calc'
+import Glyph from './Glyph'
+import { SynastryData, SynastryAspect, AspectType, synastryTimeUnknown } from '@/lib/synastry-calc'
 import styles from './SynastryAspectsPanel.module.css'
 
 interface Props {
   data: SynastryData
 }
 
-// ︎ (variation selector-15) forces flat text rendering instead of emoji.
-const VS = '︎'
-const PLANET_SYMBOLS: Record<string, string> = {
-  Sun: `☉${VS}`, Moon: `☽${VS}`, Mercury: `☿${VS}`, Venus: `♀${VS}`, Mars: `♂${VS}`,
-  Jupiter: `♃${VS}`, Saturn: `♄${VS}`, Uranus: `♅${VS}`, Neptune: `♆${VS}`, Pluto: `♇${VS}`,
-}
-
-const ASPECT_LABELS: Record<AspectType, string> = {
-  conjunction: 'Conjunction',
-  sextile:     'Sextile',
-  square:      'Square',
-  trine:       'Trine',
-  opposition:  'Opposition',
-}
-
-const ASPECT_HARMONY: Record<AspectType, 'harmonious' | 'tense' | 'neutral'> = {
-  conjunction: 'neutral',
-  sextile:     'harmonious',
-  trine:       'harmonious',
-  square:      'tense',
-  opposition:  'tense',
+// The five aspects, with how each reads in a few plain words.
+const ASPECTS: Record<AspectType, { label: string; note: string }> = {
+  conjunction: { label: 'Conjunction', note: 'together, read by the two bodies' },
+  sextile:     { label: 'Sextile', note: 'easy' },
+  trine:       { label: 'Trine', note: 'easy' },
+  square:      { label: 'Square', note: 'tense' },
+  opposition:  { label: 'Opposition', note: 'tense' },
 }
 
 // Group and sort: conjunctions first (by orb), then trines, sextiles, squares, oppositions
@@ -43,10 +30,6 @@ function groupAspects(aspects: SynastryAspect[]): Array<{ type: AspectType; aspe
     .map(t => ({ type: t, aspects: groups[t]!.sort((a, b) => a.orb - b.orb) }))
 }
 
-function fmtOrb(orb: number): string {
-  return `${orb.toFixed(1)}°`
-}
-
 export default function SynastryAspectsPanel({ data }: Props) {
   const { interAspects } = data
   const groups = groupAspects(interAspects)
@@ -58,58 +41,40 @@ export default function SynastryAspectsPanel({ data }: Props) {
   const anglesKnown = !synastryTimeUnknown(data).composite
   // A composite body built from a sign the birth day does not fix has no single sign either.
   const compSign = (name: string, sign?: string) =>
-    data.compositeUncertain?.find(u => u.name === name)?.signs.join(' / ') ?? sign ?? '—'
+    data.compositeUncertain?.find(u => u.name === name)?.signs.join(' or ') ?? sign ?? '—'
 
   return (
     <section className={styles.panel}>
-      <p className={styles.panelLabel}>Inter-chart aspects</p>
+      <h2 className="t-chapter">Aspects between you</h2>
+      <p className={`t-note ${styles.count}`}>
+        {interAspects.length} in all, closest first. The first name is Person A&rsquo;s, the second Person B&rsquo;s.
+      </p>
 
-      <div className={styles.compositeBar}>
-        <span className={styles.compositeLabel}>Composite</span>
-        <span className={styles.compositePlacements}>
-          {'☉︎'} {compSign('Sun', compSun?.sign)} · {'☽︎'} {compSign('Moon', compMoon?.sign)} · {'↑︎'} {anglesKnown ? data.composite.ascendantSign : '—'}
-        </span>
-        <span className={styles.compositeCount}>
-          {interAspects.length} inter-aspect{interAspects.length !== 1 ? 's' : ''}
-        </span>
+      {groups.length === 0 && <p className="t-body">No major aspects within orb.</p>}
+
+      <div className={styles.groups}>
+        {groups.map(({ type, aspects }) => (
+          <div key={type}>
+            <h3 className="t-label">{ASPECTS[type].label} <span>{ASPECTS[type].note}</span></h3>
+            <ul>
+              {aspects.map((a, i) => (
+                <li key={i}>
+                  <span><Glyph name={a.planetA.toLowerCase()} size={19} /> {a.planetA}</span>
+                  <span className={styles.other}><Glyph name={a.planetB.toLowerCase()} size={19} /> {a.planetB}</span>
+                  <span className="t-degree">{a.orb.toFixed(1)}°</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
 
-      {groups.length === 0 && (
-        <p className={styles.noAspects}>No major aspects within orb.</p>
-      )}
-
-      {groups.map(({ type, aspects }) => (
-        <div key={type} className={styles.group}>
-          <div className={styles.groupHeader}>
-            <span className={`${styles.aspectSymbol} ${styles[`sym_${ASPECT_HARMONY[type]}`]}`}>
-              {ASPECT_SYMBOLS[type]}
-            </span>
-            <span className={styles.groupLabel}>{ASPECT_LABELS[type]}</span>
-          </div>
-          <div className={styles.aspectList}>
-            {aspects.map((a, i) => (
-              <div key={i} className={styles.aspectRow}>
-                <span className={styles.planetA}>
-                  {PLANET_SYMBOLS[a.planetA] ?? ''} {a.planetA}
-                </span>
-                <span className={`${styles.aspectGlyph} ${styles[`glyph_${ASPECT_HARMONY[type]}`]}`}>
-                  {ASPECT_SYMBOLS[a.aspect]}
-                </span>
-                <span className={styles.planetB}>
-                  {PLANET_SYMBOLS[a.planetB] ?? ''} {a.planetB}
-                </span>
-                <span className={styles.orb}>{fmtOrb(a.orb)}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      ))}
-
-      {groups.length > 0 && (
-        <p className={styles.legend}>
-          COPPER · HARMONIOUS&nbsp;&nbsp;VIOLET · TENSE&nbsp;&nbsp;WHITE · CONJUNCTION, READ BY THE BODIES INVOLVED
-        </p>
-      )}
+      <h2 className={`t-chapter ${styles.next}`}>The chart you make together</h2>
+      <dl className={styles.composite}>
+        <div><dt><Glyph name="sun" size={20} /> Sun</dt><dd>{compSign('Sun', compSun?.sign)}</dd></div>
+        <div><dt><Glyph name="moon" size={20} /> Moon</dt><dd>{compSign('Moon', compMoon?.sign)}</dd></div>
+        <div><dt><Glyph name="asc" size={20} /> Ascendant</dt><dd>{anglesKnown ? data.composite.ascendantSign : 'needs both birth times'}</dd></div>
+      </dl>
     </section>
   )
 }

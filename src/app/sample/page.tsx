@@ -1,104 +1,66 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import styles from './sample.module.css'
+import Glyph from '@/components/Glyph'
+import styles from '@/app/pages.module.css'
 
 export const metadata: Metadata = {
   title: 'Sample Reading — AXIS',
   description: 'An excerpt of an AXIS reading: not traits, but the tension between two accounts of one chart.',
 }
 
-const V = '︎'
-const FLIPS = [
-  { glyph: '☉' + V, name: 'SUN', trop: 'Leo · H10', sid: 'Cancer · H9', signal: 'SIGN + HOUSE', holds: false },
-  { glyph: '♀' + V, name: 'VENUS', trop: 'Virgo · H11', sid: 'Leo · H10', signal: 'SIGN + HOUSE', holds: false },
-  { glyph: '♂' + V, name: 'MARS', trop: 'Aquarius · H4', sid: 'Capricorn · H3', signal: 'SIGN + HOUSE', holds: false },
-  { glyph: '☽' + V, name: 'MOON', trop: 'Scorpio · H1', sid: 'Scorpio · H1', signal: 'HOLDS', holds: true },
-  { glyph: '♄' + V, name: 'SATURN', trop: 'Pisces · H5', sid: 'Aquarius · H4', signal: 'SIGN + HOUSE', holds: false },
+const ROWS = [
+  { id: 'sun', name: 'Sun', trop: 'Leo, 10th house', sid: 'Cancer, 9th house', holds: false },
+  { id: 'venus', name: 'Venus', trop: 'Virgo, 11th house', sid: 'Leo, 10th house', holds: false },
+  { id: 'mars', name: 'Mars', trop: 'Aquarius, 4th house', sid: 'Capricorn, 3rd house', holds: false },
+  { id: 'moon', name: 'Moon', trop: 'Scorpio, 1st house', sid: 'Scorpio, 1st house', holds: true },
+  { id: 'saturn', name: 'Saturn', trop: 'Pisces, 5th house', sid: 'Aquarius, 4th house', holds: false },
 ]
 
 export default function SamplePage() {
   return (
     <main className={styles.main}>
-      {/* Hero */}
       <section className={styles.hero}>
-        <div>
-          <div className={styles.kicker}>{'// SAMPLE DOSSIER · EXCERPT'}</div>
-          <h1 className={styles.h1}>This is what AXIS looks for: not traits, but tension.</h1>
-        </div>
-        <div className={styles.heroMeta}>
-          ILLUSTRATIVE CHART · COMPOSED TO SHOW THE FORMAT · NOT A REAL BIRTH<br />
-          <span className={styles.heroMetaDim}>EXCERPT ONLY. A FULL READING IS ONE DOCUMENT IN THREE PARTS: TROPICAL, SIDEREAL, THE DIVERGENCE.</span>
-        </div>
+        <h1 className="t-page">This is what AXIS looks for: not traits, but tension.</h1>
+        <p className="t-standfirst">An excerpt from an illustrative chart, composed to show the format. It is not a real birth. A full reading is one document in three parts: Tropical, Sidereal, The Divergence.</p>
       </section>
 
-      {/* Axis tension */}
-      <section className={styles.tensionSection}>
+      <section className={styles.two}>
+        <div className={styles.stack}>
+          <h2 className="t-account">The Tropical account builds a self for the stage. The Sidereal account builds one for the shell. Neither gives way to the other.</h2>
+        </div>
         <div>
-          <div className={styles.ritualRule} />
-          <div className={styles.axisTension}>AXIS TENSION</div>
-          <h2 className={styles.h2}>The Tropical account builds a self for the stage. The Sidereal account builds one for the shell. Neither gives way to the other.</h2>
-          <dl className={styles.defList}>
-            <div className={styles.defRow}>
-              <dt className={styles.defTermWhite}>ONE SIGN, TWO READINGS</dt>
-              <dd className={styles.defDesc}>The Moon holds Scorpio in both frames. Each frame reads it in its own terms, and the shared sign adds no certainty.</dd>
-            </div>
-            <div className={`${styles.defRow} ${styles.defRowRules}`}>
-              <dt className={styles.defTermViolet}><span className={styles.dot} />DIVERGENCE</dt>
-              <dd className={styles.defDesc}>Public identity and private instinct operate at different temperatures. The Sun leaves Leo for Cancer and moves from the tenth house to the ninth.</dd>
-            </div>
+          <table className={styles.table}>
+            <caption className="t-label">Where they part</caption>
+            <thead><tr><th><span className="sr-only">Placement</span></th><th className="t-chart">TROPICAL</th><th className="t-chart">SIDEREAL</th></tr></thead>
+            <tbody>
+              {ROWS.map(r => (
+                <tr key={r.id}>
+                  <th scope="row"><Glyph name={r.id} size={20} /> {r.name}</th>
+                  <td>{r.trop}</td>
+                  <td className={r.holds ? undefined : styles.changed}>{r.sid}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <dl className={styles.rows} style={{ marginTop: 40 }}>
+            <div><dt className="t-label">One sign, two readings</dt><dd className="t-body">The Moon holds Scorpio in both frames. Each frame reads it in its own terms, and the shared sign adds no certainty.</dd></div>
+            <div><dt className="t-label">Divergence</dt><dd className="t-body">Public identity and private instinct operate at different temperatures. The Sun leaves Leo for Cancer and moves from the tenth house to the ninth.</dd></div>
           </dl>
         </div>
-
-        <div className={styles.flipTable}>
-          <div className={styles.flipHead}>
-            <span>WHERE THEY PART</span><span>TROPICAL</span><span>SIDEREAL</span><span className={styles.right}>SIGNAL</span>
-          </div>
-          {FLIPS.map(f => (
-            <div key={f.name} className={styles.flipRow}>
-              <span><span className={styles.flipGlyph}>{f.glyph}</span>{f.name}</span>
-              <span>{f.trop}</span>
-              <span>{f.sid}</span>
-              {f.holds ? (
-                <span className={`${styles.right} ${styles.holds}`}>HOLDS</span>
-              ) : (
-                <span className={`${styles.right} ${styles.signal}`}><span className={styles.dot} />{f.signal}</span>
-              )}
-            </div>
-          ))}
-          <div className={styles.flipFoot}>4 OF THE 5 BODIES SHOWN CHANGE SIGN · VIOLET MARKS UNRESOLVED TENSION</div>
-        </div>
       </section>
 
-      {/* Divergence excerpt band */}
-      <div className={styles.divBand}>
-        <div className={styles.divInner}>
-          <div className={styles.divHeadRow}>
-            <span>{'// THE DIVERGENCE · EXCERPT'}</span>
-            <span>PART 3 OF 3</span>
-          </div>
-          <div className={styles.divBody}>
-            <div className={styles.prose}>
-              <div className={styles.proseKicker}>THE STAGE AND THE SHELL</div>
-              <p className={styles.para}>Your Tropical Sun in Leo in the tenth house builds a self that&apos;s legible from across a room: warm, composed, visibly in charge of its own story. Your Sidereal Sun in Cancer in the ninth is doing something else. It&apos;s guarding what you believe, and it guards it by going quiet. Both accounts stand at once, and they meet at one moment in your life: you&apos;re most visible exactly when you&apos;re most defended.</p>
-              <p className={styles.para}>Your Moon holds Scorpio in both frames, and each frame reads it separately; the shared sign settles nothing between them. What it does in this tension is concrete. The Leo Sun offers it a stage and the Cancer Sun offers it a shell, and you feel both pulls in a single evening: a confident public statement, then, within hours, the private conviction that you said too much. The reading leaves both accounts standing. The stage and the shell are where you live.</p>
-            </div>
-            {/* Prose left, the reading's three parts right. The Divergence is
-                the last part of the one document and is read after both. */}
-            <aside className={styles.rail}>
-              <div className={styles.railHead}>THE READING</div>
-              <div className={styles.railWhite}>PART 1 · TROPICAL</div>
-              <div className={styles.railWhite}>PART 2 · SIDEREAL</div>
-              <div className={styles.railViolet}>PART 3 · THE DIVERGENCE</div>
-            </aside>
+      <section className={styles.two}>
+        <h2 className="t-section">From The Divergence</h2>
+        <div className={`${styles.prose} ${styles.stack}`}>
+          <h3 className="t-chapter">The stage and the shell</h3>
+          <p className="t-reading">Your Tropical Sun in Leo in the tenth house builds a self that&apos;s legible from across a room: warm, composed, visibly in charge of its own story. Your Sidereal Sun in Cancer in the ninth is doing something else. It&apos;s guarding what you believe, and it guards it by going quiet. Both accounts stand at once, and they meet at one moment in your life: you&apos;re most visible exactly when you&apos;re most defended.</p>
+          <p className="t-reading">Your Moon holds Scorpio in both frames, and each frame reads it separately; the shared sign settles nothing between them. What it does in this tension is concrete. The Leo Sun offers it a stage and the Cancer Sun offers it a shell, and you feel both pulls in a single evening: a confident public statement, then, within hours, the private conviction that you said too much. The reading leaves both accounts standing. The stage and the shell are where you live.</p>
+          <div className={styles.ctas}>
+            <Link href="/#get-reading" className={styles.solid}>Cast both charts</Link>
+            <Link href="/method" className="ax-link">Read the method</Link>
           </div>
         </div>
-      </div>
-
-      {/* CTAs */}
-      <div className={styles.ctas}>
-        <Link href="/#get-reading" className={`${styles.btn} ${styles.btnSolid}`}>BEGIN YOUR OWN READING</Link>
-        <Link href="/method" className={`${styles.btn} ${styles.btnOutline}`}>READ THE METHOD</Link>
-      </div>
+      </section>
     </main>
   )
 }

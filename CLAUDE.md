@@ -46,7 +46,7 @@ Grep `process.env` to confirm. Integer vars go through `intEnv` (`lib/env.ts`), 
 
 Next.js 16 App Router, TypeScript. Vercel, auto-deploys from `main`.
 
-**Data flow:** `BirthForm` → `/api/geocode` + `/api/timezone` → `/api/calculate` → `DualChartData` → `DossierView`. Letter on: a CHART tab (`FrameShiftWheel` + `ReadoutRail` + `BodyEntryPanel` → `/api/entry`) and a READING tab (`LetterPanel` → `/api/letter`, three parts, sequential). Letter off: the stacked dossier (`ReadingPanel` → `/api/reading`, one request per section, sequential). Synastry: two births → `/api/synastry` → `SynastryAspectsPanel` + `SynastryReadingPanel`.
+**Data flow:** `BirthForm` → `/api/geocode` + `/api/timezone` → `/api/calculate` → `DualChartData` → `DossierView`. Letter on: a CHART tab (wheel + `ReadoutRail` + `BodyEntryPanel` → `/api/entry`) and a READING tab (`LetterPanel` → `/api/letter`, three parts, sequential). Letter off: the stacked dossier (`ReadingPanel` → `/api/reading`, one request per section, sequential). Synastry: two births → `/api/synastry` → `SynastryAspectsPanel` + `SynastryReadingPanel`.
 
 Page routes: `/` (main app), `/method`, `/guides`, `/sample`, `/synastry`, `/privacy`.
 
@@ -56,7 +56,7 @@ Page routes: `/` (main app), `/method`, `/guides`, `/sample`, `/synastry`, `/pri
 
 - **`/api/calculate`** (`maxDuration=30`): validates birth data, 30/60s, DST-accurate offset via `Intl.DateTimeFormat`. Pluto comes from JPL Horizons only for births outside 1885–2099 (`plutoNeedsJpl`; inside that span local Meeus agrees with DE440 to ~2″), 5s timeout, Meeus fallback. Returns `DualChartData` with `plutoSource`.
 - **`/api/synastry`** (`maxDuration=30`): 20/60s. Two natal charts, inter-aspects, midpoint composite.
-- **`/api/geocode`**: two upstreams, both cached 30 days. `mode=suggest` is type-ahead via Photon (`lib/place-suggest.ts`), 90/60s per IP, debounced in `BirthForm`. The default is Nominatim, 30/60s per IP plus one app-wide 1 req/s gate, reached only on Enter or the SEARCH button: **Nominatim forbids autocomplete, so type-ahead must never be routed to it.**
+- **`/api/geocode`**: two upstreams, both cached 30 days. `mode=suggest` is type-ahead via Photon (`lib/place-suggest.ts`), 90/60s per IP, debounced in `BirthForm`. The default is Nominatim, 30/60s per IP plus one app-wide 1 req/s gate, reached only on Enter, the search link or submit: **Nominatim forbids autocomplete, so type-ahead must never be routed to it.**
 - **`/api/timezone`**: `tz-lookup`, offline. 60/60s.
 - **`/api/sky-now`** (GET): the landing wheel's sky, cast for Greenwich on the hour, CDN-cached 1h.
 - **`/api/reading`** (`maxDuration=120`): see *The reading pipeline*.
@@ -171,12 +171,13 @@ The section pipeline's `SHARED_RULES` (cached) is a persona, THE VOICE, five num
 
 ## React components
 
-- **`BirthForm.tsx`**: geocode search, `birthTimeUnknown`; checks in `lib/birth-form.ts`.
-- **`DossierView.tsx`** (`app/page.tsx` renders it): `DossierHeader` → `FrameControl` → `FrameShiftWheel` + `ReadoutRail` → the reading → actions row; frame and selection are page state. Letter on, CHART opens first and the zodiac turns once (`ROTATION_DELAY_MS`); READING mounts `LetterPanel` the first time it opens and **keeps it mounted**, so the print carries it. Selecting a body opens `BodyEntryPanel`.
-- **`LetterPanel.tsx`**: the three parts in order, one retry each, stopping at the first failure; a quota or fatal sentinel ends the run. `PART_TIMEOUT_MS` must stay above the route's `maxDuration`. The Divergence ends with a link back to the chart. Done paragraphs carry THAT'S ME / NOT ME marks (`lib/letter-marks.ts`) when analytics is on.
-- **`ReadingPanel.tsx`** (letter off): sequential fetch per section with one retry; `SECTION_TIMEOUT_MS` must stay above the route's `maxDuration`. The prose is **stacked in reading order** (PART 1 Tropical, PART 2 Sidereal, collapsed by default, PART 3 The Divergence), each part written assuming the earlier ones were read. **PART 2 is always in the DOM and collapsed with CSS**, never `hidden` or a conditional render: SAVE DOSSIER · PDF is `window.print()`, and anything absent from the DOM is absent from it.
-- **`FrameShiftWheel.tsx`**, **`ReadoutRail.tsx`**: the instrument and the both-frames readout; no angles or houses with an unknown birth time. Close glyphs are fanned apart (`lib/wheel-layout.ts`); the pointer line marks the true longitude.
-- **Print** (SAVE DOSSIER · PDF, DOCTRINE *PRINT SURFACE*): `globals.css` `@media print` keeps the screen theme, backgrounds forced. Wheel paint is inline-CSS tokens via `mk()`, never SVG attributes (`var()` there is unreliable). Verify by rendering a PDF.
+- **`BirthForm.tsx`**: native date and time inputs, place lookup, `birthTimeUnknown`; checks in `lib/birth-form.ts`.
+- **`DossierView.tsx`**: one sticky wheel beside `DossierHeader`, `ReadoutRail` and the reading. Letter on, Chart opens first and the zodiac turns once (`ROTATION_DELAY_MS`); Reading mounts `LetterPanel` the first time it opens and **keeps it mounted**, so the print carries it. Selecting a body opens `BodyEntryPanel`.
+- **The wheel follows the reading**, letter or sections. Each passage carries `data-bodies` (`lib/sky/bodies-in-text.ts`) inside a `data-part`; `useReadingPlace` (`lib/reading-focus.ts`) reports the one at the reading line and `DossierView` aims the camera: one body close up, two with the line between them only if they are in aspect, none holds still. The ring turns on entering a part, never in The Divergence. **A new passage type needs `data-bodies`, or the wheel skips it.**
+- **`LetterPanel.tsx`**: the three parts in order, one retry each, stopping at the first failure. `PART_TIMEOUT_MS` must stay above the route's `maxDuration`. Reader marks: `lib/letter-marks.ts`, only with analytics on.
+- **`ReadingPanel.tsx`** (letter off): sequential fetch per section with one retry; `SECTION_TIMEOUT_MS` must stay above the route's `maxDuration`. Stacked in reading order. **PART 2 is always in the DOM and collapsed with CSS**, never `hidden` or a conditional render: Save as PDF is `window.print()`, and anything absent from the DOM is absent from it.
+- **`FrameShiftWheel.tsx`** wraps the canvas engine (`lib/sky/`: `chart.ts` data and aspects, `engine.ts` camera and drawing). `ReadoutRail` is its keyboard and screen-reader equivalent. No angles or houses with an unknown birth time.
+- **Print** (DOCTRINE *PRINT SURFACE*): the screen theme, backgrounds forced; `beforeprint` pulls the camera back to the whole wheel. Paper is phone-width, so **phone rules that fix or restack go under `@media screen and`**. Check a PDF.
 - Also: the synastry panels, site chrome and landing (`landing/`).
 
 ## Tests
@@ -187,10 +188,10 @@ The SDK is mocked. Files worth knowing before you edit:
 |---|---|
 | Prompts | `reading-review-fixes`, `prompt-self-consistency`, `prompts-length-wiring`, `divergence-prompts`, `scene-expectation`, `chart-shape` |
 | The gate (offline) | `reading-quality-gate` (incl. *scale reachability*), `gate-for-cache` (its own file so the SDK mock cannot leak) |
-| The letter | `letter-write`, `letter-brief`, `letter-critique`, `letter-route-revise`, `letter-tense-repair`, `letter-dossier-view`, `letter-rollback` (the flag off restores the stacked dossier), `entry-route` |
+| The letter | `letter-write`, `letter-brief`, `letter-critique`, `letter-route-revise`, `letter-tense-repair`, `letter-dossier-view`, `letter-rollback` (flag off: the section reading), `entry-route` |
 | The route | `reading-route-budget`, `-quota`, `-thread`, `-preflight`, `eval-harness-parity`, `paywall` |
 | Scans | `reading-rule-scan`, `reading-fact-check`, `reading-preflight`, `audit-2026-12-*` — false-positive controls are first-class cases |
-| Calculation | `astro-calc` (pinned to JPL reference values), `pluto-source`, `interpretation-engine`, `synastry-calc`, `tz`, `readout` |
+| Calculation | `astro-calc` (pinned to JPL reference values), `pluto-source`, `interpretation-engine`, `synastry-calc`, `tz`, `readout`, `wheel-follows-reading` |
 | Security / limits | `security-hardening`, `api-routes`, `route-rate-limiter`, `place-suggest` |
 
 Fixtures that include prose must contain a second-person sentence, or `register-drift` fires on every one.
@@ -210,7 +211,7 @@ One fact, one home.
 | `DOCTRINE.md` | Product law. Binding sections end at its *SUPERSEDED / NON-BINDING DRAFTS* appendix; only Kay ratifies law |
 | `README.md` | What AXIS is, methodology, accuracy, design tokens, setup |
 | `AUDIT.md`, `BENCHMARK.md`, `docs/PROMPT-REVIEW-*.md` | Dated snapshots |
-| `DESIGN.md` | Design direction: the look ratified 29 December 2026 (not built; `globals.css` holds the live one) |
+| `DESIGN.md` | Design direction |
 
 `AGENTS.md` is a stub, never a symlink (Windows checkouts break it) or a copy (drifts). The `nextjs-agent-rules` block stays **only** in this file; keep its markers out of `AGENTS.md` or `next dev` will write the block there instead.
 

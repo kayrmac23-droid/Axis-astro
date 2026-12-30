@@ -2,20 +2,20 @@
 import { useEffect, useRef, useState } from 'react'
 import styles from './ComputationInterstitial.module.css'
 
-const STAGES = ['RESOLVING COORDINATES', 'CALCULATING HOUSES', 'ALIGNING DUAL MAP', 'PREPARING BOTH FRAMES', 'OPENING DOSSIER']
-const STAGES_SYN = ['RESOLVING TWO PLACES', 'CASTING BOTH CHARTS', 'INTER-CHART ASPECTS', 'COMPOSITE MIDPOINTS', 'OPENING READING']
+const STAGES = ['Finding the place', 'Working out the houses', 'Setting the two zodiacs apart', 'Casting both charts', 'Opening your chart']
+const STAGES_SYN = ['Finding both places', 'Casting both charts', 'Measuring the aspects between you', 'Working out the chart you make together', 'Opening the reading']
 
 interface Props {
-  /** header line under `// COMPUTATION ·` — usually the cast line. */
+  /** The birth details being cast. */
   line: string
-  /** ayanamsa string, e.g. "24°13′", shown as stage-3 sub-label. */
+  /** ayanamsa string, e.g. "24°13′", named on the third stage. */
   ayanamsa?: string
   variant?: 'chart' | 'synastry'
   /** advance one real stage past whatever the timed cadence has reached
-   *  (kept ≥ this so the orb reflects true progress, never regresses). */
+   *  (kept ≥ this, so it never goes back). */
   minStage?: number
   /** The real work has finished. The remaining stages light at a quick
-   *  cadence, every cell reads DONE for a beat, then `onComplete` fires and
+   *  cadence, all of them read done for a beat, then `onComplete` fires and
    *  the parent shows the result. Until then the last stage waits on it. */
   complete?: boolean
   onComplete?: () => void
@@ -26,9 +26,8 @@ const FINISH_CADENCE_MS = 140
 const HOLD_DONE_MS = 360
 
 /**
- * Computation interstitial — a spinning copper/cyan orb beside five stage
- * cells that light in sequence (650 ms cadence). Cyan marks the running stage;
- * copper marks a finished one. Ported from the redesign prototype.
+ * What is being worked out, in five plain lines that light in turn (650 ms
+ * apart), with the live line on the current one.
  *
  * The cast itself usually takes about a second, so the parent keeps this up
  * until it has played through (`complete` → `onComplete`). Unmounting it the
@@ -41,7 +40,7 @@ export default function ComputationInterstitial({ line, ayanamsa, variant = 'cha
   useEffect(() => { onCompleteRef.current = onComplete }, [onComplete])
 
   // The cadence stops on the last cell until the real work completes; then the
-  // rest light quickly, all read DONE for a beat, and the parent takes over.
+  // rest light quickly, all read done for a beat, and the parent takes over.
   useEffect(() => {
     if (stage >= labels.length) {
       const id = setTimeout(() => onCompleteRef.current?.(), HOLD_DONE_MS)
@@ -56,32 +55,17 @@ export default function ComputationInterstitial({ line, ayanamsa, variant = 'cha
 
   return (
     <div className={styles.wrap}>
-      <div className={styles.grid}>
-        <div className={styles.orb} aria-hidden="true">
-          <div className={styles.ring} />
-          <div className={styles.dashed} />
-          <div className={styles.hand} />
-          <div className={styles.core} />
-        </div>
-        <div>
-          <div className={styles.kicker}>{`// COMPUTATION · ${line}`}</div>
-          <div className={styles.stages} role="status" aria-live="polite">
-            {labels.map((label, i) => {
-              const done = i < active
-              const live = i === active
-              const state = done ? styles.done : live ? styles.live : styles.pending
-              return (
-                <div key={label} className={`${styles.stage} ${state}`}>
-                  <div className={styles.n}>{String(i + 1).padStart(2, '0')}</div>
-                  <div className={styles.label}>{label}</div>
-                  <div className={styles.sub}>
-                    {done ? 'DONE' : live ? (i === 2 && ayanamsa ? `Δ ${ayanamsa} · LAHIRI` : 'RUNNING') : ''}
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </div>
+      <div>
+        <h1 className="t-section">{variant === 'synastry' ? 'Casting your charts' : 'Casting your chart'}</h1>
+        <p className={`t-body ${styles.line}`}>{line}</p>
+        <ol aria-live="polite">
+          {labels.map((label, i) => (
+            <li key={label} className={styles.stage} data-state={i < active ? 'done' : i === active ? 'live' : 'next'}>
+              {label}{i === 2 && ayanamsa ? <span className="t-degree"> {ayanamsa}</span> : null}
+              {i < active && <span className="sr-only"> done</span>}
+            </li>
+          ))}
+        </ol>
       </div>
     </div>
   )

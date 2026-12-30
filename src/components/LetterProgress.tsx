@@ -1,8 +1,8 @@
 'use client'
 // What the READING tab shows while the letter is being written: a three-cell
-// track under the panel head (one cell per part, filled by the words already
-// on screen), and, in the body of a part that has no words yet, a wait card
-// with an elapsed count and the chart's own positions in both frames.
+// track at the top (one cell per part, filled by the words already on screen),
+// and, in the body of a part that has no words yet, what it is waiting for,
+// an elapsed count, and the chart's own positions in both frames.
 //
 // Everything that moves is driven by a real event (request sent, first word,
 // each word, last word) or by the clock; no stage is invented
@@ -10,14 +10,14 @@
 // side by side, Tropical first as everywhere else in the app.
 import { useEffect, useState, type ReactNode } from 'react'
 import type { ReadoutRow } from '@/lib/readout'
-import { lonStr, SIGN_NAMES } from '@/lib/readout'
+import { lonStr } from '@/lib/readout'
+import Glyph from '@/components/Glyph'
 import { formatElapsed, type LetterPartKey, type LetterPartProgress } from '@/lib/letter-progress'
 import styles from './LetterProgress.module.css'
 
-export const PART_LABEL: Record<LetterPartKey, { n: string; title: string }> = {
-  tropical:   { n: '01', title: 'TROPICAL' },
-  sidereal:   { n: '02', title: 'SIDEREAL' },
-  divergence: { n: '03', title: 'THE DIVERGENCE' },
+/** A part's name as a heading: the two zodiacs keep their own lettering. */
+export function PartName({ id }: { id: LetterPartKey }) {
+  return id === 'divergence' ? <>The Divergence</> : <span className={styles.zodiac}>{id.toUpperCase()}</span>
 }
 const ORDER: readonly LetterPartKey[] = ['tropical', 'sidereal', 'divergence']
 
@@ -41,27 +41,22 @@ interface TrackProps {
   startedAt: Partial<Record<LetterPartKey, number>>
 }
 
-/** The track: three cells, copper when written, cyan while live. */
+/** The track: three parts, each filled by the words already on screen. */
 export function LetterProgressTrack({ progress, startedAt }: TrackProps) {
   return (
     <div className={styles.track} aria-hidden="true">
       {ORDER.map(id => {
         const p = progress[id]
         const since = startedAt[id]
-        let sub: ReactNode = 'NEXT'
-        if (p.phase === 'written') sub = `WRITTEN · ${fmt(p.words)} WORDS`
-        else if (p.phase === 'writing') sub = `WRITING · ${fmt(p.words)} WORDS`
-        else if (p.phase === 'preparing') sub = <>PREPARING{since ? <> · <Elapsed since={since} /></> : null}</>
-        else if (p.phase === 'stopped') sub = 'STOPPED'
+        let sub: ReactNode = 'next'
+        if (p.phase === 'written') sub = `${fmt(p.words)} words`
+        else if (p.phase === 'writing') sub = `writing, ${fmt(p.words)} words`
+        else if (p.phase === 'preparing') sub = <>preparing{since ? <>, <Elapsed since={since} /></> : null}</>
+        else if (p.phase === 'stopped') sub = 'stopped'
         return (
           <div key={id} className={styles.cell} data-phase={p.phase}>
-            <div className={styles.bar}>
-              {p.phase === 'preparing'
-                ? <span className={styles.sweep} />
-                : <span className={styles.fill} style={{ transform: `scaleX(${p.fraction})` }} />}
-            </div>
-            <div className={styles.n}>{PART_LABEL[id].n}</div>
-            <div className={styles.label}>{PART_LABEL[id].title}</div>
+            <div className={styles.bar}><span style={{ transform: `scaleX(${p.fraction})` }} /></div>
+            <div className={styles.name}><PartName id={id} /></div>
             <div className={styles.sub}>{sub}</div>
           </div>
         )
@@ -71,12 +66,9 @@ export function LetterProgressTrack({ progress, startedAt }: TrackProps) {
 }
 
 const WAIT_LINE: Record<LetterPartKey, string> = {
-  tropical:
-    'AXIS reads your chart in the Tropical frame before it writes. The first lines appear here as they are written, and the rest follows as you read.',
-  sidereal:
-    'Part 2 is the Sidereal account, written with Part 1 in view. Its first lines appear here as they are written.',
-  divergence:
-    'The Divergence sets the two accounts side by side: where they agree, and where they part. Its first lines appear here as they are written.',
+  tropical: 'AXIS reads your whole chart before it writes. The first lines appear here as they are written, and the rest follows as you read.',
+  sidereal: 'This part is written with the first one in view. Its first lines appear here as they are written.',
+  divergence: 'This part sets the two accounts side by side: where they agree, and where they part. Its first lines appear here as they are written.',
 }
 
 const CYCLE_MS = 3200
@@ -103,39 +95,13 @@ export function LetterWait({ part, since, rows = [] }: WaitProps) {
 
   return (
     <div className={styles.wait}>
-      <div className={styles.waitHead}>
-        <div className={styles.orb} aria-hidden="true">
-          <div className={styles.ring} />
-          <div className={styles.dashed} />
-          <div className={styles.hand} />
-          <div className={styles.core} />
-        </div>
-        <div className={styles.waitKicker}>
-          <span>{`// PREPARING PART ${PART_LABEL[part].n.replace(/^0/, '')} · ${PART_LABEL[part].title}`}</span>
-          {since ? <span className={styles.clock}><Elapsed since={since} /></span> : null}
-        </div>
-      </div>
-      <p className={styles.waitLine}>{WAIT_LINE[part]}</p>
+      <p className="t-body">{WAIT_LINE[part]}</p>
+      {since ? <p className="t-note">Preparing, <Elapsed since={since} /></p> : null}
       {body && (
-        <div className={styles.fact} aria-hidden="true">
-          <div className={styles.factKicker}>YOUR CHART IN BOTH FRAMES</div>
-          <div key={body.id} className={styles.factRow}>
-            <div className={styles.factBody}>
-              <span className={styles.glyph}>{body.glyph}</span>
-              <span>{body.name.toUpperCase()}</span>
-            </div>
-            <div className={styles.factFrame}>
-              <span className={styles.frameName}>TROPICAL</span>
-              <span className={styles.pos}>{lonStr(body.tLon)}</span>
-              <span className={styles.sign}>{SIGN_NAMES[body.tSign]}</span>
-            </div>
-            <div className={styles.factFrame}>
-              <span className={styles.frameName}>SIDEREAL</span>
-              <span className={styles.pos}>{lonStr(body.sLon)}</span>
-              <span className={styles.sign}>{SIGN_NAMES[body.sSign]}</span>
-            </div>
-          </div>
-          {body.flip && <div className={styles.shift}>CHANGES SIGN BETWEEN THE FRAMES</div>}
+        <div key={body.id} className={styles.fact} aria-hidden="true">
+          <div className={styles.body}><Glyph name={body.id} size={21} /> {body.name}</div>
+          <div><span className="t-chart">TROPICAL</span><span className="t-degree">{lonStr(body.tLon)}</span></div>
+          <div><span className="t-chart">SIDEREAL</span><span className={`t-degree ${body.flip ? styles.changed : ''}`}>{lonStr(body.sLon)}</span></div>
         </div>
       )}
     </div>

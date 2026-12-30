@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { SynastryData } from '@/lib/synastry-calc'
 import { SYNASTRY_DESCRIPTORS } from '@/lib/planet-descriptors'
+import { Contents, Failed, SectionHeading, Waiting, type SectionState } from './ReadingParts'
 import styles from './ReadingPanel.module.css'
 import { detectStreamError, ReadingUnavailableError, retryDelayForStatus, quotaFailure } from '@/lib/reading-stream'
 
@@ -31,7 +32,6 @@ const SECTION_DISPLAY: Record<SynastrySection, string> = {
 // in step: this was left at 65s when maxDuration went 60 → 120.
 const SECTION_TIMEOUT_MS = 125_000
 
-type SectionState = 'pending' | 'loading' | 'done' | 'failed'
 type SectionResult = { text: string } | { error: string }
 
 function getSynastryKey(heading: string): keyof typeof SYNASTRY_DESCRIPTORS | null {
@@ -59,7 +59,7 @@ function parseReading(text: string): Block[] {
   for (const line of lines) {
     const t = line.trim()
     if (t.startsWith('[This section reached its generation limit')) {
-      flush(); blocks.push({ type: 'note', content: 'Section reached its length limit · may be incomplete' }); continue
+      flush(); blocks.push({ type: 'note', content: 'This section reached its length limit and may be incomplete.' }); continue
     }
     if (t.startsWith('### ')) { flush(); blocks.push({ type: 'subheading', content: t.slice(4).trim() }); continue }
     if (t.startsWith('## '))  { flush(); blocks.push({ type: 'heading',    content: t.slice(3).trim() }); continue }
@@ -272,147 +272,57 @@ export default function SynastryReadingPanel({ synastryData }: Props) {
   const anyFailed = SYNASTRY_SECTIONS.some(s => stateOf(s) === 'failed')
   const activeIdx = SYNASTRY_SECTIONS.findIndex(s => stateOf(s) === 'loading')
   const streaming = activeIdx >= 0
-  const counter = streaming
-    ? `SECTION ${activeIdx + 1} OF ${SYNASTRY_SECTIONS.length}`
-    : `${SYNASTRY_SECTIONS.length} SECTIONS`
 
-  const railClass = (s: SynastrySection) => {
-    const st = stateOf(s)
-    return st === 'loading' ? styles.railLive
-      : st === 'done' ? styles.railDone
-      : st === 'failed' ? styles.railFailed
-      : styles.railPending
-  }
-
-  // Same frame as the natal reading: raised band, band head with the live
-  // counter, prose at the reading measure, section rail on the right.
   return (
-    <section className={styles.band} aria-label="Synastry reading">
-      <div role="status" aria-live="polite" aria-atomic="false" className={styles.srOnly}>
-        {liveStatus}
-      </div>
+    <section className={styles.panel} aria-label="The reading for the two of you">
+      <div role="status" aria-live="polite" aria-atomic="false" className="sr-only">{liveStatus}</div>
 
-      <div className={styles.bandInner}>
-        <div className={styles.bandHead}>
-          <span>{'// SYNASTRY READING · INTER-CHART ASPECTS · COMPOSITE CHART'}</span>
-          <span className={styles.bandHeadRight}>
-            <span>{counter}</span>
-            {streaming && <span className={styles.streaming}>● STREAMING</span>}
-          </span>
-        </div>
+      <h2 className="t-section">The two of you</h2>
+      <Contents
+        label="Sections in this reading"
+        items={SYNASTRY_SECTIONS.map(s => ({ href: `#axis-syn-${s}`, label: SECTION_DISPLAY[s], state: stateOf(s) }))}
+      />
 
-        <div className={styles.bandGrid}>
-          <div className={styles.bandProse}>
-            <h2 className={styles.srOnly}>Synastry reading</h2>
+      <div className={styles.prose}>
+        {error && <Failed onRetry={generateReading}>{error}</Failed>}
+        {!loading && !error && !hasText && !anyFailed && (
+          <Failed onRetry={generateReading}>Nothing was written. The service may be unavailable.</Failed>
+        )}
+        {!error && streaming && !hasText && !anyFailed && (
+          <Waiting>Writing {SECTION_DISPLAY[SYNASTRY_SECTIONS[activeIdx]]}</Waiting>
+        )}
 
-            <div className={`${styles.readingBody} ${styles.flatBody}`}>
-              {error && (
-                <div className={styles.sectionErrorBlock}>
-                  <p className={styles.sectionErrorLabel}>Reading unavailable</p>
-                  <p className={styles.sectionErrorMsg}>{error}</p>
-                  <button className={styles.retrySectionBtn} onClick={generateReading}>Retry reading</button>
-                </div>
-              )}
-
-              {!loading && !error && !hasText && !anyFailed && (
-                <div className={styles.sectionErrorBlock}>
-                  <p className={styles.sectionErrorLabel}>Reading unavailable</p>
-                  <p className={styles.sectionErrorMsg}>No reading was generated. The service may be unavailable.</p>
-                  <button className={styles.retrySectionBtn} onClick={generateReading}>Retry reading</button>
-                </div>
-              )}
-
-              {!error && streaming && !hasText && !anyFailed && (
-                <div className={styles.generating}>
-                  <div className={styles.generatingOrbit} />
-                  <p className={styles.generatingText}>Interpreting {SECTION_DISPLAY[SYNASTRY_SECTIONS[activeIdx]]}</p>
-                </div>
-              )}
-
-              {SYNASTRY_SECTIONS.map(sec => {
-                const state = stateOf(sec)
-                const body = texts[sec] || ''
-                const id = `axis-syn-${sec}`
-
-                if (state === 'failed') {
-                  return (
-                    <div key={sec} id={id} className={styles.synSection}>
-                      <div className={styles.sectionErrorBlock}>
-                        <p className={styles.sectionErrorLabel}>Section unavailable · {SECTION_DISPLAY[sec]}</p>
-                        <p className={styles.sectionErrorMsg}>
-                          {sectionErrors[sec] || 'This section could not be generated.'} The other sections are unaffected.
-                        </p>
-                        <button className={styles.retrySectionBtn} onClick={() => retrySection(sec)}>
-                          Retry this section
-                        </button>
-                      </div>
-                    </div>
-                  )
+        {SYNASTRY_SECTIONS.map(sec => {
+          const state = stateOf(sec)
+          const body = texts[sec] || ''
+          const id = `axis-syn-${sec}`
+          if (state === 'failed') {
+            return (
+              <Failed key={sec} id={id} onRetry={() => retrySection(sec)}>
+                {SECTION_DISPLAY[sec]}: {sectionErrors[sec] || 'this section could not be written.'} The other sections are unaffected.
+              </Failed>
+            )
+          }
+          if (!body) {
+            // Waiting on a section while earlier ones are already on the page.
+            return state === 'loading' && (hasText || anyFailed)
+              ? <Waiting key={sec}>Writing {SECTION_DISPLAY[sec]}</Waiting> : null
+          }
+          return (
+            <div key={sec} id={id} className={styles.placement}>
+              {parseReading(body).map((block, i) => {
+                if (block.type === 'note') return <p key={i} className="t-note">{block.content}</p>
+                if (block.type === 'subheading') return <h4 key={i} className={`t-block ${styles.subheading}`}>{block.content}</h4>
+                if (block.type === 'heading') {
+                  const key = getSynastryKey(block.content)
+                  return <SectionHeading key={i} title={block.content} about={key ? SYNASTRY_DESCRIPTORS[key] : null} />
                 }
-
-                if (!body) {
-                  // Waiting on a section while earlier ones are already on the page.
-                  if (state !== 'loading' || (!hasText && !anyFailed)) return null
-                  return (
-                    <div key={sec} id={id} className={styles.synSection}>
-                      <div className={styles.sectionLoadingBlock}><div className={styles.generatingOrbit} /></div>
-                    </div>
-                  )
-                }
-
-                return (
-                  <div key={sec} id={id} className={styles.synSection}>
-                    <div className={styles.readingText}>
-                      {parseReading(body).map((block, i) => {
-                        if (block.type === 'note') return <p key={i} className={styles.sectionNote}>{block.content}</p>
-                        if (block.type === 'subheading') return <h4 key={i} className={styles.planetSubheading}>{block.content}</h4>
-                        if (block.type === 'heading') {
-                          const descriptorKey = getSynastryKey(block.content)
-                          const descriptor = descriptorKey ? SYNASTRY_DESCRIPTORS[descriptorKey] : null
-                          return (
-                            <div key={i} className={styles.sectionBlock}>
-                              <h3 className={styles.planetHeading}>{block.content}</h3>
-                              {descriptor && (
-                                <div className={styles.infoBox}>
-                                  <p className={styles.infoKeywords}>{descriptor.keywords}</p>
-                                  <p className={styles.infoText}>{descriptor.description}</p>
-                                </div>
-                              )}
-                            </div>
-                          )
-                        }
-                        return (
-                          <p key={i} className={styles.paragraph} style={{ animationDelay: `${Math.min(i * 0.02, 0.4)}s` }}>
-                            {block.content}
-                          </p>
-                        )
-                      })}
-                      {state === 'loading' && <span className={styles.cursor} />}
-                    </div>
-                  </div>
-                )
+                return <p key={i} className={`t-reading ${styles.paragraph}`}>{block.content}</p>
               })}
+              {state === 'loading' && <span className={styles.cursor} aria-hidden="true" />}
             </div>
-          </div>
-
-          <aside className={styles.rail} aria-label="Sections in the synastry reading">
-            <div className={styles.railHead}>SECTIONS</div>
-            <div className={styles.railList}>
-              {SYNASTRY_SECTIONS.map((s, i) => {
-                const st = stateOf(s)
-                const inner = (
-                  <>
-                    <span>{st === 'loading' ? '● ' : ''}{SECTION_DISPLAY[s].toUpperCase()}</span>
-                    <span className={styles.railNum}>{String(i + 1).padStart(2, '0')}</span>
-                  </>
-                )
-                return st === 'done' || st === 'failed'
-                  ? <a key={s} href={`#axis-syn-${s}`} className={`${styles.railRow} ${styles.railLink} ${railClass(s)}`}>{inner}</a>
-                  : <span key={s} className={`${styles.railRow} ${railClass(s)}`}>{inner}</span>
-              })}
-            </div>
-          </aside>
-        </div>
+          )
+        })}
       </div>
     </section>
   )

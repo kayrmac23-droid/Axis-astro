@@ -55,7 +55,6 @@ Readings are continuous prose: no bullet points, no generic affirmations and no 
 | Organised by | Themes within each chart, then the divergences | Themes drawn from both charts |
 | Technique | In the Chart tab | Under each theme, and in the Chart tab |
 | Paid | Nothing | The two full accounts, at least |
-| The look | Stellar wheel, Cormorant Garamond, mono labels | Copper wheel, Newsreader, sentence case |
 
 **What does not change.** The two zodiacs are never merged, averaged or ranked. The main reading never says what the two charts add up to. That meeting is AXIS's own interpretation: each account comes from its tradition's technique, but neither tradition has a technique for reading one zodiac against the other, and the product should say so.
 
@@ -140,35 +139,25 @@ The JPL Horizons API is the practical equivalent — same JPL data, same accurac
 | Geocoding | Photon (type-ahead suggestions) and OpenStreetMap Nominatim (explicit search) |
 | Timezone | tz-lookup (offline IANA lookup) |
 | Deployment | Vercel |
-| Fonts | Cormorant Garamond · Cinzel · Courier Prime |
+| Fonts | Newsreader · Cinzel · Courier Prime |
 
 ---
 
 ## Design system
 
-> **These are the live tokens, and they are being replaced.** On 29 December 2026 Kay ratified new colours, type and a copper wheel. The new values are in [`DOCTRINE.md`](DOCTRINE.md) (*COLOR SYSTEM*) and how to use them is in [`DESIGN.md`](DESIGN.md). Neither is built yet. Build new design work to those, not to this table.
-
-The live site uses a restrained dark-void palette. **Copper is the primary accent, ratified July 2026** (there is no gold token). Cyan signals active computation, selected states, streaming, and focus. Violet marks unresolved tension, dissonance, and liminal states.
+The look ratified on 29 December 2026: a copper instrument in a night sky. What each colour means is law ([`DOCTRINE.md`](DOCTRINE.md), *COLOR SYSTEM*); how to use it is in [`DESIGN.md`](DESIGN.md). All tokens and type classes are defined in `src/app/globals.css`.
 
 | Token | Value | Role |
 |---|---|---|
-| `--void` | `#02030A` | True background black-blue |
-| `--bg` | `#030212` | Page base |
-| `--surface` | `#0C0B0E` | Panels and form surfaces (neutral lifted base) |
-| `--surface-2` | `#131114` | Raised cards |
-| `--reading-surface` | `#0C0B0E` | Raised neutral surface behind long-form reading prose only |
-| `--text` | `#EAE8F8` | Primary star-white text |
-| `--text-2` | `#CBC7E8` | Body support text |
-| `--text-3` | `#A59FD6` | Labels and metadata |
-| `--copper` | `#C26E2E` | Base identity accent — wordmark, primary CTAs, offset wedge, section rituals, symbolic emphasis |
-| `--copper-bright` | `#D89455` | Fine linework, hairlines, chart ticks, small mono labels on void |
-| `--copper-light` | `#F0B978` | Finest / dimmest-context lines; rare highlight or glow edge |
-| `--copper-dim` | `#5A2F18` | Borders, shadows, subdued rules |
-| `--copper-glow` | `rgba(194, 110, 46, 0.18)` | Soft ambient accent |
-| `--cyan` | `#2CC8C0` | Active computation and focus state |
-| `--violet` | `#7844FF` | Dissonance, contradiction, liminal insight |
+| `--void` | `#02030A` | The floor of every page |
+| `--text-heading` / `--text` / `--text-reading` / `--text-quiet` | `#F1EFF6` / `#CFCBD8` / `#D3CFDA` / `#A6A2B2` | Headings, body, long reading, hints |
+| `--copper` | `#CB6A43` | What you press or follow |
+| `--ring` | `#CB6A43` | The metal of the wheel |
+| `--live` | `#2CC8C0` | On now: the chosen zodiac, the open tab, the selected placement, focus |
+| `--changed` | `#B79CFF` | A sign that differs between the two charts |
+| `--other-person` | `#C8B3FF` | The second person when two people are read together |
 
-**Two-tier linework rule:** base copper `#C26E2E` is too dim for 1px lines and tiny type on the void. ALL fine linework, hairlines, chart ticks, and small mono labels use `--copper-bright` (or `--copper-light` for the finest/dimmest contexts). Only identity elements — wordmark, primary CTA fill, the offset wedge, section ritual rules — stay base `--copper`. No gradient blends two accent colours. All tokens are defined in `src/app/globals.css`.
+Newsreader sets everything you read, press or fill in. Cinzel sets AXIS, TROPICAL and SIDEREAL. Courier Prime sets positions.
 
 ---
 
@@ -316,8 +305,8 @@ This section describes what is hardened now and what requires distributed infras
 - [ ] Monetisation gate — the cut and its server-side enforcement exist behind `AXIS_PAYWALL_ENABLED` (off; `src/lib/paywall.ts`). Checkout, durable storage, re-access, deletion and export are not built
 - [x] Dasha timeline view — the Sidereal Vimshottari periods in the Chart tab, lords and months only (DOCTRINE.md: DASHA TIMELINE)
 - [x] One-document reading — the letter, with Chart and Reading tabs and per-body entries
-- [ ] Save / share reading — persistent URL for generated readings. Today the last chart is kept in the browser for 30 days and SAVE DOSSIER · PDF prints the dossier; there is no server-side saved reading or share link
+- [ ] Save / share reading — persistent URL for generated readings. Today the last chart is kept in the browser for 30 days and Save as PDF prints the results; there is no server-side saved reading or share link
 - [ ] The main reading drawn from both charts, and the two separate accounts (ratified 29 December 2026; see *Where AXIS is going*)
-- [ ] The copper wheel, Newsreader and the new colours (ratified 29 December 2026; see [`DESIGN.md`](DESIGN.md))
+- [x] The copper wheel, Newsreader and the new colours (ratified 29 December 2026; see [`DESIGN.md`](DESIGN.md))
 - [ ] Compatibility as two parallel frames (ratified 18 December 2026; DOCTRINE *COMPATIBILITY*)
 - [ ] Sign-in, payment, email and the monthly reading (not designed; see *Still open* above)

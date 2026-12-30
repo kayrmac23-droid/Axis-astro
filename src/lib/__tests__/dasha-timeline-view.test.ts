@@ -16,15 +16,15 @@ describe('DashaTimeline — DOCTRINE.md: DASHA TIMELINE', () => {
   const html = render()
 
   it('is headed as a Sidereal technique', () => {
-    expect(html).toContain('SIDEREAL · VIMSHOTTARI')
+    expect(html).toMatch(/<h2[^>]*><span[^>]*>SIDEREAL<\/span> Vimshottari periods<\/h2>/)
   })
 
   it('lists the mahadashas and the current antardashas, marking now and the transition', () => {
-    expect(html).toContain('MAHADASHA')
-    expect(html).toContain('ANTARDASHA · KETU MAHADASHA')
+    expect(html).toContain('Mahadasha, the long periods')
+    expect(html).toContain('Antardasha, the shorter periods inside Ketu')
     expect(html.match(/aria-current="true"/g)).toHaveLength(2)
-    expect(html).toContain('NOW · TRANSITION · JUST BEGAN')
-    expect(html).toMatch(/RAHU<\/td><td[^>]*>[A-Z]{3} 2026<\/td>/)
+    expect(html).toContain('Now, in transition: just begun')
+    expect(html).toMatch(/Rahu<\/(?:td|th)><td[^>]*>[A-Z][a-z]{2} 2026<\/td>/)
   })
 
   it('shows months only, and carries no interpretive prose', () => {
@@ -36,7 +36,7 @@ describe('DashaTimeline — DOCTRINE.md: DASHA TIMELINE', () => {
     const unknown = calculateDualChart({ ...BIRTH, hour: 12, minute: 0, birthTimeUnknown: true } as never)
     const u = render(unknown)
     expect(u).toContain('need a birth time')
-    expect(u).not.toContain('MAHADASHA')
+    expect(u).not.toContain('Mahadasha')
   })
 
   it('sits in the Chart tab, whichever frame is active', () => {
@@ -48,7 +48,7 @@ describe('DashaTimeline — DOCTRINE.md: DASHA TIMELINE', () => {
         readingReady: false, onCastAnother: () => {}, letter: true,
       }))
       const chartPane = page.slice(page.indexOf('id="pane-chart"'))
-      expect(chartPane).toContain('SIDEREAL · VIMSHOTTARI')
+      expect(chartPane).toContain('Vimshottari periods')
     }
   })
 })
