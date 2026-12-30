@@ -24,17 +24,19 @@ const view = (chart: DualChartData, over: Partial<MainReadingViewProps> = {}) =>
   rows: buildReadoutRows(chart), timeKnown: chart.birthData.birthTimeUnknown !== true,
   text: '', status: 'streaming', onRetry: () => {}, onSeeRotation: () => {}, ...over,
 }))
-/** Each heading as it reads aloud: "Moon: TROPICAL Cancer SIDEREAL Gemini". */
-const headings = (html: string) => Array.from(html.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)).map(m => m[1].replace(/<\/i>/g, ' ').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim())
+/** The words between the tags, one space apart. */
+const words = (html: string) => html.split('<').map(piece => piece.slice(piece.indexOf('>') + 1).trim()).filter(Boolean).join(' ')
+/** Each heading as it reads aloud: "Moon : TROPICAL Cancer SIDEREAL Gemini". */
+const headings = (html: string) => html.split('<h2').slice(1).map(h => words(h.slice(h.indexOf('>') + 1, h.indexOf('</h2>'))))
 /** The markup between one planet's heading and the next. */
 const entry = (html: string, name: string) => html.split(/<h2/).find(s => s.includes(`>${name}<`)) ?? ''
 
 describe('MainReadingView', () => {
   it('shows all nine headings, from the chart, before any prose', () => {
     expect(headings(view(known))).toEqual([
-      'Rising sign: TROPICAL Taurus SIDEREAL Aries',
-      'Sun: TROPICAL Pisces SIDEREAL Pisces',
-      'Moon: TROPICAL Cancer SIDEREAL Gemini',
+      'Rising sign : TROPICAL Taurus SIDEREAL Aries',
+      'Sun : TROPICAL Pisces SIDEREAL Pisces',
+      'Moon : TROPICAL Cancer SIDEREAL Gemini',
       ...mainReadingFacts(known).slice(3).map(b => expect.stringMatching(new RegExp(`: TROPICAL ${b.signs.tropical} SIDEREAL ${b.signs.sidereal}$`))),
     ])
   })
