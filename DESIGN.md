@@ -126,6 +126,7 @@ Most of a screen is void, light text and thin neutral lines. Each accent has one
 - **`{colors.copper}`** marks what you press or follow: the button fill, links, small copper labels, degrees, and the X of AXIS, flat.
 - **`{colors.ring}`** is the metal of the wheel. The two share a value and stay two tokens, so the metal can be tuned without moving the buttons.
 - Copper must look like copper, never brass or pale yellow.
+- The ring is a machined object: separate turned faces, each with its own reflection, and signs cut into it. No bubbles, outlines or stickers.
 - Each screen has one filled copper button.
 - There is no brighter or lighter copper for fine lines. Fine lines are neutral.
 
@@ -146,8 +147,9 @@ Most of a screen is void, light text and thin neutral lines. Each accent has one
 
 ### Background atmosphere
 
+- The sky is real: catalogue stars in their true places, the real Milky Way, and NASA photographs of the planets (`public/sky/`, built by `scripts/build-sky-assets.py`, credited on /method). Nothing in it is invented to fill space.
 - Stars are sparse and low in contrast behind text. Grain disappears at a glance.
-- No copper arcs, orbits or other metal in the background: the wheel is the only object. The one exception is the faint copper rings behind the home page's wheel (`--plate-strength`).
+- No copper arcs, orbits or other metal in the background: the wheel is the only object. The one exception is the copper rings turned around the home page's wheel (`--plate-strength`). They are meant to be seen, and they fall dark behind the letters.
 - No readable constellation names or strong silhouettes behind text.
 
 ## Typography
@@ -182,9 +184,9 @@ Anything the reader needs to understand or act on is at least 12px with adequate
 
 ### Home page
 
-- It leads with the headline, and AXIS signs it at a smaller size.
-- The whole wheel shows, on the sky as it is right now, computed for the Royal Observatory, Greenwich and labelled as such, with the Tropical/Sidereal toggle.
-- The birth form is on the page, clear of the wheel.
+- AXIS is set in heavy Cinzel. On a phone it stands large above the headline; on a wide screen it signs the page at a smaller size.
+- The wheel is far larger than the screen and runs off it, close on today's Sun: from the right beside the words, or arching up beneath them on a phone or any screen taller than it is wide. Tapping another planet brings that one round. It is never shown whole here. It stands on the sky as it is right now, computed for the Royal Observatory, Greenwich and labelled as such, with the Tropical/Sidereal toggle.
+- The birth form is on the page, clear of the wheel, and follows it with no empty stretch between.
 - No label above the headline, and one filled copper button.
 - Where the page presents the two zodiacs, they are parallel. The layout never implies good and bad, or inner and outer.
 
@@ -197,8 +199,8 @@ Two tabs. It opens on Chart, where the wheel turns once, with a link to the Read
 1. **Header:** name or neutral identifier, birth data and place, and the ephemeris source, kept quiet.
 2. **The wheel,** with the Tropical/Sidereal toggle close to it and the offset always visible. Switching turns the ring by the live Lahiri ayanamsa; it never swaps the page.
 3. **The readout:** every body with its Tropical position, its Sidereal position and whether the sign changes, in every toggle state.
-4. **Body entries:** selecting a body opens its Tropical and Sidereal entries side by side. This is where technique may be shown in full.
-5. **The dasha timeline,** below the entries, labelled as a Sidereal technique.
+4. **Body entries:** selecting a body opens its Tropical and Sidereal entries side by side, under one strip of sky with the body between its two rulers. This is where technique may be shown in full.
+5. **The dasha timeline,** below the entries, labelled as a Sidereal technique: two copper rulers cut in years, long periods above and short ones below, today on the live line, then the dates in tables.
 
 **Reading**
 
@@ -222,7 +224,9 @@ Two tabs. It opens on Chart, where the wheel turns once, with a link to the Read
 - It looks like the real reading, not a promotional mock-up.
 - No invented testimonials, ratings, usage numbers or social proof.
 
-### Two people
+### Compatibility
+
+The page and its link are called Compatibility, never "Two people".
 
 - No hearts, no romance-app motifs, no compatibility score.
 - Both frames' links between the charts are shown, never one frame's alone.

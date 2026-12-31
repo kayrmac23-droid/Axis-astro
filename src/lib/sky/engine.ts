@@ -9,9 +9,10 @@
 // a new target mid-flight never jumps. Under prefers-reduced-motion every
 // change is instant. Browser-only.
 import {
-  AYANAMSA_J2000, D, EC, EPS, IN, TAU, bodyPath, faintStars, haze, hasSprite, latRadius, metal, onFontsReady,
-  readTheme, shade, signPath, sprite, stars, wrap, type Theme,
+  AYANAMSA_J2000, D, EC, EPS, GLINT, IN, TAU, TINTS, bodyPath, catalogueStars, copper, flare, hasSprite, lathe, latRadius,
+  metal, milkyWay, onFontsReady, onSkyReady, readTheme, shade, signPath, sprite, stars, wrap, type Theme,
 } from './paint'
+import { rise } from './rise'
 import { FIGURES } from './stars'
 import { spreadLongitudes } from '@/lib/wheel-layout'
 import type { SkyAspect, SkyChart } from './chart'
@@ -30,6 +31,15 @@ export interface WholeOptions { size: number; x?: number; y?: number; tilt?: num
 const INK = '234,232,248'
 const DRAW_ORDER = ['ketu', 'rahu', 'pluto', 'neptune', 'uranus', 'saturn', 'jupiter', 'mars', 'venus', 'mercury', 'moon', 'sun']
 const SIZE: Record<string, number> = { sun: 1.35, moon: 1.3, jupiter: 1.25, uranus: 0.85, neptune: 0.85, pluto: 0.7 }
+// The ring in section: [inner radius, outer radius, how far its glints sit from
+// the face's, brightness]. Each face is cut at its own angle, so each catches
+// the light somewhere else. That is most of what makes it look like metal.
+const FACES: readonly (readonly [number, number, number, number])[] = [
+  [IN, IN + 0.006, 1.15, 1.25], [IN + 0.006, IN + 0.036, 0.5, 0.42], [IN + 0.036, IN + 0.041, -0.8, 1.2],
+  [0.976, 0.981, 0.9, 0.5], [0.981, 0.994, -0.55, 0.95], [0.994, 1, 1.5, 0.6],
+]
+const FACE: readonly [number, number] = [IN + 0.041, 0.976]
+const CUTS = 22
 // Least angle between two drawn glyphs, so close bodies stay readable.
 const GLYPH_MIN_SEP_DEG = 11
 const GLYPH_R = 0.725
@@ -62,6 +72,7 @@ export class Sky {
   private box: HTMLElement | null = null
   private observer: ResizeObserver
   private stopFonts: () => void
+  private stopSky: () => void
   private motion = matchMedia('(prefers-reduced-motion: reduce)')
   private theme: Theme
   // Per chart
@@ -69,20 +80,24 @@ export class Sky {
   private lon = new Map<string, number>()
   private labelLon = new Map<string, number>()
   private starAt = new Map<string, Pt>()
-  private faint: { x: number; y: number; size: number }[] = []
+  private field: { x: number; y: number; mag: number; tint: 0 | 1 | 2 }[] = []
+  private glints = new Map<string, CanvasGradient>()
   private sun: Pt = [0, 0]
   /** Close-ups name the body in the page, so its glyph is not drawn as well. */
   close = false
   /** Small wheels leave the planet glyphs out. */
   showGlyphs = true
-  /** A colour to paint under the sky. For the saved copy: a transparent canvas prints on white. */
-  backdrop = ''
+  /** The home page's close view: every glyph stays lit, and no houses. */
+  keepGlyphs = false
+  /** The colour painted under the sky for the saved copy, or '' on screen. */
+  private paper = ''
 
   constructor(readonly canvas: HTMLCanvasElement, private chart: SkyChart) {
     this.ctx = canvas.getContext('2d')!
     this.theme = readTheme(canvas)
     this.observer = new ResizeObserver(() => this.size())
     this.stopFonts = onFontsReady(() => this.draw())
+    this.stopSky = onSkyReady(() => { this.plot(); this.draw() })
     this.motion.addEventListener('change', this.onMotion)
     this.load(chart)
   }
@@ -99,6 +114,7 @@ export class Sky {
     cancelAnimationFrame(this.raf)
     this.observer.disconnect()
     this.stopFonts()
+    this.stopSky()
     this.motion.removeEventListener('change', this.onMotion)
     this.canvas.remove()
   }
@@ -117,8 +133,14 @@ export class Sky {
     this.sun = this.at(this.lon.get('sun') ?? 0, EC)
     const drift = chart.ayanamsa - AYANAMSA_J2000
     this.starAt = new Map(stars().map(s => [s.name, this.at(s.L + drift, latRadius(s.b))]))
-    const t = (this.ref - drift) * D, co = Math.cos(t), si = Math.sin(t)
-    this.faint = faintStars().map(([x, y, size]) => ({ x: x * co - y * si, y: x * si + y * co, size }))
+    this.glints.clear()
+    this.plot()
+  }
+
+  /** The star field, precessed to the chart's date. */
+  private plot() {
+    const drift = this.chart.ayanamsa - AYANAMSA_J2000
+    this.field = catalogueStars().map(s => { const [x, y] = this.at(s.L + drift, latRadius(s.b)); return { x, y, mag: s.mag, tint: s.tint } })
   }
 
   private ang(L: number) { return Math.PI + (L - this.ref) * D }
@@ -142,6 +164,19 @@ export class Sky {
         x: 0, y: angle ? -(IN - 0.02) : -(EC + IN + 0.05) / 2 - 0.02,
         z: Math.min(h * (tall ? 1.28 : 1.72), w * (tall ? 1.75 : 1.9)),
         r: -Math.PI / 2 + this.ang(L), ax: 0.5, ay: tall ? 0.42 : 0.43, detail: 0, web: 0, names: 0, offset: 0,
+      }
+    }
+  }
+
+  /** The home page: the ring far larger than the screen, coming in from one
+   *  side with one body lit in front of it. */
+  riseShot(id: string): Shot {
+    const L = this.lon.get(id) ?? 0
+    return (w, h) => {
+      const { X, Y, R, side } = rise(w, h)
+      return {
+        x: 0, y: 0, z: R, r: this.ang(L) - (side === 'top' ? Math.PI / 2 : Math.PI * 1.03), ax: X / w, ay: Y / h,
+        detail: 0, web: 0, names: 0, offset: 0,
       }
     }
   }
@@ -178,10 +213,17 @@ export class Sky {
     this.go(now)
   }
 
+  /** For the saved copy: an opaque ground (a transparent canvas prints on white)
+   *  at three pixels to one. '' goes back to the screen. */
+  forPaper(ground: string) {
+    this.paper = ground
+    this.size()
+  }
+
   private size() {
     const p = this.box
     if (!p) return
-    const w = p.clientWidth, h = p.clientHeight, d = Math.min(2, devicePixelRatio || 1)
+    const w = p.clientWidth, h = p.clientHeight, d = this.paper ? 3 : Math.min(2, devicePixelRatio || 1)
     if (!w || !h || (w === this.w && h === this.h && d === this.dpr)) return
     this.w = w; this.h = h; this.dpr = d
     this.canvas.width = Math.round(w * d); this.canvas.height = Math.round(h * d)
@@ -246,14 +288,18 @@ export class Sky {
     c.stroke(); c.setLineDash([])
   }
 
-  private glyph(p: Path2D | null, [x, y]: Pt, s: number, col: string, w = 1.55, shadow = 0) {
+  private glyph(p: Path2D | null, [x, y]: Pt, s: number, col: string, w = 1.55, cut = false) {
     if (!p) return
     const c = this.ctx
     c.save()
     c.translate(x, y); c.rotate(-this.cam.r); c.scale(s / 24, s / 24); c.translate(-12, -12)
-    c.lineCap = c.lineJoin = 'round'; c.lineWidth = w
-    if (shadow) { c.save(); c.translate(0, shadow); c.strokeStyle = 'rgba(0,0,0,.75)'; c.stroke(p); c.restore() }
-    c.strokeStyle = col; c.stroke(p)
+    c.lineCap = c.lineJoin = 'round'
+    if (cut) {
+      // Cut into the metal: a dark wall above, a thin lit lip below.
+      c.save(); c.translate(0, 0.62); c.lineWidth = w + 0.5; c.strokeStyle = 'rgba(255,214,190,.3)'; c.stroke(p); c.restore()
+      c.save(); c.translate(0, -0.42); c.lineWidth = w + 1.3; c.strokeStyle = 'rgba(10,3,2,.8)'; c.stroke(p); c.restore()
+    }
+    c.lineWidth = w; c.strokeStyle = col; c.stroke(p)
     c.restore()
   }
 
@@ -262,8 +308,8 @@ export class Sky {
     const c = this.ctx, z = this.cam.z
     c.save()
     c.translate(x, y); c.rotate(-this.cam.r); c.scale(1 / z, 1 / z)
-    c.font = `700 ${px}px ${this.theme.mono}`; c.textAlign = 'center'; c.textBaseline = 'middle'
-    if (halo) { c.lineWidth = 4; c.strokeStyle = 'rgba(2,3,10,.8)'; c.strokeText(s, 0, 0) }
+    c.font = `400 ${px}px ${this.theme.mono}`; c.textAlign = 'center'; c.textBaseline = 'middle'
+    if (halo) { c.lineWidth = 3; c.strokeStyle = 'rgba(2,3,10,.7)'; c.strokeText(s, 0, 0) }
     else { c.fillStyle = 'rgba(0,0,0,.6)'; c.fillText(s, 0, 1.2) }
     c.fillStyle = col; c.fillText(s, 0, 0)
     c.restore()
@@ -272,14 +318,14 @@ export class Sky {
   /** Text cut into the ring. */
   private engraved(s: string, p: Pt, px: number, col: string) {
     const lit = Math.hypot(p[0] - this.sun[0], p[1] - this.sun[1]) < 0.85
-    this.text(s, p, px, this.m(lit ? '#FFF3EE' : col), false)
+    this.text(s, p, px, this.m(lit ? '#FFF6F1' : col), false)
   }
 
   draw() {
     const c = this.ctx, C = this.cam, z = C.z, d = this.dpr
     c.setTransform(d, 0, 0, d, 0, 0)
     c.clearRect(0, 0, this.w, this.h)
-    if (this.backdrop) { c.fillStyle = this.backdrop; c.fillRect(-1, -1, this.w + 2, this.h + 2) }
+    if (this.paper) { c.fillStyle = this.paper; c.fillRect(-1, -1, this.w + 2, this.h + 2) }
     if (this.w < 2) return
     c.translate(C.ax * this.w, C.ay * this.h); c.scale(z, z); c.translate(-C.x, -C.y); c.rotate(C.r)
     const inView = this.culler()
@@ -289,6 +335,9 @@ export class Sky {
     this.drawWeb()
     this.drawBodies()
     this.drawAngles()
+    // Chrome prints a canvas by replaying its drawing, and a PDF has no additive
+    // light, so the Sun and the stars vanish. Written back as pixels, they stay.
+    if (this.paper) c.putImageData(c.getImageData(0, 0, this.canvas.width, this.canvas.height), 0, 0)
   }
 
   private culler() {
@@ -311,47 +360,29 @@ export class Sky {
     c.save()
     c.beginPath(); c.arc(0, 0, IN + 0.004, 0, TAU); c.clip()
     c.fillStyle = this.theme.sky; c.fillRect(-1, -1, 2, 2)
-    c.save()
-    c.rotate((this.ref - (this.chart.ayanamsa - AYANAMSA_J2000)) * D)
-    c.imageSmoothingQuality = 'high'
-    c.drawImage(haze(), -IN, -IN, IN * 2, IN * 2)
-    c.restore()
-
-    const lim = z > 700 ? this.faint.length : z > 380 ? 1000 : z > 260 ? 560 : 240
-    for (const [lo, hi, al] of [[0, 0.55, 0.34], [0.55, 0.85, 0.55], [0.85, 1, 0.85]]) {
-      c.fillStyle = `rgba(${INK},${al})`; c.beginPath()
-      for (let i = 0; i < lim && i < this.faint.length; i++) {
-        const s = this.faint[i]
-        if (s.size < lo || s.size >= hi || !inView(s.x, s.y)) continue
-        const r = (0.45 + s.size * 0.62) * px * (z > 700 ? 1.25 : 1)
-        c.rect(s.x - r, s.y - r, r * 2, r * 2)
-      }
-      c.fill()
+    const mist = milkyWay()
+    if (mist) {
+      c.save()
+      c.rotate((this.ref - (this.chart.ayanamsa - AYANAMSA_J2000)) * D)
+      c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.8
+      c.imageSmoothingQuality = 'high'
+      c.drawImage(mist, -IN, -IN, IN * 2, IN * 2)
+      c.restore()
     }
 
     // The equator: where it crosses the Sun's path is the equinox.
-    c.lineWidth = px; c.strokeStyle = `rgba(${INK},.2)`; c.setLineDash([5 * px, 5 * px]); c.beginPath()
+    c.lineWidth = px * 0.8; c.strokeStyle = `rgba(${INK},.13)`; c.setLineDash([3 * px, 6 * px]); c.beginPath()
     for (let L = 0; L <= 360; L += 4) {
       const b = -Math.atan(Math.tan(EPS) * Math.sin(L * D)) / D, p = this.at(L, latRadius(b))
       if (L) c.lineTo(...p); else c.moveTo(...p)
     }
     c.stroke(); c.setLineDash([])
-    c.strokeStyle = this.m('rgba(240,169,140,.38)'); c.beginPath(); c.arc(0, 0, EC, 0, TAU); c.stroke()
+    c.strokeStyle = this.m('rgba(240,169,140,.26)'); c.beginPath(); c.arc(0, 0, EC, 0, TAU); c.stroke()
 
-    c.strokeStyle = `rgba(200,199,232,${z < 160 ? 0.14 : 0.3})`; c.lineWidth = px * 1.05; c.beginPath()
+    c.strokeStyle = `rgba(178,190,232,${z < 260 ? 0.12 : 0.2})`; c.lineWidth = px * 0.75; c.beginPath()
     for (const f of FIGURES) f.forEach((n, i) => { const p = this.starAt.get(n)!; if (i) c.lineTo(...p); else c.moveTo(...p) })
     c.stroke()
-    for (const s of stars()) {
-      const [x, y] = this.starAt.get(s.name)!
-      if (!inView(x, y) || (z < 160 && s.mag > 2.7)) continue
-      const k = Math.max(0.75, 3.1 - s.mag * 0.52) * Math.min(1.7, 0.36 + z / 640)
-      if (s.mag < 1.8) {
-        g = c.createRadialGradient(x, y, 0, x, y, k * 3.4 * px)
-        g.addColorStop(0, 'rgba(206,210,255,.42)'); g.addColorStop(1, 'rgba(214,214,255,0)')
-        c.fillStyle = g; c.beginPath(); c.arc(x, y, k * 3.4 * px, 0, TAU); c.fill()
-      }
-      c.fillStyle = '#F4F2FF'; c.beginPath(); c.arc(x, y, k * px, 0, TAU); c.fill()
-    }
+    this.drawStars(inView)
 
     // The horizon, and the ground below it. Only with a birth time.
     const asc = this.chart.asc
@@ -359,7 +390,7 @@ export class Sky {
       const f = this.focus.asc ?? 0, a = this.at(asc, IN), b = this.at(asc + 180, IN)
       c.fillStyle = 'rgba(2,3,10,.34)'
       c.save(); c.rotate(-this.ang(asc)); c.fillRect(-1, -1.2, 2, 1.2); c.restore()
-      this.line(a, b, `rgba(${INK},${0.2 + 0.5 * f})`, 1 + f)
+      this.line(a, b, `rgba(${INK},${0.13 + 0.55 * f})`, 0.8 + f)
       if (f > 0.01) {
         g = c.createRadialGradient(...a, 0, ...a, 0.4)
         g.addColorStop(0, `rgba(255,226,212,${0.3 * f})`); g.addColorStop(0.35, `rgba(240,169,140,${0.08 * f})`); g.addColorStop(1, 'rgba(240,169,140,0)')
@@ -367,17 +398,45 @@ export class Sky {
       }
     }
 
+    // The Sun's own light, thinning out across the sky.
     c.globalCompositeOperation = 'lighter'
-    g = c.createRadialGradient(sx, sy, 0, sx, sy, 0.46)
-    g.addColorStop(0, 'rgba(255,226,186,.75)'); g.addColorStop(0.06, 'rgba(240,169,140,.42)'); g.addColorStop(0.3, 'rgba(196,96,62,.1)'); g.addColorStop(1, 'rgba(196,96,62,0)')
+    g = c.createRadialGradient(sx, sy, 0, sx, sy, 0.62)
+    for (const [o, col] of [[0, 'rgba(255,214,170,.62)'], [0.035, 'rgba(255,190,140,.42)'], [0.09, 'rgba(240,140,92,.2)'], [0.22, 'rgba(206,98,62,.085)'], [0.5, 'rgba(170,76,50,.026)'], [1, 'rgba(150,66,46,0)']] as [number, string][]) g.addColorStop(o, col)
     c.fillStyle = g; c.fillRect(-1, -1, 2, 2)
     c.globalCompositeOperation = 'source-over'
 
     // The ring's shadow on the sky.
     g = c.createRadialGradient(0, 0, IN - 0.1, 0, 0, IN)
-    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.72)')
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.62, 'rgba(0,0,0,.2)'); g.addColorStop(1, 'rgba(0,0,0,.82)')
     c.fillStyle = g; c.beginPath(); c.arc(0, 0, IN, 0, TAU); c.fill()
     c.restore()
+  }
+
+  /** Every star in view, as a camera would catch it: most are specks, and only
+   *  the brightest few spread. */
+  private drawStars(inView: (x: number, y: number) => boolean) {
+    const c = this.ctx, z = this.cam.z, px = 1 / z
+    const limit = z < 180 ? 4.7 : z < 300 ? 5.3 : z < 460 ? 5.8 : 6.6
+    const gain = Math.min(1.5, 0.72 + z / 1500)
+    const specks: Path2D[][] = TINTS.map(() => Array.from({ length: 5 }, () => new Path2D()))
+    c.globalCompositeOperation = 'lighter'
+    for (const s of this.field) {
+      if (s.mag > limit) break
+      if (!inView(s.x, s.y)) continue
+      if (s.mag > 3.4) {
+        const q = (limit - s.mag) / (limit - 3.4), r = (0.36 + 0.34 * q) * gain * px
+        specks[s.tint][Math.min(4, Math.floor(q * 5))].rect(s.x - r, s.y - r, r * 2, r * 2)
+        continue
+      }
+      const r = (3.6 + (3.4 - s.mag) * 2.5) * gain * px
+      c.globalAlpha = Math.min(1, 0.62 + (3.4 - s.mag) * 0.14)
+      c.drawImage(flare(TINTS[s.tint]), s.x - r, s.y - r, r * 2, r * 2)
+    }
+    specks.forEach((set, tint) => set.forEach((path, i) => {
+      c.globalAlpha = 0.2 + i * 0.15; c.fillStyle = `rgb(${TINTS[tint]})`; c.fill(path)
+    }))
+    c.globalAlpha = 1
+    c.globalCompositeOperation = 'source-over'
   }
 
   private annulus(r0: number, r1: number) {
@@ -385,52 +444,70 @@ export class Sky {
     c.beginPath(); c.arc(0, 0, r1, 0, TAU); c.arc(0, 0, r0, 0, TAU, true)
   }
 
+  /** One face's reflection all the way round, starting from the light. */
+  private glint(gain: number): CanvasGradient | null {
+    if (typeof this.ctx.createConicGradient !== 'function') return null
+    const key = gain.toFixed(2)
+    let g = this.glints.get(key)
+    if (!g) {
+      g = this.ctx.createConicGradient(0, 0, 0)
+      for (let i = 0; i <= 96; i++) g.addColorStop(i / 96, copper(this.theme, lathe(i / 96 * TAU) * gain))
+      this.glints.set(key, g)
+    }
+    return g
+  }
+
   private drawRing(inView: (x: number, y: number) => boolean) {
     const c = this.ctx, C = this.cam, z = C.z, px = 1 / z, [sx, sy] = this.sun, turn = this.band * this.chart.ayanamsa
-    this.annulus(IN, 1)
-    c.fillStyle = this.lit([[0, '#CB6A43'], [0.3, '#A64D2E'], [0.6, '#78351D'], [0.95, '#532315'], [1, '#4A2013']])
-    c.fill()
-    // Polished metal: a few hard, narrow glints that fan out from the centre,
-    // as on a turned disc.
-    if (typeof c.createConicGradient === 'function') {
-      const s0 = Math.atan2(sy, sx), glint = c.createConicGradient(s0, 0, 0), dark = c.createConicGradient(s0, 0, 0)
-      for (const [o, v] of [[0, .62], [.02, .74], [.045, .3], [.07, .46], [.1, .08], [.17, 0], [.215, .05], [.235, .34], [.25, .4], [.27, .07], [.36, 0], [.455, .05], [.485, .36], [.5, .42], [.52, .1], [.6, 0], [.7, .04], [.725, .36], [.74, .42], [.765, .06], [.86, .02], [.915, .12], [.94, .5], [.965, .22], [1, .62]]) {
-        glint.addColorStop(o, this.m(`rgba(${v > .45 ? '252,196,170' : v > .2 ? '240,150,112' : '232,128,88'},${(v * .84).toFixed(3)})`))
-      }
-      for (const [o, v] of [[0, 0], [.1, .12], [.16, .5], [.22, .2], [.25, 0], [.31, .42], [.4, .55], [.47, .1], [.5, 0], [.56, .42], [.66, .5], [.73, 0], [.79, .4], [.87, .46], [.93, 0], [1, 0]]) dark.addColorStop(o, `rgba(20,6,6,${v})`)
-      this.annulus(IN, 1); c.fillStyle = dark; c.fill()
-      this.annulus(IN, 1); c.fillStyle = glint; c.fill()
+    // The light holds still while the metal turns under the camera, so the
+    // glints slide a little as it moves.
+    const light = Math.atan2(sy, sx) - C.r * 0.22
+    this.annulus(IN, 1); c.fillStyle = copper(this.theme, 0.3); c.fill()
+    const face = (r0: number, r1: number, off: number, gain: number) => {
+      const g = this.glint(gain)
+      if (!g) return
+      c.save(); c.rotate(light + off); this.annulus(r0, r1); c.fillStyle = g; c.fill(); c.restore()
     }
-    // The scale sits on its own lower step, cut into the ring.
-    this.annulus(IN, IN + 0.036); c.fillStyle = 'rgba(24,8,7,.5)'; c.fill()
-    if (z > 300) {
-      const n = z > 560 ? 30 : 16
-      c.lineWidth = px * 0.6
+    // The broad face, cut on a lathe: each pass of the tool catches the light a
+    // hair differently.
+    const cuts = z < 220 ? 8 : CUTS, [f0, f1] = FACE
+    for (let i = 0; i < cuts; i++) {
+      const q = ((i * 37 + 11) % 23) / 23, w = ((i * 17 + 5) % 19) / 19
+      face(f0 + (f1 - f0) * i / cuts, f0 + (f1 - f0) * (i + 1) / cuts + px * 0.4, (q - 0.5) * 0.13, Math.round((0.72 + w * 0.34) * 25) / 25)
+    }
+    if (z > 260) {
+      const n = Math.min(90, Math.round((f1 - f0) * z / 2.2))
       for (let i = 1; i < n; i++) {
-        const q = ((i * 37) % 11) / 11
-        c.strokeStyle = i % 2 ? `rgba(30,8,6,${0.05 + q * 0.1})` : `rgba(255,214,200,${0.02 + q * 0.06})`
-        c.beginPath(); c.arc(0, 0, IN + 0.042 + (i / n) * 0.092, 0, TAU); c.stroke()
+        const q = ((i * 53 + 7) % 31) / 31
+        c.strokeStyle = q < 0.5 ? `rgba(12,4,3,${0.1 + q * 0.34})` : `rgba(255,206,176,${(q - 0.5) * 0.17})`
+        c.lineWidth = px * (0.5 + q * 0.5)
+        c.beginPath(); c.arc(0, 0, f0 + (f1 - f0) * i / n, 0, TAU); c.stroke()
       }
     }
-    // A rounded lip, dark towards both edges.
-    const g = c.createRadialGradient(0, 0, IN, 0, 0, 1)
-    for (const [o, col] of [[0, 'rgba(10,3,4,.55)'], [.23, 'rgba(10,3,4,.2)'], [.262, 'rgba(255,214,200,.34)'], [.3, 'rgba(255,214,200,.04)'], [.55, 'rgba(10,3,4,0)'], [.86, 'rgba(10,3,4,.2)'], [.93, 'rgba(255,214,200,.16)'], [1, 'rgba(10,3,4,.6)']] as [number, string][]) g.addColorStop(o, col)
-    this.annulus(IN, 1); c.fillStyle = g; c.fill()
-    const edge = (r: number, w: number, al: number) => {
-      c.beginPath(); c.arc(0, 0, r, 0, TAU); c.lineWidth = w
-      c.strokeStyle = this.lit([[0, `rgba(255,222,208,${al})`], [0.3, `rgba(240,169,140,${al * 0.85})`], [0.62, `rgba(214,128,94,${al * 0.5})`], [1, `rgba(140,66,46,${al * 0.55})`]])
-      c.stroke()
+    for (const [r0, r1, off, gain] of FACES) face(r0, Math.max(r1, r0 + px * 0.9), off, gain)
+    // Contact shadows where one face steps down to the next, and a dark rim.
+    for (const [r, w, al] of [[IN + 0.0365, 0.0022, 0.55], [FACE[0] + 0.001, 0.0018, 0.4], [0.9755, 0.0026, 0.6], [1, 0.002, 0.8], [IN, 0.002, 0.7]]) {
+      c.beginPath(); c.arc(0, 0, r, 0, TAU); c.lineWidth = Math.max(w, px * 0.7); c.strokeStyle = `rgba(8,2,2,${al})`; c.stroke()
     }
-    edge(IN, Math.max(0.0036, 1.2 * px), 1); edge(1, Math.max(0.0044, 1.3 * px), 0.95); edge(0.986, px * 0.9, 0.4)
+    // Lit by the Sun it carries: warm where it is near, falling into shadow.
+    let g = c.createRadialGradient(sx, sy, 0.1, sx, sy, 1.62)
+    g.addColorStop(0, 'rgba(6,2,2,0)'); g.addColorStop(0.42, 'rgba(6,2,2,.04)'); g.addColorStop(1, 'rgba(6,2,2,.46)')
+    this.annulus(IN, 1); c.fillStyle = g; c.fill()
+    c.globalCompositeOperation = 'lighter'
+    g = c.createRadialGradient(sx, sy, 0.05, sx, sy, 0.62)
+    g.addColorStop(0, this.m('rgba(255,150,96,.2)')); g.addColorStop(0.5, this.m('rgba(220,104,60,.08)')); g.addColorStop(1, this.m('rgba(200,90,50,0)'))
+    this.annulus(IN, 1); c.fillStyle = g; c.fill()
+    c.globalCompositeOperation = 'source-over'
 
-    const bright = this.lit([[0, '#FFF2EC'], [0.4, '#FBD5C6'], [0.72, '#F0A98C'], [1, '#D08A6C']])
-    c.strokeStyle = bright
-    for (const [step, len, al, lw] of [[1, .011, .5, .8], [5, .019, .8, .95], [10, .03, 1, 1.15]]) {
+    // The scale: fine cuts, filled pale.
+    const fill = this.lit([[0, '#FFF6F0'], [0.45, '#FBE0D3'], [0.8, '#EDBFA9'], [1, '#D8A08A']])
+    c.strokeStyle = fill
+    for (const [step, len, al, lw] of [[1, .009, .55, .6], [5, .0165, .85, .75], [10, .026, 1, .95]]) {
       if (step === 1 && z < 330) continue
       c.globalAlpha = al; c.lineWidth = px * lw; c.beginPath()
       for (let i = 0; i < 360; i += step) {
         if ((step === 1 && i % 5 === 0) || (step === 5 && i % 10 === 0) || i % 30 === 0) continue
-        c.moveTo(...this.at(i + turn, IN)); c.lineTo(...this.at(i + turn, IN + len))
+        c.moveTo(...this.at(i + turn, IN + 0.007)); c.lineTo(...this.at(i + turn, IN + 0.007 + len))
       }
       c.stroke()
     }
@@ -439,24 +516,27 @@ export class Sky {
     const rising = this.chart.ascSign && (this.band < 0.5 ? this.chart.ascSign.tropical : this.chart.ascSign.sidereal)
     for (let i = 0; i < 12; i++) {
       const a = this.at(i * 30 + turn, IN), b = this.at(i * 30 + turn, 1)
-      this.line([a[0] + px, a[1] + px], [b[0] + px, b[1] + px], 'rgba(0,0,0,.6)', 2.6)
-      c.lineWidth = px * 1.3; c.strokeStyle = bright; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke()
-      const q = this.at(i * 30 + 15 + turn, 0.944)
+      this.line(a, b, 'rgba(8,2,2,.85)', z < 220 ? 1.6 : 2.6)
+      const lip: Pt = [Math.sin(-this.ang(i * 30 + turn)) * px * 1.5, -Math.cos(this.ang(i * 30 + turn)) * px * 1.5]
+      c.globalAlpha = 0.75; c.lineWidth = px * 0.75; c.strokeStyle = fill
+      c.beginPath(); c.moveTo(a[0] + lip[0], a[1] + lip[1]); c.lineTo(b[0] + lip[0], b[1] + lip[1]); c.stroke(); c.globalAlpha = 1
+      const q = this.at(i * 30 + 15 + turn, 0.938)
       if (inView(...q) || z < 600) {
         const e = Math.hypot(q[0] - sx, q[1] - sy)
-        this.glyph(signPath(i), q, z < 260 ? 0.09 : 0.07, this.m(e < 0.62 ? '#FFF4EF' : e < 1 ? '#FFDFD2' : e < 1.4 ? '#F2BBA4' : '#D8947A'), 1.9, 1.3)
+        this.glyph(signPath(i), q, z < 200 ? 0.082 : 0.062, this.m(e < 0.62 ? '#FFF8F4' : e < 1 ? '#FFEDE3' : e < 1.4 ? '#F6D3C3' : '#E6B7A2'), z < 200 ? 1.9 : 1.45, z > 200)
       }
       if (z > 380) for (const t of [10, 20]) {
         const p = this.at(i * 30 + t + turn, IN + 0.046)
-        if (inView(...p)) this.engraved(String(t), p, Math.max(13, Math.min(15, z * 0.0135)), '#F9CFBC')
+        if (inView(...p)) this.engraved(String(t), p, Math.max(12, Math.min(15, z * 0.0135)), '#FBE0D3')
       }
-      if (rising == null) continue
+      // The home page's sky belongs to nobody, so its houses mean nothing.
+      if (rising == null || this.keepGlyphs) continue
       const house = ((i - rising + 12) % 12) + 1
       // Close up the house is cut into the ring; on the whole wheel it stands
       // just inside it.
       if (z > 600) {
         const p = this.at(i * 30 + 3.8 + turn, 0.966)
-        if (inView(...p)) this.engraved(house + ({ 1: 'st', 2: 'nd', 3: 'rd' }[house] ?? 'th'), p, Math.max(13, Math.min(14, z * 0.0125)), '#F0A98C')
+        if (inView(...p)) this.engraved(house + ({ 1: 'st', 2: 'nd', 3: 'rd' }[house] ?? 'th'), p, Math.max(12, Math.min(14, z * 0.0125)), '#EDBFA9')
       } else if (C.detail > 0.02 && z > 190) {
         c.globalAlpha = C.detail
         this.text(String(house), this.at(i * 30 + 15 + turn, IN - 0.048), 13, '#A6A2B2')
@@ -471,9 +551,9 @@ export class Sky {
     if (C.offset > 0.02) {
       c.globalAlpha = C.offset
       c.beginPath(); c.arc(0, 0, 1.05, -this.ang(0), -this.ang(ay), true)
-      c.lineWidth = 1 / z; c.strokeStyle = `rgba(${INK},.55)`; c.stroke()
+      c.lineWidth = 0.8 / z; c.strokeStyle = `rgba(${INK},.45)`; c.stroke()
       for (const [L, on] of [[0, 1 - n], [ay, n]]) {
-        const tip = this.at(L, 1.014), l = this.at(L - 1.6, 1.052), r = this.at(L + 1.6, 1.052)
+        const tip = this.at(L, 1.012), l = this.at(L - 0.95, 1.056), r = this.at(L + 0.95, 1.056)
         c.beginPath(); c.moveTo(...tip); c.lineTo(...l); c.lineTo(...r); c.closePath()
         c.fillStyle = on > 0.5 ? live : `rgba(${INK},.6)`; c.fill()
       }
@@ -517,36 +597,55 @@ export class Sky {
     for (const id of order) {
       const L = this.lon.get(id)!, p = this.at(L, EC), f = this.focus[id] ?? 0
       const grow = 1 + f * ((id === 'saturn' ? 1.9 : 1.55) + (this.close ? Math.max(0, (640 - z) / 260) : 0.35))
-      const R = Math.max((z < 160 ? 0.036 : z < 260 ? 0.02 : 0.0125) * (SIZE[id] ?? 1) * (1 + near * 0.35) * grow, 3.4 * px)
+      // The Sun is all light, so it needs less size than a globe to hold the eye.
+      const R = (id === 'sun' && f > 0 ? 1 - 0.42 * f : 1) * Math.max((z < 260 ? 0.02 : 0.0125) * (SIZE[id] ?? 1) * (1 + near * 0.35) * grow, 3 * px)
       const label = this.labelLon.get(id) ?? L
       if (f > 0.02) this.line(this.at(L, EC + R * 1.7), this.at(L, IN + 0.034), `rgba(${liveRgb},${f * 0.95})`, 1.5)
       else if (z > 190 && C.detail > 0.5) {
-        this.line(this.at(L, EC + R * 1.4), this.at(label, GLYPH_R - 0.04), `rgba(${INK},.16)`, 1)
-        this.line(this.at(label, GLYPH_R + 0.04), this.at(L, IN), `rgba(${INK},.16)`, 1)
+        this.line(this.at(L, EC + R * 1.4), this.at(label, GLYPH_R - 0.04), `rgba(${INK},.12)`, 0.8)
+        this.line(this.at(label, GLYPH_R + 0.04), this.at(L, IN), `rgba(${INK},.12)`, 0.8)
       }
       if (id === 'rahu' || id === 'ketu') {
         // The nodes are crossings, not bodies: an open circle, not a disc.
-        c.lineWidth = px * 1.5; c.strokeStyle = this.m('#F0A98C'); c.beginPath(); c.arc(...p, R * 0.8, 0, TAU); c.stroke()
+        const r = Math.max(R * 0.72, 3 * px), on = f > 0.5 ? live : '#CFCBD8'
+        c.lineWidth = px * 1; c.strokeStyle = on; c.beginPath(); c.arc(...p, r, 0, TAU); c.stroke()
         const lift = id === 'rahu' ? 1 : -1
-        this.line(this.at(L - 3.2, EC - 0.022 * lift), this.at(L + 3.2, EC + 0.022 * lift), 'rgba(207,203,216,.8)', 1.3)
+        this.line(this.at(L - 3.2, EC - 0.02 * lift), this.at(L + 3.2, EC + 0.02 * lift), 'rgba(207,203,216,.55)', 0.9)
       } else if (id === 'sun') {
-        const g = c.createRadialGradient(...p, 0, ...p, R * 1.02)
-        g.addColorStop(0, '#FFFDF8'); g.addColorStop(0.7, '#FFEBCD'); g.addColorStop(1, '#F3BE80')
-        c.fillStyle = g; c.beginPath(); c.arc(...p, R, 0, TAU); c.fill()
+        // Overexposed, as the Sun is in any photograph: no edge, only light.
+        c.globalCompositeOperation = 'lighter'
+        const g = c.createRadialGradient(...p, 0, ...p, R * 3.1)
+        for (const [o, col] of [[0, 'rgba(255,255,252,1)'], [0.24, 'rgba(255,250,236,1)'], [0.32, 'rgba(255,226,178,.86)'], [0.42, 'rgba(255,184,120,.42)'], [0.62, 'rgba(240,138,84,.14)'], [1, 'rgba(214,100,60,0)']] as [number, string][]) g.addColorStop(o, col)
+        c.fillStyle = g; c.beginPath(); c.arc(...p, R * 3.1, 0, TAU); c.fill()
+        c.globalCompositeOperation = 'source-over'
       } else if (hasSprite(id)) {
-        const s = sprite(id), q = R / s.k
-        c.fillStyle = sky; c.beginPath(); c.arc(...p, R * 1.02, 0, TAU); c.fill()
-        c.save(); c.translate(...p)
-        c.save(); c.rotate(-C.r); c.drawImage(s.texture, -q, -q, q * 2, q * 2); c.restore()
-        c.save(); c.rotate(Math.atan2(sy - p[1], sx - p[0])); c.drawImage(shade(id, L - (this.lon.get('sun') ?? 0)), -q, -q, q * 2, q * 2); c.restore()
-        if (s.front) { c.rotate(-C.r); c.drawImage(s.front, -q, -q, q * 2, q * 2) }
-        c.restore()
-        if (id !== 'saturn') { c.lineWidth = px * 0.9; c.strokeStyle = `rgba(${INK},.22)`; c.beginPath(); c.arc(...p, R, 0, TAU); c.stroke() }
+        // From far off a planet is a point of light; it gets a face only when
+        // the camera is close enough to see one. The Moon always has a face.
+        const s = sprite(id), globe = !s ? 0 : id === 'moon' ? 1 : clamp01(Math.max((z - 400) / 240, f * 2))
+        if (globe < 1) {
+          const [tint, how] = GLINT[id], r = (z < 200 ? 9 : 11) * how * px
+          c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - globe
+          c.drawImage(flare(tint), p[0] - r, p[1] - r, r * 2, r * 2)
+          c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'
+        }
+        if (s && globe > 0) {
+          const q = R / s.k
+          c.globalAlpha = globe
+          c.fillStyle = sky; c.beginPath(); c.arc(...p, R * 0.99, 0, TAU); c.fill()
+          c.save(); c.translate(...p)
+          c.imageSmoothingQuality = 'high'
+          c.save(); c.rotate(-C.r); c.drawImage(s.texture, -q, -q, q * 2, q * 2); c.restore()
+          c.rotate(Math.atan2(sy - p[1], sx - p[0])); c.drawImage(shade(id, L - (this.lon.get('sun') ?? 0)), -q, -q, q * 2, q * 2)
+          c.restore()
+          c.globalAlpha = 1
+        }
       }
-      const ga = z < 160 || !this.showGlyphs ? 0 : (1 - near) * (this.close ? 1 - f : 1)
+      const ga = z < 160 || !this.showGlyphs ? 0 : (this.keepGlyphs ? (id === 'sun' ? 0 : 0.85) : 1 - near) * (this.close ? 1 - f : 1)
       if (ga > 0.03) {
         c.globalAlpha = ga
-        this.glyph(bodyPath(id), this.at(label, GLYPH_R), Math.max(0.055, 17 * px), f > 0.5 ? live : '#EAE8F8', 1.7)
+        const spot = this.at(label, GLYPH_R), size = Math.max(this.keepGlyphs ? 0 : 0.055, 17 * px)
+        this.glyph(bodyPath(id), spot, size, 'rgba(2,3,10,.5)', 5)
+        this.glyph(bodyPath(id), spot, size, f > 0.5 ? live : '#E6E3F2', 1.4)
         c.globalAlpha = 1
       }
     }

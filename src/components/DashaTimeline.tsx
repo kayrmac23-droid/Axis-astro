@@ -8,10 +8,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { DualChartData } from '@/lib/astro-calc'
 import { computeVimshottariTimeline, type DashaPeriod } from '@/lib/interpretation-engine'
+import PeriodRulers from './PeriodRulers'
 import styles from './DashaTimeline.module.css'
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const month = (ms: number) => { const d = new Date(ms); return `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}` }
+
+const longitudeOf = (c: DualChartData, name: string) => c.tropical.planets.find(p => p.name === name)?.longitude ?? 0
 
 interface Props {
   chartData: DualChartData
@@ -64,30 +67,20 @@ export default function DashaTimeline({ chartData, now }: Props) {
     )
   }
 
-  const first = tl.mahadashas[0].startMS
-  const span  = tl.mahadashas[8].endMS - first
-  const maha  = tl.currentMaha >= 0 ? tl.mahadashas[tl.currentMaha] : null
-  const nowAt = maha ? (at - first) / span : -1
+  const maha = tl.currentMaha >= 0 ? tl.mahadashas[tl.currentMaha] : null
   const transition = tl.transition === 'began' ? 'in transition: just begun' : tl.transition === 'ending' ? 'in transition: closing' : undefined
 
   return (
     <section className={styles.timeline} aria-label="Sidereal Vimshottari dasha timeline">
       {head}
 
-      <div className={styles.strip} aria-hidden="true">
-        {tl.mahadashas.map((p, i) => (
-          <span
-            key={p.lord}
-            className={styles.seg}
-            data-current={i === tl.currentMaha}
-            style={{ flexGrow: p.endMS - p.startMS }}
-            title={`${p.lord} ${month(p.startMS)} – ${month(p.endMS)}`}
-          >
-            <span className={styles.segLabel}>{p.lord.slice(0, 2)}</span>
-          </span>
-        ))}
-        {nowAt >= 0 && nowAt <= 1 && <span className={styles.tick} style={{ left: `${nowAt * 100}%` }} />}
-      </div>
+      <figure className={styles.rulers}>
+        <PeriodRulers
+          now={at} long={tl.mahadashas} short={tl.antardashas}
+          moonLon={longitudeOf(chartData, 'Moon')} sunLon={longitudeOf(chartData, 'Sun')} ayanamsa={chartData.ayanamsa}
+        />
+        <figcaption className="t-note">Above, the long periods. Below, the shorter ones inside {maha ? maha.lord : 'the current one'}. Today is the line down the middle.</figcaption>
+      </figure>
 
       <table className={styles.table}>
           <caption>Mahadasha, the long periods</caption>

@@ -10,6 +10,8 @@ import type { BirthData } from '@/lib/astro-calc'
 import { quotaFailure } from '@/lib/reading-stream'
 import { isPaywallResponse } from '@/lib/paywall'
 import { capture } from '@/lib/analytics'
+import Rulers from '@/components/Rulers'
+import type { StripBody } from '@/lib/sky/strip'
 import styles from './BodyEntryPanel.module.css'
 
 export interface BodyEntry { tropical: string; sidereal: string }
@@ -29,9 +31,11 @@ interface Props {
   rowId: string | null
   /** Its readout name, for the heading. */
   name: string
+  /** Where it stands, for the rulers over the entry. Omitted where its sign is not fixed. */
+  strip?: Omit<StripBody, 'id'>
 }
 
-export default function BodyEntryPanel({ birthData, rowId, name }: Props) {
+export default function BodyEntryPanel({ birthData, rowId, name, strip }: Props) {
   const body = entryBodyFor(rowId)
   // One result per body, kept for the life of the chart: a body opened before is
   // shown again without a request. No result yet reads as loading.
@@ -82,6 +86,7 @@ export default function BodyEntryPanel({ birthData, rowId, name }: Props) {
   return (
     <section className={styles.entry} aria-label={`${name} entry`} aria-live="polite">
       <h2 className="t-chapter">{name}, in both charts</h2>
+      {strip && rowId && <Rulers id={rowId} {...strip} label={`${name} on one strip of sky, between the Tropical ruler above and the Sidereal ruler below.`} />}
       {state.status === 'loading' && (
         <p className="t-note">Writing about your {name}<span className={styles.cursor} aria-hidden="true" /></p>
       )}

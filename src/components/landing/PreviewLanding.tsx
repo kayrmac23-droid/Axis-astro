@@ -1,11 +1,12 @@
 'use client'
 /* ============================================================
    The landing. The first screen carries the headline, the real
-   wheel on the sky as it is now (Greenwich, /api/sky-now), the
-   switch that turns it, and the birth form. Below it, one Sun
-   between its two rulers, and where the numbers come from.
+   wheel close on the Sun as it stands now (Greenwich,
+   /api/sky-now), the switch that turns it, and the birth form.
+   Tapping another planet brings that one round. Below it, one
+   Sun between its two rulers, and where the numbers come from.
    ============================================================ */
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import BirthForm from '@/components/BirthForm'
 import FrameControl from '@/components/FrameControl'
@@ -15,7 +16,7 @@ import Plate from '@/components/Plate'
 import Rulers from '@/components/Rulers'
 import SiteHeader from '@/components/SiteHeader'
 import { MONTHS } from '@/lib/cast-line'
-import { dms } from '@/lib/readout'
+import { buildReadoutRows, degreeStr, dms } from '@/lib/readout'
 import type { SkyNowData } from '@/app/api/sky-now/route'
 import styles from './PreviewLanding.module.css'
 
@@ -54,7 +55,7 @@ const FACTS = [
 export default function PreviewLanding({ onSubmit, loading, error, onRetry, resume }: PreviewLandingProps) {
   const [sky, setSky] = useState<SkyNowData | null>(null)
   const [frame, setFrame] = useState<Frame>('tropical')
-  const [selected, setSelected] = useState<string | null>(null)
+  const [focus, setFocus] = useState('sun')
   const wheelRef = useRef<HTMLDivElement>(null)
   const touched = useRef(false)   // the visitor chose a frame: the opening turn stands down
 
@@ -81,25 +82,33 @@ export default function PreviewLanding({ onSubmit, loading, error, onRetry, resu
     return () => { io.disconnect(); clearTimeout(timer) }
   }, [sky])
 
+  const about = useMemo(() => (sky ? buildReadoutRows(sky).find(r => r.id === focus) : undefined), [sky, focus])
+  const lit = useMemo(() => [focus], [focus])
+
   return (
     <>
       <section className={styles.home}>
-        <div className={styles.sky} ref={wheelRef}>
-          <Plate size={0.335} x={0.752} y={0.457} phone={{ size: 0.395, x: 0.5, yPx: 206, boxPx: 412 }} />
-          <div className={styles.wheel}>
-            {sky && <FrameShiftWheel data={sky} frame={frame} selected={selected} onSelect={setSelected} size={0.395} houses={false} aspects={false} />}
-          </div>
-        </div>
-
+        <div className={styles.first}>
+        <Plate wheel={wheelRef} />
         <SiteHeader variant="home" />
 
         <div className={styles.say}>
           <h1 className={styles.headline}><span>You have two birth charts.</span> <span>They&rsquo;re both you.</span></h1>
           <p className={`t-standfirst ${styles.standfirst}`}>One is measured by the seasons, the other by the stars. AXIS reads how they live together in you.</p>
+          <div className={styles.wheel} ref={wheelRef}>
+            {sky && <FrameShiftWheel data={sky} frame={frame} view="rise" focus={lit} selected={focus} onSelect={id => setFocus(id ?? 'sun')} />}
+          </div>
           <div className={styles.turn}>
-            <FrameControl frame={frame} onFrameChange={f => { touched.current = true; setFrame(f) }} ayanamsa={sky ? dms(sky.ayanamsa) : ''} />
+            <FrameControl
+              frame={frame}
+              onFrameChange={f => { touched.current = true; setFrame(f) }}
+              ayanamsa={sky ? dms(sky.ayanamsa) : ''}
+              title={about?.name}
+              notes={about ? { tropical: degreeStr(about, 'tropical'), sidereal: degreeStr(about, 'sidereal') } : null}
+            />
             <p className={styles.skyLabel}>{sky ? skyLabel(sky) : ''}</p>
           </div>
+        </div>
         </div>
 
         <div className={styles.form} id="get-reading">

@@ -9,7 +9,7 @@ import './globals.css'
 // AXIS, TROPICAL and SIDEREAL, nowhere else.
 const cinzel = Cinzel({
   subsets: ['latin'],
-  weight: '400',
+  weight: 'variable',
   variable: '--font-cinzel',
   display: 'swap',
 })

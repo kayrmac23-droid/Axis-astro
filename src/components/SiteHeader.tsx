@@ -7,7 +7,7 @@ import styles from './SiteHeader.module.css'
 const NAV = [
   { href: '/method', label: 'Method' },
   { href: '/sample', label: 'Sample' },
-  { href: '/synastry', label: 'Two people' },
+  { href: '/synastry', label: 'Compatibility' },
   { href: '/guides', label: 'Guides' },
 ]
 

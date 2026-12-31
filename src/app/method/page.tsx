@@ -13,6 +13,7 @@ const STEPS = [
   ['Time', 'IANA zone from the coordinates, DST-aware for the birth date. Local time becomes one UT instant.'],
   ['Positions', 'VSOP87 planets, ELP2000 Moon, True Node, all in Terrestrial Time. Pluto by Meeus (matches JPL DE440 to ~2″), from JPL Horizons outside 1885–2099.'],
   ['Two zodiacs', 'Tropical as computed. Sidereal by subtracting the Lahiri ayanamsa — one sky, the band rotated. Whole Sign houses in both.'],
+  ['The sky you see', 'Every star is where it really is, from the Yale Bright Star Catalogue. The Milky Way and the Moon are from NASA’s Scientific Visualization Studio, and the planets are NASA spacecraft photographs (NASA/JPL-Caltech and partners).'],
   ['One reading', 'One entry for each planet, from the rising sign to the North node, planned from both charts before any of it is written. Each names its placements in plain words. The rest of the working is on the Chart tab; tap a body to see it.'],
 ]
 

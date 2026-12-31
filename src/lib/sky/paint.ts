@@ -1,6 +1,6 @@
 // lib/sky/paint.ts
 // Shared drawing helpers: the theme read from CSS tokens, the copper metal, the
-// projection, noise, and the planet textures. Browser-only, but importing it is
+// projection, the photographs and the star catalogue. Browser-only, but importing it is
 // safe on the server: nothing touches the DOM until a function is called.
 import { STARS } from './stars'
 import { BODY_PATHS, SIGN_PATHS } from './glyphs'
@@ -134,164 +134,135 @@ export function stars(): Star[] {
  *  the equinox by the same amount the ayanamsa does. */
 export const AYANAMSA_J2000 = 23.853
 
-// ── noise and the Milky Way ──────────────────────────────────────────────────
-let grid: number[] | null = null
-function noise(x: number, y: number): number {
-  if (!grid) { const r = rng(77); grid = Array.from({ length: 4096 }, r) }
-  const g = grid, X = Math.floor(x), Y = Math.floor(y), fx = smooth(x - X), fy = smooth(y - Y)
-  const q = (i: number, j: number) => g[((X + i) & 63) + (((Y + j) & 63) << 6)]
-  return (q(0, 0) * (1 - fx) + q(1, 0) * fx) * (1 - fy) + (q(0, 1) * (1 - fx) + q(1, 1) * fx) * fy
-}
-export const fbm = (x: number, y: number) =>
-  noise(x, y) * 0.5 + noise(x * 2.1 + 9, y * 2.1) * 0.27 + noise(x * 4.3, y * 4.3 + 5) * 0.15 + noise(x * 8.7 + 3, y * 8.7) * 0.08
+// ── the photographs and the star catalogue (public/sky, scripts/build-sky-assets.py) ──
+/** Longitude and latitude in degrees (J2000), visual magnitude, B-V colour. */
+export interface CatalogueStar { L: number; b: number; mag: number; tint: 0 | 1 | 2 }
+const BODIES = ['moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto']
+/** The globe's radius as a share of half the picture. Saturn's leaves room for its rings. */
+const discOf = (id: string) => (id === 'saturn' ? 0.40 : 0.92)
+const photos = new Map<string, HTMLImageElement>()
+let catalogue: CatalogueStar[] = []
+let asked = false
+const waiting = new Set<() => void>()
 
-type Vec = [number, number, number]
-const vec = (L: number, b: number): Vec => [Math.cos(b * D) * Math.cos(L * D), Math.cos(b * D) * Math.sin(L * D), Math.sin(b * D)]
-const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-const GALACTIC_POLE = vec(...ecliptic(192.86, 27.13))
-const GALACTIC_CENTRE = vec(...ecliptic(266.4, -28.94))
-const milky = (L: number, b: number) => {
-  const v = vec(L, b), s = dot(v, GALACTIC_POLE), core = Math.max(0, dot(v, GALACTIC_CENTRE)), w = 0.16 + 0.12 * core * core
-  return Math.exp(-(s * s) / (w * w * 0.55)) * (0.42 + 0.75 * core ** 3)
-}
-// Both layers are drawn once with longitude 0 at the left (J2000) and turned
-// into place for each chart.
-const unproject = (X: number, Y: number): [number, number] =>
-  [(Math.atan2(-Y, X) - Math.PI) / D, 90 - 2 * Math.atan(Math.hypot(X, Y) / EC) / D]
-
-let hazeCanvas: HTMLCanvasElement | null = null
-export function haze(): HTMLCanvasElement {
-  if (hazeCanvas) return hazeCanvas
-  const n = 520, [c, x] = makeCanvas(n), im = x.createImageData(n, n), d = im.data
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const X = (i / n * 2 - 1) * IN, Y = (j / n * 2 - 1) * IN
-    if (Math.hypot(X, Y) > IN) continue
-    const m = milky(...unproject(X, Y))
-    const f = fbm(X * 7 + 20, Y * 7 + 20), dust = fbm(X * 12 + 3, Y * 12 + 40)
-    let v = m * (f * 1.5 - 0.12) * (dust > 0.52 ? 1 - (dust - 0.52) * 3.2 * Math.min(1, m * 1.6) : 1)
-    v = Math.max(0, v) + 0.05 * f
-    const o = (j * n + i) * 4, t = Math.min(1, v * 1.25)
-    d[o] = 150 + 90 * t; d[o + 1] = 148 + 78 * t; d[o + 2] = 205 + 40 * t; d[o + 3] = Math.min(255, 235 * v * 0.72)
-  }
-  x.putImageData(im, 0, 0)
-  return hazeCanvas = c
-}
-
-export type FaintStar = [x: number, y: number, size: number]
-let faintList: FaintStar[] | null = null
-export function faintStars(): FaintStar[] {
-  if (faintList) return faintList
-  const r = rng(1994), a: FaintStar[] = []
-  for (let g = 0; a.length < 1500 && g < 60000; g++) {
-    const R = Math.sqrt(r()) * IN, t = r() * TAU, X = R * Math.cos(t), Y = R * Math.sin(t)
-    if (r() < 0.14 + milky(...unproject(X, Y)) * 0.95) a.push([X, Y, r()])
-  }
-  return faintList = a
-}
-
-// ── planets: an upright texture, and a shade turned to the Sun ───────────────
-export interface Sprite { texture: HTMLCanvasElement; front: HTMLCanvasElement | null; k: number }
-const SPRITE_PX = 320
-const BASE: Record<string, string> = {
-  moon: '#ece8ee', mercury: '#b89a80', venus: '#f2e3c8', mars: '#c06a3e', jupiter: '#d8b48e', saturn: '#dcc598',
-  uranus: '#b3c3cc', neptune: '#7f8fc2', pluto: '#b7a595',
-}
-/** Texture scale and depth for the bodies drawn from noise. */
-const SURFACE: Record<string, [number, number]> = {
-  moon: [5.2, 0.5], mercury: [9, 0.4], venus: [3.4, 0.16], mars: [4.6, 0.62],
-  uranus: [2.2, 0.1], neptune: [3.2, 0.26], pluto: [4.8, 0.5],
-}
-const BANDS: Record<string, [number, number, string, number][]> = {
-  jupiter: [[0.2, 0.05, '#a9724a', 0.5], [0.33, 0.09, '#8d5532', 0.75], [0.47, 0.12, '#f0dcc0', 0.7], [0.6, 0.1, '#9b6038', 0.7], [0.73, 0.05, '#b88257', 0.5], [0.85, 0.08, '#8f6a50', 0.5], [0.08, 0.08, '#8f6a50', 0.5]],
-  saturn: [[0.3, 0.08, '#b8975f', 0.4], [0.5, 0.1, '#f1e0b9', 0.5], [0.68, 0.09, '#b28f58', 0.4]],
-}
-const radiusOf = (id: string) => (id === 'saturn' ? 74 : 118)
-const sprites: Record<string, Sprite> = {}
-
-export const hasSprite = (id: string) => id in BASE
-
-export function sprite(id: string): Sprite {
-  if (sprites[id]) return sprites[id]
-  const N = SPRITE_PX, C = N / 2, R = radiusOf(id), [t, x] = makeCanvas(N), r = rng(id.length * 991 + 7)
-  let front: HTMLCanvasElement | null = null
-  if (id === 'saturn') {
-    const arc = (cx: CanvasRenderingContext2D, a0: number, a1: number) => {
-      cx.save(); cx.translate(C, C); cx.rotate(-0.32)
-      for (const [rr, w, o] of [[1.38, 9, 0.35], [1.62, 19, 0.85], [1.86, 4, 0.15], [2.02, 13, 0.6]]) {
-        cx.beginPath(); cx.ellipse(0, 0, R * rr, R * rr * 0.27, 0, a0, a1)
-        cx.lineWidth = w * 0.62; cx.strokeStyle = `rgba(232,208,164,${o})`; cx.stroke()
-      }
-      cx.restore()
+/** Fetch the sky once, and call back as each piece arrives. Without it the
+ *  wheel still draws: the ring, the named stars and plain discs. */
+export function onSkyReady(draw: () => void): () => void {
+  waiting.add(draw)
+  if (!asked) {
+    asked = true
+    const tell = () => waiting.forEach(f => f())
+    for (const name of ['milky-way', ...BODIES]) {
+      const im = new Image()
+      im.onload = () => { photos.set(name, im); tell() }
+      im.src = `/sky/${name}.webp`
     }
-    arc(x, Math.PI, TAU)
-    const [f, fx] = makeCanvas(N)
-    arc(fx, 0, Math.PI)
-    front = f
+    fetch('/sky/stars.bin').then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status))))).then(buf => {
+      catalogue = readCatalogue(buf); tell()
+    }).catch(() => { /* the named stars stand in */ })
   }
-  x.save()
-  x.beginPath(); x.arc(C, C, R, 0, TAU); x.clip()
-  x.fillStyle = BASE[id]; x.fillRect(0, 0, N, N)
-  if (BANDS[id]) {
-    x.translate(C, C); x.rotate(id === 'saturn' ? -0.32 : -0.12); x.translate(-C, -C)
-    for (const [y, h, c, o] of BANDS[id]) {
-      x.globalAlpha = o; x.fillStyle = c; x.beginPath()
-      for (let i = 0; i <= N; i += 6) x.lineTo(i, C - R + 2 * R * y + Math.sin(i * 0.07 + y * 30) * 2.2)
-      for (let i = N; i >= 0; i -= 6) x.lineTo(i, C - R + 2 * R * (y + h) + Math.sin(i * 0.05 + y * 50) * 2.6)
-      x.fill()
-    }
-    if (id === 'jupiter') { x.globalAlpha = 0.85; x.fillStyle = '#a5482a'; x.beginPath(); x.ellipse(C + 34, C + 30, 19, 10, 0, 0, TAU); x.fill() }
-    x.globalAlpha = 1
-  } else {
-    const [s, am] = SURFACE[id], im = x.getImageData(0, 0, N, N), d = im.data
-    const stretch = id === 'venus' || id === 'uranus' || id === 'neptune' ? 2.6 : 1
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-      const f = fbm(i / N * s + id.length * 7, j / N * s * stretch + 3)
-      const m = 1 - am * Math.max(0, Math.min(1, (f - 0.42) * 4.2)), o = (j * N + i) * 4
-      d[o] *= m; d[o + 1] *= m * (id === 'mars' ? 0.97 : 1); d[o + 2] *= Math.min(1, m * 1.03)
-    }
-    x.putImageData(im, 0, 0)
-    if (id === 'moon' || id === 'mercury') for (let i = 0; i < 46; i++) {
-      const a = r() * TAU, q = Math.sqrt(r()) * R, z = 2 + r() * r() * 13, X = C + q * Math.cos(a), Y = C + q * Math.sin(a)
-      x.globalAlpha = 0.16
-      x.fillStyle = '#fff'; x.beginPath(); x.arc(X - z * 0.14, Y - z * 0.14, z, 0, TAU); x.fill()
-      x.fillStyle = '#221f2b'; x.beginPath(); x.arc(X + z * 0.1, Y + z * 0.1, z * 0.86, 0, TAU); x.fill()
-    }
-    if (id === 'mars') { x.globalAlpha = 0.85; x.fillStyle = '#fbeee4'; x.beginPath(); x.ellipse(C - 8, C - R + 5, 34, 11, -0.08, 0, TAU); x.fill() }
-    x.globalAlpha = 1
+  return () => { waiting.delete(draw) }
+}
+
+/** Four little-endian 16-bit numbers a star, brightest first. */
+export function readCatalogue(buf: ArrayBuffer): CatalogueStar[] {
+  const v = new DataView(buf), out: CatalogueStar[] = []
+  for (let o = 0; o + 8 <= buf.byteLength; o += 8) {
+    const bv = v.getInt16(o + 6, true) / 100
+    out.push({ L: v.getInt16(o, true) / 90, b: v.getInt16(o + 2, true) / 90, mag: v.getInt16(o + 4, true) / 100, tint: bv < 0.25 ? 0 : bv < 1 ? 1 : 2 })
   }
-  x.restore()
-  return sprites[id] = { texture: t, front, k: R / C }
+  return out
+}
+
+export const catalogueStars = (): CatalogueStar[] =>
+  catalogue.length ? catalogue : stars().map(s => ({ L: s.L, b: s.b, mag: s.mag, tint: 1 as const }))
+
+/** The Milky Way, projected onto the wheel's sky with J2000 longitude 0 at the left. */
+export const milkyWay = () => photos.get('milky-way') ?? null
+
+/** Star colours by B-V: blue-white, white, amber. */
+export const TINTS = ['196,214,255', '244,242,255', '255,214,176'] as const
+
+const flares = new Map<string, HTMLCanvasElement>()
+/** How a point of light lands on film: a small hot core and a quick falloff. */
+export function flare(tint: string): HTMLCanvasElement {
+  const hit = flares.get(tint)
+  if (hit) return hit
+  const N = 96, [c, x] = makeCanvas(N), g = x.createRadialGradient(N / 2, N / 2, 0, N / 2, N / 2, N / 2)
+  for (let i = 0; i <= 14; i++) {
+    const q = i / 14, v = Math.max(0, 1 / (1 + (q / 0.1) ** 2) ** 1.35 - 0.0019)
+    g.addColorStop(q, i === 0 ? '#fff' : `rgba(${tint},${v.toFixed(4)})`)
+  }
+  x.fillStyle = g; x.fillRect(0, 0, N, N)
+  flares.set(tint, c)
+  return c
+}
+
+// ── planets: a photograph, and a shade turned to the Sun ─────────────────────
+export const hasSprite = (id: string) => BODIES.includes(id)
+/** null until the picture has loaded. */
+export function sprite(id: string): { texture: HTMLImageElement; k: number } | null {
+  const texture = photos.get(id)
+  return texture ? { texture, k: discOf(id) } : null
+}
+/** A body too small to show a face: its own colour, and how bright it looks. */
+export const GLINT: Record<string, readonly [string, number]> = {
+  moon: ['236,234,246', 1.2], mercury: ['226,206,186', 0.85], venus: ['255,246,224', 1.25], mars: ['255,150,96', 0.95], jupiter: ['255,230,196', 1.15],
+  saturn: ['246,220,160', 0.95], uranus: ['176,236,232', 0.75], neptune: ['140,164,255', 0.75], pluto: ['226,196,176', 0.65],
 }
 
 const shades = new Map<string, HTMLCanvasElement>()
-/** The dark side; light comes from +x. The Moon's is its true phase, from its
- *  elongation; every other body gets the same soft terminator. */
+/** The unlit side; light comes from +x. The Moon's is its true phase, from its
+ *  elongation. The planets are lit from the Sun's side and a little in front. */
 export function shade(id: string, elongation: number): HTMLCanvasElement {
   const moon = id === 'moon', key = moon ? `moon${Math.round(elongation)}` : id === 'saturn' ? 'small' : 'full'
   const hit = shades.get(key)
   if (hit) return hit
-  const N = SPRITE_PX, C = N / 2, R = radiusOf(id), [h, y] = makeCanvas(N)
-  if (moon) {
-    const q = Math.cos(elongation * D)
-    y.fillStyle = 'rgba(3,4,12,.9)'
-    y.beginPath()
-    y.arc(C, C, R + 1, Math.PI / 2, -Math.PI / 2)
-    y.ellipse(C, C, (R + 1) * Math.abs(q), R + 1, 0, -Math.PI / 2, Math.PI / 2, q < 0)
-    y.fill()
-  } else {
-    y.beginPath(); y.arc(C, C, R + 1, 0, TAU); y.clip()
-    const g = y.createRadialGradient(C + R * 0.62, C, R * 0.1, C + R * 0.3, C, R * 1.42)
-    for (const [o, c] of [[0, 'rgba(255,240,220,.22)'], [0.3, 'rgba(3,4,12,0)'], [0.62, 'rgba(3,4,12,.52)'], [0.86, 'rgba(3,4,12,.93)'], [1, 'rgba(3,4,12,.97)']] as [number, string][]) g.addColorStop(o, c)
-    y.fillStyle = g; y.fillRect(0, 0, N, N)
+  const N = 256, C = N / 2, R = C * discOf(id), [h, y] = makeCanvas(N), im = y.createImageData(N, N)
+  const e = moon ? Math.acos(Math.cos(elongation * D)) : 128 * D
+  const lx = Math.sin(e), lz = -Math.cos(e), dark = moon ? 0.95 : 0.985
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const nx = (i + 0.5 - C) / R, ny = (j + 0.5 - C) / R, q = nx * nx + ny * ny
+    if (q > 1.03) continue
+    const nz = Math.sqrt(Math.max(0, 1 - q)), lit = nx * lx + nz * lz
+    // The Moon keeps its brightness to the edge; a planet falls away from the light.
+    const v = moon ? smooth(Math.min(1, Math.max(0, (lit + 0.015) / 0.2))) : Math.min(1, Math.max(0, lit + 0.03) ** 0.8 * 1.06)
+    const o = (j * N + i) * 4, edge = Math.min(1, (1.03 - q) / 0.03)
+    im.data[o] = 2; im.data[o + 1] = 3; im.data[o + 2] = 10; im.data[o + 3] = 255 * dark * (1 - v) * edge
   }
+  y.putImageData(im, 0, 0)
   shades.set(key, h)
   return h
+}
+
+// ── turned metal ─────────────────────────────────────────────────────────────
+/** Copper from shadow to a hot reflection. Real metal is mostly dark. */
+const COPPER: readonly (readonly [number, RGB])[] = [
+  [0, [20, 7, 5]], [0.16, [54, 20, 11]], [0.36, [118, 50, 28]], [0.56, [189, 92, 55]], [0.74, [231, 142, 101]], [0.9, [255, 208, 180]], [1, [255, 240, 228]],
+]
+export function copper(t: Theme, v: number, alpha = 1): string {
+  const q = Math.min(1, Math.max(0, v))
+  let i = 1
+  while (COPPER[i][0] < q) i++
+  const [p0, a] = COPPER[i - 1], [p1, b] = COPPER[i], f = (q - p0) / (p1 - p0)
+  return metal(t, `rgba(${a.map((x, k) => Math.round(x + (b[k] - x) * f)).join()},${alpha})`)
+}
+/** What a disc turned on a lathe reflects at an angle from the light, 0..1: each
+ *  lamp makes a pair of opposite glints, as on the back of a watch. */
+export function lathe(a: number): number {
+  let v = 0.17
+  for (const [at, wide, how] of [[0, 0.3, 0.62], [0.13, 0.05, 0.3], [0.74, 0.12, 0.34], [1.36, 0.2, 0.42], [1.5, 0.045, 0.26], [2.3, 0.16, 0.34], [2.66, 0.05, 0.16]]) {
+    const d = ((a - at) % Math.PI + Math.PI * 1.5) % Math.PI - Math.PI / 2
+    v += how * Math.exp(-((d / wide) ** 2))
+  }
+  // The lamp's own side is the brighter one.
+  return v * (0.72 + 0.28 * Math.cos(a))
 }
 
 /** Repaint when the web fonts arrive: canvas text does not do it by itself. */
 export function onFontsReady(draw: () => void): () => void {
   let live = true
-  document.fonts?.load('700 14px "Courier Prime"').catch(() => {}).then(() => { if (live) draw() })
+  document.fonts?.load('400 14px "Courier Prime"').catch(() => {}).then(() => { if (live) draw() })
   document.fonts?.ready.then(() => { if (live) draw() })
   return () => { live = false }
 }

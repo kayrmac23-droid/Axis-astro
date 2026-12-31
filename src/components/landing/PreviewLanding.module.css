@@ -1,35 +1,40 @@
-/* The first screen: the words at the left, the whole wheel at the right, clear
-   of the birth form at the foot. */
-.home { position: relative; display: flex; flex-direction: column; min-height: max(100svh, 800px); }
-.home > * { position: relative; }
-.home > .sky { position: absolute; inset: 0; overflow: hidden; }
-/* A square centred on the plate's centre (Plate x/y), sized so the ring meets
-   the plate's radius: .335 of the smaller side / .395. */
-.wheel {
-  position: absolute;
-  left: 75.2%; top: 45.7%;
-  height: 84.8%;
-  aspect-ratio: 1;
-  max-width: 60%;
-  transform: translate(-50%, -50%);
+/* The first screen. The wheel is far larger than the screen and runs off it:
+   from the right beside the words, or arching up beneath them where the screen
+   is a tall one. Where it sits in its box is lib/sky/rise.ts. */
+.home { display: flex; flex-direction: column; min-height: max(100svh, 700px); }
+.first { position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.first > header { z-index: 2; }
+/* A planet can pass behind the links. */
+@media (min-width: 861px) and (min-aspect-ratio: 11/10) {
+  .first > header { background: linear-gradient(color-mix(in srgb, var(--void) 72%, transparent) 40%, transparent); }
 }
+.wheel { position: absolute; inset: 0; }
 
-.say { flex: 1; width: 48%; padding: clamp(30px, 6vh, 64px) 0 30px var(--gutter); pointer-events: none; }
-.say > * { pointer-events: auto; }
-.headline { font-size: clamp(44px, 4.72vw, 76px); line-height: 1.0; letter-spacing: -0.02em; font-weight: 400; color: var(--text-heading); }
+.say { flex: 1; width: 47%; padding: clamp(28px, 6vh, 64px) 0 30px var(--gutter); }
+.headline, .standfirst, .turn { position: relative; z-index: 2; }
+/* The plate's rings stop short of the letters. */
+.first > header, .headline, .standfirst, .turn { text-shadow: 0 0 5px var(--void), 0 0 12px var(--void), 0 0 20px var(--void); }
+.headline { font-size: clamp(40px, 4.72vw, 76px); line-height: 1.0; letter-spacing: -0.02em; font-weight: 400; color: var(--text-heading); }
 .headline span { display: block; }
-.standfirst { margin-top: 20px; max-width: 520px; text-wrap: balance; }
-.turn { margin-top: 26px; max-width: 430px; }
+.standfirst { margin-top: 20px; max-width: 22em; text-wrap: balance; }
+.turn { margin-top: 30px; max-width: 430px; }
 .skyLabel { min-height: 24px; font-size: 17px; line-height: 1.35; color: var(--text-quiet); text-align: center; }
 
-.form { z-index: 2; padding: 20px var(--gutter) 24px; border-top: 1px solid var(--line); background: var(--void); }
+.form { position: relative; z-index: 2; padding: 20px var(--gutter) 24px; border-top: 1px solid var(--line); background: var(--void); }
 .failed { margin-top: 14px; font-size: 19px; color: var(--error-text); }
 
-/* The form takes two rows here, so the sky keeps its own height above it. */
-@media (min-width: 861px) and (max-width: 1100px) {
-  .home > .sky { bottom: auto; height: 740px; }
-  .wheel { max-width: 62%; }
-  .say { min-height: 520px; }
+/* A phone, or any screen taller than it is wide. */
+@media (max-width: 860px), (max-aspect-ratio: 11/10) {
+  .home { min-height: 0; }
+  .say { width: auto; padding: 22px 0 0; text-align: center; }
+  .headline { padding: 0 18px; font-size: min(11.4vw, 108px); line-height: 1.0; }
+  .standfirst { margin: 14px auto 0; padding: 0 18px; max-width: 23em; }
+  /* Lifted under the words by RISE_LIFT, so the ring's light falls behind them. */
+  .wheel { position: relative; inset: auto; height: calc(150px + 74vw); margin-top: -118px; }
+  .skyLabel { padding: 0 18px; text-wrap: balance; }
+  .turn { max-width: none; margin: 0; padding: 0 0 14px; border-top: 1px solid var(--line); background: var(--void); }
+  .turn [role='group'] button { padding-left: 18px; padding-right: 18px; }
+  .form { padding: 20px 18px 26px; }
 }
 
 /* Below the first screen */
@@ -55,14 +60,6 @@
 .facts > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 4px 24px; padding: 16px 0 18px; border-top: 1px solid var(--line); }
 
 @media (max-width: 860px) {
-  .home { display: block; min-height: 0; }
-  .home > .sky { top: 52px; bottom: auto; height: 412px; }
-  .wheel { left: 50%; top: 50%; height: 100%; max-width: 100%; aspect-ratio: auto; width: 100%; }
-  .say { width: auto; padding: 26px 18px 0; text-align: center; }
-  .headline { font-size: min(10.6vw, 55px); line-height: 1.03; }
-  .standfirst { margin: 12px auto 0; }
-  .turn { margin: 16px auto 0; }
-  .form { margin-top: 22px; padding: 18px 18px 26px; }
   .band { grid-template-columns: minmax(0, 1fr); padding-top: var(--band-gap); }
   .account, .both { padding: 0; }
   .facts > div { grid-template-columns: minmax(0, 1fr); }

@@ -36,7 +36,7 @@ export default function FrameControl({
             {notes && <span className={`t-degree ${styles.note}`}>{notes[f]}</span>}
           </button>
         ))}
-        {title && <p className={styles.title}>{title}</p>}
+        {title && <p className={styles.title} data-notes={!!notes}>{title}</p>}
       </div>
       {!compact && (
         <p className={styles.offset}>Lahiri offset <span className="t-degree">{ayanamsa}</span></p>

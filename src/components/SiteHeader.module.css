@@ -31,8 +31,10 @@
   .header { flex-direction: column; align-items: flex-start; gap: 4px; min-height: 0; padding: 18px 18px 0; }
   .nav { gap: 0; width: 100%; justify-content: space-between; }
   .link { font-size: 18px; }
-  /* The links come first, then the wheel, with AXIS signing it below. */
-  .home { flex-direction: column-reverse; align-items: center; gap: 0; padding: 4px 18px 0; }
-  .home > a, .home > div { margin-top: 436px; }
+}
+/* The same screens as the landing's stacked layout. */
+@media (max-width: 860px), (max-aspect-ratio: 11/10) {
+  .home { flex-direction: column-reverse; align-items: center; gap: 14px; padding: 4px 18px 0; }
+  .home .nav { width: 100%; margin: 0; justify-content: space-between; }
 }
 @media print { .nav { display: none; } }

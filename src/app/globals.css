@@ -111,7 +111,7 @@ a { color: inherit; }
 .t-body      { font-size: 21px; line-height: 1.5; color: var(--text); text-wrap: pretty; font-size-adjust: 0.44; }
 .t-note      { font-size: 18px; line-height: 1.4; color: var(--text-quiet); font-size-adjust: 0.44; }
 .t-label     { font-size: 20px; line-height: 1.25; font-weight: 600; color: var(--text-heading); font-size-adjust: 0.44; }
-.t-chart     { font: 400 15px/1.3 var(--font-display); letter-spacing: 0.09em; }   /* TROPICAL, SIDEREAL */
+.t-chart     { font: 500 15px/1.3 var(--font-display); letter-spacing: 0.09em; }   /* TROPICAL, SIDEREAL */
 .t-degree    { font: 400 15px/1.4 var(--font-mono); letter-spacing: -0.01em; }
 
 @media (max-width: 860px) {
@@ -197,7 +197,7 @@ a { color: inherit; }
   }
   html, body { background-color: var(--void); }
 
-  h1, h2, h3, h4 { break-after: avoid; }
+  h1, h2, h3, h4 { break-after: avoid; break-inside: avoid; }
 
   /* Interactive controls do not print. Module print blocks hide the rest
      (the header nav, the footer links). */

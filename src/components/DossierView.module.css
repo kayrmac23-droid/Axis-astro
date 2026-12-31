@@ -61,7 +61,7 @@
   .tabs, .actions, .sky [role='group'] { display: none; }
   .printed { display: inline; }
   .read { display: block; }
-  .slot, .slot[data-band='true'] { position: static; height: 172mm; border: 0; }
+  .slot, .slot[data-band='true'] { position: static; height: 171mm; margin-top: 1mm; border: 0; }
   .sky, .slot .sky[data-following='true'] { position: static; height: 100%; border: 0; }
   .words { max-width: none; padding: 0; }
   .pane[data-hidden='true'] { display: block; }

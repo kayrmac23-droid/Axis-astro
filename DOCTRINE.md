@@ -161,7 +161,7 @@ Future runs must not "correct" the single-panel layout back to two columns.
    legible in motion; under `prefers-reduced-motion` it is instant, with the offset still legible
    via the static Δ callout arc.
 
-7. **The landing hero uses the reading wheel** (ratified December 2026; amended 29 December 2026). The landing page shows the same copper wheel, whole, on the sky as it is right now, computed for the Royal Observatory, Greenwich and labelled as such, with the frame toggle. The dual-ring explanatory instrument is retired on the landing page too. Status: implemented.
+7. **The landing hero uses the reading wheel** (ratified December 2026; amended 29 and 31 December 2026). The landing page shows the same copper wheel, close on today's Sun and running off the screen, on the sky as it is right now, computed for the Royal Observatory, Greenwich and labelled as such, with the frame toggle. It is not shown whole there: Kay found the whole wheel small and odd on that page (31 December 2026). The dual-ring explanatory instrument is retired on the landing page too. Status: implemented.
 
 ## SIGN-BOUNDARY CUSPS — DEREGISTERED (ratified August 2026)
 
@@ -415,7 +415,7 @@ Kay's rulings on the three questions the 2026-12 prompt audit left open (PR #283
 Ratified by Kay on 18 December 2026. The Chart tab carries a Vimshottari dasha timeline: the Sidereal frame's chapters laid out in time.
 
 1. **Where.** The Chart tab only, below the body entries. The current period's dates appear once in prose, in the Sidereal account (NO SHOWN WORKING). The timeline adds nothing to the main reading.
-2. **What it shows.** The nine mahadashas from birth, each with its lord and its start and end month, and the antardashas of the mahadasha in effect. The period in effect is marked as now. Past, current and future periods are all shown. Nothing finer than the antardasha is shown: the data cannot carry it.
+2. **What it shows.** The nine mahadashas from birth, each with its lord and its start and end month, and the antardashas of the mahadasha in effect. The period in effect is marked as now. Past, current and future periods are all shown. Nothing finer than the antardasha is shown: the data cannot carry it. Above the tables the same periods are drawn on two copper rulers cut in years, with today on the live line (31 December 2026).
 3. **Data, not prose.** No period carries interpretive text, past, present or future. A future period is a lord and two dates, never what it will bring (FRAME TECHNIQUE 4: no events, no forecasts). No model call is made for the timeline.
 4. **Precision.** Months, never days. A boundary within 60 days of today is marked "in transition", as the reading's dasha context is. One line states that the boundaries move about nine days for each arcminute of the Moon.
 5. **Unknown birth time.** No timeline is computed. Its place shows a fixed notice that the dasha periods need a birth time. It is never left blank, and never filled with dates cast from a noon birth.

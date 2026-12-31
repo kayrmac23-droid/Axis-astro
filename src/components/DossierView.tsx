@@ -135,6 +135,13 @@ export default function DossierView({
     { id: 'reading', label: letterProgress === null ? 'Reading' : `Reading, ${Math.round(letterProgress * 100)}% written` },
   ]
 
+  const entryRow = rows.find(r => r.id === entryId)
+  const strip = useMemo(() => {
+    const lonOf = (id: string) => (id === 'asc' ? chartData.tropical.ascendant : chartData.tropical.planets.find(p => p.name.toLowerCase() === id)?.longitude)
+    const lon = entryRow && !entryRow.tRange && !entryRow.sRange ? lonOf(entryRow.id) : undefined
+    return lon === undefined ? undefined : { lon, sunLon: lonOf('sun') ?? 0, ayanamsa: chartData.ayanamsa }
+  }, [entryRow, chartData])
+
   const Reading = mainReading ? MainReadingPanel : LetterPanel
   const placements = (
     <>
@@ -210,7 +217,7 @@ export default function DossierView({
               <div id="pane-chart" role="tabpanel" aria-labelledby="tab-chart" className={styles.pane} data-hidden={tab !== 'chart'}>
                 <button type="button" className={styles.open} onClick={() => show('reading')}>Open your reading</button>
                 {placements}
-                <BodyEntryPanel birthData={b} rowId={entryId} name={rows.find(r => r.id === entryId)?.name ?? ''} />
+                <BodyEntryPanel birthData={b} rowId={entryId} name={entryRow?.name ?? ''} strip={strip} />
                 <DashaTimeline chartData={chartData} />
               </div>
               {opened && (

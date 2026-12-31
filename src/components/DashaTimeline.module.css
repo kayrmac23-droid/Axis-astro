@@ -2,13 +2,7 @@
 .timeline > * + * { margin-top: 22px; }
 .frame { display: block; margin-bottom: 8px; color: var(--copper); }
 
-/* The nine periods to scale. Neutral, with the live line on the current one. */
-.strip { position: relative; display: flex; gap: 2px; height: 44px; }
-.seg { display: flex; flex: 1 1 0; min-width: 0; align-items: center; justify-content: center; overflow: hidden; background: var(--surface-2); }
-.segLabel { font-size: 15px; color: var(--text-quiet); }
-.seg[data-current='true'] { box-shadow: inset 0 -2px 0 var(--live); }
-.seg[data-current='true'] .segLabel { color: var(--text-heading); }
-.tick { position: absolute; top: -7px; bottom: 0; width: 1px; background: var(--text-heading); }
+.rulers figcaption { margin-top: 12px; }
 
 .table { width: 100%; border-collapse: collapse; }
 .table caption { padding-bottom: 8px; text-align: left; font-size: 20px; font-weight: 600; color: var(--text-heading); }
@@ -24,4 +18,4 @@
   .table :global(.t-degree) { font-size: 13.5px; }
   .row td:nth-child(2) { white-space: normal; }
 }
-@media print { .row { break-inside: avoid; } }
+@media print { .table, .rulers { break-inside: avoid; } }

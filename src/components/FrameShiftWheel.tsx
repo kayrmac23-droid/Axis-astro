@@ -10,6 +10,8 @@
      the camera to `focus`: one body, or two and the sky between
      them. That is how the reading takes the eye to what it is
      about.
+   • `view="rise"` is the home page's: the ring far larger than
+     the screen, with `focus` lit in front of it.
    • The planets and their aspects are frame-invariant and never
      move. The offset arc is always drawn on the whole wheel, so
      the offset stays legible in the static state too.
@@ -34,7 +36,7 @@ interface FrameShiftWheelProps {
   selected?: string | null
   /** Called with the tapped id; null clears. Omit for a wheel that is only looked at. */
   onSelect?: (id: string | null) => void
-  view?: 'whole' | 'body'
+  view?: 'whole' | 'body' | 'rise'
   /** What a close-up is about: one or two body ids. */
   focus?: readonly string[]
   /** The whole wheel's radius, as a share of the box's smaller side. */
@@ -67,6 +69,7 @@ export default function FrameShiftWheel({
   const { shot, lit, links } = useMemo(() => {
     const known = (id: string) => (id === 'asc' || id === 'mc' ? chart[id] != null : chart.bodies.some(b => b.id === id))
     const near = focusKey.split(',').filter(id => id && known(id)).slice(0, 2)
+    if (view === 'rise' && near.length) return { shot: (sky: Sky): Shot => sky.riseShot(near[0]), lit: near, links: NO_LINKS }
     if (view === 'body' && near.length) {
       const [a, b] = near
       return {
@@ -107,9 +110,10 @@ export default function FrameShiftWheel({
     first.current = false
     sky.close = close
     sky.showGlyphs = glyphs
+    sky.keepGlyphs = view === 'rise'
     sky.aim(shot(sky), fresh)
     sky.set({ focus: lit, links, band }, fresh)
-  }, [chart, shot, lit, links, close, glyphs, band])
+  }, [chart, shot, lit, links, close, glyphs, band, view])
 
   // The saved copy always carries the whole instrument, whatever the camera
   // was looking at (DOCTRINE.md: PRINT SURFACE).
@@ -118,7 +122,7 @@ export default function FrameShiftWheel({
       const sky = skyRef.current
       if (!sky) return
       sky.close = false
-      sky.backdrop = getComputedStyle(document.documentElement).getPropertyValue('--void').trim()
+      sky.forPaper(getComputedStyle(document.documentElement).getPropertyValue('--void').trim())
       sky.aim(Sky.whole({ size: 0.42, houses: true, aspects: true, offset: true }), true)
       sky.set({ focus: [], links: [], band }, true)
     }
@@ -126,7 +130,7 @@ export default function FrameShiftWheel({
       const sky = skyRef.current
       if (!sky) return
       sky.close = close
-      sky.backdrop = ''
+      sky.forPaper('')
       sky.aim(shot(sky), true)
       sky.set({ focus: lit, links, band }, true)
     }
