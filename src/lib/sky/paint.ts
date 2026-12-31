@@ -12,7 +12,6 @@ export const EC = 0.6
 export const IN = 0.86
 export const wrap = (x: number) => ((x % 360) + 360) % 360
 export const smooth = (t: number) => t * t * (3 - 2 * t)
-export const rng = (seed: number) => { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647 }
 
 export function makeCanvas(w: number, h = w): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement('canvas')
