@@ -1,43 +1,27 @@
-.timeline { margin-top: var(--section); padding-top: 40px; border-top: 1px solid var(--line); }
-.title { font-size: 1.625rem; letter-spacing: 0.03em; }
-.title span { font-family: var(--font-wordmark); font-size: 0.92em; letter-spacing: 0.08em; }
-.intro { margin-top: 14px; max-width: 72ch; }
+.timeline { margin-top: var(--section-gap); }
+.timeline > * + * { margin-top: 22px; }
+.frame { display: block; margin-bottom: 8px; color: var(--copper); }
 
-.strip { position: relative; display: flex; margin-top: 36px; border-top: 1px solid var(--line-strong); }
-.strip span {
-  flex-basis: 0;
-  min-width: 0;
-  overflow: hidden;
-  padding: 10px 4px 10px 8px;
-  font-size: var(--t-small);
-  color: var(--hint);
-  border-left: 1px solid var(--line-strong);
-  white-space: nowrap;
-}
-.strip span[data-current] { color: var(--live); }
-.tick { position: absolute; top: -7px; height: 14px; border-left: 2px solid var(--live); }
+/* The nine periods to scale. Neutral, with the live line on the current one. */
+.strip { position: relative; display: flex; gap: 2px; height: 44px; }
+.seg { display: flex; flex: 1 1 0; min-width: 0; align-items: center; justify-content: center; overflow: hidden; background: var(--surface-2); }
+.segLabel { font-size: 15px; color: var(--text-quiet); }
+.seg[data-current='true'] { box-shadow: inset 0 -2px 0 var(--live); }
+.seg[data-current='true'] .segLabel { color: var(--text-heading); }
+.tick { position: absolute; top: -7px; bottom: 0; width: 1px; background: var(--text-heading); }
 
-.tables { display: grid; grid-template-columns: 1fr 1fr; gap: 40px clamp(40px, 6vw, 96px); margin-top: 32px; align-items: start; }
 .table { width: 100%; border-collapse: collapse; }
-.table caption { padding-bottom: 12px; text-align: left; font-size: 1.1875rem; color: var(--heading); }
-.table tbody tr { border-top: 1px solid var(--line); }
-.table tbody tr:last-child { border-bottom: 1px solid var(--line); }
-.table th, .table td { padding: 9px 12px 10px 0; font-weight: 400; text-align: left; font-variant-numeric: tabular-nums; }
-.table td { color: var(--hint); }
-.table th { width: 24%; color: var(--body); }
+.table caption { padding-bottom: 8px; text-align: left; font-size: 20px; font-weight: 600; color: var(--text-heading); }
+.table th { padding-bottom: 6px; text-align: left; font-size: 16px; font-weight: 400; color: var(--text-quiet); }
+.table td { padding: 8px 10px 9px 0; border-top: 1px solid var(--line); }
 .table td:last-child { padding-right: 0; }
-.table [aria-current] th, .table [aria-current] td { color: var(--heading); }
-.table [aria-current] td:last-child { color: var(--live); }
-
-@media (max-width: 900px) {
-  .tables { grid-template-columns: 1fr; }
+.lord { font-size: 19px; color: var(--text-heading); }
+.now { font-size: 17px; line-height: 1.25; color: var(--text-heading); }
+.row[data-current='true'] { box-shadow: inset 2px 0 0 var(--live); }
+.row[data-current='true'] .lord { padding-left: 12px; }
+.row td:nth-child(2), .row td:nth-child(3) { white-space: nowrap; }
+@media (max-width: 860px) {
+  .table :global(.t-degree) { font-size: 13.5px; }
+  .row td:nth-child(2) { white-space: normal; }
 }
-@media (max-width: 760px) {
-  /* Ticks only, with the current period named under its own. */
-  .strip { height: 44px; }
-  .strip span { height: 10px; padding: 0; font-size: 0; }
-  .strip span[data-current] { overflow: visible; padding-top: 12px; font-size: var(--t-small); }
-}
-@media print {
-  .timeline { break-inside: avoid; }
-}
+@media print { .row { break-inside: avoid; } }

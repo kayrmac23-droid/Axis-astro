@@ -1,12 +1,12 @@
 import type { Metadata,Viewport } from 'next'
-import { Cinzel, Courier_Prime, Newsreader } from 'next/font/google'
+import { Cinzel, Newsreader, Courier_Prime } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import SiteHeader from '@/components/SiteHeader'
 import SiteFooter from '@/components/SiteFooter'
-import Starfield from '@/components/Starfield'
 import './globals.css'
 
+// AXIS, TROPICAL and SIDEREAL, nowhere else.
 const cinzel = Cinzel({
   subsets: ['latin'],
   weight: '400',
@@ -14,16 +14,18 @@ const cinzel = Cinzel({
   display: 'swap',
 })
 
+// Everything read, pressed or filled in. Variable in weight and optical size,
+// so a headline and a caption are drawn for their size.
 const newsreader = Newsreader({
   subsets: ['latin'],
   weight: 'variable',
-  // The optical-size axis: finer strokes in headings, sturdier ones in text.
-  axes: ['opsz'],
   style: ['normal', 'italic'],
+  axes: ['opsz'],
   variable: '--font-newsreader',
   display: 'swap',
 })
 
+// Positions only: degrees, signs, houses.
 const courierPrime = Courier_Prime({
   subsets: ['latin'],
   weight: ['400', '700'],
@@ -31,38 +33,21 @@ const courierPrime = Courier_Prime({
   display: 'swap',
 })
 
-const SITE_TITLE = 'AXIS — Precision Dual-System Astrology'
-const SITE_DESCRIPTION = 'Two zodiacs, two accounts of one person, each read in its own technique. AXIS holds the divergence open and never merges them.'
-
-// The share image and the icons are file conventions in this folder
-// (opengraph-image.png, icon.svg, apple-icon.png). On Vercel, Next resolves
-// their absolute URLs from the deployment's own address, so no metadataBase.
 export const metadata: Metadata = {
-  title: SITE_TITLE,
-  description: SITE_DESCRIPTION,
-  openGraph: {
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-    siteName: 'AXIS',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: SITE_TITLE,
-    description: SITE_DESCRIPTION,
-  },
+  title: 'AXIS — Precision Dual-System Astrology',
+  description: 'Two zodiacs, two accounts of one person, each read in its own technique. AXIS holds the divergence open and never merges them.',
 }
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  themeColor: '#02030a',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${cinzel.variable} ${newsreader.variable} ${courierPrime.variable}`}>
       <body>
-        <Starfield />
         <SiteHeader />
         {children}
         <SiteFooter />

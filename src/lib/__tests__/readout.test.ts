@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { ChartData, DualChartData, PlanetPosition, BirthData } from '../astro-calc'
-import { buildReadoutRows, buildFlips, countBodies, dms, lonStr, ZODIAC_GLYPHS } from '../readout'
+import { buildReadoutRows, buildFlips, countBodies, dms, lonStr } from '../readout'
 
 const SIGNS = [
   'Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo',
@@ -49,18 +49,18 @@ describe('buildFlips', () => {
     expect(flips.map(f => f.id)).toEqual(['sun'])
   })
 
-  it('formats both frames as sign · house and never reconciles them', () => {
+  it('formats both frames as sign and house, and never reconciles them', () => {
     const [sun] = buildFlips(buildReadoutRows(mkDual()))
-    expect(sun.tCell).toBe('Leo · H5')
-    expect(sun.sCell).toBe('Cancer · H4')
+    expect(sun.tCell).toBe('Leo, 5th house')
+    expect(sun.sCell).toBe('Cancer, 4th house')
   })
 
-  it('marks both when the whole-sign house moves too', () => {
+  it('marks sign and house when the whole-sign house moves too', () => {
     const [sun] = buildFlips(buildReadoutRows(mkDual()))
     expect(sun.signal).toBe('Sign and house')
   })
 
-  it('marks the sign alone when only the sign changes', () => {
+  it('marks sign alone when only the sign changes', () => {
     const data = mkDual()
     // Same house in both frames, different sign.
     data.tropical.planets = [mkPlanet('Sun', 125, 5)]
@@ -90,15 +90,15 @@ describe('formatting', () => {
     expect(dms(12.999)).toBe('13°00′')
   })
 
-  it('renders a longitude as degree-in-sign plus the sign glyph', () => {
-    expect(lonStr(125)).toBe('5°00′ ♌︎')
+  it('renders a longitude as degree-in-sign and the sign name', () => {
+    expect(lonStr(125)).toBe('5°00′ Leo')
   })
 
   it('rolls a near-boundary longitude into the next sign instead of printing 30°00′', () => {
     // 59.996° rounds to 60.0° → must read 0°00′ Gemini, never "30°00′ Taurus".
-    expect(lonStr(59.996)).toBe('0°00′ ' + ZODIAC_GLYPHS[2])
+    expect(lonStr(59.996)).toBe('0°00′ Gemini')
     // Wrap-around at 360°: rolls into 0°00′ Aries, not 30°00′ Pisces.
-    expect(lonStr(359.996)).toBe('0°00′ ' + ZODIAC_GLYPHS[0])
+    expect(lonStr(359.996)).toBe('0°00′ Aries')
   })
 })
 

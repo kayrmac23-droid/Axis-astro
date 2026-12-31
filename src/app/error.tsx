@@ -6,7 +6,7 @@
 // Inside the root layout, so the site chrome and global styles still apply.
 import { useEffect } from 'react'
 import Link from 'next/link'
-import styles from './guides/guides.module.css'
+import styles from '@/app/pages.module.css'
 
 export default function Error({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
@@ -15,15 +15,15 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
 
   return (
     <main className={styles.main}>
-      <section className={`${styles.hero} ${styles.only}`}>
-        <h1 className={styles.h1}>This page hit an error</h1>
-        <p className={styles.lede}>
+      <section className={styles.hero}>
+        <h1 className="t-page">This page hit an error</h1>
+        <p className="t-standfirst">
           Nothing you entered is lost on our side, and your chart is not the problem. Try the
-          page again. If it keeps failing, start from the home page.
+          page again; if it keeps failing, start from the beginning.
         </p>
         <div className={styles.ctas}>
-          <button type="button" onClick={() => retry()} className={styles.primary}>Try again</button>
-          <Link href="/" className={styles.link}>Go to the home page</Link>
+          <button type="button" onClick={() => retry()} className={styles.solid}>Try again</button>
+          <Link href="/" className="ax-link">Back to the start</Link>
         </div>
       </section>
     </main>

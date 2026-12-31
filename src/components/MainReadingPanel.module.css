@@ -1,0 +1,29 @@
+/* MainReadingPanel — one entry per planet. The prose, the marks and the errors
+   are LetterPanel's; here only the entries and their headings. */
+.intro { display: grid; gap: 14px; margin-bottom: var(--section-gap); }
+
+.entry + .entry { margin-top: var(--section-gap); }
+.name { display: block; }
+/* Both placements, at the same size (DOCTRINE: THE MAIN READING 3). */
+.signs { display: flex; flex-wrap: wrap; gap: 4px 34px; margin-top: 12px; font-size: 25px; line-height: 1.3; letter-spacing: 0; }
+.signs > span { white-space: nowrap; }
+.signs i { font-style: normal; }
+.signs :global(.t-chart) { margin-right: 6px; color: var(--text-quiet); }
+.changed { color: var(--changed); }
+.prose { margin-top: 26px; }
+
+/* A heading still waiting for its prose is quieter and sits close, so the list
+   below the writing reads as contents. */
+.entry[data-empty='true'] { margin-top: 26px; }
+.entry[data-empty='true'] .name { font-size: 26px; color: var(--text-quiet); }
+.entry[data-empty='true'] .signs { margin-top: 4px; font-size: 20px; color: var(--text-quiet); }
+.entry[data-empty='true'] .changed { color: inherit; }
+.intro + .entry[data-empty='true'] { margin-top: 0; }
+
+@media screen and (max-width: 860px) {
+  .signs { gap: 2px 24px; margin-top: 8px; font-size: 22px; }
+}
+@media print {
+  .wait { display: none; }
+  .heading { break-inside: avoid; break-after: avoid; }
+}

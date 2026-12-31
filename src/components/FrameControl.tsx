@@ -1,49 +1,46 @@
 'use client'
 /* ============================================================
-   FrameControl — the TROPICAL / SIDEREAL switch above the wheel,
-   with the offset between them. It turns the ring; positions
-   never follow it (DOCTRINE.md: CO-VISIBILITY).
+   FrameControl — the TROPICAL / SIDEREAL switch that turns the
+   ring, and the Lahiri offset beside it. Positional data never
+   follows it (DOCTRINE.md: CO-VISIBILITY).
 
-   The Δ is the chart's Lahiri offset and holds still in both
-   frames (DOCTRINE.md: FRAME-SHIFT WHEEL 3), never the angle the
-   ring happens to be at.
+   The offset is the chart's own and holds still in both frames
+   (DOCTRINE.md: FRAME-SHIFT WHEEL 3). It is not a third state.
    ============================================================ */
 import styles from './FrameControl.module.css'
 
-type Frame = 'tropical' | 'sidereal'
-
 interface FrameControlProps {
-  frame: Frame
-  onFrameChange: (frame: Frame) => void
+  frame: 'tropical' | 'sidereal'
+  onFrameChange: (frame: 'tropical' | 'sidereal') => void
   /** Lahiri offset, already formatted (e.g. "24°13′"). */
   ayanamsa: string
+  /** A position to show under each name, e.g. what the wheel is looking at. */
+  notes?: { tropical: string; sidereal: string } | null
+  /** What the wheel is looking at, named between the two sides. */
+  title?: string
+  /** Drop the offset line (it is shown elsewhere beside the wheel). */
+  compact?: boolean
   /** Accessible name for the button group. */
   label?: string
 }
 
-const FRAMES: { id: Frame; name: string; from: string }[] = [
-  { id: 'tropical', name: 'TROPICAL', from: 'from the equinox' },
-  { id: 'sidereal', name: 'SIDEREAL', from: 'from the stars' },
-]
-
-export default function FrameControl({ frame, onFrameChange, ayanamsa, label = 'Which zodiac the ring shows' }: FrameControlProps) {
-  const button = (f: typeof FRAMES[number]) => (
-    <button
-      key={f.id}
-      type="button"
-      className={styles.frame}
-      aria-pressed={frame === f.id}
-      onClick={() => onFrameChange(f.id)}
-    >
-      <span className={styles.name}>{f.name}</span>
-      <span className={styles.from}>{f.from}</span>
-    </button>
-  )
+export default function FrameControl({
+  frame, onFrameChange, ayanamsa, notes, title, compact = false, label = 'Turn the zodiac',
+}: FrameControlProps) {
   return (
-    <div className={styles.row} role="group" aria-label={label}>
-      {button(FRAMES[0])}
-      <span className={styles.offset}>Δ {ayanamsa} · LAHIRI OFFSET</span>
-      {button(FRAMES[1])}
+    <div className={styles.control}>
+      <div className={styles.switch} role="group" aria-label={label}>
+        {(['tropical', 'sidereal'] as const).map(f => (
+          <button key={f} type="button" className={styles.side} aria-pressed={frame === f} onClick={() => onFrameChange(f)}>
+            <span className="t-chart">{f.toUpperCase()}</span>
+            {notes && <span className={`t-degree ${styles.note}`}>{notes[f]}</span>}
+          </button>
+        ))}
+        {title && <p className={styles.title}>{title}</p>}
+      </div>
+      {!compact && (
+        <p className={styles.offset}>Lahiri offset <span className="t-degree">{ayanamsa}</span></p>
+      )}
     </div>
   )
 }

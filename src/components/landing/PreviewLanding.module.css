@@ -1,118 +1,69 @@
-/* The home page. One object, the wheel; everything else is type and thin lines. */
-.root {
-  width: 100%;
+/* The first screen: the words at the left, the whole wheel at the right, clear
+   of the birth form at the foot. */
+.home { position: relative; display: flex; flex-direction: column; min-height: max(100svh, 800px); }
+.home > * { position: relative; }
+.home > .sky { position: absolute; inset: 0; overflow: hidden; }
+/* A square centred on the plate's centre (Plate x/y), sized so the ring meets
+   the plate's radius: .335 of the smaller side / .395. */
+.wheel {
+  position: absolute;
+  left: 75.2%; top: 45.7%;
+  height: 84.8%;
+  aspect-ratio: 1;
+  max-width: 60%;
+  transform: translate(-50%, -50%);
+}
+
+.say { flex: 1; width: 48%; padding: clamp(30px, 6vh, 64px) 0 30px var(--gutter); pointer-events: none; }
+.say > * { pointer-events: auto; }
+.headline { font-size: clamp(44px, 4.72vw, 76px); line-height: 1.0; letter-spacing: -0.02em; font-weight: 400; color: var(--text-heading); }
+.headline span { display: block; }
+.standfirst { margin-top: 20px; max-width: 520px; text-wrap: balance; }
+.turn { margin-top: 26px; max-width: 430px; }
+.skyLabel { min-height: 24px; font-size: 17px; line-height: 1.35; color: var(--text-quiet); text-align: center; }
+
+.form { z-index: 2; padding: 20px var(--gutter) 24px; border-top: 1px solid var(--line); background: var(--void); }
+.failed { margin-top: 14px; font-size: 19px; color: var(--error-text); }
+
+/* The form takes two rows here, so the sky keeps its own height above it. */
+@media (min-width: 861px) and (max-width: 1100px) {
+  .home > .sky { bottom: auto; height: 740px; }
+  .wheel { max-width: 62%; }
+  .say { min-height: 520px; }
+}
+
+/* Below the first screen */
+.band {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-5) clamp(40px, 7vw, 110px);
   max-width: var(--page-max);
   margin: 0 auto;
-  padding: 0 var(--page-pad);
+  padding: var(--band-gap) var(--gutter) 0;
 }
+.lede > * + * { margin-top: 20px; }
+.duo { text-align: center; }
+.account { padding: 0 18px; }
+.account .t-chart, .duo h3 { color: var(--text); }
+.degree { display: block; margin-top: 4px; color: var(--copper); }
+.account p { margin: 10px auto 0; max-width: 19em; }
+.account + canvas { margin: 18px 0; }
+.both { margin-top: 52px; padding: 0 18px; }
+.duo .both h3 { color: var(--copper); }
+.both p { margin: 10px auto 0; max-width: 13em; }
+.links { display: flex; flex-wrap: wrap; gap: 14px 34px; }
+.facts > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 4px 24px; padding: 16px 0 18px; border-top: 1px solid var(--line); }
 
-/* ─── Headline and wheel ──────────────────────────── */
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(32px, 4.5vw, 72px);
-  align-items: center;
-  padding: 28px 0 0;
-}
-
-.headline {
-  font-size: var(--t-display);
-  line-height: 1.04;
-  letter-spacing: -0.022em;
-}
-.headline span { display: block; }
-.headline span + span { margin-top: 0.36em; }
-
-.lede {
-  margin-top: 28px;
-  max-width: 32ch;
-  font-size: var(--t-lead);
-  line-height: 1.5;
-}
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 28px;
-  margin-top: 32px;
-}
-.primary { composes: ax-btn ax-btn-solid from global; }
-.link { composes: ax-link from global; }
-.terms { margin-top: 12px; color: var(--hint); }
-
-/* The whole wheel fits a laptop screen under the header, with its switch. */
-.instrument {
-  justify-self: end;
-  width: 100%;
-  max-width: max(460px, calc(100svh - 176px));
-}
-/* Holds the wheel's box and its caption until the sky answers. */
-.wheelHold { width: 100%; padding-bottom: calc(100% + 88px); }
-
-/* ─── One sky, two zodiacs ────────────────────────── */
-.two,
-.cast {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(32px, 6vw, 96px);
-  align-items: start;
-  margin-top: var(--section);
-  padding-top: clamp(48px, 5vw, 72px);
-  border-top: 1px solid var(--line);
-}
-.twoCopy p,
-.castCopy p { margin-top: 20px; max-width: 42ch; }
-.twoCopy .link { display: inline-block; margin-top: 12px; }
-.figure { font-family: var(--font-mono); font-size: 0.9em; color: var(--heading); white-space: nowrap; }
-
-.zodiacs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px clamp(24px, 3vw, 48px);
-}
-.zodiac {
-  font-family: var(--font-wordmark);
-  font-size: 1.3125rem;
-  letter-spacing: 0.08em;
-}
-.zodiacs p { margin-top: 10px; }
-
-.sky { width: 100%; margin-top: 40px; border-collapse: collapse; }
-.sky caption { padding-bottom: 14px; text-align: left; color: var(--hint); }
-.sky tr { border-top: 1px solid var(--line); }
-.sky th { width: 26%; padding: 11px 0; font-weight: 400; text-align: left; color: var(--heading); }
-.sky td { padding: 11px 0 11px 12px; font-family: var(--font-mono); font-size: 0.9375rem; color: var(--body); white-space: nowrap; }
-.sky .changed { color: var(--changed); }
-.glyph { display: inline-block; width: 1.8em; font-family: var(--font-mono); color: var(--copper); }
-
-/* ─── Birth form ──────────────────────────────────── */
-.cast {
-  padding-bottom: var(--section);
-  scroll-margin-top: 72px;
-}
-.error {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 24px;
-  margin-top: 24px;
-  color: var(--danger-text);
-}
-
-@media (max-width: 1040px) {
-  .hero, .two, .cast { grid-template-columns: minmax(0, 1fr); }
-  .hero { padding-top: 40px; }
-  .instrument { justify-self: center; max-width: 660px; }
-  .twoCopy p, .castCopy p { max-width: 60ch; }
-}
-
-@media (max-width: 560px) {
-  .hero { padding-top: 28px; gap: 40px; }
-  .lede { margin-top: 20px; }
-  .actions { margin-top: 24px; }
-  .cast { scroll-margin-top: 16px; }
-  .sky { margin-top: 28px; }
-  .sky .glyph { display: none; }
-  .sky td { font-size: 0.8125rem; padding-left: 8px; }
-  .zodiacs { gap: 20px; }
+@media (max-width: 860px) {
+  .home { display: block; min-height: 0; }
+  .home > .sky { top: 52px; bottom: auto; height: 412px; }
+  .wheel { left: 50%; top: 50%; height: 100%; max-width: 100%; aspect-ratio: auto; width: 100%; }
+  .say { width: auto; padding: 26px 18px 0; text-align: center; }
+  .headline { font-size: min(10.6vw, 55px); line-height: 1.03; }
+  .standfirst { margin: 12px auto 0; }
+  .turn { margin: 16px auto 0; }
+  .form { margin-top: 22px; padding: 18px 18px 26px; }
+  .band { grid-template-columns: minmax(0, 1fr); padding-top: var(--band-gap); }
+  .account, .both { padding: 0; }
+  .facts > div { grid-template-columns: minmax(0, 1fr); }
 }

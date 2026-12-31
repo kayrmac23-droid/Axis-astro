@@ -1,0 +1,2 @@
+.rulers { display: block; width: 100%; height: 274px; }
+@media (max-width: 860px) { .rulers { height: 190px; } }

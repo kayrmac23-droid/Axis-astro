@@ -1,6 +1,10 @@
 'use client'
-/* EpochScrubber — the offset between the two zodiacs against the year, from the
-   same formula as the chart and the footer (lib/ayanamsa.ts). */
+/* ============================================================
+   EpochScrubber — the Lahiri offset against the year, moved here
+   from the landing hero when the hero took the real frame-shift
+   wheel (DOCTRINE: FRAME-SHIFT WHEEL 7). Works it out from the same formula as the chart, the dossier
+   and the footer (lib/ayanamsa.ts).
+   ============================================================ */
 import { useEffect, useState } from 'react'
 import { lahiriAyanamsaForDate } from '@/lib/ayanamsa'
 import { dms } from '@/lib/readout'
@@ -39,18 +43,14 @@ export default function EpochScrubber() {
 
   return (
     <div className={styles.root}>
-      <p className={styles.read} aria-live="off">
-        <span className={styles.offset}>{offsetStr}</span>
-        <span>apart in the year {epoch}</span>
-      </p>
+      <p className={styles.read}>In {epoch} the offset {epoch > today.y ? 'will be' : epoch === today.y ? 'is' : 'was'} <span className="t-degree">{offsetStr}</span></p>
       <input
         type="range" min={EPOCH_MIN} max={EPOCH_MAX} step={1} value={epoch}
         onChange={e => setEpoch(parseInt(e.target.value, 10))}
-        aria-label="Year"
-        aria-valuetext={`${epoch}, ${offsetStr} apart`}
+        aria-label="Year" aria-valuetext={`${epoch}, offset ${offsetStr}`}
         className={styles.slider}
       />
-      <div className={styles.ends}><span>{EPOCH_MIN}</span><span>{EPOCH_MAX}</span></div>
+      <p className={styles.ends}><span>285</span><span>2100</span></p>
     </div>
   )
 }

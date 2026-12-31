@@ -21,9 +21,6 @@ export function entryBodyFor(rowId: string | null): string | null {
   return ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn', 'rahu', 'ketu'].includes(rowId) ? rowId : null
 }
 
-// "The Sun", but "Mercury".
-const THE = new Set(['ascendant', 'sun', 'moon'])
-
 type State = { status: 'loading' } | { status: 'done'; entry: BodyEntry } | { status: 'failed'; message: string; retry: boolean }
 
 interface Props {
@@ -82,27 +79,24 @@ export default function BodyEntryPanel({ birthData, rowId, name }: Props) {
   if (!body) return null
   const state: State = results[body] ?? { status: 'loading' }
 
-  const retry = () => {
-    setResults(prev => { const next = { ...prev }; delete next[body]; return next })
-    setAttempt(n => n + 1)
-  }
-
   return (
-    <section className={styles.entry} aria-live="polite">
-      <h2>{THE.has(body) ? `The ${name}` : name} in both charts</h2>
-      {state.status === 'loading' && <p className={styles.wait}>Reading your chart for this entry. It takes a few seconds.</p>}
+    <section className={styles.entry} aria-label={`${name} entry`} aria-live="polite">
+      <h2 className="t-chapter">{name}, in both charts</h2>
+      {state.status === 'loading' && (
+        <p className="t-note">Writing about your {name}<span className={styles.cursor} aria-hidden="true" /></p>
+      )}
       {state.status === 'failed' && (
         <div className={styles.failed} role="alert">
-          <p>{state.message}</p>
-          {state.retry && <button type="button" className={styles.retry} onClick={retry}>Try again</button>}
+          <span>{state.message}</span>{' '}
+          {state.retry && <button type="button" className="ax-link" onClick={() => { setResults(prev => { const next = { ...prev }; delete next[body]; return next }); setAttempt(n => n + 1) }}>Try again</button>}
         </div>
       )}
       {state.status === 'done' && (
         <div className={styles.cols}>
           {(['tropical', 'sidereal'] as const).map(f => (
-            <div key={f} data-frame={f}>
-              <h3 className={styles.zodiac}>{f.toUpperCase()}</h3>
-              {state.entry[f].split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
+            <div key={f} className={styles.col} data-frame={f}>
+              <h3 className="t-chart">{f.toUpperCase()}</h3>
+              {state.entry[f].split(/\n{2,}/).map((p, i) => <p key={i} className="t-body">{p}</p>)}
             </div>
           ))}
         </div>

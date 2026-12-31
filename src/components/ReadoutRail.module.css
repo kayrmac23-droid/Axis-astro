@@ -1,82 +1,42 @@
-.headline { font-size: var(--t-h1); line-height: 1.06; letter-spacing: -0.018em; padding-top: 6px; }
-.intro { margin-top: 14px; }
-
-.table { width: 100%; margin-top: 26px; border-collapse: collapse; table-layout: fixed; }
-.table thead th:nth-child(1) { width: 20%; }
-.table thead th:nth-child(2) { width: 29%; }
-.table thead th:nth-child(3) { width: 34%; }
-.table th { font-weight: 400; text-align: left; }
-.table thead th { padding: 0 12px 10px 0; font-size: var(--t-small); color: var(--hint); vertical-align: bottom; }
-.table .zodiac,
-.note .zodiac {
-  font-family: var(--font-wordmark);
-  font-size: 1rem;
-  letter-spacing: 0.07em;
-  color: var(--body);
+.count { margin: 10px 0 20px; }
+.table { display: block; width: 100%; }
+.table thead, .table tbody { display: block; }
+.table tr {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1.3fr) minmax(0, 1.42fr) minmax(0, 0.86fr);
+  gap: 0 12px;
+  align-items: start;
 }
+.table th { padding-bottom: 8px; font-weight: 400; text-align: left; color: var(--text-quiet); }
+.table[data-frame='tropical'] th:nth-child(2), .table[data-frame='sidereal'] th:nth-child(3) { color: var(--text-heading); }
+.row { min-height: 60px; padding: 11px 0 12px; border-top: 1px solid var(--line); cursor: pointer; }
+.row td { min-width: 0; padding-top: 2px; font-size: 15px; line-height: 1.35; }
+.row small { display: block; margin-top: 2px; font-size: 15px; line-height: 1.3; color: var(--text-quiet); }
+.row:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--text) 6%, transparent), transparent); }
+.row[data-on='true'] { box-shadow: inset 2px 0 0 var(--live); }
+.row[data-on='true'] td:first-child { padding-left: 12px; }
+.name { display: flex; gap: 10px; align-items: flex-start; font-size: 19px; line-height: 1.25; color: var(--text-heading); }
+.name svg { margin-top: 2px; }
+.changed { color: var(--changed); }
+.delta { font-size: 15px; line-height: 1.35; color: var(--text-quiet); }
+.foot { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.foot p + p { margin-top: 4px; }
+.foot > * + * { margin-top: 12px; }
+.tight { color: var(--text-heading); }
 
-.table tbody tr { border-top: 1px solid var(--line); cursor: pointer; }
-.table tbody th { position: relative; }
-.table tbody tr:last-child { border-bottom: 1px solid var(--line); }
-.table tbody tr:hover { border-top-color: var(--line-bright); }
-/* The chosen one: a thin line and its name, never a fill. */
-.table tbody tr[aria-selected='true'] th::before {
-  content: '';
-  position: absolute;
-  top: -1px;
-  bottom: 0;
-  left: -16px;
-  border-left: 2px solid var(--live);
+@media screen and (max-width: 860px) {
+  .table tr { grid-template-columns: 104px minmax(0, 1fr) minmax(0, 1fr); gap: 0 8px; }
+  .table th:last-child { display: none; }
+  /* The change of sign goes under the name, so all three stay in view. */
+  .delta { grid-column: 1 / -1; margin-top: 4px; }
+  .row small { font-size: 14px; }
+  .name { font-size: 18px; gap: 8px; }
+  .row :global(.t-degree) { font-size: 13.5px; letter-spacing: -0.03em; }
 }
-.table tbody tr[aria-selected='true'] .name { color: var(--live); }
-.table tbody tr:focus-visible { outline-offset: -2px; }
-.table tbody th,
-.table tbody td { padding: 11px 12px 12px 0; vertical-align: baseline; line-height: 1.4; }
-.table tbody td:last-child { padding-right: 0; }
-
-.name { font-size: 1.1875rem; color: var(--heading); }
-.glyph { margin-left: 8px; font-family: var(--font-mono); color: var(--copper); }
-.pos { font-family: var(--font-mono); font-size: 0.875rem; color: var(--heading); }
-.pos[data-changed],
-.change[data-changed] { color: var(--changed); }
-.sub { display: block; font-size: 0.9375rem; color: var(--hint); }
-.house { font-family: var(--font-mono); font-size: 0.875rem; }
-.change { font-family: var(--font-mono); font-size: 0.875rem; color: var(--hint); }
-.entry {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  font-size: var(--t-small);
-  color: var(--copper);
-  text-underline-offset: 4px;
-}
-
-.note { margin-top: 18px; font-size: var(--t-small); line-height: 1.5; color: var(--hint); }
-.note ul { margin-top: 4px; list-style: none; }
-.note .zodiac { font-size: 0.875rem; }
-.note [data-tight] { color: var(--heading); font-weight: 600; }
-
-.folded { display: none; }
-
-@media (max-width: 760px) {
-  .table tbody tr[aria-selected='true'] th::before { left: -12px; }
-  .table thead th:nth-child(1) { width: 28%; }
-  .table thead th:nth-child(2) { width: 34%; }
-  .table thead th:nth-child(3) { width: 38%; }
-  .table thead th:last-child, .table tbody td:last-child { display: none; }
-  .folded { display: block; margin-top: 4px; }
-  .name { font-size: 1.125rem; }
-  .glyph { margin-left: 6px; }
-  .table .zodiac { letter-spacing: 0.05em; }
-}
-
 @media print {
-  .folded { display: none; }
-  .screenOnly, .entry { display: none; }
-  .headline { font-size: 1.75rem; }
-  .table { margin-top: 14px; }
-  .table tbody tr { break-inside: avoid; }
-  .table tbody th, .table tbody td { padding-top: 6px; padding-bottom: 6px; line-height: 1.3; }
-  .table tbody tr[aria-selected='true'] th::before { display: none; }
-  .table tbody tr[aria-selected='true'] .name { color: var(--heading); }
+  /* The table starts its own page, so its head is never left behind. */
+  .placements { break-before: page; }
+  .screenOnly { display: none; }
+  .name { display: flex !important; }
+  .row { break-inside: avoid; }
 }

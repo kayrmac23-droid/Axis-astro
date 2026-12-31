@@ -1,48 +1,41 @@
 // lib/birth-form.ts
 //
-// The birth form's own checks. A date that never happened is refused by the
-// server; the wrong half of the day is not, because it casts a real chart for
-// someone else. So the form never picks AM or PM for the reader, and it is not
-// ready until the date exists and the time is one a 12-hour clock can show.
+// The birth form's own checks, in the words the reader sees. A date that never
+// happened is refused by the server too; a time left half filled in is not, and
+// casts a real chart for someone else. So the form never guesses either one.
 import { isValidCalendarDate } from '@/lib/tz'
 
-export type HalfDay = 'AM' | 'PM'
+export interface BirthDate { year: number; month: number; day: number }
+export interface BirthTime { hour: number; minute: number }
 
-/** `incomplete` is still being typed; `invalid` is wrong whatever comes next. */
-export interface FieldCheck {
-  state: 'incomplete' | 'invalid' | 'ok'
-  /** Shown beside the field. */
-  note: string
-}
-
-/** The time is typed and only the half of the day is missing. */
-export const CHOOSE_HALF_DAY = 'Choose am or pm'
-
-const check = (state: FieldCheck['state'], note: string): FieldCheck => ({ state, note })
-const isDigits = (s: string) => /^\d*$/.test(s)
-// A lone 0 is the start of "05", so it is not yet a wrong answer.
-const isTyping = (s: string) => s === '' || s === '0'
-
-export function checkBirthDate({ day, month, year }: { day: string; month: string; year: string }): FieldCheck {
-  if (![day, month, year].every(isDigits)) return check('invalid', 'Numbers only')
-  if (Number(month) > 12) return check('invalid', 'Months run 1 to 12, and the day goes first')
-  if (isTyping(day) || isTyping(month) || year.length < 4) return check('incomplete', '')
+/** The value of a date input: "YYYY-MM-DD", or null when it is not a real day. */
+export function parseBirthDate(value: string): BirthDate | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  if (!m) return null
+  const [year, month, day] = m.slice(1).map(Number)
   // The API takes years 1–9999; isValidCalendarDate alone would pass year 0.
-  if (Number(year) < 1 || !isValidCalendarDate(Number(year), Number(month), Number(day))) return check('invalid', 'There is no such date')
-  return check('ok', '')
+  return year >= 1 && isValidCalendarDate(year, month, day) ? { year, month, day } : null
 }
 
-export function checkBirthTime({ hour, minute, ampm }: { hour: string; minute: string; ampm: HalfDay | '' }): FieldCheck {
-  if (![hour, minute].every(isDigits)) return check('invalid', 'Numbers only')
-  if (Number(hour) > 12) return check('invalid', 'Hours run 1 to 12')
-  if (hour === '00') return check('invalid', 'Midnight is 12 am')
-  if (Number(minute) > 59) return check('invalid', 'Minutes run 0 to 59')
-  if (isTyping(hour) || minute === '') return check('incomplete', '')
-  if (!ampm) return check('incomplete', CHOOSE_HALF_DAY)
-  return check('ok', '')
+/** The value of a time input: "HH:MM" on a 24-hour clock, seconds ignored. */
+export function parseBirthTime(value: string): BirthTime | null {
+  const m = /^(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/.exec(value)
+  if (!m) return null
+  const [hour, minute] = m.slice(1).map(Number)
+  return hour <= 23 && minute <= 59 ? { hour, minute } : null
 }
 
-/** A 12-hour clock hour (1–12) as 0–23. */
-export function to24Hour(hour: string, ampm: HalfDay): number {
-  return (Number(hour) % 12) + (ampm === 'PM' ? 12 : 0)
+/** `partial` is the browser's report that something is typed but unfinished
+ *  (validity.badInput): the value is then empty, and saying "add your date"
+ *  would deny what the reader can see they typed. */
+export function birthDateProblem(value: string, partial = false): string | null {
+  if (parseBirthDate(value)) return null
+  return value || partial ? 'That date is not complete, or never happened. Check the day, month and year.' : 'Add your date of birth.'
+}
+
+export function birthTimeProblem(value: string, partial = false): string | null {
+  if (parseBirthTime(value)) return null
+  return partial
+    ? 'That time is not complete. Check the hour, the minutes, and am or pm.'
+    : 'Add your time of birth, or choose “I don’t know my time”.'
 }

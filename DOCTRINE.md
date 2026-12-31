@@ -45,7 +45,7 @@ Never "Synthesis". Never "Integration". Never "The Gap". The two separate readin
 **the Tropical account** and **the Sidereal account**.
 
 **Vocabulary hierarchy (strict):**
-- **Offset** = the geometric quantity only — the `24°13′ LAHIRI OFFSET` wheel callout,
+- **Offset** = the geometric quantity only — the `Lahiri offset 24°13′` wheel callout,
   the Δ column. Never the meaning.
 - **Divergence** = the meaning — the reading layer and the brand term.
 - **"Gap" and "distance" are NOT product terms.** Remove them from copy where they name
@@ -61,8 +61,8 @@ CSS class names (which are renamed to the Divergence family).
 No UI may hide one system while showing the other. Tropical and Sidereal are always
 presented together — wheels, fact tables, readings.
 
-The main reading names neither chart in its prose, and "Where this comes from" names both under
-every theme (THE READING AS ONE DOCUMENT 4). The Tropical account and the Sidereal account are
+The main reading names both charts in every heading, at the same size (THE MAIN READING, PLANET BY
+PLANET 3). The Tropical account and the Sidereal account are
 unlocked together, never one without the other.
 
 ## READING SURFACE (rewritten 29 December 2026)
@@ -96,11 +96,11 @@ moving the buttons. Each screen has one filled copper button. The two-tier coppe
 
 No gradient may blend two accent colors (e.g. copper→cyan). Use a single-accent treatment.
 
-Status: implemented. The tokens are in `src/app/globals.css`.
+Status: implemented (`src/app/globals.css`).
 
 ## PRINT SURFACE — SAVED EDITION (December 2026, Kay's ruling; replaces the November paper edition)
 
-SAVE DOSSIER · PDF makes a copy to keep, not to print, so it stays dark like the site. The saved PDF keeps the screen theme as it is: the void and the screen palette, with no remap for paper. Backgrounds are forced, so the dark ground and the light text always print together, page margins included. Interactive controls do not print, nor do the starfield and the noise grain. The whole reading prints in reading order, whatever was open on screen.
+"Save as PDF" makes a copy to keep, not to print, so it stays dark like the site. The saved PDF keeps the screen theme as it is: the void and the screen palette, with no remap for paper. Backgrounds are forced, so the dark ground and the light text always print together, page margins included. Interactive controls do not print, nor do the starfield and the noise grain. The whole reading prints in reading order, whatever was open on screen.
 
 ## MOOD (a copper instrument in a night sky; replaces "live telemetry", 29 December 2026)
 
@@ -111,15 +111,16 @@ camera on the wheel before adding anything new.
 - **Type.** Newsreader sets everything you read, press or fill in. Cinzel appears in AXIS, TROPICAL
   and SIDEREAL, nowhere else. Courier Prime sets positions only: degrees, signs, houses.
 - **Capitals.** Only AXIS, TROPICAL, SIDEREAL and the descriptor beside the wordmark. No small
-  capital label above a heading.
+  capital label above a heading. Every other label is in sentence case, "Lahiri offset" and
+  "Save as PDF" included (Kay, December 2026).
 - **Motion.** Movement answers the reader: the ring turns when they switch zodiac, and the camera
   moves to what they are reading about. Nothing fades or slides in on scroll. Under
   `prefers-reduced-motion` the wheel goes straight to its place.
 - **Home page.** It leads with the headline, and AXIS signs it at a smaller size. The whole wheel
-  shows, clear of the birth form, which is on the page.
+  shows, clear of the birth form, which is on the page. The faint copper rings in the
+  ground behind it stay (Kay, December 2026).
 
-Status: implemented, except the camera moving to what the reader is reading about: today it moves on
-"Look closer", on the Chart tab.
+Status: implemented (`src/app/globals.css`, `lib/sky/`, `lib/reading-focus.ts`).
 
 ## PROOF (no fabrication)
 
@@ -143,8 +144,8 @@ Future runs must not "correct" the single-panel layout back to two columns.
 
 3. **Co-visibility is redefined.** It is satisfied by (a) the always-rendered readout
    table — every body with its Tropical column, Sidereal column, and Δ-sign column,
-   shown in *every* toggle state — and (b) the persistent Δ chip / `LAHIRI OFFSET`
-   label in the toggle bar. Interpretive **prose** may follow the active frame;
+   shown in *every* toggle state — and (b) the persistent
+   `Lahiri offset` line beside the wheel. Interpretive **prose** may follow the active frame;
    **positional data never hides.** This is the CO-VISIBILITY section applied to the
    frame-shift wheel: prose can be single-frame precisely because the positional
    readout is not.
@@ -154,7 +155,7 @@ Future runs must not "correct" the single-panel layout back to two columns.
 
 5. **The production wheel is the copper zodiac wheel** (amended 29 December 2026). Its crop is
    always a hard edge, never a fade. The Stellar, graticule and plate treatments are deleted when it
-   ships. Status: implemented (`src/lib/sky-wheel/`); the older treatments are deleted.
+   ships. Status: implemented (`lib/sky/`).
 
 6. **The turn is the signature movement** (MOOD). It runs long enough for the divergence to be
    legible in motion; under `prefers-reduced-motion` it is instant, with the offset still legible
@@ -326,8 +327,8 @@ A section's closing paragraph lands on what living the section's central pattern
 
 The chart is the reason for a claim, never the content of a sentence on its own. Reading prose never contains: an orb figure or orb class (tight, close, moderate, wide, "exact in orb"); aspect motion (applying, separating); a gloss of what a house means; a bare list of the houses a planet rules; a nakshatra's lord and deity given as a pair. Orb and motion set an aspect's weight silently. A lordship, nakshatra lord or deity appears only where it is the reason for the claim, inside the sentence that makes it. A reason never gets its own sentence after the claim. A dasha's dates appear once in a reading. Technique may be shown in full in the Chart tab's entries.
 
-Amended 29 December 2026: the main reading goes further. Its prose names no planet, sign, house, aspect or period at all; the evidence sits under "Where this comes from" (THE READING AS ONE DOCUMENT 4). The rule above governs the Tropical account and the Sidereal account, where the reason stays inside the sentence. The dasha's dates appear once, in the Sidereal account.
-Status: the amendment is not implemented. The rule above: implemented in v10.67; completed in v10.68, including the dasha clause (the Lagna section names the period once, with its dates).
+Amended 29 December 2026: the main reading may name planets, signs, houses, both charts, and a relationship in plain words ("Uranus sits opposite your Moon in the Tropical chart"). It still names no orb, no motion, no house meaning, no nakshatra and no period (THE MAIN READING, PLANET BY PLANET 3). The rule above governs the Tropical account and the Sidereal account in full. The dasha's dates appear once, in the Sidereal account.
+Status: the amendment is implemented with the main reading. The rule above: implemented in v10.67; completed in v10.68, including the dasha clause (the Lagna section names the period once, with its dates).
 
 ---
 
@@ -335,26 +336,41 @@ Status: the amendment is not implemented. The rule above: implemented in v10.67;
 
 The rewrite deletes the fixed order of the Tropical part, the Sidereal part, then The Divergence. That version is kept for history as appendix A9.
 
-1. **One reading about one person.** The main reading takes in everything both charts hold and describes how this person experiences life. It is organised by themes with plain-language titles, never by planet and never by chart.
-2. **No turn-taking.** No theme gives the Tropical account and then the Sidereal one. A theme is built from whatever bears on it in either chart.
-3. **Contradictions stay in** (THE LAW: One life, two charts).
-4. **The evidence is shown, apart from the prose.** Under each theme, "Where this comes from" lists what the theme rests on, Tropical and Sidereal side by side at the same size. A claim that neither chart supports is deleted.
-5. **Statement first, no scenes.** Every theme opens on a plain statement about the reader. Everyday life appears as a habit, never as a staged scene with a cast, a place or a jump in time.
-6. **Specific enough to be wrong.** Every theme carries at least one claim that a different chart would contradict.
-7. **One plan from both charts.** An analysis pass the reader never sees reads both charts in full and chooses the themes before any prose is written. It records where the charts point the same way, where they differ and where they pull against each other. Pointing the same way is never written as proof (FRAME TECHNIQUE 3). The writer receives the plan, a short style brief and examples, never the rubric. The rubric checks finished prose only.
-8. **The Tropical account and the Sidereal account** are two separate readings, available after payment. Neither is the template for the other. The Tropical account opens on the shape of the chart and is organised by three to five themes, never by planet. The Sidereal account is organised by its own technique: the Lagna lord as the spine, the house lords, and whether the strongest indications point the same way or tilt. It ends on the current chapter (FRAME TECHNIQUE 4). In each account an aspect belongs to one theme and is never re-derived. This meets LENGTH (2).
-9. **Not ruled yet:** how much of the main reading is free, and how long it is. Compatibility keeps its own order (COMPATIBILITY 7) until Kay rules on it.
+**1, 2 and 4–7. Replaced** by THE MAIN READING, PLANET BY PLANET, below. The earlier text is appendix A11.
+
+**3. Contradictions stay in** (THE LAW: One life, two charts).
+
+**8. The Tropical account and the Sidereal account** are two separate readings, available after payment. Neither is the template for the other. The Tropical account opens on the shape of the chart and is organised by three to five themes, never by planet. The Sidereal account is organised by its own technique: the Lagna lord as the spine, the house lords, and whether the strongest indications point the same way or tilt. It ends on the current chapter (FRAME TECHNIQUE 4). In each account an aspect belongs to one theme and is never re-derived. This meets LENGTH (2).
+
+**9. Not ruled yet:** how much of the main reading is free, and how long it is. Compatibility keeps its own order (COMPATIBILITY 7) until Kay rules on it.
 
 Amended December 2026: without a birth time by THE READING WITHOUT A BIRTH TIME; the length by LENGTH FOLLOWS EVIDENCE.
 
-Status: ratified, not implemented. The live letter still writes three parts in the order this rewrite deletes.
+Status: the main reading is implemented (THE MAIN READING, PLANET BY PLANET). The two separate accounts are not. The three-part letter this rewrite deletes shows only when `NEXT_PUBLIC_AXIS_MAIN_READING=false`.
+
+---
+
+## THE MAIN READING, PLANET BY PLANET (29 December 2026)
+
+Kay's ruling of 29 December 2026. It becomes law when Kay merges the pull request that adds it (#338), and replaces points 1, 2, 4, 5, 6 and 7 of THE READING AS ONE DOCUMENT. Points 3, 8 and 9 stand.
+
+1. **One reading about one person, one entry per planet.** The rising sign, the Sun, Moon, Mercury, Venus, Mars, Jupiter and Saturn, and the North node.
+2. **Two placements, one person.** Each entry works from the planet's whole placement in both charts (sign, house, condition, ruler and closest relationships) and describes what the two do together in the person. It never describes one chart and then the other. That belongs to the Tropical account and the Sidereal account.
+3. **The evidence is in the open.** Every heading gives both placements at the same size. An entry names any other planet it relies on, and that planet's chart. A claim neither chart supports is deleted. "Where this comes from" is dropped.
+4. **No scenes.** Everyday life appears as a habit, never as a staged scene with a cast, a place or a jump in time.
+5. **Specific enough to be wrong.** Every entry carries at least one claim a different chart would contradict, and rests on more than the two signs.
+6. **One plan from both charts**, made before any prose is written. It decides what each pair does together, and gives a pattern that several planets share to one of them. The writer receives the plan, a short brief and examples, never the rubric.
+
+THE LAW is unchanged. "What the two do together" describes the person. The charts stay two.
+
+Status: implemented; the default reading (Kay, 30 December 2026). Not measured against the model.
 
 ---
 
 ## READING AND CHART (ratified December 2026)
 
 The results page has two tabs. Chart holds the frame-shift wheel and readout, unchanged (FRAME-SHIFT WHEEL 1, 3, 5, 6). Selecting a body opens its entry in both frames side by side, where technique may be shown. Reading holds the main reading (THE READING AS ONE DOCUMENT). The Tropical account and the Sidereal account each have their own place, open after payment (amended 29 December 2026). The results page opens on Chart, where the wheel turns once, with a link to the Reading. This replaces FRAME-SHIFT WHEEL 2 and restates FRAME-SHIFT WHEEL 4 for this layout.
-Status: the two tabs are implemented. The main reading and the two separate accounts are not.
+Status: the two tabs are implemented, and the main reading. The two separate accounts are not.
 
 ---
 
@@ -376,8 +392,8 @@ Status: (1) implemented in v10.61. (2) and (5) pending. (2) will be met by the l
 Ratified by Kay on 6 December 2026, as proposed in PR #283 (prompt audit 2026-12).
 
 1. **Houses.** Whole Sign houses in both frames.
-2. **A matching house is arithmetic.** A body keeps its house number exactly when it and the Ascendant both change sign or both keep it. A matching house number is never interpreted, never "the same arena" and never agreement. Only a changed house is divergence content.
-3. **THE LAW applies to agreement too.** No sentence may rank one frame over the other, stack one on the other, confirm one by the other, or flatten the two into one picture. A sign held in both frames is read twice, once by each frame in its own terms, and adds no certainty. In the main reading it is listed under both charts as evidence and never offered as confirmation (amended 29 December 2026).
+2. **A matching house is arithmetic.** A body keeps its house number exactly when it and the Ascendant both change sign or both keep it. A matching house number is never interpreted, never "the same arena" and never agreement. Only a changed house is divergence content. In the main reading a house number the two charts share may be used as evidence; the match itself is never offered as agreement or confirmation (amended 29 December 2026).
+3. **THE LAW applies to agreement too.** No sentence may rank one frame over the other, stack one on the other, confirm one by the other, or flatten the two into one picture. A sign held in both frames is read twice, once by each frame in its own terms, and adds no certainty. In the main reading a sign the two charts share may be used as evidence, and the match itself is never offered as agreement or confirmation (amended 29 December 2026).
 4. **The Sidereal frame uses Jyotish technique only**: whole-sign graha drishti and same-sign conjunction; Jyotish sign status (exalted, moolatrikona, own, friend's, neutral, enemy's, debilitated); nakshatra lord and deity; house lordship; the dasha read as a chapter: the mahadasha and antardasha lords read through their natal condition, the houses they rule and occupy, and what the period brings to the foreground, in the present tense, with no events and no forecasts. Its dates appear once. No Tropical analogue is computed or written without its own ruling (amended December 2026). It uses no Western degree aspects, no Uranus, Neptune or Pluto as grahas, and no domicile, detriment, fall or peregrine.
 5. **The Divergence is written in the second person**, like the rest of the reading (amended December 2026; previously third person). No gendered pronoun is ever used of the reader. Status: implemented in v10.69.
 6. **Unknown birth time.** A body whose sign changes during the birth day has no single sign; copy and prose name both signs or neither. Extended December 2026 by THE READING WITHOUT A BIRTH TIME, and to a known but imprecise time by BIRTH-TIME PRECISION.
@@ -401,9 +417,9 @@ Ratified by Kay on 18 December 2026. The Chart tab carries a Vimshottari dasha t
 1. **Where.** The Chart tab only, below the body entries. The current period's dates appear once in prose, in the Sidereal account (NO SHOWN WORKING). The timeline adds nothing to the main reading.
 2. **What it shows.** The nine mahadashas from birth, each with its lord and its start and end month, and the antardashas of the mahadasha in effect. The period in effect is marked as now. Past, current and future periods are all shown. Nothing finer than the antardasha is shown: the data cannot carry it.
 3. **Data, not prose.** No period carries interpretive text, past, present or future. A future period is a lord and two dates, never what it will bring (FRAME TECHNIQUE 4: no events, no forecasts). No model call is made for the timeline.
-4. **Precision.** Months, never days. A boundary within 60 days of today is marked TRANSITION, as the reading's dasha context is. One line states that the boundaries move about nine days for each arcminute of the Moon.
+4. **Precision.** Months, never days. A boundary within 60 days of today is marked "in transition", as the reading's dasha context is. One line states that the boundaries move about nine days for each arcminute of the Moon.
 5. **Unknown birth time.** No timeline is computed. Its place shows a fixed notice that the dasha periods need a birth time. It is never left blank, and never filled with dates cast from a noon birth.
-6. **A Sidereal technique, labelled as one.** The timeline is headed SIDEREAL · VIMSHOTTARI and shows in every frame-toggle state, as the readout does. It hides and replaces nothing Tropical: the wheel and the readout stay co-visible (CO-VISIBILITY, FRAME-SHIFT WHEEL 3). No Tropical timeline (progressions, profections, transits) is computed beside it. Under FRAME TECHNIQUE 4 that needs its own ruling, and its absence is deliberate, not a missing feature. The timeline is never presented as the chart's timeline, and never ranked against the Tropical frame.
+6. **A Sidereal technique, labelled as one.** The timeline is headed "SIDEREAL Vimshottari periods" and shows in every frame-toggle state, as the readout does. It hides and replaces nothing Tropical: the wheel and the readout stay co-visible (CO-VISIBILITY, FRAME-SHIFT WHEEL 3). No Tropical timeline (progressions, profections, transits) is computed beside it. Under FRAME TECHNIQUE 4 that needs its own ruling, and its absence is deliberate, not a missing feature. The timeline is never presented as the chart's timeline, and never ranked against the Tropical frame.
 
 Status: ratified and implemented (`computeVimshottariTimeline`, `components/DashaTimeline.tsx`).
 
@@ -650,3 +666,14 @@ instrumentation currently running a measurement; the classical voice is confined
 reading prose. Cinzel is a trace element (wordmark + the three movement labels only);
 mono (Courier Prime) carries all chrome; no curved ring text; no Latin blocks (one trace
 line max); motion reads as telemetry (≤400ms, degrades under reduced-motion).
+
+### A11. THE MAIN READING BY THEMES — SUPERSEDED (December 2026)
+
+*Points 1, 2 and 4–7 of the 29 December 2026 rewrite of THE READING AS ONE DOCUMENT, replaced the same day by THE MAIN READING, PLANET BY PLANET: Kay read the design built on them and did not want themes. Kept for history only. Do not implement it.*
+
+1. **One reading about one person.** The main reading takes in everything both charts hold and describes how this person experiences life. It is organised by themes with plain-language titles, never by planet and never by chart.
+2. **No turn-taking.** No theme gives the Tropical account and then the Sidereal one. A theme is built from whatever bears on it in either chart.
+4. **The evidence is shown, apart from the prose.** Under each theme, "Where this comes from" lists what the theme rests on, Tropical and Sidereal side by side at the same size. A claim that neither chart supports is deleted.
+5. **Statement first, no scenes.** Every theme opens on a plain statement about the reader. Everyday life appears as a habit, never as a staged scene with a cast, a place or a jump in time.
+6. **Specific enough to be wrong.** Every theme carries at least one claim that a different chart would contradict.
+7. **One plan from both charts.** An analysis pass the reader never sees reads both charts in full and chooses the themes before any prose is written. It records where the charts point the same way, where they differ and where they pull against each other. Pointing the same way is never written as proof (FRAME TECHNIQUE 3). The writer receives the plan, a short style brief and examples, never the rubric. The rubric checks finished prose only.

@@ -1,18 +1,21 @@
 'use client'
 /* ============================================================
-   PreviewLanding — the home page. The headline beside the whole
-   wheel on the sky as it is now (Greenwich, /api/sky-now); that
-   same sky's positions in both zodiacs; then the birth form.
-   (DOCTRINE.md: MOOD, FRAME-SHIFT WHEEL 7. DESIGN.md: Home page.)
+   The landing. The first screen carries the headline, the real
+   wheel on the sky as it is now (Greenwich, /api/sky-now), the
+   switch that turns it, and the birth form. Below it, one Sun
+   between its two rulers, and where the numbers come from.
    ============================================================ */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import BirthForm from '@/components/BirthForm'
 import FrameControl from '@/components/FrameControl'
 import FrameShiftWheel from '@/components/FrameShiftWheel'
-import { lahiriAyanamsaForDate } from '@/lib/ayanamsa'
-import { buildReadoutRows, dms, posWords, signChangeLine } from '@/lib/readout'
+import Glyph from '@/components/Glyph'
+import Plate from '@/components/Plate'
+import Rulers from '@/components/Rulers'
+import SiteHeader from '@/components/SiteHeader'
 import { MONTHS } from '@/lib/cast-line'
+import { dms } from '@/lib/readout'
 import type { SkyNowData } from '@/app/api/sky-now/route'
 import styles from './PreviewLanding.module.css'
 
@@ -21,39 +24,34 @@ interface PreviewLandingProps {
   loading: boolean
   error: string | null
   onRetry: () => void
+  /** The offer to open the last chart this browser cast. */
+  resume?: ReactNode
 }
 
-type Day = { y: number; m: number; d: number }
-
-// The server render and the first client render must agree, so both paint a
-// fixed day; after mount the offset moves to the visitor's own day.
-const FIRST_PAINT: Day = { y: 2026, m: 7, d: 2 }
-
-// The ring turns from Tropical to Sidereal once, this long after it first
+// The wheel turns from Tropical to Sidereal once, this long after it first
 // comes into view.
 const FIRST_SHIFT_MS = 1200
 
 type Frame = 'tropical' | 'sidereal'
 
-// The seven planets both techniques read. The table is a taste of the readout.
-const SHOWN = ['sun', 'moon', 'mercury', 'venus', 'mars', 'jupiter', 'saturn']
-
-// "29 December 2026, 14:00 UTC", read from the response.
-function skyTime(sky: SkyNowData): string {
+/** "The sky over Greenwich on 9 December 2026, 14:00 UTC", from the response. */
+function skyLabel(sky: SkyNowData): string {
   const t = new Date(sky.instantUtc)
-  return `${t.getUTCDate()} ${MONTHS[t.getUTCMonth()]} ${t.getUTCFullYear()}, ${String(t.getUTCHours()).padStart(2, '0')}:00 UTC`
+  return `The sky over Greenwich on ${t.getUTCDate()} ${MONTHS[t.getUTCMonth()]} ${t.getUTCFullYear()}, ${String(t.getUTCHours()).padStart(2, '0')}:00 UTC`
 }
 
-export default function PreviewLanding({ onSubmit, loading, error, onRetry }: PreviewLandingProps) {
-  const [today, setToday] = useState<Day>(FIRST_PAINT)
-  useEffect(() => {
-    const id = setTimeout(() => {
-      const now = new Date()
-      setToday({ y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate() })
-    }, 0)
-    return () => clearTimeout(id)
-  }, [])
+// A worked example, labelled as one: the Sun of a chart for 2 November 1987,
+// Chicago.
+const EXAMPLE = { id: 'sun', lon: 219.54, sunLon: 219.54, ayanamsa: 23.68 }
 
+const FACTS = [
+  ['Planets', 'VSOP87, checked against NASA’s JPL ephemeris.'],
+  ['Moon', 'ELP2000, within ten arcseconds of the JPL position.'],
+  ['Offset', 'Lahiri. The two zodiacs coincided around 285 CE and have drifted apart since.'],
+  ['Houses and nodes', 'Whole sign houses and the true node, in both charts.'],
+] as const
+
+export default function PreviewLanding({ onSubmit, loading, error, onRetry, resume }: PreviewLandingProps) {
   const [sky, setSky] = useState<SkyNowData | null>(null)
   const [frame, setFrame] = useState<Frame>('tropical')
   const [selected, setSelected] = useState<string | null>(null)
@@ -65,7 +63,7 @@ export default function PreviewLanding({ onSubmit, loading, error, onRetry }: Pr
     fetch('/api/sky-now', { signal: ctrl.signal })
       .then(r => (r.ok ? (r.json() as Promise<SkyNowData>) : Promise.reject(new Error(String(r.status)))))
       .then(setSky)
-      .catch(() => { /* the box stays reserved and empty; the page reads without it */ })
+      .catch(() => { /* the plate stands empty; the page reads without it */ })
     return () => ctrl.abort()
   }, [])
 
@@ -73,130 +71,83 @@ export default function PreviewLanding({ onSubmit, loading, error, onRetry }: Pr
   // has chosen a frame themselves.
   useEffect(() => {
     if (!sky || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const box = wheelRef.current
     let timer: ReturnType<typeof setTimeout> | undefined
-    const start = () => {
-      timer = setTimeout(() => { if (!touched.current) setFrame('sidereal') }, FIRST_SHIFT_MS)
-    }
-    if (!box || typeof IntersectionObserver === 'undefined') { start(); return () => clearTimeout(timer) }
     const io = new IntersectionObserver(entries => {
-      if (entries.some(e => e.isIntersecting)) { io.disconnect(); start() }
+      if (!entries.some(e => e.isIntersecting)) return
+      io.disconnect()
+      timer = setTimeout(() => { if (!touched.current) setFrame('sidereal') }, FIRST_SHIFT_MS)
     }, { threshold: 0.4 })
-    io.observe(box)
+    io.observe(wheelRef.current!)
     return () => { io.disconnect(); clearTimeout(timer) }
   }, [sky])
 
-  // Same formula as the chart, the dossier and the footer (lib/ayanamsa.ts).
-  const offset = dms(sky ? sky.ayanamsa : lahiriAyanamsaForDate(today.y, today.m, today.d))
-  const rows = useMemo(() => (sky ? buildReadoutRows(sky).filter(r => SHOWN.includes(r.id)) : []), [sky])
-
   return (
-    <div className={styles.root}>
-      <section id="axis-hero" className={styles.hero}>
-        <div>
-          <h1 className={styles.headline}>
-            <span>Tropical maps the self you construct.</span>{' '}
-            <span>Sidereal maps the self you inherit.</span>
-          </h1>
-          <p className={styles.lede}>
-            AXIS casts both charts of your birth and reads how the two live together in you.
-          </p>
-          <div className={styles.actions}>
-            <Link href="#get-reading" className={styles.primary}>Cast your chart</Link>
-            <Link href="/sample" className={styles.link}>See a sample</Link>
-          </div>
-          <p className={styles.terms}>Free. No sign-up.</p>
-        </div>
-
-        <div className={styles.instrument}>
-          <FrameControl
-            frame={frame}
-            onFrameChange={f => { touched.current = true; setFrame(f) }}
-            ayanamsa={offset}
-          />
-          <div ref={wheelRef}>
-            {sky ? (
-              <FrameShiftWheel
-                data={sky}
-                frame={frame}
-                selected={selected}
-                onSelect={setSelected}
-                prompt={`The sky over Greenwich, ${skyTime(sky)}.`}
-              />
-            ) : <div className={styles.wheelHold} />}
+    <>
+      <section className={styles.home}>
+        <div className={styles.sky} ref={wheelRef}>
+          <Plate size={0.335} x={0.752} y={0.457} phone={{ size: 0.395, x: 0.5, yPx: 206, boxPx: 412 }} />
+          <div className={styles.wheel}>
+            {sky && <FrameShiftWheel data={sky} frame={frame} selected={selected} onSelect={setSelected} size={0.395} houses={false} aspects={false} />}
           </div>
         </div>
-      </section>
 
-      <section className={styles.two}>
-        <div className={styles.twoCopy}>
-          <h2>One sky, two zodiacs</h2>
-          <p>
-            Both zodiacs have the same twelve signs. They disagree about where the first one starts, and
-            today the two starting points are <span className={styles.figure}>{offset}</span> apart. The planets
-            stay where they are; the signs behind them move.
-          </p>
-          <p>
-            So most people have two charts that share a sky and disagree about its signs. AXIS keeps both.
-            It reads each in its own tradition, then reads what happens between them.
-          </p>
-          <Link href="/method" className={styles.link}>How it works</Link>
-        </div>
+        <SiteHeader variant="home" />
 
-        <div>
-          <div className={styles.zodiacs}>
-            <div>
-              <h3 className={styles.zodiac}>TROPICAL</h3>
-              <p>Starts at the spring equinox. Read with psychological astrology: identity, relationships, how you think, what you defend.</p>
-            </div>
-            <div>
-              <h3 className={styles.zodiac}>SIDEREAL</h3>
-              <p>Starts from the fixed stars. Read with Jyotish: the condition of each planet, the parts of life it governs, and the period you are in.</p>
-            </div>
+        <div className={styles.say}>
+          <h1 className={styles.headline}><span>You have two birth charts.</span> <span>They&rsquo;re both you.</span></h1>
+          <p className={`t-standfirst ${styles.standfirst}`}>One is measured by the seasons, the other by the stars. AXIS reads how they live together in you.</p>
+          <div className={styles.turn}>
+            <FrameControl frame={frame} onFrameChange={f => { touched.current = true; setFrame(f) }} ayanamsa={sky ? dms(sky.ayanamsa) : ''} />
+            <p className={styles.skyLabel}>{sky ? skyLabel(sky) : ''}</p>
           </div>
-          {rows.length > 0 && (
-            <table className={styles.sky}>
-              <caption>
-                The sky today, in both. {signChangeLine(rows, 'these')}
-              </caption>
-              <thead className="ax-sr">
-                <tr><th>Planet</th><th>Tropical</th><th>Sidereal</th></tr>
-              </thead>
-              <tbody>
-                {rows.map(r => (
-                  <tr key={r.id}>
-                    <th scope="row"><span className={styles.glyph}>{r.glyph}</span>{r.name}</th>
-                    <td>{posWords(r, 'tropical')}</td>
-                    <td className={r.flip ? styles.changed : undefined}>{posWords(r, 'sidereal')}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
         </div>
-      </section>
 
-      <section id="get-reading" className={styles.cast}>
-        <div className={styles.castCopy}>
-          <h2>Cast your chart</h2>
-          <p>
-            Your date, time and place of birth fix one moment and one horizon. Both charts are cast from it.
-          </p>
-          <p>
-            The time matters most. It sets your Ascendant and all twelve houses, so use the one on your
-            birth certificate if you can find it.
-          </p>
-        </div>
-        <div>
-          <BirthForm onSubmit={onSubmit} loading={loading} submitLabel="Cast your chart" />
+        <div className={styles.form} id="get-reading">
+          {resume}
+          <BirthForm onSubmit={onSubmit} loading={loading} layout="row" note="Free to read. No sign-up to start." />
           {error && (
-            <div className={styles.error} role="alert">
-              <p>{error}</p>
-              <button type="button" className={styles.link} onClick={onRetry} disabled={loading}>Try again</button>
-            </div>
+            <p className={styles.failed} role="alert">
+              {error} <button type="button" className="ax-link" onClick={onRetry} disabled={loading}>Try again</button>
+            </p>
           )}
         </div>
       </section>
-    </div>
+
+      <section className={styles.band}>
+        <div className={styles.lede}>
+          <h2 className="t-section">One Sun, two readings.</h2>
+          <p className="t-body">The planets sit where they sit. What moves is the ring behind them: TROPICAL counts from the March equinox, SIDEREAL from the fixed stars. So one Sun falls in two signs, and each says something true.</p>
+          <p className="t-note">An example: someone born on 2 November 1987 in Chicago.</p>
+        </div>
+        <div className={styles.duo}>
+          <div className={styles.account}>
+            <h3><span className="t-chart">TROPICAL</span> <span className={`t-degree ${styles.degree}`}><Glyph name="sun" size={17} /> 9°32′ Scorpio</span></h3>
+            <p className="t-account">You don&rsquo;t do halfway.</p>
+          </div>
+          <Rulers {...EXAMPLE} label="The Sun on one strip of sky, between two rulers: 9 degrees Scorpio on the Tropical one, 15 degrees Libra on the Sidereal one." />
+          <div className={styles.account}>
+            <h3><span className="t-chart">SIDEREAL</span> <span className={`t-degree ${styles.degree}`}><Glyph name="sun" size={17} /> 15°52′ Libra</span></h3>
+            <p className="t-account">You don&rsquo;t decide until the scales stop moving.</p>
+          </div>
+          <div className={styles.both}>
+            <h3 className="t-label">Together</h3>
+            <p className="t-together">You&rsquo;re the last to say yes and the last to leave.</p>
+          </div>
+        </div>
+      </section>
+
+      <section className={`${styles.band} ${styles.method}`}>
+        <div className={styles.lede}>
+          <h2 className="t-section">Where the numbers come from.</h2>
+          <p className={styles.links}>
+            <Link href="/sample" className="ax-link">See a sample chart</Link>
+            <Link href="/method" className="ax-link">How it is worked out</Link>
+          </p>
+        </div>
+        <dl className={styles.facts}>
+          {FACTS.map(([t, d]) => <div key={t}><dt className="t-label">{t}</dt><dd className="t-body">{d}</dd></div>)}
+        </dl>
+      </section>
+    </>
   )
 }

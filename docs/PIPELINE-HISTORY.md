@@ -739,16 +739,35 @@ A production letter (7,600 words, a test chart with a known time) carried two cl
 
 **Cost:** `LETTER_WRITER_VERSION` → v11 for the brief, which also drops the letters cached with these claims: 3 writes per chart read again. The plans stay cached.
 
-## 2026-12-29 — the look: a copper wheel, Newsreader, one meaning to a colour (no prompt change)
+## 2026-12-29 — the main reading, planet by planet (`main-v1`, then `main-v2`; unmeasured against the model)
 
-Builds the look ruled on 29 December (DOCTRINE: COLOR SYSTEM, MOOD, READING SURFACE, FRAME-SHIFT WHEEL 5 and 7). No prompt, model call, cache key or reading text changed.
+Kay on the live letter: "It reads like a story and I want a reading." An audit of the prompts found that they ask for the story.
 
-**The wheel** is a canvas (`lib/sky-wheel/`) in place of the Stellar SVG. It draws the stars, the Milky Way and the planets where they stood at the moment of birth, inside a copper ring. Only the ring turns, by the Lahiri offset; "Look closer" moves the camera to the chosen body.
+- **The letter's brief** (`lib/letter/brief.ts`) tells the writer to open a theme on a moment and to "start a moment inside the action", to show what the reader does "in an ordinary situation", to show other people "as your reader meets them today", and to close a theme on its most specific line and the Sidereal part on a question.
+- **The letter's examples** (`lib/letter/examples.ts`) carry a friend's bad day that turns "by lunchtime", a partner's hard year, a period that "thinks in images", and a last line that is a question. This model follows examples over rules, so these weigh most.
+- **The combined reading on PR #333** goes further: each account gets a character, each chapter follows "what happens between them", and three hand-written chapters are sent as the model to copy.
 
-**The pages** were rewritten around it: home, results, letter, section reading, synastry, method, sample, guides, privacy and the error pages. The old tokens (`--copper-bright`, `--copper-light`, `--violet`, `--cyan`, `--surface`) and Cormorant Garamond are gone. The headline over the readout is computed (`signChangeLine`): "Eight of your twelve placements change sign." With an unknown birth time it leaves the total out and says how many bodies depend on the time.
+The staged scene left the section prompts in v10.57. It never left the letter's.
 
-**Four labels stay in capitals** although MOOD limits them to AXIS, TROPICAL, SIDEREAL and the descriptor, because other sections spell them that way: `LAHIRI OFFSET`, `SIDEREAL · VIMSHOTTARI`, `TRANSITION`, `SAVE DOSSIER · PDF`. Kay has not ruled on them (DESIGN.md, *Open for Kay*).
+**What was tried on paper first.** Themes, heaviest first, was picked and then turned down by Kay: a personality statement comes first and the astrology sits underneath. Planet by planet with one chart after the other was turned down next, because it repeats the two separate accounts: "I want it to name the placements of both but describe how they interact together and what the result is within the person." The first samples in that shape were "much too thin" and are now about three times as long; the examples set the length as much as the word counts do.
 
-**Found by rendering.**
-- A printed canvas keeps the resolution of the screen it was saved from, so the wheel is repainted at three pixels to one on `beforeprint`.
-- Poppler (`pdftoppm`) draws a pale line down one side of the wheel in the PDF. PDFium, the engine in Chrome, does not.
+**What was built** (`lib/main-reading/`, design in `docs/superpowers/specs/2026-12-29-main-reading-design.md`). Facts with ids from both charts, one plan validated against them, one streamed writing call, and deterministic checks after delivery. Two calls, against the letter's five.
+
+- **Signs alone are not enough.** The Sidereal sign is always the Tropical one or the sign before, so a planet has only 24 possible pairs. The validator asks each entry for at least two facts beyond the signs and one point resting on both charts.
+- **`chart-by-chart`** has one counter-example, the Moon sample Kay turned down. **`staged-scene`** finds every story-style chapter it was given from PR #333 and nothing in the 20 rater-bench sections or the four examples. Quoted speech counts from three words, on a capital or after a verb of saying: the bench quotes a thought ("has this settled into balance yet"), which is a habit.
+- **The plan's cache row is text, not JSON.** Upstash parses a stored JSON object back into an object and `getCachedReading` returns only strings, so a bare JSON row is never read back. The letter's plan (`lib/letter/plan.ts`) is stored as bare JSON and has this fault: with Redis on, its plans are paid for again on every retry. Confirmed against the client with a stub server; not fixed here.
+
+**`main-v2`, the same day, from a review before any reading was written:**
+
+- **The checks refused ordinary prose.** A refused reading is paid for again on every visit, and `staged-scene` refused "Days later you're still going over what you said" and a line Kay had already read and accepted. One time jump or one friend is how a habit is told, so those now count only when a paragraph has two. Speech and a set still count alone. `matching-house` refused "so you check a message twice", because its word list read the result; it now uses the letter's test alone.
+- **`agreement-as-proof` is new.** "It's in both charts, so it's doubly strong in you" passed every check. DOCTRINE rules that a shared sign or house adds no certainty, and the brief now says what to do with one.
+- **A sign given to the wrong chart** ("Gemini in the Tropical chart" for a Cancer Moon) is now `wrong-placement`.
+- **The plan's small slips are mended in code.** A spare id that belongs to another planet, or to a relationship already used, is dropped where the point stands without it. The retry costs a whole second plan. A point with no evidence is now a fault: it used to pass, be cached for 30 days and crash the writer. A Tropical-only point is never left beside a Sidereal-only one, since each point becomes a paragraph and `chart-by-chart` would refuse the pair.
+- **The deadline now ends a stream** (`lib/letter/route-guards.ts`, so the letter too). The SDK's timeout stops counting once the response headers arrive. With under 150 seconds left after a slow plan, writing does not start: the plan is kept and the browser's retry has the full time.
+- **A second attempt keeps the first one's finished entries.** It used to wipe the page.
+
+**Not known until real readings are read:** how long the prose takes to start, whether the examples hold the scenes off, and whether nine entries repeat each other. Read `[AXIS_MAIN_CHECK]` and `[AXIS_LEN] section=letter/main`, and let Kay judge the voice.
+
+## 2026-12-30 — the main reading becomes the default
+
+Kay, on opening the new look and finding the old order: "Why is it still producing a tropical, sidereal then divergence?" The flag is now a way back (`NEXT_PUBLIC_AXIS_MAIN_READING=false`) and not a way in. No prompt, fact or check changed, so `MAIN_READING_VERSION` stays. Still unmeasured against the model: the first real readings are read on the preview of the pull request that makes this change.

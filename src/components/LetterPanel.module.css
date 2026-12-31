@@ -1,69 +1,18 @@
-/* The reading: one column on the void, 23px, about 65 characters
-   (DOCTRINE.md: READING SURFACE). */
-.panel {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: clamp(36px, 4vw, 56px) var(--page-pad) 0;
-}
-.head,
-.part,
-.end { max-width: 47rem; margin: 0 auto; }
+.markNote { margin-top: 22px; }
+.part { margin-top: var(--section-gap); }
+.part[hidden] { display: none; }
+.title { margin-bottom: 26px; }
+.theme { margin: 52px 0 16px; }
+.title + .theme { margin-top: 0; }
+.passage + .passage { margin-top: 1.02em; }
 
-.title { font-size: var(--t-h1); }
-.markNote { margin-top: 24px; font-size: var(--t-small); color: var(--hint); }
+.marks { display: flex; gap: 24px; margin-top: 6px; }
+.marks button { min-height: 44px; font-size: 18px; color: var(--text-quiet); border-bottom: var(--live-line) solid transparent; }
+.marks button:hover { color: var(--text-heading); }
+.marks button[aria-pressed='true'] { color: var(--text-heading); border-color: var(--live); }
 
-.part { margin-top: clamp(64px, 7vw, 104px); }
-.partHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 24px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--line-strong);
-  color: var(--hint);
-}
-.zodiac { font-family: var(--font-wordmark); font-size: 1.75rem; line-height: 1.2; letter-spacing: 0.08em; }
-.partTitle { font-size: 1.875rem; line-height: 1.12; }
+.cursor { display: inline-block; width: 2px; height: 22px; margin-top: 14px; background: var(--live); animation: axBlink 1.1s step-end infinite; }
+.error { margin-top: var(--space-4); font-size: 20px; color: var(--error-text); }
+.end { margin-top: var(--section-gap); }
 
-.theme { margin-top: 2.4em; font-size: 1.75rem; line-height: 1.22; }
-.body > .theme:first-child { margin-top: 1.4em; }
-.paragraph {
-  margin-top: 1.1em;
-  font-size: var(--t-reading);
-  line-height: 1.52;
-  color: var(--reading);
-}
-.theme + .paragraph,
-.theme + .markable .paragraph { margin-top: 0.6em; }
-
-.marks { display: flex; gap: 4px; margin: 4px 0 0 -12px; }
-.markBtn {
-  min-height: 44px;
-  padding: 0 12px;
-  font-size: var(--t-small);
-  color: var(--hint);
-  background: none;
-  border: 0;
-  border-radius: 0;
-  cursor: pointer;
-}
-.markBtn:hover { color: var(--heading); }
-.markBtn[aria-pressed='true'] { color: var(--live); }
-
-.queued { margin-top: 24px; color: var(--hint); }
-.error { margin-top: 24px; color: var(--danger-text); }
-.link { composes: ax-link from global; }
-.end { margin-top: 48px; }
-
-@media (max-width: 760px) {
-  .paragraph { font-size: 1.3125rem; }
-  .theme { font-size: 1.5625rem; }
-}
-
-@media print {
-  .panel { padding: 12mm 0 0; }
-  .head, .part, .end { max-width: none; }
-  .part { margin-top: 12mm; }
-  .paragraph { font-size: 12.5pt; orphans: 3; widows: 3; }
-  .marks, .markNote, .queued { display: none; }
-}
+@media print { .markNote, .marks, .cursor, .end { display: none; } }

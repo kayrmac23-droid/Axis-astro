@@ -1,152 +1,154 @@
 'use client'
 /* ============================================================
-   FrameShiftWheel — the AXIS wheel: the real sky inside one
-   copper zodiac ring. The ring turns by the chart's own Lahiri
-   ayanamsa between the Tropical and Sidereal frames and the
-   planets do not move with it; the rotation IS the divergence
-   (DOCTRINE.md: FRAME-SHIFT WHEEL).
+   FrameShiftWheel — the copper zodiac wheel (DOCTRINE.md:
+   FRAME-SHIFT WHEEL). One sky; the ring turns by the live
+   Lahiri ayanamsa between the Tropical and Sidereal frames.
+   The rotation IS the divergence.
 
-   The drawing is lib/sky-wheel, on a canvas. This component owns
-   the canvas, the pointer, the close view and the caption.
+   • Frame, selection and view are CONTROLLED by the parent.
+   • `view="whole"` shows the instrument; `view="body"` moves
+     the camera to `focus`: one body, or two and the sky between
+     them. That is how the reading takes the eye to what it is
+     about.
+   • The planets and their aspects are frame-invariant and never
+     move. The offset arc is always drawn on the whole wheel, so
+     the offset stays legible in the static state too.
+   • No birth time: no horizon, angles or houses, and 0° Aries
+     sits at the left.
 
-   • Frame and selection are controlled by the page, so the frame
-     control, the readout rail and the wheel stay in step.
-   • The offset arc is always drawn, so the offset reads with no
-     motion at all (and under prefers-reduced-motion, where the
-     turn is instant).
-   • With no birth time there are no angles, houses or horizon,
-     and a body the date does not fix shows both its signs.
-   • LOOK CLOSER turns the wheel to the selected body and moves in
-     until its degree can be read off the scale, at any width.
+   The drawing is lib/sky/engine.ts, on a canvas made in the
+   browser; the server renders the labelled box.
    ============================================================ */
-import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import type { DualChartData } from '@/lib/astro-calc'
-import { buildReadoutRows, dms, posWords } from '@/lib/readout'
-import { SkyWheel } from '@/lib/sky-wheel/engine'
-import { buildSkyModel } from '@/lib/sky-wheel/geometry'
-import { paletteOf } from '@/lib/sky-wheel/palette'
+import { aspectsOf, inAspect, skyChartFrom, type SkyAspect } from '@/lib/sky/chart'
+import { Sky, type Shot } from '@/lib/sky/engine'
 import styles from './FrameShiftWheel.module.css'
+
+const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 interface FrameShiftWheelProps {
   data: DualChartData
   frame: 'tropical' | 'sidereal'
   /** Selected body id (readout row id), controlled by the page. */
   selected?: string | null
-  /** Called with the clicked id; null clears. */
+  /** Called with the tapped id; null clears. Omit for a wheel that is only looked at. */
   onSelect?: (id: string | null) => void
-  /** Said under the wheel while nothing is selected. */
-  prompt?: ReactNode
+  view?: 'whole' | 'body'
+  /** What a close-up is about: one or two body ids. */
+  focus?: readonly string[]
+  /** The whole wheel's radius, as a share of the box's smaller side. */
+  size?: number
+  /** Its centre, as shares of the box. */
+  x?: number
+  y?: number
+  /** Turn of the whole view, radians. */
+  tilt?: number
+  houses?: boolean
+  aspects?: boolean
+  glyphs?: boolean
+  offset?: boolean
+  className?: string
 }
 
-export default function FrameShiftWheel({ data, frame, selected = null, onSelect, prompt = 'Choose a planet to see its aspects.' }: FrameShiftWheelProps) {
-  const stageRef = useRef<HTMLDivElement>(null)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const wheelRef = useRef<SkyWheel | null>(null)
-  const [close, setClose] = useState(false)
+const NONE: readonly string[] = []
+const NO_LINKS: readonly SkyAspect[] = []
 
-  const rows = useMemo(() => buildReadoutRows(data), [data])
-  const row = selected ? rows.find(r => r.id === selected) ?? null : null
-  // With nothing selected there is nothing to be close to.
-  const closeOn = close && row ? row.id : null
+export default function FrameShiftWheel({
+  data, frame, selected = null, onSelect, view = 'whole', focus = NONE,
+  size = 0.42, x = 0.5, y = 0.5, tilt = 0, houses = true, aspects = true, glyphs = true, offset = true, className,
+}: FrameShiftWheelProps) {
+  const boxRef = useRef<HTMLDivElement>(null)
+  const skyRef = useRef<Sky | null>(null)
+  const chart = useMemo(() => skyChartFrom(data), [data])
+  const band = frame === 'sidereal' ? 1 : 0
 
-  // What the wheel shows now, for the handlers that outlive a render.
-  const now = useRef({ frame, selected, closeOn })
-  useEffect(() => { now.current = { frame, selected, closeOn } })
+  const focusKey = focus.join()
+  const { shot, lit, links } = useMemo(() => {
+    const known = (id: string) => (id === 'asc' || id === 'mc' ? chart[id] != null : chart.bodies.some(b => b.id === id))
+    const near = focusKey.split(',').filter(id => id && known(id)).slice(0, 2)
+    if (view === 'body' && near.length) {
+      const [a, b] = near
+      return {
+        shot: (sky: Sky): Shot => (b ? sky.pairShot(a, b) : sky.bodyShot(a)),
+        lit: near,
+        // A line is drawn between two bodies only where the chart has an aspect.
+        links: b && inAspect(chart, a, b) ? chart.aspects.filter(([p, q]) => (p === a && q === b) || (p === b && q === a)) : NO_LINKS,
+      }
+    }
+    return {
+      shot: (): Shot => Sky.whole({ size, x, y, tilt, houses, aspects, offset }),
+      lit: selected && known(selected) ? [selected] : NONE,
+      links: selected ? aspectsOf(chart, selected) : NO_LINKS,
+    }
+  }, [chart, view, focusKey, selected, size, x, y, tilt, houses, aspects, offset])
+  const close = view === 'body' && lit.length > 0
 
+  // One engine per mounted wheel. It is given its first position here, so the
+  // first frame drawn is already the right one.
+  const first = useRef(true)
+  useBrowserLayoutEffect(() => {
+    const canvas = document.createElement('canvas')
+    canvas.className = styles.canvas
+    canvas.setAttribute('aria-hidden', 'true')
+    const sky = skyRef.current = new Sky(canvas, chart)
+    sky.mount(boxRef.current!)
+    first.current = true
+    return () => { sky.destroy(); skyRef.current = null }
+    // A new chart is loaded into the same engine below.
+  }, [])
+
+  const loaded = useRef(chart)
   useEffect(() => {
-    const stage = stageRef.current, cv = canvasRef.current, c = cv?.getContext('2d')
-    if (!stage || !cv || !c) return
-    const wheel = new SkyWheel(cv, buildSkyModel(data), paletteOf(cv, c))
-    wheelRef.current = wheel
-    const fit = () => wheel.resize(stage.clientWidth, stage.clientHeight)
-    const show = () => {
-      fit()
-      wheel.setFrame(now.current.frame, true)
-      wheel.select(now.current.selected, true)
-      wheel.aim(now.current.closeOn, true)
-    }
-    show()
-    // A canvas prints as the picture it holds, with white wherever it is clear.
-    // The kept copy gets the whole wheel, nothing selected, on the page's dark,
-    // and at three pixels to one, whatever screen it is saved from.
-    const forPrint = () => {
-      wheel.resize(stage.clientWidth, stage.clientHeight, 3)
-      wheel.select(null, true)
-      wheel.aim(null, true)
-      c.save()
-      c.resetTransform()
-      c.globalCompositeOperation = 'destination-over'
-      c.fillStyle = getComputedStyle(cv).getPropertyValue('--void').trim()
-      c.fillRect(0, 0, cv.width, cv.height)
-      c.restore()
-    }
-    const ro = new ResizeObserver(fit)
-    ro.observe(stage)
-    window.addEventListener('beforeprint', forPrint)
-    window.addEventListener('afterprint', show)
-    return () => {
-      ro.disconnect()
-      window.removeEventListener('beforeprint', forPrint)
-      window.removeEventListener('afterprint', show)
-      wheel.destroy()
-      wheelRef.current = null
-    }
-  }, [data])
+    const sky = skyRef.current
+    if (!sky) return
+    const fresh = first.current || loaded.current !== chart
+    if (loaded.current !== chart) { sky.load(chart); loaded.current = chart }
+    first.current = false
+    sky.close = close
+    sky.showGlyphs = glyphs
+    sky.aim(shot(sky), fresh)
+    sky.set({ focus: lit, links, band }, fresh)
+  }, [chart, shot, lit, links, close, glyphs, band])
 
-  useEffect(() => { wheelRef.current?.setFrame(frame) }, [frame])
-  useEffect(() => { wheelRef.current?.select(selected) }, [selected])
-  useEffect(() => { wheelRef.current?.aim(closeOn) }, [closeOn])
+  // The saved copy always carries the whole instrument, whatever the camera
+  // was looking at (DOCTRINE.md: PRINT SURFACE).
+  useEffect(() => {
+    const before = () => {
+      const sky = skyRef.current
+      if (!sky) return
+      sky.close = false
+      sky.backdrop = getComputedStyle(document.documentElement).getPropertyValue('--void').trim()
+      sky.aim(Sky.whole({ size: 0.42, houses: true, aspects: true, offset: true }), true)
+      sky.set({ focus: [], links: [], band }, true)
+    }
+    const after = () => {
+      const sky = skyRef.current
+      if (!sky) return
+      sky.close = close
+      sky.backdrop = ''
+      sky.aim(shot(sky), true)
+      sky.set({ focus: lit, links, band }, true)
+    }
+    window.addEventListener('beforeprint', before)
+    window.addEventListener('afterprint', after)
+    return () => { window.removeEventListener('beforeprint', before); window.removeEventListener('afterprint', after) }
+  }, [shot, close, lit, links, band])
 
-  const at = (e: MouseEvent<HTMLCanvasElement>) => {
-    const box = e.currentTarget.getBoundingClientRect()
-    return wheelRef.current?.hit(e.clientX - box.left, e.clientY - box.top) ?? null
+  const at = (e: React.MouseEvent) => {
+    const r = boxRef.current!.getBoundingClientRect()
+    return skyRef.current?.hit(e.clientX - r.left, e.clientY - r.top) ?? null
   }
-  const onClick = (e: MouseEvent<HTMLCanvasElement>) => {
-    const id = at(e)
-    if (id && id !== selected) onSelect?.(id)
-    else if (closeOn) setClose(false)
-    else onSelect?.(null)
-  }
-
-  const label = 'Frame-shift chart wheel: the real sky inside a zodiac ring that turns between tropical and sidereal alignment.'
-    + ` Offset ${dms(data.ayanamsa)}. Now set to ${frame}.`
-    + (row ? ` Selected: ${row.name}, tropical ${posWords(row, 'tropical')}, sidereal ${posWords(row, 'sidereal')}.` : '')
 
   return (
-    <div className={styles.root}>
-      <div className={styles.stage} ref={stageRef}>
-        <canvas
-          ref={canvasRef}
-          className={styles.canvas}
-          role="img"
-          aria-label={label}
-          onClick={onClick}
-          onMouseMove={e => { e.currentTarget.style.cursor = at(e) ? 'pointer' : closeOn ? 'zoom-out' : 'default' }}
-        />
-      </div>
-      <div className={styles.foot}>
-        {/* Both frames, whichever way the ring is turned (CO-VISIBILITY). */}
-        <p className={styles.caption} aria-live="polite">
-          {row ? (
-            <>
-              <b>{row.name}</b>
-              <span>Tropical <i>{posWords(row, 'tropical')}</i></span>
-              <span>Sidereal <i>{posWords(row, 'sidereal')}</i></span>
-            </>
-          ) : <span>{prompt}</span>}
-        </p>
-        {row && (
-          <button type="button" className={styles.closer} aria-pressed={closeOn !== null} onClick={() => setClose(v => !v)}>
-            {closeOn ? 'Whole wheel' : 'Look closer'}
-          </button>
-        )}
-        {row && (
-          <p className={styles.key}>
-            <span><i className={styles.lineHard} />Conjunction, square, opposition</span>
-            <span><i className={styles.lineSoft} />Trine, sextile</span>
-          </p>
-        )}
-      </div>
-    </div>
+    // The readout is the keyboard's way in: every body here is a row there.
+    <div
+      ref={boxRef}
+      className={`${styles.wheel} ${className ?? ''}`}
+      role="img"
+      aria-label={`Frame-shift chart wheel: a map of the stars inside a copper zodiac ring, set to ${band ? 'Sidereal' : 'Tropical'}. Every position on it is in the table of placements.`}
+      onClick={onSelect && (e => { const id = at(e); onSelect(id && id !== selected ? id : null) })}
+      onMouseMove={onSelect && (e => { e.currentTarget.style.cursor = at(e) ? 'pointer' : '' })}
+    />
   )
 }

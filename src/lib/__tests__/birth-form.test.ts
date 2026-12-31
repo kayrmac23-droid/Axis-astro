@@ -4,80 +4,60 @@
 import { describe, it, expect } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { checkBirthDate, checkBirthTime, to24Hour } from '@/lib/birth-form'
+import { birthDateProblem, birthTimeProblem, parseBirthDate, parseBirthTime } from '@/lib/birth-form'
 import BirthForm from '@/components/BirthForm'
 
-const date = (day: string, month: string, year: string) => checkBirthDate({ day, month, year })
-const time = (hour: string, minute: string, ampm: '' | 'AM' | 'PM') => checkBirthTime({ hour, minute, ampm })
-
-describe('checkBirthDate', () => {
-  it('accepts a real date, padded or not', () => {
-    expect(date('23', '07', '1999').state).toBe('ok')
-    expect(date('3', '7', '1999').state).toBe('ok')
-    expect(date('29', '2', '2000').state).toBe('ok')
+describe('parseBirthDate', () => {
+  it('reads a real date', () => {
+    expect(parseBirthDate('1999-07-23')).toEqual({ year: 1999, month: 7, day: 23 })
+    expect(parseBirthDate('2000-02-29')).toEqual({ year: 2000, month: 2, day: 29 })
   })
 
   it('refuses a date that never happened', () => {
-    for (const [d, m, y] of [['31', '02', '1990'], ['29', '02', '1999'], ['31', '4', '1985'], ['32', '1', '1990'], ['00', '5', '1990'], ['1', '1', '0000']]) {
-      expect(date(d, m, y), `${d}.${m}.${y}`).toEqual({ state: 'invalid', note: 'There is no such date' })
+    for (const v of ['1990-02-31', '1999-02-29', '1985-04-31', '1990-01-32', '1990-05-00', '1990-25-12', '0000-01-01']) {
+      expect(parseBirthDate(v), v).toBeNull()
+      expect(birthDateProblem(v), v).toMatch(/never happened/)
     }
   })
 
-  it('tells a reader who typed the month first which way round it goes', () => {
-    expect(date('12', '25', '1990')).toEqual({ state: 'invalid', note: 'Months run 1 to 12, and the day goes first' })
-  })
-
-  it('refuses anything that is not a number', () => {
-    expect(date('1a', '5', '1990').state).toBe('invalid')
-    expect(date('1', '-5', '1990').state).toBe('invalid')
-    expect(date('1', '5', '19x0').state).toBe('invalid')
-  })
-
-  it('says nothing is wrong while the date is still being typed', () => {
-    for (const [d, m, y] of [['', '', ''], ['3', '', ''], ['31', '2', ''], ['31', '2', '199'], ['0', '', ''], ['1', '0', '']]) {
-      expect(date(d, m, y), `${d}.${m}.${y}`).toEqual({ state: 'incomplete', note: '' })
-    }
+  it('refuses anything that is not a date', () => {
+    for (const v of ['1a-05-1990', '23/07/1999', '1999-7-23', '19990-07-23', '1999-07-23T00:00']) expect(parseBirthDate(v), v).toBeNull()
   })
 })
 
-describe('checkBirthTime', () => {
-  it('is not complete until AM or PM is chosen', () => {
-    expect(time('7', '30', '')).toEqual({ state: 'incomplete', note: 'Choose am or pm' })
-    expect(time('7', '30', 'PM').state).toBe('ok')
-    expect(time('12', '0', 'AM').state).toBe('ok')
+describe('parseBirthTime', () => {
+  it('reads both halves of the day, seconds ignored', () => {
+    expect(['00:15', '01:00', '11:00', '12:00', '13:00', '23:45:30'].map(parseBirthTime)).toEqual([
+      { hour: 0, minute: 15 }, { hour: 1, minute: 0 }, { hour: 11, minute: 0 },
+      { hour: 12, minute: 0 }, { hour: 13, minute: 0 }, { hour: 23, minute: 45 },
+    ])
   })
 
-  it('refuses a 24-hour time, which used to cast hour 26', () => {
-    expect(time('14', '30', 'PM')).toEqual({ state: 'invalid', note: 'Hours run 1 to 12' })
-    expect(time('14', '30', '')).toEqual({ state: 'invalid', note: 'Hours run 1 to 12' })
-    expect(time('00', '15', 'AM')).toEqual({ state: 'invalid', note: 'Midnight is 12 am' })
-  })
-
-  it('refuses minutes past 59 and anything that is not a number', () => {
-    expect(time('7', '60', 'AM')).toEqual({ state: 'invalid', note: 'Minutes run 0 to 59' })
-    expect(time('7', 'x', 'AM').state).toBe('invalid')
-    expect(time('b', '10', 'AM').state).toBe('invalid')
-  })
-
-  it('says nothing is wrong while the time is still being typed', () => {
-    for (const [h, m] of [['', ''], ['7', ''], ['0', ''], ['', '30']]) {
-      expect(time(h, m, ''), `${h}:${m}`).toEqual({ state: 'incomplete', note: '' })
-    }
+  it('refuses an hour or minute off the clock, which used to cast hour 26', () => {
+    for (const v of ['24:00', '26:30', '07:60', '7:30', '07:x', '']) expect(parseBirthTime(v), v).toBeNull()
   })
 })
 
-describe('to24Hour', () => {
-  it('converts both halves of the day', () => {
-    expect([to24Hour('12', 'AM'), to24Hour('1', 'AM'), to24Hour('11', 'AM')]).toEqual([0, 1, 11])
-    expect([to24Hour('12', 'PM'), to24Hour('1', 'PM'), to24Hour('11', 'PM')]).toEqual([12, 13, 23])
+describe('what the form says', () => {
+  it('says nothing about a good answer', () => {
+    expect(birthDateProblem('1999-07-23')).toBeNull()
+    expect(birthTimeProblem('23:45')).toBeNull()
+  })
+
+  it('tells an empty answer from an unfinished one', () => {
+    expect(birthDateProblem('')).toBe('Add your date of birth.')
+    expect(birthDateProblem('', true)).toMatch(/not complete/)
+    expect(birthTimeProblem('')).toMatch(/^Add your time of birth, or/)
+    // Half of the day left unchosen reports as unfinished, never as morning.
+    expect(birthTimeProblem('', true)).toMatch(/am or pm/)
   })
 })
 
 describe('BirthForm, before anything is typed', () => {
   const html = renderToStaticMarkup(createElement(BirthForm, { onSubmit: () => {}, loading: false }))
 
-  it('chooses neither AM nor PM for the reader', () => {
-    expect(html).toMatch(/aria-pressed="false"[^>]*>am</)
-    expect(html).toMatch(/aria-pressed="false"[^>]*>pm</)
+  it('chooses no date, time or half of the day for the reader', () => {
+    expect(html).toMatch(/<input(?=[^>]*type="date")(?=[^>]*value="")/)
+    expect(html).toMatch(/<input(?=[^>]*type="time")(?=[^>]*value="")/)
   })
 })

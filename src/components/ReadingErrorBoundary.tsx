@@ -13,12 +13,10 @@ import styles from './ReadingPanel.module.css'
 function ReadingErrorFallback(_props: { children?: React.ReactNode }, { error, retry }: ErrorInfo) {
   console.error('[AXIS_CLIENT_ERROR] reading panel', error)
   return (
-    <section role="alert" className={styles.bandInner}>
-      <p>The reading hit a display error. Your chart is unaffected, and what was already written is saved.</p>
-      <button type="button" className={styles.retrySectionBtn} onClick={() => retry()}>
-        Show the reading again
-      </button>
-    </section>
+    <p role="alert" className={styles.failed}>
+      The reading hit a display error. Your chart is unaffected, and what was already written is saved.{' '}
+      <button type="button" className="ax-link" onClick={() => retry()}>Show the reading again</button>
+    </p>
   )
 }
 

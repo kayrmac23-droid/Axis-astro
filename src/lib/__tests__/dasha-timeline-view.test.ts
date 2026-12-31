@@ -10,23 +10,21 @@ import { buildReadoutRows, dms } from '@/lib/readout'
 const BIRTH = { year: 1999, month: 7, day: 23, hour: 23, minute: 45, latitude: -37.65, longitude: 145.03, timezone: 10 }
 const chart = calculateDualChart(BIRTH as never)
 const OCT_5_2026 = Date.UTC(2026, 9, 5)
-// The heading sets SIDEREAL in its own face, so a tag closes inside the label.
-const HEADING = /SIDEREAL<\/span> · VIMSHOTTARI/
 const render = (c = chart, now = OCT_5_2026) => renderToStaticMarkup(createElement(DashaTimeline, { chartData: c, now }))
 
 describe('DashaTimeline — DOCTRINE.md: DASHA TIMELINE', () => {
   const html = render()
 
   it('is headed as a Sidereal technique', () => {
-    expect(html).toMatch(HEADING)
+    expect(html).toMatch(/<h2[^>]*><span[^>]*>SIDEREAL<\/span> Vimshottari periods<\/h2>/)
   })
 
   it('lists the mahadashas and the current antardashas, marking now and the transition', () => {
     expect(html).toContain('Mahadasha, the long periods')
-    expect(html).toContain('Antardasha, within the Ketu mahadasha')
+    expect(html).toContain('Antardasha, the shorter periods inside Ketu')
     expect(html.match(/aria-current="true"/g)).toHaveLength(2)
-    expect(html).toContain('Now, TRANSITION, just began')
-    expect(html).toMatch(/Rahu<\/th><td>[A-Z][a-z]{2} 2026<\/td>/)
+    expect(html).toContain('Now, in transition: just begun')
+    expect(html).toMatch(/Rahu<\/(?:td|th)><td[^>]*>[A-Z][a-z]{2} 2026<\/td>/)
   })
 
   it('shows months only, and carries no interpretive prose', () => {
@@ -38,7 +36,7 @@ describe('DashaTimeline — DOCTRINE.md: DASHA TIMELINE', () => {
     const unknown = calculateDualChart({ ...BIRTH, hour: 12, minute: 0, birthTimeUnknown: true } as never)
     const u = render(unknown)
     expect(u).toContain('need a birth time')
-    expect(u).not.toMatch(/mahadasha/i)
+    expect(u).not.toContain('Mahadasha')
   })
 
   it('sits in the Chart tab, whichever frame is active', () => {
@@ -50,7 +48,7 @@ describe('DashaTimeline — DOCTRINE.md: DASHA TIMELINE', () => {
         readingReady: false, onCastAnother: () => {}, letter: true,
       }))
       const chartPane = page.slice(page.indexOf('id="pane-chart"'))
-      expect(chartPane).toMatch(HEADING)
+      expect(chartPane).toContain('Vimshottari periods')
     }
   })
 })

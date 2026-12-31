@@ -39,7 +39,7 @@ describe('both flags off', () => {
     const html = page(false)
     expect(html).not.toContain('role="tablist"')
     expect(html).not.toContain('Open your reading')
-    expect(html).toContain('Choose one and the wheel marks it.')
+    expect(html).toContain('>Placements<')
     expect(html).toContain('Cast another chart')
     // The section pipeline's panel is mounted: the page is longer with it than the letter page is.
     expect(html.length).toBeGreaterThan(page(true).length)

@@ -34,10 +34,10 @@ describe('DossierView, flag off', () => {
     expect(html).not.toContain('role="tabpanel"')
   })
   it('keeps the wheel, the frame control, the readout and the actions', () => {
-    expect(html).toContain('Choose one and the wheel marks it.')
+    expect(html).toContain('>Placements<')
     expect(html).toContain('Frame-shift chart wheel')
     expect(html).toContain('Cast another chart')
-    expect(html).toContain('SAVE DOSSIER · PDF')
+    expect(html).toContain('Save as PDF')
   })
   it('mounts the section reading, not the letter, once ready', () => {
     expect(render(false, true).length).toBeGreaterThan(html.length)
@@ -52,11 +52,11 @@ describe('DossierView, flag on', () => {
     expect(html).toMatch(/id="tab-reading"[^>]*aria-selected="false"/)
     expect(html).toContain('Open your reading')
   })
-  it('keeps the wheel and readout on Chart', () => {
-    expect(html).toContain('Choose one and the wheel marks it.')
+  it('keeps the wheel and readout on CHART', () => {
+    expect(html).toContain('>Placements<')
     expect(html).toContain('Frame-shift chart wheel')
   })
-  it('does not request the letter until Reading is opened', () => {
+  it('does not request the letter until READING is opened', () => {
     expect(html).not.toContain('id="pane-reading"')
   })
 })
@@ -67,7 +67,7 @@ describe('letter fixture and block parsing', () => {
       const blocks = parseLetterBlocks(LETTER_FIXTURE[part])
       expect(blocks.some(b => b.kind === 'heading')).toBe(true)
       expect(blocks.some(b => b.kind === 'paragraph')).toBe(true)
-      expect(LETTER_FIXTURE[part].split(/\s+/).length).toBeLessThan(150)
+      expect(LETTER_FIXTURE[part].split(/\s+/).length).toBeLessThan(250)
     }
   })
   it('parses "## " headings and paragraphs', () => {

@@ -1,30 +1,28 @@
 'use client'
-// LetterPanel — the Reading tab: the letter, streamed from /api/letter as three
+// LetterPanel — the READING tab: the letter, streamed from /api/letter as three
 // parts in order (Tropical, Sidereal, The Divergence), each written knowing the
-// ones before it. One column straight on the void (DOCTRINE.md: READING SURFACE).
+// ones before it. Each passage carries the bodies it is about, which is how the
+// wheel beside it knows where to look (lib/reading-focus.ts).
 //
-// Failure handling is /api/reading's, reused from lib/reading-stream.ts: a
-// sentinel in the body is retryable once, a fatal one (billing, auth) or a
-// quota refusal ends the run, and nothing already shown is thrown away.
+// Requests and their failures are lib/letter-fetch.ts's: a part is retried
+// once, and a fatal failure (billing, auth) or a quota refusal ends the run.
+// Nothing already shown is thrown away.
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { BirthData } from '@/lib/astro-calc'
 import type { ReadoutRow } from '@/lib/readout'
 import { letterPartProgress, letterOverallFraction, type LetterTargets } from '@/lib/letter-progress'
 import { letterTargetWords, DIVERGENCE_MAX_DEPTH } from '@/lib/letter/length'
-import { LetterProgressTrack, LetterWait, PART_TITLE } from '@/components/LetterProgress'
-import { detectStreamError, quotaFailure, retryDelayForStatus, ReadingUnavailableError } from '@/lib/reading-stream'
-import { isPaywallResponse } from '@/lib/paywall'
+import { LetterProgressTrack, LetterWait, PartName } from '@/components/LetterProgress'
+import { fetchLetterPart } from '@/lib/letter-fetch'
+import { ReadingUnavailableError } from '@/lib/reading-stream'
 import { letterFixtureEnabled } from '@/lib/letter-flag'
 import { capture, analyticsActive } from '@/lib/analytics'
 import { markTargets, recordLetterMark, type MarkVerdict } from '@/lib/letter-marks'
+import { focusForBlocks } from '@/lib/sky/bodies-in-text'
 import styles from './LetterPanel.module.css'
 
 export type LetterPartId = 'tropical' | 'sidereal' | 'divergence'
 const PARTS: readonly LetterPartId[] = ['tropical', 'sidereal', 'divergence']
-const ORDINAL: Record<LetterPartId, string> = { tropical: 'Part one', sidereal: 'Part two', divergence: 'Part three' }
-
-// Above the route's maxDuration (300s), as ReadingPanel's is above its own.
-const PART_TIMEOUT_MS = 305_000
 
 type Status = 'queued' | 'streaming' | 'done' | 'failed'
 interface PartState { text: string; status: Status; error?: string; writer?: string }
@@ -57,7 +55,7 @@ interface Props {
   /** Readout rows: the wait card shows the chart's positions while a part prepares. */
   rows?: ReadoutRow[]
   /** The whole letter's progress, 0..1, while it is being written; null once
-   *  it is finished or has stopped. Feeds the Reading tab label. */
+   *  it is finished or has stopped. Feeds the READING tab label. */
   onProgress?: (fraction: number | null) => void
 }
 
@@ -100,68 +98,16 @@ export default function LetterPanel({ birthData, onSeeRotation, rows, onProgress
       writers.current[id] = 'fixture'
       return LETTER_FIXTURE[id]
     }
-    let lastError = 'This part could not be written. Please try again.'
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const res = await fetch('/api/letter', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ birthData, part: id }),
-          signal: AbortSignal.timeout(PART_TIMEOUT_MS),
-        })
-        if (!res.ok) {
-          const body = await res.json().catch(() => ({} as Record<string, unknown>))
-          const quota = quotaFailure(res.status, res.headers.get('X-Axis-Quota'), typeof body.message === 'string' ? body.message : undefined)
-          if (quota) throw new ReadingUnavailableError(quota)
-          if (isPaywallResponse(res)) {
-            throw new ReadingUnavailableError({ fatal: true, code: 'paywall', message: 'The letter is part of the full dossier.' })
-          }
-          if (res.status === 404) {
-            throw new ReadingUnavailableError({ fatal: true, code: 'off', message: 'The letter is not available right now. Your chart is unaffected.' })
-          }
-          lastError = typeof body.message === 'string' && body.message ? body.message : `This part failed (${res.status}).`
-          const wait = attempt === 0 ? retryDelayForStatus(res.status, res.headers.get('Retry-After')) : null
-          if (wait == null) break
-          await new Promise(r => setTimeout(r, wait))
-          continue
-        }
-        if (!res.body) { lastError = 'No response body.'; break }
+    return fetchLetterPart({
+      birthData,
+      part: id,
+      onText: text => patch(id, { text, status: 'streaming' }),
+      onResponse: res => {
         writers.current[id] = res.headers.get('X-Axis-Writer') ?? ''
         const target = Number(res.headers.get('X-Axis-Target-Words'))
         if (Number.isInteger(target) && target > 0 && alive.current) setTargets(prev => prev[id] === target ? prev : { ...prev, [id]: target })
-        const reader = res.body.getReader()
-        const decoder = new TextDecoder()
-        let text = ''
-        for (;;) {
-          const { done, value } = await reader.read()
-          if (done) break
-          text += decoder.decode(value, { stream: true })
-          // Never show the sentinel itself, even for the instant it streams.
-          patch(id, { text: text.split('[AXIS_STREAM_ERROR:')[0], status: 'streaming' })
-        }
-        text += decoder.decode()
-        const failure = detectStreamError(text)
-        if (failure) {
-          if (failure.fatal) throw new ReadingUnavailableError(failure)
-          lastError = failure.message
-          patch(id, { text: '', status: 'streaming' })
-          if (attempt === 0) continue
-          break
-        }
-        if (text.includes('[AXIS_TRUNCATED]')) {
-          text = text.replace('[AXIS_TRUNCATED]', '').trimEnd() + '\n\n[This part reached its generation limit and may be incomplete.]'
-          capture('letter_truncated', { part: id })
-        }
-        return text
-      } catch (err) {
-        if (err instanceof ReadingUnavailableError) throw err
-        lastError = err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError')
-          ? 'This part timed out. Please try again.'
-          : err instanceof Error ? err.message : String(err)
-        if (attempt === 0) await new Promise(r => setTimeout(r, 1500))
-      }
-    }
-    throw new Error(lastError)
+      },
+    })
   }, [birthData, patch])
 
   // Runs the parts in order from `from`, stopping at the first that fails: a
@@ -226,85 +172,70 @@ export default function LetterPanel({ birthData, onSeeRotation, rows, onProgress
   }, [overallPct, onProgress])
   useEffect(() => () => onProgress?.(null), [onProgress])
 
+  const known = useMemo(() => new Set((rows ?? []).map(r => r.id)), [rows])
+
   return (
-    <section className={styles.panel} aria-label="Your reading">
-      <div className={styles.head}>
-        <h2 className={styles.title}>Your reading</h2>
-        <p className="ax-sr" role="status" aria-live="polite">
-          {writing ? `${progress[writing].phase === 'preparing' ? 'Preparing' : 'Writing'} ${ORDINAL[writing].toLowerCase()}, ${PART_TITLE[writing]}` : ''}
+    <section aria-label="Your reading">
+      {/* One line for a screen reader as each part begins; the track beside it
+          is the sighted reader's. */}
+      <p className="sr-only" role="status">
+        {writing ? `${progress[writing].phase === 'preparing' ? 'Preparing' : 'Writing'} part ${PARTS.indexOf(writing) + 1} of 3` : ''}
+      </p>
+      {showTrack && <LetterProgressTrack progress={progress} startedAt={startedAt} />}
+      {marksOn && (
+        <p className={`t-note ${styles.markNote}`}>
+          Under each paragraph, mark whether it describes you. Your marks are how AXIS learns which readings land.
         </p>
-        {showTrack && <LetterProgressTrack progress={progress} startedAt={startedAt} />}
-        {marksOn && (
-          <p className={styles.markNote}>
-            Under each paragraph, mark whether it describes you. Your marks are how AXIS learns which readings land.
-          </p>
-        )}
-      </div>
+      )}
 
       {PARTS.map(id => {
         const s = parts[id]
         const blocks = parseLetterBlocks(s.text)
+        const focus = focusForBlocks(blocks, known)
         const targets = markTargets(blocks)
         const markable = marksOn && s.status === 'done'
         const hidden = s.status === 'queued' && !s.text
         return (
           <article key={id} className={styles.part} data-part={id} hidden={hidden && !!fatal}>
-            <header className={styles.partHead}>
-              <h3 className={id === 'divergence' ? styles.partTitle : styles.zodiac}>{PART_TITLE[id]}</h3>
-              <span>{ORDINAL[id]}</span>
-            </header>
-            <div className={styles.body}>
-              {blocks.map((b, i) => {
-                if (b.kind === 'heading') return <h4 key={i} className={styles.theme}>{b.text}</h4>
-                const t = targets[i]
-                if (!markable || !t) return <p key={i} className={styles.paragraph}>{b.text}</p>
-                const current = marks[`${id}:${t.paragraph}`]
-                return (
-                  <div key={i} className={styles.markable}>
-                    <p className={styles.paragraph}>{b.text}</p>
+            <h2 className={`t-section ${styles.title}`}><PartName id={id} /></h2>
+            {blocks.map((b, i) => {
+              const bodies = focus[i].join()
+              if (b.kind === 'heading') return <h3 key={i} className={`t-chapter ${styles.theme}`} data-bodies={bodies}>{b.text}</h3>
+              const t = targets[i]
+              const current = t && marks[`${id}:${t.paragraph}`]
+              return (
+                <div key={i} className={styles.passage} data-bodies={bodies}>
+                  <p className="t-reading">{b.text}</p>
+                  {markable && t && (
                     <div className={styles.marks} role="group" aria-label="Does this paragraph describe you?">
                       {(['yes', 'no'] as const).map(v => (
-                        <button
-                          key={v}
-                          type="button"
-                          className={styles.markBtn}
-                          aria-pressed={current === v}
-                          onClick={() => mark(id, t.theme, t.paragraph, b.text, v)}
-                        >
+                        <button key={v} type="button" aria-pressed={current === v} onClick={() => mark(id, t.theme, t.paragraph, b.text, v)}>
                           {v === 'yes' ? 'That’s me' : 'Not me'}
                         </button>
                       ))}
                     </div>
-                  </div>
-                )
-              })}
-              {s.status === 'streaming' && !s.text.trim() && (
-                <LetterWait part={id} since={startedAt[id]} rows={rows} />
-              )}
-              {s.status === 'queued' && !fatal && (
-                <p className={styles.queued}>Written next, once the part before it is finished.</p>
-              )}
-              {s.status === 'failed' && (
-                <div className={styles.error} role="alert">
-                  <p>This part did not load. {s.error}</p>
-                  <button type="button" className={styles.link} onClick={() => retryFrom(id)}>Try again</button>
+                  )}
                 </div>
-              )}
-            </div>
+              )
+            })}
+            {s.status === 'streaming' && !s.text.trim() && <LetterWait part={id} since={startedAt[id]} rows={rows} />}
+            {s.status === 'streaming' && !!s.text.trim() && <span className={styles.cursor} aria-hidden="true" />}
+            {s.status === 'queued' && !fatal && <p className="t-note">Written after the part before it.</p>}
+            {s.status === 'failed' && (
+              <p className={styles.error} role="alert">
+                {s.error} <button type="button" className="ax-link" onClick={() => retryFrom(id)}>Try again</button>
+              </p>
+            )}
           </article>
         )
       })}
 
-      {fatal && (
-        <div className={`${styles.part} ${styles.error}`} role="alert">
-          <p>The reading stopped here. {fatal}</p>
-        </div>
-      )}
+      {fatal && <p className={styles.error} role="alert">The reading stopped here. {fatal}</p>}
 
       {divergenceDone && (
-        <div className={styles.end}>
-          <button type="button" className={styles.link} onClick={onSeeRotation}>Watch the zodiac turn again</button>
-        </div>
+        <p className={styles.end}>
+          <button type="button" className="ax-link" onClick={onSeeRotation}>Watch the zodiac turn again</button>
+        </p>
       )}
     </section>
   )

@@ -1,25 +1,26 @@
 // lib/cast-line.ts
-//
-// The birth being cast, in words, for the header, the casting screen and the
-// resume row: "2 November 1987, 6:15 am, Chicago, Illinois". No zone: the header
-// adds it with the rest of the working.
+// The birth details a chart was cast from, in one line of plain words: shown
+// while it is cast, over the results, and in the offer to open the last chart.
 
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December']
 
-/** The birth form's payload, as strings. */
-type Form = Record<string, string>
+const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 
-/** "6:15 am", "time unknown", or '' when the payload carries neither. */
-export function castTime(f: Form): string {
-  if (f.birthTimeUnknown === 'true') return 'time unknown'
-  const h = parseInt(f.hour, 10)
-  if (Number.isNaN(h)) return ''
-  return `${h % 12 || 12}:${String(f.minute || '0').padStart(2, '0')} ${h >= 12 ? 'pm' : 'am'}`
+/** "2 November 1987". */
+export function dayStr(day: number | string, month: number | string, year: number | string): string {
+  return `${Number(day) || 1} ${MONTHS[clamp((Number(month) || 1) - 1, 0, 11)]} ${year}`
 }
 
-export function castLine(f: Form | null): string {
+/** "7:05 am", from a 24-hour clock. */
+export function clockStr(hour: number | string, minute: number | string = 0): string {
+  const h = Number(hour)
+  if (!Number.isFinite(h)) return ''
+  return `${h % 12 || 12}:${String(Number(minute) || 0).padStart(2, '0')} ${h >= 12 ? 'pm' : 'am'}`
+}
+
+export function castLine(f: Record<string, string | undefined> | null, location = ''): string {
   if (!f) return ''
-  const month = MONTHS[Math.min(11, Math.max(0, (parseInt(f.month, 10) || 1) - 1))]
-  return [`${parseInt(f.day, 10) || 1} ${month} ${f.year}`, castTime(f), f.location].filter(Boolean).join(', ')
+  const time = f.birthTimeUnknown === 'true' ? 'time not known' : clockStr(f.hour ?? '', f.minute)
+  return [dayStr(f.day ?? 1, f.month ?? 1, f.year ?? ''), time, location || f.location].filter(Boolean).join(', ')
 }

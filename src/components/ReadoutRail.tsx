@@ -1,15 +1,16 @@
 'use client'
 /* ============================================================
-   ReadoutRail — how many placements change sign, and every
-   placement in BOTH zodiacs, whichever one the ring is turned to
-   (DOCTRINE.md: CO-VISIBILITY).
+   ReadoutRail — the placements: every body in BOTH frames in
+   every toggle state (DOCTRINE.md: CO-VISIBILITY), whether its
+   sign changes, and the count.
 
-   Selection is controlled by the page, so the wheel and the table
-   stay one selection.
+   Selection is controlled by the page so the wheel and the
+   table stay one selection, not two.
    ============================================================ */
 import { useMemo } from 'react'
+import Glyph from './Glyph'
 import {
-  countUnfixed, unfixedNote, signChangeLine, posWords, houseWords, deltaStr, ascendantMarginView,
+  countBodies, countUnfixed, unfixedNote, posStr, deltaStr, houseStr, ascendantMarginView,
   type ReadoutRow,
 } from '@/lib/readout'
 import type { AscendantMargin } from '@/lib/ascendant-margin'
@@ -17,6 +18,7 @@ import styles from './ReadoutRail.module.css'
 
 interface ReadoutRailProps {
   rows: ReadoutRow[]
+  frame: 'tropical' | 'sidereal'
   ayanamsa: number
   selected: string | null
   onSelect: (id: string | null) => void
@@ -25,108 +27,88 @@ interface ReadoutRailProps {
   /** Known birth time: minutes either side to the Ascendant's next sign, per
    *  frame (DOCTRINE: BIRTH-TIME PRECISION). Absent with no birth time. */
   ascendantMargin?: AscendantMargin
-  /** Where the selected body's entry opened, when it has one. */
-  entryHref?: string
 }
 
-function Cell({ row, frame }: { row: ReadoutRow; frame: 'tropical' | 'sidereal' }) {
-  const sid = frame === 'sidereal'
-  const house = sid ? row.sHouse : row.tHouse
-  const dignity = sid ? row.sDignity : row.tDignity
+/** One frame's position: the degree, then house and condition beneath it. */
+export function Position({ row, frame, className = '' }: { row: ReadoutRow; frame: 'tropical' | 'sidereal'; className?: string }) {
+  const t = frame === 'tropical'
+  const house = t ? row.tHouse : row.sHouse
+  const under = [
+    house != null && houseStr(house),
+    t ? row.tDignity : row.sDignity,
+    !t && row.nakshatra && `${row.nakshatra}${row.nakPada != null ? `, pada ${row.nakPada}` : ''}`,
+  ].filter(Boolean)
   return (
-    <td>
-      <span className={styles.pos} data-changed={(sid && row.flip) || undefined}>{posWords(row, frame)}</span>
-      {(house != null || dignity) && (
-        <span className={styles.sub}>
-          {house != null && <span className={styles.house}>{houseWords(house)}</span>}
-          {house != null && dignity && ', '}
-          {dignity}
-        </span>
-      )}
-      {sid && row.nakshatra && (
-        <span className={styles.sub}>{row.nakshatra}{row.nakPada != null ? `, pada\u00a0${row.nakPada}` : ''}</span>
-      )}
-    </td>
+    <>
+      <span className={`t-degree ${className}`}>{posStr(row, frame)}</span>
+      {under.length > 0 && <small>{under.join(' · ')}</small>}
+    </>
   )
 }
 
-export default function ReadoutRail({ rows, ayanamsa, selected, onSelect, polarAscendant, ascendantMargin, entryHref }: ReadoutRailProps) {
-  const unfixed = unfixedNote(countUnfixed(rows))
+export default function ReadoutRail({ rows, frame, ayanamsa, selected, onSelect, polarAscendant, ascendantMargin }: ReadoutRailProps) {
+  const changed = rows.filter(r => r.flip && !r.isAngle).length
   const margin = useMemo(() => ascendantMarginView(ascendantMargin), [ascendantMargin])
+  const tightNotes = margin?.flatMap(f => f.notes) ?? []
 
   return (
-    <div>
-      <h2 className={styles.headline}>{signChangeLine(rows)}</h2>
-      <p className={styles.intro}>
-        {unfixed && `${unfixed} `}
-        {/* An instruction to press: a saved copy has nothing to select. */}
-        <span className={styles.screenOnly}>Choose one and the wheel marks it.</span>
+    <section aria-labelledby="placements" className={styles.placements}>
+      <h2 id="placements" className="t-chapter">Placements</h2>
+      <p className={`t-note ${styles.count}`}>
+        {changed} of {countBodies(rows)} placements change sign between the two charts.{unfixedNote(countUnfixed(rows))}
+        <span className={styles.screenOnly}> Choose one to see its aspects.</span>
       </p>
 
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th><span className="ax-sr">Placement</span></th>
-            <th className={styles.zodiac}>TROPICAL</th>
-            <th className={styles.zodiac}>SIDEREAL</th>
-            <th>Sign</th>
+      {/* Laid out as a grid, which drops the native table roles, so they are
+          given back by hand. */}
+      <table className={styles.table} role="table" data-frame={frame}>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader"><span className="sr-only">Placement</span></th>
+            <th role="columnheader" className="t-chart">TROPICAL</th>
+            <th role="columnheader" className="t-chart">SIDEREAL</th>
+            <th role="columnheader"><span className="sr-only">Change of sign</span></th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {rows.map(r => {
             const on = selected === r.id
-            const toggle = () => onSelect(on ? null : r.id)
             return (
-              <tr
-                key={r.id}
-                onClick={toggle}
-                tabIndex={0}
-                aria-selected={on}
-                onKeyDown={e => {
-                  if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
-                    e.preventDefault()
-                    toggle()
-                  }
-                }}
-              >
-                <th scope="row">
-                  <span className={styles.name}>{r.name}</span>
-                  {r.glyph && <span className={styles.glyph}>{r.glyph}</span>}
-                  {r.retro && <span className={styles.sub}>retrograde</span>}
-                  {/* On a phone the last column folds in here. */}
-                  <span className={`${styles.change} ${styles.folded}`} data-changed={r.flip || undefined}>{deltaStr(r, ayanamsa)}</span>
-                  {on && entryHref && (
-                    <a className={styles.entry} href={entryHref} onClick={e => e.stopPropagation()}>Read its entry</a>
-                  )}
-                </th>
-                <Cell row={r} frame="tropical" />
-                <Cell row={r} frame="sidereal" />
-                <td className={styles.change} data-changed={r.flip || undefined}>{deltaStr(r, ayanamsa)}</td>
+              // The button is the control; the row only widens its reach.
+              <tr key={r.id} role="row" className={styles.row} data-on={on} onClick={() => onSelect(on ? null : r.id)}>
+                <td role="rowheader">
+                  <button type="button" className={styles.name} aria-pressed={on}>
+                    <Glyph name={r.id} size={21} />
+                    <span>{r.name}{r.retro && <small> retrograde</small>}</span>
+                  </button>
+                </td>
+                <td role="cell"><Position row={r} frame="tropical" /></td>
+                <td role="cell"><Position row={r} frame="sidereal" className={r.flip ? styles.changed : ''} /></td>
+                <td role="cell" className={styles.delta}>{deltaStr(r, ayanamsa)}</td>
               </tr>
             )
           })}
         </tbody>
       </table>
 
-      {polarAscendant && (
-        <p className={styles.note}>
-          This birth is inside a polar circle, so the Ascendant is taken as the eastern point of the horizon.
-        </p>
-      )}
-      {margin && (
-        <div className={styles.note} data-testid="asc-margin">
-          <p>How far the birth time would have to move for the Ascendant to change sign:</p>
-          <ul>
-            {margin.map(f => (
-              <li key={f.frame}>
-                <span className={styles.zodiac}>{f.frame.toUpperCase()}</span>{' '}
-                <span data-tight={f.before.tight || undefined}>{f.before.label}</span>,{' '}
-                <span data-tight={f.after.tight || undefined}>{f.after.label}</span>
-              </li>
-            ))}
-          </ul>
+      {(polarAscendant || margin) && (
+        <div className={`t-note ${styles.foot}`}>
+          {polarAscendant && <p>At this latitude the Ascendant is taken as the point rising on the eastern horizon.</p>}
+          {margin && (
+            <div data-testid="asc-margin">
+              <p>How close the Ascendant is to its next sign:</p>
+              {margin.map(f => (
+                <p key={f.frame}>
+                  <span className="t-chart">{f.frame.toUpperCase()}</span>{' '}
+                  <span className={f.before.tight ? styles.tight : undefined}>{f.before.label}</span>;{' '}
+                  <span className={f.after.tight ? styles.tight : undefined}>{f.after.label}</span>.
+                </p>
+              ))}
+              {tightNotes.length > 0 && <p className={styles.tight}>{tightNotes.join('. ')}. If your time is rounded, check it.</p>}
+            </div>
+          )}
         </div>
       )}
-    </div>
+    </section>
   )
 }

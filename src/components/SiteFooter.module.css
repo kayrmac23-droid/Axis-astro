@@ -1,35 +1,19 @@
 .footer {
-  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4) var(--space-5);
+  margin-top: var(--band-gap);
+  padding: var(--space-4) var(--gutter) var(--space-5);
   border-top: 1px solid var(--line);
 }
-.inner {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: 40px var(--page-pad) 48px;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: 24px 64px;
-  align-items: start;
-}
-.offset, .sources { font-size: var(--t-small); line-height: 1.5; color: var(--hint); max-width: 38ch; }
-.sources { justify-self: end; }
-.figure { font-family: var(--font-mono); font-size: 0.94em; color: var(--body); white-space: nowrap; }
-.links { display: flex; flex-wrap: wrap; gap: 0 26px; }
-.links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-top: -10px;
-  color: var(--body);
-  text-decoration: none;
-}
-.links a:hover { color: var(--heading); }
+.links { display: flex; flex-wrap: wrap; gap: 0 28px; }
+.link { display: inline-flex; align-items: center; min-height: 44px; font-size: 19px; color: var(--text); text-decoration: none; }
+.link:hover { color: var(--text-heading); }
+.lines { padding-top: 9px; font-size: 17px; line-height: 1.5; color: var(--text-quiet); text-align: right; }
 
-@media (max-width: 1040px) {
-  .inner { grid-template-columns: 1fr; }
-  .sources { justify-self: start; }
-  .offset, .sources { max-width: 56ch; }
+@media (max-width: 1100px) {
+  .footer { flex-direction: column; }
+  .lines { text-align: left; padding-top: 0; }
 }
-
-/* Site chrome is not part of the saved PDF. */
-@media print { .footer { display: none; } }
+@media print { .links { display: none; } }
