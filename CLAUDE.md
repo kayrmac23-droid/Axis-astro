@@ -49,7 +49,7 @@ Next.js 16 App Router, TypeScript. Vercel, auto-deploys from `main`.
 
 **Data flow:** `BirthForm` → `/api/geocode` + `/api/timezone` → `/api/calculate` → `DualChartData` → `DossierView`. Letter on: a CHART tab (wheel + `ReadoutRail` + `BodyEntryPanel` → `/api/entry`) and a READING tab (`MainReadingPanel` → `/api/letter`, one request). Letter off: the stacked dossier (`ReadingPanel` → `/api/reading`, one request per section, sequential). Synastry: two births → `/api/synastry` → `SynastryAspectsPanel` + `SynastryReadingPanel`.
 
-Page routes: `/` (main app), `/method`, `/guides`, `/sample`, `/synastry`, `/privacy`.
+Page routes: `/` (main app), `/method`, `/sample`, `/synastry`, `/privacy`.
 
 **Sections** (the section pipeline: the natal fallback, and synastry). Tropical: overview (The Shape of Your Chart, from the computed CHART SHAPE block), sun, moon, ascendant, mercury, venus, mars, jupiter_saturn, rahu_ketu · Sidereal: lagna, sun, moon, mercury, venus, mars, jupiter_saturn, rahu_ketu · Synthesis (The Divergence): agree, diverge, tension, closing · Synastry: luminaries, venus_mars, outer_planets, composite_chart, central_dynamic, navigation. A natal reading is 21 sections, read in that order (`NATAL_SECTION_ORDER`); the free tier (`FREE_SECTIONS`) is overview, sun, moon, ascendant.
 

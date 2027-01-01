@@ -8,7 +8,6 @@ const NAV = [
   { href: '/method', label: 'Method' },
   { href: '/sample', label: 'Sample' },
   { href: '/synastry', label: 'Compatibility' },
-  { href: '/guides', label: 'Guides' },
 ]
 
 /** The layout renders this with no variant. The home page has two faces (the

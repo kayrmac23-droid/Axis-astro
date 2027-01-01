@@ -167,7 +167,7 @@ Per-file architecture, every core lib and component, the reading pipeline and th
 
 ```
 src/
-├── app/            — pages: / (main app), /method, /guides, /sample, /synastry, /privacy; globals.css holds the design tokens
+├── app/            — pages: / (main app), /method, /sample, /synastry, /privacy; globals.css holds the design tokens
 │   └── api/        — calculate · synastry · geocode · timezone · letter (the natal reading) · entry (Chart-tab entries) · reading (the section pipeline: synastry, and the natal fallback)
 ├── components/     — the dossier (DossierView with its Chart and Reading tabs: DossierHeader, FrameControl, FrameShiftWheel, ReadoutRail, BodyEntryPanel, LetterPanel; ReadingPanel for the section pipeline), BirthForm, synastry panels, site chrome, landing/
 └── lib/            — calculation engine, interpretation engine, prompts, letter/ (plan, write, critique, revise, cache), entries/, quality gate, cache, reading thread
@@ -302,7 +302,6 @@ This section describes what is hardened now and what requires distributed infras
 
 ## Roadmap
 
-- [x] Guides page — how to read each system, what The Divergence means
 - [x] Synastry reading — inter-aspects + midpoint composite chart for two people
 - [ ] Swiss Ephemeris for Pluto (requires dedicated compute layer outside Vercel)
 - [ ] Monetisation gate — the cut and its server-side enforcement exist behind `AXIS_PAYWALL_ENABLED` (off; `src/lib/paywall.ts`). Checkout, durable storage, re-access, deletion and export are not built
