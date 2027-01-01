@@ -6,7 +6,7 @@ import ComputationInterstitial from '@/components/ComputationInterstitial'
 import { DualChartData } from '@/lib/astro-calc'
 import { buildReadoutRows, dms } from '@/lib/readout'
 import { lahiriAyanamsaForDate } from '@/lib/ayanamsa'
-import { letterEnabled } from '@/lib/letter-flag'
+import { letterEnabled, mainReadingEnabled } from '@/lib/letter-flag'
 import { calculationErrorMessage } from '@/lib/calculation-error'
 import styles from './page.module.css'
 import { capture } from '@/lib/analytics'
@@ -226,6 +226,7 @@ export default function Home() {
             setFrame('tropical'); setSelected(null)
           }}
           letter={letterEnabled()}
+          mainReading={mainReadingEnabled()}
         />
       )}
     </main>

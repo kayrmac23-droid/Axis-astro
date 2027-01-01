@@ -1,0 +1,42 @@
+/* MainReadingPanel — the READING tab with the main reading on. The surface, the
+   prose, the marks and the errors are LetterPanel's; here only the entries.
+   Reading-surface exception (DOCTRINE.md): ~65ch, leading >= 1.6. */
+.intro { max-width: 65ch; margin: 0 auto; padding-top: 40px; }
+.intro p {
+  margin: 0 0 1em;
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.clock {
+  display: block;
+  padding-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--cyan);
+}
+
+.entry { max-width: 65ch; margin: 0 auto; padding-top: 48px; }
+/* Headings still waiting for their prose sit close, as a contents list. */
+.entry[data-empty='true'] { padding-top: 14px; }
+.entry[data-empty='true'] .heading { margin: 0; color: var(--text-3); }
+.heading {
+  margin: 0 0 1.1rem;
+  font-family: var(--font-serif);
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .intro { padding-top: 28px; }
+  .entry { padding-top: 40px; }
+  .heading { font-size: 1.25rem; }
+}
+@media print {
+  .wait { display: none; }
+  .heading { break-after: avoid; }
+}

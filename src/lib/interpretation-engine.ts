@@ -939,7 +939,7 @@ function dignityLabel(planetName: string, signName: string): string {
   return 'Peregrine'
 }
 
-interface Aspect {
+export interface Aspect {
   planet1: string
   planet2: string
   aspectName: string
@@ -950,7 +950,7 @@ interface Aspect {
   quality: string
 }
 
-function computeAspects(planets: PlanetPosition[], filter?: string[]): Aspect[] {
+export function computeAspects(planets: PlanetPosition[], filter?: string[]): Aspect[] {
   const aspects: Aspect[] = []
   const candidates = planets.filter(p => p.name !== 'Ketu') // Ketu tracked via Rahu axis
 

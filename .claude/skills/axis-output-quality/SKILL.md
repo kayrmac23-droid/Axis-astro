@@ -16,6 +16,20 @@ Rules for the language and interpretive logic of AXIS reading output.
 
 **Source of truth.** These rules summarise what the product actually ships: `SHARED_RULES`, `SHADOW_RULES` and the system prompts in `src/lib/prompts.ts`, measured offline by the quality gate in `src/lib/reading-quality-gate.ts` (`npm run eval -- --gate`, `npm run rescore`). The gate is not on the live path: production caches the first pass, vetoed only by the deterministic truncation and doctrine scans, so where this skill says the gate "enforces" a rule, read "scores it in an eval". If this skill and the repo disagree, **the repo wins** — read the current prompt text before changing or judging output, and update this skill to match. This skill lives in the repo at `.claude/skills/axis-output-quality/`: change it in the same PR as any prompt change it describes, so the two are reviewed together. (An earlier version of this skill drifted from the prompts and told readers to do things the product had deliberately banned.)
 
+## The main reading (DOCTRINE: THE MAIN READING, PLANET BY PLANET, 29 December 2026)
+
+A third surface with its own prompts, in `src/lib/main-reading/`, behind `NEXT_PUBLIC_AXIS_MAIN_READING`. Most of this skill describes the section pipeline (`prompts.ts`) and does not apply to it. The brief (`brief.ts`) and the four examples (`examples.ts`) are its standard; read the examples first.
+
+- **One entry per planet, about the person.** Each paragraph makes one point: the evidence in a clause, from both charts wherever they pair, then what the reader does, feels and gets because both placements are true of them at once.
+- **Never one chart and then the other.** That is the fault Kay named first ("I don't want it to address the traits of each chart so much"). `check.ts` calls it `chart-by-chart`.
+- **The whole placement, never the signs alone:** the house, the planet's strength, the planet it answers to, its closest relationships.
+- **Planets, signs, houses and both charts may be named**, and a relationship in plain words ("Uranus sits opposite your Moon in the Tropical chart"). Orbs, motion, house meanings, nakshatras and periods may not.
+- **No scenes.** Daily life is a habit: what the reader does, how often, with what kind of person. No dialogue, no jump in time, nobody walking on.
+- **A sign held in both charts gets a short entry** built from what still differs. The match is never offered as confirmation.
+- **No introduction, no summary, no closing line.** An entry ends on the last useful thing there is to say.
+
+**Correction to the sections below:** "no staged scene" (v10.57) is true of the section prompts only. The letter's brief and examples (`src/lib/letter/`) still ask for scenes.
+
 ## What v10.67 changed (DOCTRINE: NO SHOWN WORKING, December 2026)
 
 Details are in `docs/PIPELINE-HISTORY.md` (2026-12-08).
