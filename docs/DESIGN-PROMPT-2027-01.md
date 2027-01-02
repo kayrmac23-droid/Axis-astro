@@ -17,7 +17,8 @@ The reader takes astrology seriously but may know neither system. They read on a
 Build one working HTML prototype for each direction. Everything must be clickable, using the content supplied below.
 
 **1. Home page, signed out**
-- Top bar: AXIS on the left, "Method" and "Log in" on the right. No other links. No Compatibility and no Sample.
+- Top bar: AXIS on the left, "Log in" on the right, and nothing else.
+- "Method" is linked at the bottom of the page, never in the top bar. No Compatibility and no Sample anywhere on this page.
 - Headline: "You have two birth charts. They're both you."
 - Line under it: "One is measured by the seasons, the other by the stars. AXIS reads how they live together in you."
 - One main action. The birth form (date, time, place, and "I don't know my time") has to be reachable in one tap, or already on the screen.

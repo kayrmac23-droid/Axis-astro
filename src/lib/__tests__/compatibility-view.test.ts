@@ -1,12 +1,15 @@
 // Compatibility has two doors: /synastry, where both people are entered, and a
 // tab of someone's own chart, where only the other person is asked for.
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import Compatibility from '@/components/Compatibility'
 import SiteFooter from '@/components/SiteFooter'
+import SiteHeader from '@/components/SiteHeader'
 import { PLATE_REACH } from '@/lib/sky/plate'
 import { rise } from '@/lib/sky/rise'
+
+vi.mock('next/navigation', () => ({ usePathname: () => '/' }))
 
 const YOU = { year: '1999', month: '7', day: '23', latitude: '-37.65', longitude: '145.02', location: 'Melbourne' }
 const forms = (html: string) => html.match(/<form/g)?.length ?? 0
@@ -27,6 +30,10 @@ describe('Compatibility', () => {
 })
 
 describe('the home page', () => {
+  it('has Log in and nothing else in its header', () => {
+    const html = renderToStaticMarkup(createElement(SiteHeader, { variant: 'home' }))
+    expect(html.match(/href="[^"]*"/g)).toEqual(['href="/login"'])
+  })
   it('links to neither Compatibility nor the cut Sample page in its footer', () => {
     const html = renderToStaticMarkup(createElement(SiteFooter))
     expect(html).toContain('href="/method"')

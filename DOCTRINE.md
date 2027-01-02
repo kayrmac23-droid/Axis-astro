@@ -119,8 +119,9 @@ camera on the wheel before adding anything new.
 - **Home page.** It leads with the headline, and AXIS signs it at a smaller size. The whole wheel
   shows, clear of the birth form, which is on the page. At most three thin copper rings stand
   close around it and none runs behind the words (Kay, 2 January 2027; replaces the December
-  ruling that the rings in the ground stay). The page links to Method, and to sign-in once
-  accounts exist. It does not link to Compatibility, and there is no Sample page.
+  ruling that the rings in the ground stay). The header holds
+  AXIS and Log in, at the top right. Method is linked lower down and in the footer, never in the
+  header. Compatibility is not linked, and there is no Sample page.
 
 Status: implemented (`src/app/globals.css`, `lib/sky/`, `lib/reading-focus.ts`).
 

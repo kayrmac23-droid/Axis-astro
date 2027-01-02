@@ -166,7 +166,7 @@ Per-file architecture, every core lib and component, the reading pipeline and th
 
 ```
 src/
-├── app/            — pages: / (main app), /method, /synastry, /privacy; globals.css holds the design tokens
+├── app/            — pages: / (main app), /method, /login, /synastry, /privacy; globals.css holds the design tokens
 │   └── api/        — calculate · synastry · geocode · timezone · letter (the natal reading) · entry (Chart-tab entries) · reading (the section pipeline: synastry, and the natal fallback)
 ├── components/     — the dossier (DossierView with its Chart and Reading tabs: DossierHeader, FrameControl, FrameShiftWheel, ReadoutRail, BodyEntryPanel, LetterPanel; ReadingPanel for the section pipeline), BirthForm, synastry panels, site chrome, landing/
 └── lib/            — calculation engine, interpretation engine, prompts, letter/ (plan, write, critique, revise, cache), entries/, quality gate, cache, reading thread

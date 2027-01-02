@@ -260,7 +260,7 @@ Movement answers the reader.
 ### Site header
 
 - Sparse and thin, on opaque void: a translucent header lets scrolled content show through the wordmark and the links.
-- AXIS at left with its descriptor. Navigation in Newsreader, sentence case.
+- AXIS at left with its descriptor, Log in at right as the outlined button. Nothing else: Method and Privacy are in the footer.
 - One neutral hairline below it. No filled bar.
 
 ### Buttons and links

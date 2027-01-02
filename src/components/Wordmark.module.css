@@ -11,3 +11,5 @@
   .mark .word { font-size: 30px; letter-spacing: 0.2em; }
   .mark .line { font-size: 12px; letter-spacing: 0.13em; }
 }
+/* The narrowest phones: the line wraps to leave room for Log in. */
+@media (max-width: 350px) { .mark .line { white-space: normal; } }
