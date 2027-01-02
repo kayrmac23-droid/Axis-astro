@@ -8,7 +8,7 @@ You are designing AXIS, an astrology site, on a phone first. I want to see real 
 
 ## What AXIS is
 
-Astrology has two zodiacs. TROPICAL is measured from the seasons. SIDEREAL is measured from the fixed stars. They are about 24 degrees apart, so most people have a different sign for most planets in each. Other sites pick one. AXIS casts both for the same birth and writes one long reading, planet by planet, about how the two live together in one person.
+Astrology has two zodiacs. TROPICAL is measured from the seasons. SIDEREAL is measured from the fixed stars. They are about 24 degrees apart, so most people have a different sign for most planets in each. Other sites pick one. AXIS casts both for the same birth and brings them together in one long reading, planet by planet, about how the two live and interact in one person. That combined reading is the product.
 
 The reader takes astrology seriously but may know neither system. They read on a phone, at night, for twenty minutes at a time. They should feel they have opened a precise instrument that is about them.
 
@@ -26,14 +26,14 @@ Build one working HTML prototype for each direction. Everything must be clickabl
 - A short proof of the idea: one planet, its two signs, and what the two do together.
 
 **2. Log in and create account**
-- Email only, with a sign-in link sent to it. No password and no social buttons.
+- Email and a password, with a way to reset a forgotten one. No social buttons.
 - Say plainly what is saved (birth details, readings, email) and that it can be exported or deleted.
 
 **3. The account, signed in**
 
 The whole site becomes theirs. The home page's sales copy is gone and their chart is the first thing they see. It has these places:
 - **Chart**: their wheel, a switch that turns the zodiac ring between TROPICAL and SIDEREAL, and every placement in both.
-- **Reading**: their saved reading, one entry per planet. Coming back, they land where they stopped.
+- **Reading**: their saved combined reading, one entry per planet. Coming back, they land where they stopped. The full Tropical account and the full Sidereal account are also here, for anyone who wants each chart on its own. They come second.
 - **Timeline**: their Sidereal planetary periods, past, current and future. Names and dates only. It never says what a period will bring.
 - **Compatibility**: them and one other person, with people they have already saved.
 - **Account**: email, birth details, plan, export, delete. Keep it out of the main navigation.
@@ -61,7 +61,9 @@ Design at 360 by 611 pixels. That is the space left on my phone between the stat
 ## Fixed
 
 **The idea**
-- The two charts are never merged, averaged, ranked or resolved. Never write or imply "the complete picture", "your true self", "the real you", or that one chart is deeper.
+- Tropical and Sidereal come together in one reading about one person. Design for that, and not for two readings side by side.
+- Neither chart cancels the other. Where they disagree, both stay true and the reading says what it is like to live with both. It never averages them or picks a winner.
+- Never write "the complete picture", "your true self" or "the real you", or imply that one chart is deeper.
 - Wherever a placement appears, both signs appear, at the same size. TROPICAL and SIDEREAL get equal weight in every layout.
 - No invented reviews, ratings, user counts or press logos. No compatibility score.
 - No predictions.

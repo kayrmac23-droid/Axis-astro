@@ -35,7 +35,7 @@ const courierPrime = Courier_Prime({
 
 export const metadata: Metadata = {
   title: 'AXIS — Precision Dual-System Astrology',
-  description: 'Two zodiacs, two accounts of one person, each read in its own technique. AXIS holds the divergence open and never merges them.',
+  description: 'You have two birth charts, one measured by the seasons and one by the stars. AXIS brings both into one reading of how they live together in you.',
 }
 
 export const viewport: Viewport = {

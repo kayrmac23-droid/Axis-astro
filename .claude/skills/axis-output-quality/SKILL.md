@@ -18,6 +18,8 @@ Rules for the language and interpretive logic of AXIS reading output.
 
 ## The main reading (DOCTRINE: THE MAIN READING, PLANET BY PLANET, 29 December 2026)
 
+**Tropical and Sidereal merge here** (Kay, 2 January 2027): one account of one person, on how the two interact. Neither cancels the other, and it never averages them or picks a winner.
+
 The natal reading, with its own prompts in `src/lib/main-reading/`. Most of this skill describes the section pipeline (`prompts.ts`) and does not apply to it. The brief (`brief.ts`) and the four examples (`examples.ts`) are its standard; read the examples first.
 
 - **One entry per planet, about the person.** Each paragraph makes one point: the evidence in a clause, from both charts wherever they pair, then what the reader does, feels and gets because both placements are true of them at once.
@@ -197,6 +199,8 @@ A compression pass, and one new instrument. **The prompt surface came down 15% (
 **And the compression found the thing worth knowing about this prompt: 21% is the ceiling on the shared rules without deleting a rule.** Every rule in that block is in the repo's record because something measurably broke without it. So compression is not the lever for the dilution hypothesis — `SHARED_RULES_LEAN` is. It is the shared rules with PARTs 5, 6 and 7 and the appendix sliced out (≈6,900 tokens, derived from the one source so nothing can drift), behind `AXIS_LEAN_RULES=true`, off by default. It exists to run the experiment this file has pointed at for four versions and never run: strip the rules and see whether `specificity` RISES. That is the measurement, not the ship.
 
 ## Synthesis Layer Rules (Tropical + Sidereal)
+
+For the section pipeline only. The main reading merges the two (above).
 
 AXIS holds both systems simultaneously: two maps of one person drawn on different coordinates.
 - **Tropical** reads the life as psychological architecture: how the person is built internally.
