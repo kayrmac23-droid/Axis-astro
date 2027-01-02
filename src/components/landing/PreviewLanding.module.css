@@ -1,317 +1,66 @@
-.root {
-  position: relative;
-  z-index: 1;
-  width: 100%;
+/* The first screen. The wheel is far larger than the screen and runs off it:
+   from the right beside the words, or arching up beneath them where the screen
+   is a tall one. Where it sits in its box is lib/sky/rise.ts. */
+.home { display: flex; flex-direction: column; min-height: max(100svh, 700px); }
+.first { position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.first > header { z-index: 2; }
+/* A planet can pass behind the links. */
+@media (min-width: 861px) and (min-aspect-ratio: 11/10) {
+  .first > header { background: linear-gradient(color-mix(in srgb, var(--void) 72%, transparent) 40%, transparent); }
+}
+.wheel { position: absolute; inset: 0; }
+
+.say { flex: 1; width: 47%; padding: clamp(28px, 6vh, 64px) 0 30px var(--gutter); }
+.headline, .standfirst, .turn { position: relative; z-index: 2; }
+/* The plate's rings stop short of the letters. */
+.first > header, .headline, .standfirst, .turn { text-shadow: 0 0 5px var(--void), 0 0 12px var(--void), 0 0 20px var(--void); }
+.headline { font-size: clamp(40px, 4.72vw, 76px); line-height: 1.0; letter-spacing: -0.02em; font-weight: 400; color: var(--text-heading); }
+.headline span { display: block; }
+.standfirst { margin-top: 20px; max-width: 22em; text-wrap: balance; }
+.turn { margin-top: 30px; max-width: 430px; }
+.skyLabel { min-height: 24px; font-size: 17px; line-height: 1.35; color: var(--text-quiet); text-align: center; }
+
+.form { position: relative; z-index: 2; padding: 20px var(--gutter) 24px; border-top: 1px solid var(--line); background: var(--void); }
+.failed { margin-top: 14px; font-size: 19px; color: var(--error-text); }
+
+/* A phone, or any screen taller than it is wide. */
+@media (max-width: 860px), (max-aspect-ratio: 11/10) {
+  .home { min-height: 0; }
+  .say { width: auto; padding: 22px 0 0; text-align: center; }
+  .headline { padding: 0 18px; font-size: min(11.4vw, 108px); line-height: 1.0; }
+  .standfirst { margin: 14px auto 0; padding: 0 18px; max-width: 23em; }
+  /* Lifted under the words by RISE_LIFT, so the ring's light falls behind them. */
+  .wheel { position: relative; inset: auto; height: calc(150px + 74vw); margin-top: -118px; }
+  .skyLabel { padding: 0 18px; text-wrap: balance; }
+  .turn { max-width: none; margin: 0; padding: 0 0 14px; border-top: 1px solid var(--line); background: var(--void); }
+  .turn [role='group'] button { padding-left: 18px; padding-right: 18px; }
+  .form { padding: 20px 18px 26px; }
 }
 
-/* Shared bits ─────────────────────────────────────── */
-.kicker {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--copper-kicker);
-}
-
-.num {
-  font-family: var(--font-mono);
-  font-size: 15px;
-  color: var(--text);
-}
-
-.secH {
-  font-family: var(--font-serif);
-  font-size: clamp(27px, 3.6vw, 36px);
-  font-weight: 400;
-  line-height: 1.15;
-  margin: 0;
-  text-wrap: pretty;
-}
-
-.secLede {
-  font-family: var(--font-serif);
-  font-size: 18px;
-  line-height: 1.75;
-  color: var(--text-2);
-  margin: 8px 0 0;
-  max-width: 40ch;
-}
-
-/* ── HERO ──────────────────────────────────────────── */
-.hero {
+/* Below the first screen */
+.band {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-5) clamp(40px, 7vw, 110px);
   max-width: var(--page-max);
   margin: 0 auto;
-  display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(min(100%, 540px), 6fr);
-  align-items: center;
-  gap: 48px;
-  padding: 88px var(--page-pad) 64px;
+  padding: var(--band-gap) var(--gutter) 0;
 }
+.lede > * + * { margin-top: 20px; }
+.duo { text-align: center; }
+.account { padding: 0 18px; }
+.account .t-chart, .duo h3 { color: var(--text); }
+.degree { display: block; margin-top: 4px; color: var(--copper); }
+.account p { margin: 10px auto 0; max-width: 19em; }
+.account + canvas { margin: 18px 0; }
+.both { margin-top: 52px; padding: 0 18px; }
+.duo .both h3 { color: var(--copper); }
+.both p { margin: 10px auto 0; max-width: 13em; }
+.links { display: flex; flex-wrap: wrap; gap: 14px 34px; }
+.facts > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 4px 24px; padding: 16px 0 18px; border-top: 1px solid var(--line); }
 
-.heroCopy {
-  max-width: 600px;
-  min-width: 0;
-  animation: axRise 0.9s cubic-bezier(0, 0, 0.2, 1) both;
-}
-
-.heroTitle {
-  font-family: var(--font-serif);
-  font-size: clamp(36px, 5.4vw, var(--t-display));
-  font-weight: 400;
-  line-height: 1.04;
-  letter-spacing: -0.01em;
-  margin: 28px 0 0;
-  text-wrap: balance;
-}
-
-.heroLede {
-  font-family: var(--font-serif);
-  font-size: 18px;
-  line-height: 1.75;
-  color: var(--text-2);
-  margin: 28px 0 0;
-  max-width: 46ch;
-}
-
-.ctas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 40px;
-}
-
-.btn {
-  composes: ax-btn from global;
-}
-
-.btnSolid {
-  composes: ax-btn-solid from global;
-}
-
-.btnOutline {
-  composes: ax-btn-line from global;
-}
-
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  margin-top: 56px;
-  border-top: 1px solid var(--hairline-strong);
-  font-family: var(--font-mono);
-}
-
-.fact {
-  padding: 14px 16px 0 0;
-  border-right: 1px solid var(--hairline);
-}
-.fact:nth-child(2) { padding: 14px 16px 0; }
-.factLast { padding: 14px 0 0 16px; border-right: none; }
-
-.factHead {
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  color: var(--text-3);
-}
-
-.factVal {
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  color: var(--text);
-  margin-top: 6px;
-  line-height: 1.5;
-}
-
-.factEmph { color: var(--copper-kicker); }
-
-/* Hero right — the wheel, its frame control and label ──────────────────── */
-.heroRight {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 0;
-  animation: axRise 1.2s 0.15s cubic-bezier(0, 0, 0.2, 1) both;
-}
-
-.wheelbox {
-  width: 100%;
-  max-width: 700px;
-  min-width: min(100%, 540px);
-  /* Reserved before the sky loads and the wheel builds: the square stage plus
-     its expand button and legend, so the page below does not move. The ratio
-     is measured, and the legend wraps to more lines on a narrow column. */
-  aspect-ratio: 1 / 1.16;
-  position: relative;
-}
-
-.skyLabel {
-  margin-top: 14px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  color: var(--text-3);
-  text-align: center;
-}
-
-/* ── TWO MAPS ──────────────────────────────────────── */
-.twoMapsSection {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: 96px var(--page-pad);
-  border-top: 1px solid var(--hairline);
-}
-
-.twoMapsGrid {
-  display: grid;
-  grid-template-columns: 5fr 7fr;
-  gap: 48px;
-  align-items: start;
-}
-
-.twoMapsCopy {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-width: 0;
-}
-.twoMapsCopy .secH { max-width: 16ch; }
-
-.twoMaps {
-  display: grid;
-  grid-template-columns: 1fr 56px 1fr;
-  align-items: stretch;
-  min-width: 0;
-}
-
-.mapCol {
-  padding: 0 28px 0 0;
-  border-top: 1px solid var(--copper);
-}
-.mapColRight { padding: 0 0 0 28px; }
-
-.mapTitle {
-  font-family: var(--font-display);
-  font-size: 12px;
-  letter-spacing: 0.3em;
-  color: var(--copper-kicker);
-  padding: 18px 0 14px;
-}
-
-.mapAnchor {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: var(--text-3);
-}
-
-.mapBody {
-  font-family: var(--font-serif);
-  font-size: 18px;
-  line-height: 1.7;
-  color: var(--text);
-  margin: 16px 0 0;
-}
-
-.neq {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 40px;
-  font-weight: 300;
-  color: var(--copper-kicker);
-}
-
-/* ── CALIBRATION ───────────────────────────────────── */
-.calibSection {
-  max-width: var(--page-max);
-  margin: 0 auto;
-  padding: 96px var(--page-pad) 112px;
-  border-top: 1px solid var(--hairline);
-}
-
-.calibGrid {
-  display: grid;
-  grid-template-columns: 5fr 7fr;
-  gap: 48px;
-  align-items: start;
-}
-
-.calibIntro {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  position: sticky;
-  top: 96px;
-}
-
-.calibMeta {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  color: var(--text-3);
-  margin-top: 16px;
-  line-height: 1.9;
-}
-
-.calibForm { min-width: 0; }
-
-/* Error surfaced from the cast flow */
-.calcError {
-  margin-top: 24px;
-  border: 1px solid var(--copper-rule);
-  padding: 16px 18px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  align-items: center;
-  justify-content: space-between;
-}
-.calcErrorMsg {
-  font-family: var(--font-serif);
-  font-size: 16px;
-  line-height: 1.55;
-  color: var(--copper-kicker);
-  margin: 0;
-  flex: 1;
-  min-width: 12ch;
-}
-.calcRetryBtn {
-  composes: ax-btn ax-btn-sm ax-btn-line from global;
-}
-
-/* ── Responsive · 760px ────────────────────────────── */
-@media (max-width: 1100px) {
-  .hero { grid-template-columns: minmax(0, 1fr); }
-  .twoMapsGrid,
-  .calibGrid { grid-template-columns: minmax(0, 1fr); }
-  .calibIntro { position: static; }
-}
-
-@media (max-width: 760px) {
-  /* Hero: the 88px desktop top padding left a dead band under the header. */
-  .hero { padding-top: 40px; gap: 40px; }
-  /* Stacked CTAs at one width, not two content-sized boxes. */
-  .ctas { flex-direction: column; margin-top: 32px; }
-  .ctas .btn { width: 100%; }
-  /* Facts strip: three columns wrapped every value on a phone; stack it as
-     label / value rows. */
-  .facts { grid-template-columns: minmax(0, 1fr); margin-top: 40px; }
-  .fact,
-  .fact:nth-child(2),
-  .factLast {
-    display: grid;
-    grid-template-columns: 9.5em minmax(0, 1fr);
-    gap: 12px;
-    padding: 12px 0;
-    border-right: none;
-    border-bottom: 1px solid var(--hairline);
-  }
-  .factVal { margin-top: 0; }
-  .wheelbox { min-width: 0; aspect-ratio: 1 / 1.36; }
-  .twoMaps { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .mapCol, .mapColRight { padding-left: 0; padding-right: 0; }
-  .neq { transform: rotate(90deg); padding: 6px 0; }
-}
-
-@media print {
-  .wheelbox { display: none; }   /* saved edition: the landing wheel does not print */
+@media (max-width: 860px) {
+  .band { grid-template-columns: minmax(0, 1fr); padding-top: var(--band-gap); }
+  .account, .both { padding: 0; }
+  .facts > div { grid-template-columns: minmax(0, 1fr); }
 }

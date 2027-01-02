@@ -18,7 +18,7 @@ Rules for the language and interpretive logic of AXIS reading output.
 
 ## The main reading (DOCTRINE: THE MAIN READING, PLANET BY PLANET, 29 December 2026)
 
-A third surface with its own prompts, in `src/lib/main-reading/`, behind `NEXT_PUBLIC_AXIS_MAIN_READING`. Most of this skill describes the section pipeline (`prompts.ts`) and does not apply to it. The brief (`brief.ts`) and the four examples (`examples.ts`) are its standard; read the examples first.
+The natal reading, with its own prompts in `src/lib/main-reading/`. Most of this skill describes the section pipeline (`prompts.ts`) and does not apply to it. The brief (`brief.ts`) and the four examples (`examples.ts`) are its standard; read the examples first.
 
 - **One entry per planet, about the person.** Each paragraph makes one point: the evidence in a clause, from both charts wherever they pair, then what the reader does, feels and gets because both placements are true of them at once.
 - **Never one chart and then the other.** That is the fault Kay named first ("I don't want it to address the traits of each chart so much"). `check.ts` calls it `chart-by-chart`.

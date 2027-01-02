@@ -1,7 +1,9 @@
 'use client'
-// MainReadingPanel — the READING tab when the main reading is on
-// (NEXT_PUBLIC_AXIS_MAIN_READING): both charts read together, one entry per
+// MainReadingPanel — the READING tab: both charts read together, one entry per
 // planet, streamed from /api/letter as one part.
+//
+// Each written passage carries the planet it is about, and the first other one
+// it names, so the wheel beside it goes there (lib/reading-focus.ts).
 //
 // The headings come from the chart, so they are on the page before a word is
 // written, and each paragraph is filed under its planet as it arrives. A
@@ -9,15 +11,17 @@
 // already has stay on the page, and the new answer fills in the rest.
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { BirthData } from '@/lib/astro-calc'
-import { SIGN_NAMES, type ReadoutRow } from '@/lib/readout'
+import type { ReadoutRow } from '@/lib/readout'
 import { analyticsActive, capture } from '@/lib/analytics'
 import { fetchLetterPart } from '@/lib/letter-fetch'
 import { letterFixtureEnabled } from '@/lib/letter-flag'
 import { recordLetterMark, type MarkVerdict } from '@/lib/letter-marks'
 import { countLetterWords, STREAMING_CEILING } from '@/lib/letter-progress'
-import { MAIN_BODIES, MAIN_BODY_NAME, mainHeading, type MainBody } from '@/lib/main-reading/bodies'
+import { MAIN_BODIES, MAIN_BODY_NAME, type MainBody } from '@/lib/main-reading/bodies'
 import { acrossAttempts, splitEntries } from '@/lib/main-reading/entries'
 import { ReadingUnavailableError } from '@/lib/reading-stream'
+import { focusForEntry } from '@/lib/sky/bodies-in-text'
+import EntryHeading from '@/components/EntryHeading'
 import { Elapsed } from '@/components/LetterProgress'
 import letter from './LetterPanel.module.css'
 import styles from './MainReadingPanel.module.css'
@@ -59,75 +63,74 @@ function omissionNote(rows: ReadoutRow[]): string {
 export function MainReadingView({ rows, timeKnown, text, status, error, since, onRetry, onSeeRotation, marks, onMark }: MainReadingViewProps) {
   const prose = text.split('[AXIS_STREAM_ERROR:')[0]
   const written = splitEntries(prose)
+  const known = new Set(rows.map(r => r.id))
   const live = status === 'streaming' ? written[written.length - 1]?.body : undefined
   const entries = MAIN_BODIES.flatMap(body => {
     const row = rows.find(r => r.id === body)
     if (!row || unfixed(row)) return []
-    return [{ body, heading: mainHeading(MAIN_BODY_NAME[body], SIGN_NAMES[row.tSign], SIGN_NAMES[row.sSign]), paragraphs: written.find(e => e.body === body)?.paragraphs ?? [] }]
+    return [{ body, row, paragraphs: written.find(e => e.body === body)?.paragraphs ?? [] }]
   })
   // A mark names its paragraph by its place in the whole reading.
   const offset = (i: number) => entries.slice(0, i).reduce((n, e) => n + e.paragraphs.length, 0)
 
   return (
-    <section className={letter.panel} aria-label="Your reading">
-      <div className={letter.surface}>
-        <div className={letter.inner}>
-          <div className={letter.head}>
-            <span>{'// YOUR READING'}</span>
-            <span className={letter.live} role="status" aria-live="polite">
-              {status === 'streaming' ? (written.length ? 'WRITING' : 'PREPARING') : ''}
-            </span>
+    <section aria-label="Your reading" data-part="main">
+      <div className={styles.intro}>
+        <p className="t-body">One entry for each planet, read in both of your charts at once.</p>
+        {!timeKnown && <p className="t-body">{omissionNote(rows)}</p>}
+        <p className="sr-only" role="status">
+          {status === 'streaming' ? (written.length ? 'Writing your reading' : 'Preparing your reading') : ''}
+        </p>
+        {status === 'streaming' && written.length === 0 && (
+          <div className={styles.wait}>
+            <p className="t-body">AXIS works out how the two charts meet before it writes. The first lines appear here as they are written, and the rest follows as you read.</p>
+            {since ? <p className="t-note">Preparing, <Elapsed since={since} /></p> : null}
           </div>
-          <div className={styles.intro}>
-            <p>One entry for each planet, read in both of your charts at once.</p>
-            {!timeKnown && <p>{omissionNote(rows)}</p>}
-            {status === 'streaming' && written.length === 0 && (
-              <p className={styles.wait}>
-                AXIS works out how the two charts meet before it writes. The first lines appear here as they are written, and the rest follows as you read.
-                {since ? <span className={styles.clock}><Elapsed since={since} /></span> : null}
-              </p>
-            )}
-            {onMark && <p className={letter.markNote}>Under each paragraph, mark whether it describes you. Your marks are how AXIS learns which readings land.</p>}
-          </div>
+        )}
+        {onMark && <p className={`t-note ${letter.markNote}`}>Under each paragraph, mark whether it describes you. Your marks are how AXIS learns which readings land.</p>}
+      </div>
 
-          {entries.map((e, i) => (
-            <article key={e.body} className={styles.entry} data-body={e.body} data-empty={e.paragraphs.length === 0}>
-              <h2 className={styles.heading}>{e.heading}</h2>
+      {entries.map((e, i) => (
+        <article key={e.body} className={styles.entry} data-body={e.body} data-empty={e.paragraphs.length === 0}>
+          <h2 className={styles.heading} data-bodies={e.paragraphs.length ? e.body : undefined}>
+            <EntryHeading name={MAIN_BODY_NAME[e.body]} row={e.row} />
+          </h2>
+          {e.paragraphs.length > 0 && (
+            <div className={styles.prose}>
               {e.paragraphs.map((p, n) => {
                 const at = offset(i) + n
-                const last = live === e.body && n === e.paragraphs.length - 1
-                const body = <p className={letter.paragraph}>{p}{last && <span className={letter.cursor} aria-hidden="true" />}</p>
-                if (!onMark || status !== 'done') return <div key={n}>{body}</div>
                 return (
-                  <div key={n} className={letter.markable}>
-                    {body}
-                    <div className={letter.marks} role="group" aria-label="Does this paragraph describe you?">
-                      {(['yes', 'no'] as const).map(v => (
-                        <button key={v} type="button" className={letter.markBtn} aria-pressed={marks?.[at] === v} onClick={() => onMark(e.body, at, p, v)}>
-                          {v === 'yes' ? "THAT'S ME" : 'NOT ME'}
-                        </button>
-                      ))}
-                    </div>
+                  <div key={n} className={letter.passage} data-bodies={focusForEntry(e.body, p, known).join()}>
+                    <p className="t-reading">{p}</p>
+                    {onMark && status === 'done' && (
+                      <div className={letter.marks} role="group" aria-label="Does this paragraph describe you?">
+                        {(['yes', 'no'] as const).map(v => (
+                          <button key={v} type="button" aria-pressed={marks?.[at] === v} onClick={() => onMark(e.body, at, p, v)}>
+                            {v === 'yes' ? 'That’s me' : 'Not me'}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )
               })}
-            </article>
-          ))}
+              {live === e.body && <span className={letter.cursor} aria-hidden="true" />}
+            </div>
+          )}
+        </article>
+      ))}
 
-          {(status === 'failed' || status === 'stopped') && (
-            <div className={letter.error} role="alert">
-              <span className={letter.errorLabel}>{status === 'failed' ? 'THE READING DID NOT FINISH' : 'THE READING STOPPED'}</span>
-              <span>{error}</span>
-              {status === 'failed' && <button type="button" className={letter.retry} onClick={onRetry}>RETRY</button>}
-            </div>
-          )}
-          {status === 'done' && (
-            <div className={letter.end}>
-              <button type="button" className={letter.rotation} onClick={onSeeRotation}>SEE THE ROTATION</button>
-            </div>
-          )}
-        </div>
-      </div>
+      {(status === 'failed' || status === 'stopped') && (
+        <p className={letter.error} role="alert">
+          {status === 'failed' ? 'The reading did not finish.' : 'The reading stopped here.'} {error}{' '}
+          {status === 'failed' && <button type="button" className="ax-link" onClick={onRetry}>Try again</button>}
+        </p>
+      )}
+      {status === 'done' && (
+        <p className={letter.end}>
+          <button type="button" className="ax-link" onClick={onSeeRotation}>Watch the zodiac turn again</button>
+        </p>
+      )}
     </section>
   )
 }

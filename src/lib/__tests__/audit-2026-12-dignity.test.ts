@@ -67,10 +67,10 @@ describe('Readout Sidereal column', () => {
   const rows = buildReadoutRows(chart)
   const s = (n: string) => rows.find(r => r.name === n)!.sDignity
   it('shows Jyotish status, never the Western table', () => {
-    expect(s('MOON')).toBe('debilitated')
-    expect(s('MARS')).toBe('')        // neutral sign: unmarked, not "detriment"
-    expect(s('SATURN')).toBe('debilitated')
-    expect(s('PLUTO')).toBe('')
+    expect(s('Moon')).toBe('debilitated')
+    expect(s('Mars')).toBe('')        // neutral sign: unmarked, not "detriment"
+    expect(s('Saturn')).toBe('debilitated')
+    expect(s('Pluto')).toBe('')
   })
 })
 

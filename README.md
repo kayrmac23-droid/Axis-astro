@@ -20,7 +20,7 @@ AXIS casts both charts in full from one birth, reads each in its own technique, 
 
 Readings are long, and written in plain words for the person they are about, who does not need to know either system. The technique is there for anyone who wants to check it: the Chart tab shows every placement in both zodiacs. There is no daily horoscope.
 
-Today a natal reading is **one continuous document in three parts** (Tropical, Sidereal, then The Divergence), each written knowing the parts before it. The Tropical part opens on the shape of the whole chart and is organised by three to five themes with plain-language titles, never planet by planet. The Sidereal part is organised by its own technique: the Lagna lord, the house lords, and the current dasha chapter. The results page has two tabs: **Chart** (the frame-shift wheel, the both-frames readout, and a Tropical and a Sidereal entry for any body you tap, where the technique is shown) and **Reading** (the document, which keeps that working out of the prose).
+A natal reading has **one entry for each planet**, from the rising sign to the North node. Each heading gives the planet's Tropical and Sidereal signs, and the entry says what the two placements do together in the person, never one chart and then the other. The results page has two tabs: **Chart** (the frame-shift wheel, the both-frames readout, and a Tropical and a Sidereal entry for any body you tap, where the technique is shown) and **Reading**, where the wheel follows the reader from planet to planet.
 
 Readings are continuous prose: no bullet points, no generic affirmations and no predictions.
 
@@ -28,9 +28,9 @@ Readings are continuous prose: no bullet points, no generic affirmations and no 
 
 ## Where AXIS is going
 
-> **Ratified, not live.** Kay ruled on the new reading and the new look on 29 December 2026. The law is in [`DOCTRINE.md`](DOCTRINE.md) (*THE MAIN READING, PLANET BY PLANET*, *THE READING AS ONE DOCUMENT*, *READING AND CHART*, *COLOR SYSTEM*, *MOOD*), and [`DESIGN.md`](DESIGN.md) says how to apply the look. The main reading is built behind `NEXT_PUBLIC_AXIS_MAIN_READING`, which is off; the rest is not built. The rest of this file describes the site as it runs today.
+> Kay ruled on the new reading and the new look on 29 December 2026. The law is in [`DOCTRINE.md`](DOCTRINE.md) (*THE MAIN READING, PLANET BY PLANET*, *THE READING AS ONE DOCUMENT*, *READING AND CHART*, *COLOR SYSTEM*, *MOOD*), and [`DESIGN.md`](DESIGN.md) says how to apply the look. The look and the main reading are built. The two full accounts, payment and accounts are not.
 
-**The idea.** The part only AXIS can write currently comes last: The Divergence starts after about 5,800 words of Tropical and Sidereal. The new main reading is about that from its first line: one reading about one person, drawn from both charts, on what it is like to live with the two. Where the charts disagree, the disagreement stays in as a contradiction the person lives with.
+**The idea.** The part only AXIS can write used to come last: The Divergence started after about 5,800 words of Tropical and Sidereal. The main reading is about that from its first line: one reading about one person, drawn from both charts, on what it is like to live with the two. Where the charts disagree, the disagreement stays in as a contradiction the person lives with.
 
 **Ruled on 29 December**
 
@@ -48,20 +48,19 @@ Readings are continuous prose: no bullet points, no generic affirmations and no 
 - There will be a monthly reading, and email.
 - The sample has its own page and is not a full reading.
 
-| | Live today | Ruled |
+| | Before | Ruled |
 |---|---|---|
 | Read first | The Tropical part | The main reading, from both charts |
 | The Divergence | The third part, read last | What the main reading is about |
 | Organised by | Themes within each chart, then the divergences | Planet by planet, both placements in one entry |
 | Technique | In the Chart tab | In each entry's heading and as the reason inside its sentences, and in the Chart tab |
 | Paid | Nothing | The two full accounts, at least |
-| The look | Stellar wheel, Cormorant Garamond, mono labels | Copper wheel, Newsreader, sentence case |
 
 **What does not change.** The two zodiacs are never merged, averaged or ranked. The main reading never says what the two charts add up to. That meeting is AXIS's own interpretation: each account comes from its tradition's technique, but neither tradition has a technique for reading one zodiac against the other, and the product should say so.
 
-**The build.** The main reading is in the code (`src/lib/main-reading/`) behind `NEXT_PUBLIC_AXIS_MAIN_READING`, which is off. Draft pull request [#333](https://github.com/kayrmac23-droid/Axis-astro/pull/333) was an earlier version, written as scenes with a character for each account; this one replaces it.
+**The build.** The main reading is in the code (`src/lib/main-reading/`) and is what the Reading tab shows. `NEXT_PUBLIC_AXIS_MAIN_READING=false` puts the three-part letter back. Draft pull request [#333](https://github.com/kayrmac23-droid/Axis-astro/pull/333) was an earlier version, written as scenes with a character for each account; this one replaces it.
 
-**Tests before it ships**
+**What it is judged by**
 
 1. **It can be wrong.** Now law: every entry carries a claim that a different chart would contradict. "Sometimes one, sometimes the other" fits everyone and fails.
 2. **The roles move** (proposed). Across several charts, the evidence does not always give Tropical the wanting and Sidereal the checking.
@@ -71,7 +70,7 @@ Readings are continuous prose: no bullet points, no generic affirmations and no 
 
 **Still open**
 
-- **Length.** The main reading's length is not ruled. Today's reading asks for about 7,500 words on a full chart.
+- **Length.** The main reading's length is not ruled. It asks for about 3,000 words; the three-part letter asked for about 7,500 on a full chart.
 - **What is free and what is paid.** How much of the main reading is free, the prices, and how long a buyer keeps access.
 - **Compatibility.** It keeps its own order (Tropical, Sidereal, then The Divergence) until Kay rules on it.
 - **The monthly reading.** What it is computed from in each zodiac. DOCTRINE (*DASHA TIMELINE*) requires a ruling before any Tropical timing technique is used, and no reading may forecast events.
@@ -140,35 +139,25 @@ The JPL Horizons API is the practical equivalent — same JPL data, same accurac
 | Geocoding | Photon (type-ahead suggestions) and OpenStreetMap Nominatim (explicit search) |
 | Timezone | tz-lookup (offline IANA lookup) |
 | Deployment | Vercel |
-| Fonts | Cormorant Garamond · Cinzel · Courier Prime |
+| Fonts | Newsreader · Cinzel · Courier Prime |
 
 ---
 
 ## Design system
 
-> **These are the live tokens, and they are being replaced.** On 29 December 2026 Kay ratified new colours, type and a copper wheel. The new values are in [`DOCTRINE.md`](DOCTRINE.md) (*COLOR SYSTEM*) and how to use them is in [`DESIGN.md`](DESIGN.md). Neither is built yet. Build new design work to those, not to this table.
-
-The live site uses a restrained dark-void palette. **Copper is the primary accent, ratified July 2026** (there is no gold token). Cyan signals active computation, selected states, streaming, and focus. Violet marks unresolved tension, dissonance, and liminal states.
+The look ratified on 29 December 2026: a copper instrument in a night sky. What each colour means is law ([`DOCTRINE.md`](DOCTRINE.md), *COLOR SYSTEM*); how to use it is in [`DESIGN.md`](DESIGN.md). All tokens and type classes are defined in `src/app/globals.css`.
 
 | Token | Value | Role |
 |---|---|---|
-| `--void` | `#02030A` | True background black-blue |
-| `--bg` | `#030212` | Page base |
-| `--surface` | `#0C0B0E` | Panels and form surfaces (neutral lifted base) |
-| `--surface-2` | `#131114` | Raised cards |
-| `--reading-surface` | `#0C0B0E` | Raised neutral surface behind long-form reading prose only |
-| `--text` | `#EAE8F8` | Primary star-white text |
-| `--text-2` | `#CBC7E8` | Body support text |
-| `--text-3` | `#A59FD6` | Labels and metadata |
-| `--copper` | `#C26E2E` | Base identity accent — wordmark, primary CTAs, offset wedge, section rituals, symbolic emphasis |
-| `--copper-bright` | `#D89455` | Fine linework, hairlines, chart ticks, small mono labels on void |
-| `--copper-light` | `#F0B978` | Finest / dimmest-context lines; rare highlight or glow edge |
-| `--copper-dim` | `#5A2F18` | Borders, shadows, subdued rules |
-| `--copper-glow` | `rgba(194, 110, 46, 0.18)` | Soft ambient accent |
-| `--cyan` | `#2CC8C0` | Active computation and focus state |
-| `--violet` | `#7844FF` | Dissonance, contradiction, liminal insight |
+| `--void` | `#02030A` | The floor of every page |
+| `--text-heading` / `--text` / `--text-reading` / `--text-quiet` | `#F1EFF6` / `#CFCBD8` / `#D3CFDA` / `#A6A2B2` | Headings, body, long reading, hints |
+| `--copper` | `#CB6A43` | What you press or follow |
+| `--ring` | `#CB6A43` | The metal of the wheel |
+| `--live` | `#2CC8C0` | On now: the chosen zodiac, the open tab, the selected placement, focus |
+| `--changed` | `#B79CFF` | A sign that differs between the two charts |
+| `--other-person` | `#C8B3FF` | The second person when two people are read together |
 
-**Two-tier linework rule:** base copper `#C26E2E` is too dim for 1px lines and tiny type on the void. ALL fine linework, hairlines, chart ticks, and small mono labels use `--copper-bright` (or `--copper-light` for the finest/dimmest contexts). Only identity elements — wordmark, primary CTA fill, the offset wedge, section ritual rules — stay base `--copper`. No gradient blends two accent colours. All tokens are defined in `src/app/globals.css`.
+Newsreader sets everything you read, press or fill in. Cinzel sets AXIS, TROPICAL and SIDEREAL. Courier Prime sets positions.
 
 ---
 
@@ -178,7 +167,7 @@ Per-file architecture, every core lib and component, the reading pipeline and th
 
 ```
 src/
-├── app/            — pages: / (main app), /method, /guides, /sample, /synastry, /privacy; globals.css holds the design tokens
+├── app/            — pages: / (main app), /method, /sample, /synastry, /privacy; globals.css holds the design tokens
 │   └── api/        — calculate · synastry · geocode · timezone · letter (the natal reading) · entry (Chart-tab entries) · reading (the section pipeline: synastry, and the natal fallback)
 ├── components/     — the dossier (DossierView with its Chart and Reading tabs: DossierHeader, FrameControl, FrameShiftWheel, ReadoutRail, BodyEntryPanel, LetterPanel; ReadingPanel for the section pipeline), BirthForm, synastry panels, site chrome, landing/
 └── lib/            — calculation engine, interpretation engine, prompts, letter/ (plan, write, critique, revise, cache), entries/, quality gate, cache, reading thread
@@ -197,7 +186,9 @@ The evidence-weighted approach (rather than categorical rules) means Claude rece
 
 ### Reading Generation
 
-**The natal reading is the letter** (`/api/letter`, `src/lib/letter/`). It follows the three-part order DOCTRINE retired on 29 December 2026 (appendix A9); the reading that replaces it is not built. `LetterPanel` requests its three parts in order, one streamed request each, and each part is written with the earlier parts in front of it:
+**The natal reading** (`/api/letter` with `part: "main"`, `src/lib/main-reading/`) is two model calls for about 3,000 words. Code gathers each planet's facts from both charts and gives each an id; a **plan** decides what each pair of placements does together and is validated against those ids; the **writer** gets the plan, a short brief and four worked examples, and streams every entry in one call. After delivery, deterministic checks (one chart described after the other, a placement the chart does not hold, a staged scene, a shared sign offered as proof, a missing entry) decide only whether the text is cached for 30 days. The reader keeps what they saw. Its quality, wait and cost have not been measured on real charts yet.
+
+**The three-part letter** (`src/lib/letter/`) is what it replaced, and shows only with `NEXT_PUBLIC_AXIS_MAIN_READING=false`. It follows the order DOCTRINE retired on 29 December 2026 (appendix A9). `LetterPanel` requests its three parts in order, one streamed request each, and each part is written with the earlier parts in front of it:
 
 1. **Analysis pass** (never shown): one model call per frame reads that frame's whole context and returns a plan: the themes, the evidence behind each, and an aspect ledger that gives every aspect to exactly one theme. Plans are validated against the context and cached for 30 days.
 2. **Writing:** the writer receives the plan, a short style brief, two worked examples and the frame's chart facts, never the rubric. Tropical opens on the shape of the chart, then one `## ` theme per plan entry. Sidereal opens on the Lagna lord, then its themes, and ends on the dasha chapter with its dates given once. The Divergence works from `buildDivergencePlan`: the signs held in both frames, the ranked divergences, one tension, and how the reader lives with both accounts. A full chart is asked for about 7,500 words in all (`LETTER_PART_TARGET_WORDS`), a chart with no birth time and a Divergence with fewer divergences to read less (`lib/letter/length.ts`, DOCTRINE: LENGTH FOLLOWS EVIDENCE); the one measured run, on the reference chart, came to about 7,900.
@@ -205,7 +196,7 @@ The evidence-weighted approach (rather than categorical rules) means Claude rece
 
 **Chart-tab entries** (`/api/entry`, `src/lib/entries/`): tapping a body (Ascendant, Sun through Saturn, the nodes) writes a Tropical and a Sidereal account of it side by side, about 180 words each, in one call, cached 30 days. This is the one place the technique (orbs, dignities, nakshatra lord and deity, lordships) is named; the reading itself keeps it out of the prose (DOCTRINE *NO SHOWN WORKING*).
 
-The letter and the tabs are switched on by `AXIS_LETTER=true` (server) and `NEXT_PUBLIC_AXIS_LETTER=true` (client). With them off, the results page falls back to the **section pipeline** below: `/api/reading` and `ReadingPanel`, which also serve synastry.
+The reading and the tabs are switched on by `AXIS_LETTER=true` (server) and `NEXT_PUBLIC_AXIS_LETTER=true` (client). With them off, the results page falls back to the **section pipeline** below: `/api/reading` and `ReadingPanel`, which also serve synastry.
 
 **The section pipeline** composes a reading from sequential per-section streaming requests. Per-section retry (2 attempts) prevents a single failed request from blocking the rest. Failed sections produce a visible placeholder so the readable portions remain intact.
 
@@ -229,7 +220,7 @@ The section pipeline's reading types:
 | `UPSTASH_REDIS_REST_TOKEN` | Recommended. Upstash Redis REST token (paired with the URL above). |
 | `KV_REST_API_URL` / `KV_REST_API_TOKEN` | Alternative to the two above — the names Vercel injects when an Upstash store is connected through the Vercel marketplace. Either pair works. |
 | `AXIS_LETTER` / `NEXT_PUBLIC_AXIS_LETTER` | `true` in production. The first gates `/api/letter` and `/api/entry` (404 otherwise); the second gives the results page its Chart and Reading tabs. Set both, or neither: with them off the page falls back to the section pipeline. `NEXT_PUBLIC_*` is inlined at build time, so a change needs a redeploy. |
-| `NEXT_PUBLIC_AXIS_MAIN_READING` | Optional, off by default, and only with both letter flags on. `true` puts the main reading (both charts, planet by planet, two calls) in the Reading tab in place of the letter's three parts. Inlined at build time, so a change needs a redeploy. |
+| `NEXT_PUBLIC_AXIS_MAIN_READING` | Optional. With both letter flags on, the Reading tab shows the main reading (both charts, planet by planet, two calls); `false` puts the letter's three parts back. Inlined at build time, so a change needs a redeploy. |
 | `AXIS_LETTER_RUBRIC` / `AXIS_LETTER_REVISE` | Optional, both off by default. `AXIS_LETTER_RUBRIC=true` adds one evaluator call per part to the after-delivery check; `AXIS_LETTER_REVISE=true` lets that check rewrite a part once on a finding. |
 
 Operational switches for the reading pipeline are described in [`CLAUDE.md`](CLAUDE.md) under *Environment*: `AXIS_READINGS_ENABLED` (kill switch), `AXIS_PAYWALL_ENABLED`, `AXIS_PREFLIGHT_ENABLED`, the rate limits (`AXIS_READING_RATE_LIMIT_MAX`, `AXIS_READING_DAILY_PER_IP`, `AXIS_READING_DAILY_PER_CHART`) and the global spend caps (`AXIS_DAILY_READING_CALL_CAP`, `AXIS_DAILY_SPEND_CEILING_USD`). Analytics (`NEXT_PUBLIC_POSTHOG_KEY` / `_HOST`) is optional and a no-op when absent.
@@ -311,14 +302,13 @@ This section describes what is hardened now and what requires distributed infras
 
 ## Roadmap
 
-- [x] Guides page — how to read each system, what The Divergence means
 - [x] Synastry reading — inter-aspects + midpoint composite chart for two people
 - [ ] Swiss Ephemeris for Pluto (requires dedicated compute layer outside Vercel)
 - [ ] Monetisation gate — the cut and its server-side enforcement exist behind `AXIS_PAYWALL_ENABLED` (off; `src/lib/paywall.ts`). Checkout, durable storage, re-access, deletion and export are not built
 - [x] Dasha timeline view — the Sidereal Vimshottari periods in the Chart tab, lords and months only (DOCTRINE.md: DASHA TIMELINE)
 - [x] One-document reading — the letter, with Chart and Reading tabs and per-body entries
-- [ ] Save / share reading — persistent URL for generated readings. Today the last chart is kept in the browser for 30 days and SAVE DOSSIER · PDF prints the dossier; there is no server-side saved reading or share link
+- [ ] Save / share reading — persistent URL for generated readings. Today the last chart is kept in the browser for 30 days and Save as PDF prints the results; there is no server-side saved reading or share link
 - [ ] The main reading drawn from both charts, and the two separate accounts (ratified 29 December 2026; see *Where AXIS is going*)
-- [ ] The copper wheel, Newsreader and the new colours (ratified 29 December 2026; see [`DESIGN.md`](DESIGN.md))
+- [x] The copper wheel, Newsreader and the new colours (ratified 29 December 2026; see [`DESIGN.md`](DESIGN.md))
 - [ ] Compatibility as two parallel frames (ratified 18 December 2026; DOCTRINE *COMPATIBILITY*)
 - [ ] Sign-in, payment, email and the monthly reading (not designed; see *Still open* above)

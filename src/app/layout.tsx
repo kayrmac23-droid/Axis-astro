@@ -1,32 +1,34 @@
 import type { Metadata,Viewport } from 'next'
-import { Cinzel, Cormorant_Garamond, Courier_Prime } from 'next/font/google'
+import { Cinzel, Newsreader, Courier_Prime } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import SiteHeader from '@/components/SiteHeader'
 import SiteFooter from '@/components/SiteFooter'
-import Starfield from '@/components/Starfield'
 import './globals.css'
 
+// AXIS, TROPICAL and SIDEREAL, nowhere else.
 const cinzel = Cinzel({
   subsets: ['latin'],
-  weight: ['400', '700'],
+  weight: 'variable',
   variable: '--font-cinzel',
   display: 'swap',
 })
 
-const cormorantGaramond = Cormorant_Garamond({
+// Everything read, pressed or filled in. Variable in weight and optical size,
+// so a headline and a caption are drawn for their size.
+const newsreader = Newsreader({
   subsets: ['latin'],
-  // Variable (wght 300–700), so body text can sit between 400 and 500.
   weight: 'variable',
   style: ['normal', 'italic'],
-  variable: '--font-cormorant',
+  axes: ['opsz'],
+  variable: '--font-newsreader',
   display: 'swap',
 })
 
+// Positions only: degrees, signs, houses.
 const courierPrime = Courier_Prime({
   subsets: ['latin'],
   weight: ['400', '700'],
-  style: ['normal', 'italic'],
   variable: '--font-courier',
   display: 'swap',
 })
@@ -39,13 +41,13 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  themeColor: '#02030a',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${cinzel.variable} ${cormorantGaramond.variable} ${courierPrime.variable}`}>
+    <html lang="en" className={`${cinzel.variable} ${newsreader.variable} ${courierPrime.variable}`}>
       <body>
-        <Starfield />
         <SiteHeader />
         {children}
         <SiteFooter />

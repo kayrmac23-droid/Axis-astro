@@ -1,0 +1,4 @@
+.rulers { display: block; width: 100%; height: 274px; }
+@media screen and (max-width: 860px) { .rulers { height: 190px; } }
+/* Drawn at the screen's size, so on paper it keeps that shape. */
+@media print { .rulers { height: auto; break-inside: avoid; } }
