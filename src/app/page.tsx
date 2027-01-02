@@ -1,6 +1,7 @@
 'use client'
 import { useState, useRef, useEffect, useMemo } from 'react'
 import DossierView from '@/components/DossierView'
+import SiteHeader from '@/components/SiteHeader'
 import PreviewLanding from '@/components/landing/PreviewLanding'
 import ComputationInterstitial from '@/components/ComputationInterstitial'
 import { DualChartData } from '@/lib/astro-calc'
@@ -8,33 +9,10 @@ import { buildReadoutRows, dms } from '@/lib/readout'
 import { lahiriAyanamsaForDate } from '@/lib/ayanamsa'
 import { letterEnabled, mainReadingEnabled } from '@/lib/letter-flag'
 import { calculationErrorMessage } from '@/lib/calculation-error'
+import { castLine as castLineFor } from '@/lib/cast-line'
 import styles from './page.module.css'
 import { capture } from '@/lib/analytics'
 import { loadSavedChart, saveChart, forgetSavedChart, type SavedForm } from '@/lib/saved-chart'
-
-// PLACE · D MON YYYY · time · tz — for the interstitial, the dossier header and
-// the resume prompt.
-function castLineFor(f: SavedForm | null, displayLocation = ''): string {
-  if (!f) return 'CASTING'
-  const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
-  const mi = Math.min(11, Math.max(0, (parseInt(f.month, 10) || 1) - 1))
-  const place = (displayLocation || f.location || '').toUpperCase()
-  const unknown = f.birthTimeUnknown === 'true'
-  let time = 'TIME UNKNOWN · NOON ASSUMED'
-  if (!unknown) {
-    const h24 = parseInt(f.hour, 10)
-    if (!isNaN(h24)) {
-      const isPM = h24 >= 12
-      const h = h24 % 12 || 12
-      time = `${String(h).padStart(2, '0')}:${String(f.minute || '00').padStart(2, '0')} ${isPM ? 'PM' : 'AM'}`
-    }
-  }
-  return [place, `${parseInt(f.day, 10) || 1} ${MON[mi]} ${f.year}`, time, f.tzName?.toUpperCase()]
-    .filter(Boolean).join(' · ')
-}
-
-const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December']
 
 export default function Home() {
   const [chartData, setChartData] = useState<DualChartData | null>(null)
@@ -79,6 +57,7 @@ export default function Home() {
     setFrame('tropical')
     setSelected(null)
     capture('chart_submit')
+    window.scrollTo({ top: 0, behavior: 'instant' })
     try {
       const res = await fetch('/api/calculate', {
         method: 'POST',
@@ -105,6 +84,8 @@ export default function Home() {
           : "We couldn't calculate your chart. Please check the details and try again."
       )
       setLoading(false)
+      // Back to the details, where the message is.
+      setTimeout(() => document.getElementById('get-reading')?.scrollIntoView({ block: 'center' }), 0)
     }
   }
 
@@ -123,23 +104,15 @@ export default function Home() {
     // "frame reset to tropical, Sun selected") so the wheel, readout card and
     // reading section agree on first paint.
     setSelected('sun')
-    setTimeout(() => {
-      const el = readingRef.current
-      if (!el) return
-      // Explicit offset rather than scrollIntoView: the header is sticky, and
-      // scroll-margin is not honoured reliably inside the page's scroll
-      // container — this keeps the dossier kicker clear of the header.
-      const top = el.getBoundingClientRect().top + window.scrollY - ((document.querySelector('header')?.getBoundingClientRect().height ?? 74) + 16)
-      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
-    }, 300)
+    // The results replace the whole landing, so they start from the top.
+    window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
   const handleRetry = () => {
     if (lastFormData) handleSubmit(lastFormData)
   }
 
-  // Cast line for the computation interstitial and the dossier header:
-  // PLACE · D MON YYYY · time · tz.
+  // The birth details, for the interstitial and the results header.
   const castLine = castLineFor(lastFormData, displayLocation)
 
   // The offset for the chart being cast, not today's: the dossier header shows
@@ -156,44 +129,34 @@ export default function Home() {
   const rows = useMemo(() => (chartData ? buildReadoutRows(chartData) : []), [chartData])
 
   const b = chartData?.birthData
-  const dossierTitle = b ? `Chart of ${b.day} ${MONTHS_LONG[Math.min(11, Math.max(0, b.month - 1))]} ${b.year}` : ''
   const ayStr = chartData ? dms(chartData.ayanamsa) : ''
 
   return (
     <main className={styles.main}>
-      {/* Pre-chart flow — ported AXIS landing (home view of preview.html),
-          with the real BirthForm wired into the live cast flow. */}
-      {/* Resume: the last chart this browser cast. One tap re-casts it, and
-          every section already written comes back from the cache. */}
-      {!chartData && !loading && savedChart && (
-        <div className={styles.resume} role="region" aria-label="Your last chart">
-          <div className={styles.resumeText}>
-            <span className={styles.resumeKicker}>{'// YOUR LAST CHART'}</span>
-            <span className={styles.resumeLine}>{castLineFor(savedChart)}</span>
-          </div>
-          <div className={styles.resumeActions}>
-            <button type="button" className={styles.btnOutline}
-              onClick={() => { capture('chart_resume'); handleSubmit(savedChart) }}>
-              OPEN IT AGAIN
-            </button>
-            <button type="button" className={styles.btnGhost}
-              onClick={() => { forgetSavedChart(); setSavedChart(null) }}>
-              FORGET IT
-            </button>
-          </div>
+      {(loading || chartData) && <SiteHeader variant="bar" />}
+      {/* The landing stays mounted while a chart is cast, so a failed cast
+          comes back to the details as they were typed. */}
+      {!chartData && (
+        <div hidden={loading}>
+          <PreviewLanding
+            onSubmit={handleSubmit}
+            loading={loading}
+            error={error}
+            onRetry={handleRetry}
+            resume={savedChart && (
+              // One tap casts it again, and every section already written
+              // comes back from the cache.
+              <div className={styles.resume} role="region" aria-label="Your last chart">
+                <span>Your last chart: {castLineFor(savedChart)}</span>
+                <button type="button" className="ax-link" onClick={() => { capture('chart_resume'); handleSubmit(savedChart) }}>Open it again</button>
+                <button type="button" className={`ax-link ${styles.quiet}`} onClick={() => { forgetSavedChart(); setSavedChart(null) }}>Forget it</button>
+              </div>
+            )}
+          />
         </div>
       )}
 
-      {!chartData && (
-        <PreviewLanding
-          onSubmit={handleSubmit}
-          loading={loading}
-          error={error}
-          onRetry={handleRetry}
-        />
-      )}
-
-      {/* Computation interstitial — orb + five staged cells (redesign) */}
+      {/* What is being worked out, while it is */}
       {loading && (
         <ComputationInterstitial
           line={castLine}
@@ -211,7 +174,7 @@ export default function Home() {
         <DossierView
           chartData={chartData}
           rootRef={readingRef}
-          title={dossierTitle}
+          title="Your two charts"
           castLine={castLine}
           ayanamsa={ayStr}
           rows={rows}
@@ -220,6 +183,7 @@ export default function Home() {
           selected={selected}
           onSelect={setSelected}
           readingReady={readingReady}
+          form={lastFormData}
           onCastAnother={() => {
             capture('new_chart')
             setChartData(null); setDisplayLocation(''); setError(null)

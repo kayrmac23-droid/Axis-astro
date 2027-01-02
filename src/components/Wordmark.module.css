@@ -1,0 +1,15 @@
+.mark { display: inline-flex; align-items: baseline; gap: 6px 18px; color: var(--text-heading); text-decoration: none; }
+.word { font: 600 42px/1 var(--font-display); letter-spacing: 0.2em; margin-right: -0.1em; }
+.word i { font-style: normal; color: var(--copper); }
+.line { font: 400 14px/1.35 var(--font-serif); letter-spacing: 0.18em; color: var(--copper); white-space: nowrap; }
+
+.home .word { font-size: clamp(52px, 4.6vw, 70px); letter-spacing: 0.1em; }
+.home .line { font-size: 15px; }
+
+@media (max-width: 860px), (max-aspect-ratio: 11/10) {
+  .mark { flex-direction: column; gap: 5px; }
+  .mark .word { font-size: 30px; letter-spacing: 0.2em; }
+  .mark .line { font-size: 12px; letter-spacing: 0.13em; }
+}
+/* The narrowest phones: the line wraps to leave room for Log in. */
+@media (max-width: 350px) { .mark .line { white-space: normal; } }

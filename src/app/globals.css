@@ -1,3 +1,6 @@
+/* AXIS — tokens, type and shared pieces. DOCTRINE.md (COLOR SYSTEM, MOOD) is the
+   law these values come from; DESIGN.md explains the direction. */
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -5,303 +8,168 @@
 }
 
 :root {
-  /* ── Surfaces ─────────────────────────────────────── */
-  /* --void is the page ground (floor). Doctrinally fixed at #02030A — it reads
-     as black at its luminance and NOTHING derives from it. Lifted surfaces come
-     from the neutral --surface-* base below, never from lightening the floor
-     (which is blue-dominant ~5:1 and lands navy the moment it is lifted). */
-  --void:      #02030A;
-  --deep:      #0A090C;   /* deep lifted tier — neutral, derived from the base, not the floor */
-  --surface-1: #0C0B0E;   /* neutral base for lifted surfaces */
-  --surface:   var(--surface-1);   /* legacy alias → neutral base */
-  --surface-2: #131114;
-  --surface-3: #1A171B;
+  color-scheme: dark;
 
-  /* Raised surface behind long-form reading prose only (DOCTRINE.md:
-     READING SURFACE EXCEPTION) — chrome and the wheel stay on the void.
-     The navy band (#061230) was retired in the color-scheme update: prose
-     bands now carry no colour and sit on the neutral lifted surface. */
-  --reading-surface: #0C0B0E;
+  /* ── Ground ───────────────────────────────────────── */
+  /* --void is the page. It is fixed by doctrine and nothing derives from it:
+     lifted surfaces come from the neutral --surface-* pair, never from
+     lightening the floor, which lands navy the moment it is lifted. */
+  --void:      #02030a;
+  --sky:       #04050e;   /* inside the wheel */
+  --surface-1: #0c0b0e;
+  --surface-2: #131114;   /* fields */
 
-  /* ── Borders ──────────────────────────────────────── */
-  --border:        rgba(234, 232, 248, 0.08);   /* neutral — the navy scale is retired */
-  --border-2:      rgba(234, 232, 248, 0.22);   /* control outline */
-  --border-bright: rgba(234, 232, 248, 0.40);
+  /* ── Text ─────────────────────────────────────────── */
+  --text-heading: #f1eff6;
+  --text:         #cfcbd8;
+  --text-reading: #d3cfda;
+  --text-quiet:   #a6a2b2;
+  --placeholder:  #918d9e;
+  --error-text:   #ffb4a0;
 
-  /* ── Text scale ───────────────────────────────────── */
-  --text:   #EAE8F8;
-  --text-2: #CBC7E8;   /* Dec 2026: brighter, lavender tint (was #A8A4C8) */
-  --text-3: #A59FD6;   /* Dec 2026: lifted with --text-2 (was #9490C4) */
-  --text-4: #7F7BAE;   /* ≈5.2:1 on the void (was #625E90, ≈3.4:1) */
+  /* ── Lines: neutral, never copper ─────────────────── */
+  --line:        rgba(214, 208, 222, 0.16);
+  --line-strong: rgba(214, 208, 222, 0.34);
 
-  /* --fg aliases for backward compat */
-  --fg:   var(--text);
-  --fg-2: var(--text-2);
-  --fg-3: var(--text-3);
-  --fg-4: var(--text-4);
+  /* ── Colour with a job ────────────────────────────── */
+  --copper:       #cb6a43;   /* press or follow: button fill, links, small labels, degrees, the X of AXIS */
+  --on-copper:    var(--void);
+  --copper-rule:  #a64d2e;   /* the one rule above the wall */
+  --ring:         #cb6a43;   /* the metal of the wheel: recolours all of it (lib/sky) */
+  --live:         #2cc8c0;   /* on now: chosen zodiac, open tab, selected placement, focus. Never decoration */
+  --changed:      #b79cff;   /* a sign that differs between the two charts */
+  --other-person: #c8b3ff;   /* the second person, when two are read together */
 
-  /* Legacy --text-* aliases */
-  --text-primary:   var(--text);
-  --text-secondary: var(--text-2);
-  --text-tertiary:  var(--text-3);
-  --text-muted:     var(--text-4);
+  /* ── The plate the wheel is set in: 0 turns either off ─ */
+  --plate-strength: 1;
+  --grain-strength: 1;
 
-  /* ── Copper accent ────────────────────────────────── */
-  --copper:        #C26E2E;   /* Dec 2026: cleaner copper (was #B87333), chosen by Kay */
-  --copper-bright: #D89455;
-  --copper-light:  #F0B978;
-  --copper-dim:    #5A2F18;
-  --copper-muted:  #8A5626;
-  --copper-glow:   rgba(194, 110, 46, 0.18);
-  --copper-subtle: rgba(194, 110, 46, 0.10);
-  --copper-border: rgba(194, 110, 46, 0.28);
-  --copper-rule:   rgba(216, 148, 85, 0.35);   /* the one copper hairline */
+  /* ── Space ────────────────────────────────────────── */
+  --space-1: 6px;
+  --space-2: 12px;
+  --space-3: 18px;
+  --space-4: 28px;
+  --space-5: 44px;
+  --gutter: clamp(18px, 5vw, 84px);
+  --section-gap: clamp(56px, 9vh, 96px);
+  --band-gap: clamp(72px, 9vw, 140px);
+  --control: 54px;
+  --control-small: 46px;
+  --page-max: 1500px;
+  --text-max: 800px;
+  --form-max: 620px;
+  --live-line: 2px;
 
-  /* ── Cyan accent — LIVE / SELECTED / NOW only ─────── */
-  /* Doctrine: cyan means "this is happening now" or "this is selected" —
-     active frame toggle, selected body, streaming cursor, running stage,
-     active nav item, and all form-state feedback. It is NOT a brand colour
-     and must never appear on static chrome. See the redesign handoff. */
-  --cyan:       #2CC8C0;
-  --cyan-dim:   #0A4845;
-  --cyan-glow:  rgba(44, 200, 192, 0.15);
-  --cyan-ring:  rgba(44, 200, 192, 0.25);  /* focus ring */
-  --cyan-tint:  rgba(44, 200, 192, 0.06);  /* selected table row wash */
-
-  /* ── Copper family (redesign aliases) ─────────────── */
-  /* --copper #C26E2E fill/rules · --copper-bright #D89455 kicker/link/hover ·
-     --copper-light #F0B978 non-live emphasis values · --copper-dim #5A2F18
-     pill border. Redesign-named handles onto the existing values. */
-  --copper-emphasis: #F0B978;   /* = --copper-light: Δ values, sign-shift markers */
-  --copper-kicker:   #D89455;   /* = --copper-bright: kickers, links */
-
-  /* ── Hairlines on the void (redesign) ─────────────── */
-  --hairline:        rgba(234, 232, 248, 0.08);
-  --hairline-strong: rgba(234, 232, 248, 0.14);
-
-  /* ── Violet accent ────────────────────────────────── */
-  --violet:       #7844FF;
-  --violet-light: #C8B3FF;
-  --violet-dim:   #2A1460;
-
-  /* ── Element tints ────────────────────────────────── */
-  --elem-fire:  rgba(220, 80, 40, 0.15);
-  --elem-earth: rgba(100, 140, 60, 0.15);
-  --elem-air:   rgba(200, 200, 80, 0.15);
-  --elem-water: rgba(60, 140, 220, 0.15);
-
-  /* ── Semantic tokens ──────────────────────────────── */
-  --danger:   #DC4040;
-  --danger-2: rgba(138, 32, 32, 0.08);
-  --danger-text: #E07070;   /* passes AA on the void; already used in BirthForm */
-  --success:  #4AA840;
-  --info:     #4A90D4;
-
-  /* ── Type scale ───────────────────────────────────── */
-  /* --t-label-xs is decorative only (tick marks, wheel micro-labels); never use
-     it for body-adjacent labels — it falls below a legible reading size. */
-  --t-label-xs: 0.45rem;
-  --t-label-sm: 0.54rem;
-  --t-label:    0.62rem;
-  --t-body-sm:  0.875rem;
-  --t-body:     1rem;
-  --t-body-lg:  1.125rem;
-  --t-lead:     1.25rem;
-  --t-h3:       1.5rem;
-  --t-h2:       2rem;
-  --t-h1:       2.8rem;
-  --t-display:  4rem;
-
-  /* ── Weight tokens ────────────────────────────────── */
-  --w-light:    300;
-  --w-regular:  400;
-  --w-medium:   500;
-  --w-semibold: 600;
-  --w-bold:     700;
-  --w-black:    900;
-
-  /* ── Line height tokens ───────────────────────────── */
-  --lh-tight:   1.1;
-  --lh-snug:    1.3;
-  --lh-normal:  1.5;
-  --lh-relaxed: 1.7;
-  --lh-reading: 1.9;
-
-  /* ── Letterspacing tokens ─────────────────────────── */
-  --ls-tight:   -0.02em;
-  --ls-normal:   0em;
-  --ls-wide:     0.05em;
-  --ls-caps:     0.12em;
-  --ls-caps-lg:  0.25em;
-  --ls-caps-xl:  0.38em;
-
-  /* ── Spacing tokens (8px grid) ────────────────────── */
-  --s-1:  0.25rem;
-  --s-2:  0.5rem;
-  --s-3:  0.75rem;
-  --s-4:  1rem;
-  --s-5:  1.25rem;
-  --s-6:  1.5rem;
-  --s-8:  2rem;
-  --s-10: 2.5rem;
-  --s-12: 3rem;
-
-  /* ── Layout constants (redesign) ──────────────────── */
-  --page-max: 1360px;
-  --page-pad: clamp(20px, 5vw, 56px);
-  --grid-gap: 48px;
-
-  /* ── Radius tokens ────────────────────────────────── */
-  --r-none:   0;
-  --r-sm:     2px;
-  --r-pill:   9999px;
-  --r-circle: 50%;
-
-  /* ── Border width tokens ──────────────────────────── */
-  --bd-hair: 1px;
-  --bd-rule: 1.5px;
-
-  /* ── Shadow + glow tokens ─────────────────────────── */
-  --shadow-drop: 0 4px 16px rgba(0, 0, 0, 0.4);
-  --shadow-deep: 0 28px 90px rgba(0, 0, 0, 0.5);
-  --glow-copper:      0 0 20px rgba(194, 110, 46, 0.45), 0 0 40px rgba(194, 110, 46, 0.15);
-  --glow-copper-soft: 0 0 14px rgba(194, 110, 46, 0.25);
-  --glow-cyan:      0 0 20px rgba(44, 200, 192, 0.4);
-  --glow-violet:    0 0 20px rgba(120, 68, 255, 0.4);
-
-  /* ── Motion tokens ────────────────────────────────── */
-  --dur-fast:    120ms;
-  --dur-base:    200ms;
-  --dur-slow:    400ms;
-  --dur-arrival: 600ms;
-  --ease:     cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-out: cubic-bezier(0, 0, 0.2, 1);
-
-  /* ── Background tokens ────────────────────────────── */
-  /* Atmosphere is DARKEN-ONLY. --void is the floor AND the ceiling of the page
-     ground: the brightest pixel of the background field measures exactly
-     #02030A. These gradients may only sink below it, never lift above it.
-     The retired version lifted the top 60% of the viewport to #0A0A18, which
-     composited over the void to ~#070712 — a +14 blue drift that broke the
-     doctrinal ground colour and landed navy, the exact failure the --void
-     comment above warns about. */
-  --bg-stars:
-  radial-gradient(ellipse 60% 40% at 5% 95%,  rgba(0, 0, 0, 0.45) 0%, transparent 50%),
-  radial-gradient(ellipse 50% 35% at 95% 85%, rgba(0, 0, 0, 0.35) 0%, transparent 50%);
-
-  --noise-overlay: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
-
-  /* ── Font stack tokens ────────────────────────────── */
-  --font-wordmark:  var(--font-cinzel), Georgia, serif;
-  --font-display:   var(--font-cinzel), Georgia, serif;
-  --font-editorial: var(--font-cormorant), Georgia, serif;
-  --font-serif:     var(--font-cormorant), Georgia, serif;
-  --font-mono:      var(--font-courier), 'Courier New', monospace;
+  /* ── Type ─────────────────────────────────────────── */
+  /* Newsreader for everything read, pressed or filled in. Cinzel for AXIS,
+     TROPICAL and SIDEREAL only. Courier Prime for positions only. */
+  --font-serif:   var(--font-newsreader), Georgia, serif;
+  --font-display: var(--font-cinzel), Georgia, serif;
+  --font-mono:    var(--font-courier), 'Courier New', monospace;
 }
 
 html {
   font-size: 16px;
   scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background-color: var(--void);
-  background-image: var(--bg-stars);
-  color: var(--fg);
-  font-family: var(--font-serif);
+  background: var(--void);
+  color: var(--text);
+  font: 400 21px/1.5 var(--font-serif);
+  font-optical-sizing: auto;
   min-height: 100vh;
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;   /* hidden would make this a scroll container and break position: sticky */
 }
 
-/* Noise grain — SVG encodes 4% opacity; CSS opacity is additional attenuation */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image: var(--noise-overlay);
-  pointer-events: none;
-  z-index: 9999;
-  opacity: 0.6;   /* 4% in the SVG × 0.6 ≈ 2.4% — was × 0.04, i.e. invisible */
+h1, h2, h3, h4 { font: inherit; color: var(--text-heading); text-wrap: balance; }
+ul, ol { list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; cursor: pointer; text-align: left; }
+input, textarea, select { font: inherit; border-radius: 0; }
+a { color: inherit; }
+::selection { background: color-mix(in srgb, var(--copper) 45%, var(--void)); color: var(--text-heading); }
+
+:focus-visible { outline: var(--live-line) solid var(--live); outline-offset: 3px; }
+
+/* ── Type classes ─────────────────────────────────────
+   The scale, in one place. Modules set layout and use these for the words.
+   font-size-adjust keeps the lowercase the same size if a fallback face shows. */
+.t-page      { font-size: clamp(38px, 4.3vw, 60px); line-height: 1.02; letter-spacing: -0.012em; color: var(--text-heading); text-wrap: balance; }
+.t-section   { font-size: clamp(34px, 3.6vw, 52px); line-height: 1.06; letter-spacing: -0.01em; color: var(--text-heading); text-wrap: balance; }
+.t-chapter   { font-size: 37px; line-height: 1.1; letter-spacing: -0.006em; color: var(--text-heading); text-wrap: balance; }
+.t-account   { font-size: 39px; line-height: 1.14; letter-spacing: -0.008em; color: var(--text-heading); text-wrap: balance; }
+.t-together  { font-size: clamp(34px, 4.4vw, 63px); line-height: 1.04; letter-spacing: -0.014em; color: var(--text-heading); text-wrap: balance; }
+.t-block     { font-size: 25px; line-height: 1.24; color: var(--text-heading); text-wrap: balance; }
+.t-reading   { font-size: 23px; line-height: 1.52; color: var(--text-reading); text-wrap: pretty; font-size-adjust: 0.44; }
+.t-standfirst { font-size: 23px; line-height: 1.42; color: var(--text); text-wrap: pretty; font-size-adjust: 0.44; }
+.t-body      { font-size: 21px; line-height: 1.5; color: var(--text); text-wrap: pretty; font-size-adjust: 0.44; }
+.t-note      { font-size: 18px; line-height: 1.4; color: var(--text-quiet); font-size-adjust: 0.44; }
+.t-label     { font-size: 20px; line-height: 1.25; font-weight: 600; color: var(--text-heading); font-size-adjust: 0.44; }
+.t-chart     { font: 500 15px/1.3 var(--font-display); letter-spacing: 0.09em; }   /* TROPICAL, SIDEREAL */
+.t-degree    { font: 400 15px/1.4 var(--font-mono); letter-spacing: -0.01em; }
+
+@media (max-width: 860px) {
+  body { font-size: 20px; }
+  .t-chapter { font-size: 29px; }
+  .t-account { font-size: 27px; }
+  .t-reading { font-size: 22px; }
+  .t-body { font-size: 20px; }
+  .t-standfirst { font-size: 19px; line-height: 1.4; }
 }
 
-html { scrollbar-width: thin; scrollbar-color: var(--border-bright) transparent; }
-::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-track { background: var(--void); }
-::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 0; }
+/* ── Buttons and links ────────────────────────────────
+   Modules pull these in with `composes: ax-btn … from global`. One filled
+   copper button per screen; everything else is the outline or a link. */
+.ax-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control);
+  padding: 8px 30px 10px;
+  font: 600 23px/1.15 var(--font-serif);
+  font-size-adjust: 0.44;
+  text-align: center;
+  text-decoration: none;
+  color: var(--text-heading);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.ax-btn-sm { min-height: var(--control-small); padding: 6px 22px 8px; font-size: 20px; }
+.ax-btn-solid { color: var(--on-copper); background: var(--copper); }
+.ax-btn-solid:hover:not(:disabled) { background: color-mix(in srgb, var(--copper) 76%, #fff); }
+.ax-btn-line { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.ax-btn-line:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--text); }
+.ax-btn:disabled { opacity: 0.45; cursor: default; }
 
-::selection {
-  background: var(--copper-dim);
-  color: var(--fg);
+.ax-link {
+  color: var(--copper);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  /* A full-height tap target without moving the words. */
+  padding: 12px 0;
+  margin: -12px 0;
+}
+.ax-link:hover { color: var(--text-heading); }
+
+.ax-glyph { fill: none; stroke: var(--copper); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: -0.2em; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 
-h1, h2, h3 {
-  font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: 0.02em;
-}
-
-p {
-  font-family: var(--font-serif);
-  font-size: 1.05rem;
-  line-height: 1.85;
-  font-weight: 450;   /* Dec 2026: 400 read too thin on phones, 500 too heavy (variable font) */
-  color: var(--fg);
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes shimmer {
-  0% { background-position: -200% center; }
-  100% { background-position: 200% center; }
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 0.4; }
-  50% { opacity: 0.9; }
-}
-
-@keyframes rotateSlow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-@keyframes twinkle {
-  0%, 100% { opacity: 0.08; }
-  40% { opacity: 0.55; }
-}
-
-@keyframes glowPulse {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 1; }
-}
-
-.animate-fadeIn { animation: fadeIn 0.6s ease forwards; }
-.animate-fadeUp { animation: fadeUp 0.8s ease forwards; }
-
-/* ── Redesign motion — transforms + opacity only, no bounces ─────────── */
-@keyframes axRise {
-  from { opacity: 0; transform: translateY(14px); }
-  to   { opacity: 1; transform: none; }
-}
+/* The writing cursor: the one mark that something is happening now. */
 @keyframes axBlink { 0%, 100% { opacity: 0.85; } 50% { opacity: 0; } }
-@keyframes axPulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
-@keyframes axSpin  { to { transform: rotate(360deg); } }
-@keyframes axTw    { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.85; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -312,63 +180,24 @@ p {
   }
 }
 
-/* ── Shared button — one definition; modules pull it in with
-   `composes: ax-btn … from global` ─────────────────────────── */
-.ax-btn {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-decoration: none;
-  text-align: center;
-  display: inline-block;
-  padding: 16px 26px;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 0;
-  cursor: pointer;
-  transition: background 150ms ease, border-color 150ms ease, color 150ms ease, opacity 0.3s ease;
-}
-.ax-btn-sm { padding: 11px 18px; }
-.ax-btn-solid { background: var(--copper); border-color: var(--copper); color: var(--void); }
-.ax-btn-solid:hover:not(:disabled) { background: var(--copper-bright); border-color: var(--copper-bright); }
-.ax-btn-line { border-color: var(--copper-bright); color: var(--text); }
-.ax-btn-line:hover:not(:disabled) { background: rgba(194, 110, 46, 0.12); }
-.ax-btn-ghost { border-color: var(--border-2); color: var(--text-2); }
-.ax-btn-ghost:hover:not(:disabled) { color: var(--text); border-color: var(--text); }
-.ax-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-/* ── Focus — cyan everywhere (text inputs keep their own ring) ── */
-:where(a, button, summary, [tabindex]):focus-visible {
-  outline: 1px solid var(--cyan);
-  outline-offset: 2px;
-}
-
 /* ── PRINT SURFACE — SAVED EDITION (DOCTRINE.md, December 2026) ──
-   window.print() (SAVE DOSSIER · PDF) makes a PDF to keep, not to print, so it
-   keeps the screen theme: the void, the lifted surfaces and the screen palette,
-   unchanged. Browsers drop backgrounds when printing unless told otherwise, and
-   light text on a dropped background is unreadable, so backgrounds are forced
-   (print-color-adjust: exact, inherited by every element). @page carries the
-   void too: without it Chromium leaves the page margins white. */
+   window.print() makes a PDF to keep, not to print, so it keeps the screen
+   theme. Browsers drop backgrounds when printing unless told otherwise, and
+   light text on a dropped background is unreadable, so backgrounds are forced.
+   @page carries the void too: without it Chromium leaves the margins white. */
 @media print {
   @page {
     margin: 16mm 14mm;
-    background: #02030A;   /* = --void; a var() is not reliable inside @page */
+    background: #02030a;   /* = --void; a var() is not reliable inside @page */
   }
 
   html {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
-  html, body {
-    background-color: var(--void);
-  }
-  /* The noise grain is a fixed overlay that would repeat on every page. */
-  body::before { display: none; }
+  html, body { background-color: var(--void); }
 
-  h1, h2, h3, h4 { break-after: avoid; }
+  h1, h2, h3, h4 { break-after: avoid; break-inside: avoid; }
 
   /* Interactive controls do not print. Module print blocks hide the rest
      (the header nav, the footer links). */

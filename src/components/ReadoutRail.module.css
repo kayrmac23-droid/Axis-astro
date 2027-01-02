@@ -1,167 +1,42 @@
-.rail {
-  font-family: var(--font-mono);
-  min-width: 0;
-}
-.rail * { border-radius: 0; }
-
-.head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 16px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--hairline-strong);
-}
-.headTitle {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--text);
-}
-.headNote {
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  color: var(--text-3);
-}
-
-.tableScroll { overflow-x: auto; }
-.table { width: 100%; border-collapse: collapse; }
-
-.table th {
-  font-size: 10px;
-  font-weight: 400;
-  letter-spacing: 0.14em;
-  color: var(--text-3);
-  text-align: left;
-  padding: 10px 8px 8px;
-  border-bottom: 1px solid var(--hairline);
-  white-space: nowrap;
-  transition: color 0.4s;
-}
-.thD { text-align: right; }
-
-.table td {
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  padding: 8px;
-  border-bottom: 1px solid var(--hairline);
-  white-space: nowrap;
-  vertical-align: top;
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-}
-
-.body {
-  letter-spacing: 0.08em;
-  border-left: 2px solid transparent;
-}
-.glyph { color: var(--copper-kicker); }
-.retro { color: var(--copper-light); margin-left: 4px; }
-.house { color: var(--text-3); }
-.dignity {
-  display: block;
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  color: var(--copper-kicker);
-  margin-top: 2px;
-  white-space: normal;
-}
-.nak {
-  display: block;
-  font-size: 10px;
-  letter-spacing: 0.06em;
-  color: var(--text-3);
-  margin-top: 2px;
-  white-space: normal;
-}
-
-.delta { text-align: right; }
-/* most bodies shift (offset ≈24° of 30°); the hold is the marked case */
-.table .flip { color: var(--text-2); }
-.table .hold { color: var(--copper-light); white-space: nowrap; }
-
-/* The active frame reads at full strength; the other stays legible and
-   present — never hidden (DOCTRINE.md: CO-VISIBILITY). */
-.ct, .cs { transition: opacity 0.6s; }
-.table[data-frame="tropical"] .cs,
-.table[data-frame="sidereal"] .ct { opacity: 0.72; }
-.table[data-frame="tropical"] .thT,
-.table[data-frame="sidereal"] .thS { color: var(--cyan); }
-
-.row { cursor: pointer; transition: background 0.3s; }
-.row:hover td { background: rgba(234, 232, 248, 0.03); }
-.rowSel td { background: var(--cyan-tint); }
-.row:focus-visible { outline: 1px solid var(--cyan); outline-offset: -1px; }
-.rowSel .body { border-left-color: var(--cyan); }
-
-/* ---------- selected-body detail ---------- */
-.detail {
-  margin-top: 20px;
-  border: 1px solid var(--hairline-strong);
-  padding: 16px 18px;
+.count { margin: 10px 0 20px; }
+.table { display: block; width: 100%; }
+.table thead, .table tbody { display: block; }
+.table tr {
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1.3fr) minmax(0, 1.42fr) minmax(0, 0.86fr);
+  gap: 0 12px;
   align-items: start;
-  min-height: 96px;
 }
-.selName {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--cyan);
-}
-.selPos {
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  margin-top: 10px;
-  line-height: 1.8;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-.verdictFlip,
-.verdictHold,
-.verdictNone {
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  margin-top: 8px;
-}
-.verdictFlip { color: var(--text); }
-.verdictHold { color: var(--copper-light); }
-.verdictNone { color: var(--text-4); }
+.table th { padding-bottom: 8px; font-weight: 400; text-align: left; color: var(--text-quiet); }
+.table[data-frame='tropical'] th:nth-child(2), .table[data-frame='sidereal'] th:nth-child(3) { color: var(--text-heading); }
+.row { min-height: 60px; padding: 11px 0 12px; border-top: 1px solid var(--line); cursor: pointer; }
+.row td { min-width: 0; padding-top: 2px; font-size: 15px; line-height: 1.35; }
+.row small { display: block; margin-top: 2px; font-size: 15px; line-height: 1.3; color: var(--text-quiet); }
+.row:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--text) 6%, transparent), transparent); }
+.row[data-on='true'] { box-shadow: inset 2px 0 0 var(--live); }
+.row[data-on='true'] td:first-child { padding-left: 12px; }
+.name { display: flex; gap: 10px; align-items: flex-start; font-size: 19px; line-height: 1.25; color: var(--text-heading); }
+.name svg { margin-top: 2px; }
+.changed { color: var(--changed); }
+.delta { font-size: 15px; line-height: 1.35; color: var(--text-quiet); }
+.foot { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.foot p + p { margin-top: 4px; }
+.foot > * + * { margin-top: 12px; }
+.tight { color: var(--text-heading); }
 
-.selMeta {
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  color: var(--text-3);
-  text-align: right;
-  line-height: 1.8;
+@media screen and (max-width: 860px) {
+  .table tr { grid-template-columns: 104px minmax(0, 1fr) minmax(0, 1fr); gap: 0 8px; }
+  .table th:last-child { display: none; }
+  /* The change of sign goes under the name, so all three stay in view. */
+  .delta { grid-column: 1 / -1; margin-top: 4px; }
+  .row small { font-size: 14px; }
+  .name { font-size: 18px; gap: 8px; }
+  .row :global(.t-degree) { font-size: 13.5px; letter-spacing: -0.03em; }
 }
-
-.foot {
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--text-3);
-  margin-top: 16px;
-  line-height: 1.9;
-}
-
-/* The Ascendant's margin (DOCTRINE: BIRTH-TIME PRECISION 2). A side within five
-   minutes is marked in violet, the liminal-state accent; the light tier, since
-   base violet is too dim for 11px type on void (two-tier linework rule). */
-.marginTight { color: var(--violet-light); }
-
-@media (max-width: 460px) {
-  .detail { grid-template-columns: minmax(0, 1fr); }
-  .selMeta { text-align: left; }
-}
-
-/* ─── Print — the saved edition (DOCTRINE.md: PRINT SURFACE) ─── */
 @media print {
-  /* On screen the other frame recedes to 72%. A saved copy has no active
-     frame to defer to: both print at full strength (CO-VISIBILITY). */
-  .ct, .cs { opacity: 1 !important; }
-  .row, .detail { break-inside: avoid; }
-  .head { break-after: avoid; }
+  /* The table starts its own page, so its head is never left behind. */
+  .placements { break-before: page; }
   .screenOnly { display: none; }
+  .name { display: flex !important; }
+  .row { break-inside: avoid; }
 }

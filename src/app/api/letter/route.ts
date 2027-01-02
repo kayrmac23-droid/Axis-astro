@@ -19,7 +19,8 @@
 // hit is free and bypasses every limit.
 //
 // Part "main" is the main reading, both charts together (lib/main-reading/),
-// behind NEXT_PUBLIC_AXIS_MAIN_READING. It needs no earlier part.
+// and is what the page asks for unless NEXT_PUBLIC_AXIS_MAIN_READING=false. It
+// needs no earlier part.
 import { NextRequest, NextResponse, after } from 'next/server'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'

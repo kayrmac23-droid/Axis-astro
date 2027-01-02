@@ -70,7 +70,7 @@ components:
 
 # AXIS Design System
 
-> **Canonical for:** design direction, meaning how to apply the look `DOCTRINE.md` ratified on 29 December 2026 (READING SURFACE, COLOR SYSTEM, MOOD, FRAME-SHIFT WHEEL). Doctrine wins wherever the two differ. **Not built yet:** the live site still runs the July look (Doctrine appendix A10), and `src/app/globals.css` holds its tokens.
+> **Canonical for:** design direction, meaning how to apply the look `DOCTRINE.md` ratified on 29 December 2026 (READING SURFACE, COLOR SYSTEM, MOOD, FRAME-SHIFT WHEEL). Doctrine wins wherever the two differ. **Built:** `src/app/globals.css` holds the tokens and type classes, `src/lib/sky/` draws the wheel.
 
 ## Overview
 
@@ -107,10 +107,9 @@ The feeling is **a copper instrument in a night sky**. One thing on every page i
 
 Doctrine is unsettled or silent on these. Do not settle them in a build.
 
-1. **Capitals.** MOOD allows capitals only in AXIS, TROPICAL, SIDEREAL and the descriptor beside the wordmark. Other sections still specify `LAHIRI OFFSET`, `SIDEREAL · VIMSHOTTARI`, `TRANSITION` and `SAVE DOSSIER · PDF`.
-2. **The two violets.** `changed` and `otherPerson` are the same hue at slightly different lightness, and a two-person reading shows both.
-3. **Where the two accounts live.** READING AND CHART gives the results page two tabs, and each account "its own place" without naming it.
-4. **How much of the main reading is free, and how long it is** (THE READING AS ONE DOCUMENT 9).
+1. **The two violets.** `changed` and `otherPerson` are the same hue at slightly different lightness, and a two-person reading shows both.
+2. **Where the two accounts live.** READING AND CHART gives the results page its tabs, and each account "its own place" without naming it.
+3. **How much of the main reading is free, and how long it is** (THE READING AS ONE DOCUMENT 9).
 
 ## Colors
 
@@ -127,6 +126,7 @@ Most of a screen is void, light text and thin neutral lines. Each accent has one
 - **`{colors.copper}`** marks what you press or follow: the button fill, links, small copper labels, degrees, and the X of AXIS, flat.
 - **`{colors.ring}`** is the metal of the wheel. The two share a value and stay two tokens, so the metal can be tuned without moving the buttons.
 - Copper must look like copper, never brass or pale yellow.
+- The ring is a machined object: separate turned faces, each with its own reflection, and signs cut into it. No bubbles, outlines or stickers.
 - Each screen has one filled copper button.
 - There is no brighter or lighter copper for fine lines. Fine lines are neutral.
 
@@ -147,8 +147,9 @@ Most of a screen is void, light text and thin neutral lines. Each accent has one
 
 ### Background atmosphere
 
+- The sky is real: catalogue stars in their true places, the real Milky Way, and NASA photographs of the planets (`public/sky/`, built by `scripts/build-sky-assets.py`, credited on /method). Nothing in it is invented to fill space.
 - Stars are sparse and low in contrast behind text. Grain disappears at a glance.
-- No copper arcs, orbits or other metal in the background: the wheel is the only object.
+- No copper arcs, orbits or other metal in the background: the wheel is the only object. The one exception is three thin rings close around the home page's wheel (`PLATE_REACH`, `--plate-strength`). None runs behind the words.
 - No readable constellation names or strong silhouettes behind text.
 
 ## Typography
@@ -183,23 +184,26 @@ Anything the reader needs to understand or act on is at least 12px with adequate
 
 ### Home page
 
-- It leads with the headline, and AXIS signs it at a smaller size.
-- The whole wheel shows, on the sky as it is right now, computed for the Royal Observatory, Greenwich and labelled as such, with the Tropical/Sidereal toggle.
-- The birth form is on the page, clear of the wheel.
+- AXIS is set in heavy Cinzel. On a phone it stands large above the headline; on a wide screen it signs the page at a smaller size.
+- The wheel is far larger than the screen and runs off it, close on today's Sun: from the right beside the words, or arching up beneath them on a phone or any screen taller than it is wide. Tapping another planet brings that one round. It is never shown whole here. It stands on the sky as it is right now, computed for the Royal Observatory, Greenwich and labelled as such, with the Tropical/Sidereal toggle.
+- The birth form is on the page, clear of the wheel, and follows it with no empty stretch between.
 - No label above the headline, and one filled copper button.
 - Where the page presents the two zodiacs, they are parallel. The layout never implies good and bad, or inner and outer.
 
 ### Results page
 
-Two tabs. It opens on Chart, where the wheel turns once, with a link to the Reading.
+Four tabs: Chart, Reading, Timeline and Compatibility. It opens on Chart, where the wheel turns once, with a link to the Reading.
 
 **Chart**
 
 1. **Header:** name or neutral identifier, birth data and place, and the ephemeris source, kept quiet.
 2. **The wheel,** with the Tropical/Sidereal toggle close to it and the offset always visible. Switching turns the ring by the live Lahiri ayanamsa; it never swaps the page.
 3. **The readout:** every body with its Tropical position, its Sidereal position and whether the sign changes, in every toggle state.
-4. **Body entries:** selecting a body opens its Tropical and Sidereal entries side by side. This is where technique may be shown in full.
-5. **The dasha timeline,** below the entries, labelled as a Sidereal technique.
+4. **Body entries:** selecting a body opens its Tropical and Sidereal entries side by side, under one strip of sky with the body between its two rulers. This is where technique may be shown in full.
+
+**Timeline**
+
+- The dasha periods on their copper rulers, then in tables, labelled as a Sidereal technique. The wheel stands aside here and in Compatibility.
 
 **Reading**
 
@@ -218,12 +222,9 @@ Two tabs. It opens on Chart, where the wheel turns once, with a link to the Read
 - Measurement diagrams and source notes are welcome. Tables are precise, flat and legible.
 - It explains a method. It is not a marketing benefits page.
 
-### Sample
+### Compatibility
 
-- It looks like the real reading, not a promotional mock-up.
-- No invented testimonials, ratings, usage numbers or social proof.
-
-### Two people
+It is called Compatibility, never "Two people". It is a tab of the reader's own chart, with their details already in. `/synastry` takes two people and is not linked from the home page.
 
 - No hearts, no romance-app motifs, no compatibility score.
 - Both frames' links between the charts are shown, never one frame's alone.
@@ -259,7 +260,7 @@ Movement answers the reader.
 ### Site header
 
 - Sparse and thin, on opaque void: a translucent header lets scrolled content show through the wordmark and the links.
-- AXIS at left with its descriptor. Navigation in Newsreader, sentence case.
+- AXIS at left with its descriptor, Log in at right as the outlined button. Nothing else: Method and Privacy are in the footer.
 - One neutral hairline below it. No filled bar.
 
 ### Buttons and links
@@ -332,7 +333,7 @@ Movement answers the reader.
 
 - It keeps the screen theme (Doctrine: PRINT SURFACE). `@media print` forces backgrounds (`print-color-adjust: exact`) and paints `@page` with the void, so the margins stay dark. No token is remapped.
 - Controls, the starfield and the grain do not print. The whole reading prints in reading order, whatever was open on screen, so anything missing from the DOM is missing from the PDF.
-- Wheel paint uses inline CSS tokens, never SVG presentation attributes. Check any change by rendering a PDF.
+- The wheel is a canvas (`src/lib/sky/`) and prints as a bitmap of the whole wheel. Check any change by rendering a PDF.
 
 ### Footer
 

@@ -49,11 +49,11 @@ const writes = (text: string, truncated = false) => vi.mocked(writeMainReading).
 })
 
 describe('mainReadingEnabled', () => {
-  it('needs the letter as well as its own flag', () => {
-    expect(mainReadingEnabled({ letter: 'true', mainReading: 'true' })).toBe(true)
-    expect(mainReadingEnabled({ letter: 'true' })).toBe(false)
+  it('is on wherever the letter is, unless switched off', () => {
+    expect(mainReadingEnabled({ letter: 'true' })).toBe(true)
+    expect(mainReadingEnabled({ letter: 'true', mainReading: '' })).toBe(true)
+    expect(mainReadingEnabled({ letter: 'true', mainReading: 'false' })).toBe(false)
     expect(mainReadingEnabled({ mainReading: 'true' })).toBe(false)
-    expect(mainReadingEnabled({ letter: 'true', mainReading: '1' })).toBe(false)
   })
 })
 
@@ -66,15 +66,15 @@ describe('/api/letter, part "main"', () => {
     vi.mocked(consumeDailyQuota).mockClear()
     vi.mocked(checkRateLimit).mockClear()
     for (const [k, v] of Object.entries({
-      AXIS_LETTER: 'true', NEXT_PUBLIC_AXIS_LETTER: 'true', NEXT_PUBLIC_AXIS_MAIN_READING: 'true',
+      AXIS_LETTER: 'true', NEXT_PUBLIC_AXIS_LETTER: 'true',
       ANTHROPIC_API_KEY: 'sk-ant-test-key-0000000000000000', AXIS_PAYWALL_ENABLED: 'false', VERCEL: '1',
     })) vi.stubEnv(k, v)
     writes(CLEAN)
   })
   afterEach(() => { vi.unstubAllEnvs() })
 
-  it('is an invalid part with its flag off, and not found with the letter off', async () => {
-    vi.stubEnv('NEXT_PUBLIC_AXIS_MAIN_READING', '')
+  it('is an invalid part when switched off, and not found with the letter off', async () => {
+    vi.stubEnv('NEXT_PUBLIC_AXIS_MAIN_READING', 'false')
     const off = await post('main')
     expect(off.status).toBe(400)
     expect(await off.json()).toEqual({ error: 'Invalid part' })

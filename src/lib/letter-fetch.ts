@@ -37,10 +37,10 @@ export async function fetchLetterPart({ birthData, part, onText, onResponse }: F
         const quota = quotaFailure(res.status, res.headers.get('X-Axis-Quota'), typeof body.message === 'string' ? body.message : undefined)
         if (quota) throw new ReadingUnavailableError(quota)
         if (isPaywallResponse(res)) {
-          throw new ReadingUnavailableError({ fatal: true, code: 'paywall', message: 'The letter is part of the full dossier.' })
+          throw new ReadingUnavailableError({ fatal: true, code: 'paywall', message: 'This reading is part of the full dossier.' })
         }
         if (res.status === 404) {
-          throw new ReadingUnavailableError({ fatal: true, code: 'off', message: 'The letter is not available right now. Your chart is unaffected.' })
+          throw new ReadingUnavailableError({ fatal: true, code: 'off', message: 'The reading is not available right now. Your chart is unaffected.' })
         }
         lastError = typeof body.message === 'string' && body.message ? body.message : `This part failed (${res.status}).`
         const wait = attempt === 0 ? retryDelayForStatus(res.status, res.headers.get('Retry-After')) : null

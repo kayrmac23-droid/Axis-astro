@@ -6,15 +6,15 @@
 //
 //   NEXT_PUBLIC_AXIS_LETTER=true          the results page offers CHART and
 //                                         READING tabs; READING is the letter.
-//   NEXT_PUBLIC_AXIS_LETTER_FIXTURE=true  LetterPanel shows three placeholder
-//                                         parts instead of calling /api/letter.
+//   NEXT_PUBLIC_AXIS_LETTER_FIXTURE=true  READING shows placeholder text
+//                                         instead of calling /api/letter.
 //                                         For layout work on previews only: it
 //                                         is ignored in production.
-//   NEXT_PUBLIC_AXIS_MAIN_READING=true    READING is the main reading, one
-//                                         entry per planet across both charts,
-//                                         in place of the letter's three parts.
-//                                         /api/letter reads it too: without it
-//                                         "main" is not a part.
+//   NEXT_PUBLIC_AXIS_MAIN_READING=false   puts the letter's three parts back.
+//                                         Otherwise READING is the main reading,
+//                                         one entry per planet across both
+//                                         charts. /api/letter reads it too:
+//                                         switched off, "main" is not a part.
 //
 // The server flag (AXIS_LETTER) is separate and is what actually gates
 // /api/letter. This one only decides what the page renders.
@@ -42,9 +42,9 @@ export function letterEnabled(env: LetterClientEnv = clientEnv()): boolean {
   return env.letter === 'true'
 }
 
-/** The main reading in place of the letter's parts. Honoured only with the letter on. */
+/** The main reading in place of the letter's parts: the default wherever the letter is on. */
 export function mainReadingEnabled(env: LetterClientEnv = clientEnv()): boolean {
-  return letterEnabled(env) && env.mainReading === 'true'
+  return letterEnabled(env) && env.mainReading !== 'false'
 }
 
 /** The fixture switch, honoured only with the letter on and never in production. */
