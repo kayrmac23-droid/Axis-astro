@@ -12,8 +12,7 @@
 
 .say { flex: 1; width: 47%; padding: clamp(28px, 6vh, 64px) 0 30px var(--gutter); }
 .headline, .standfirst, .turn { position: relative; z-index: 2; }
-/* The plate's rings stop short of the letters. */
-.first > header, .headline, .standfirst, .turn { text-shadow: 0 0 5px var(--void), 0 0 12px var(--void), 0 0 20px var(--void); }
+.start { composes: ax-btn ax-btn-solid from global; display: none; }
 .headline { font-size: clamp(40px, 4.72vw, 76px); line-height: 1.0; letter-spacing: -0.02em; font-weight: 400; color: var(--text-heading); }
 .headline span { display: block; }
 .standfirst { margin-top: 20px; max-width: 22em; text-wrap: balance; }
@@ -26,11 +25,13 @@
 /* A phone, or any screen taller than it is wide. */
 @media (max-width: 860px), (max-aspect-ratio: 11/10) {
   .home { min-height: 0; }
-  .say { width: auto; padding: 22px 0 0; text-align: center; }
-  .headline { padding: 0 18px; font-size: min(11.4vw, 108px); line-height: 1.0; }
-  .standfirst { margin: 14px auto 0; padding: 0 18px; max-width: 23em; }
-  /* Lifted under the words by RISE_LIFT, so the ring's light falls behind them. */
-  .wheel { position: relative; inset: auto; height: calc(150px + 74vw); margin-top: -118px; }
+  .say { width: auto; padding: 20px 0 0; }
+  .headline { padding: 0 18px; font-size: min(11.6vw, 96px); line-height: 1.02; }
+  .standfirst { margin: 14px 0 0; padding: 0 18px; max-width: 23em; text-wrap: pretty; }
+  .start { position: relative; z-index: 2; display: flex; max-width: 420px; margin: 20px 18px 0; text-decoration: none; }
+  /* Lifted under the words by RISE_LIFT, so the ring stands close under them. */
+  /* Kept taller than w / 1.2, which is what makes rise() arch it. */
+  .wheel { position: relative; inset: auto; height: calc(40px + 84vw); margin-top: -14px; }
   .skyLabel { padding: 0 18px; text-wrap: balance; }
   .turn { max-width: none; margin: 0; padding: 0 0 14px; border-top: 1px solid var(--line); background: var(--void); }
   .turn [role='group'] button { padding-left: 18px; padding-right: 18px; }
@@ -56,11 +57,10 @@
 .both { margin-top: 52px; padding: 0 18px; }
 .duo .both h3 { color: var(--copper); }
 .both p { margin: 10px auto 0; max-width: 13em; }
-.links { display: flex; flex-wrap: wrap; gap: 14px 34px; }
-.facts > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 4px 24px; padding: 16px 0 18px; border-top: 1px solid var(--line); }
 
 @media (max-width: 860px) {
   .band { grid-template-columns: minmax(0, 1fr); padding-top: var(--band-gap); }
+  .duo { text-align: left; }
   .account, .both { padding: 0; }
-  .facts > div { grid-template-columns: minmax(0, 1fr); }
+  .account p, .both p { margin-left: 0; }
 }

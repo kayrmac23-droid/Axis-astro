@@ -51,7 +51,7 @@ export default function MethodPage() {
           <div><dt className="t-label">One entry, both placements</dt><dd className="t-body">Every heading gives a planet’s two signs. The entry under it says what the two do together in you. It never describes one chart and then the other.</dd></div>
           <div><dt className="t-label">Where they part</dt><dd className="t-body">Most planets change sign between the charts. Where the two pull apart, the entry says how you live with both, and what that costs you or makes possible. The tension is left open. It is not an error to fix.</dd></div>
           <div><dt className="t-label">Where the sign is the same</dt><dd className="t-body">A planet in one sign in both charts gets a shorter entry, built from what still differs. A shared sign adds no certainty.</dd></div>
-          <div><dt className="t-label">Never settled</dt><dd className="t-body">The reading never says which chart is true, and never blends them into one.</dd></div>
+          <div><dt className="t-label">Neither cancels the other</dt><dd className="t-body">The reading never says which chart is true. Where they disagree, both stay true of you.</dd></div>
         </dl>
       </section>
 
@@ -78,7 +78,6 @@ export default function MethodPage() {
           <p className="t-body">AXIS is not a substitute for medical, psychological or crisis care. If you are in danger, contact your local emergency services.</p>
           <div className={styles.ctas}>
             <Link href="/#get-reading" className={styles.solid}>Cast both charts</Link>
-            <Link href="/sample" className="ax-link">See a sample chart</Link>
           </div>
         </div>
       </section>

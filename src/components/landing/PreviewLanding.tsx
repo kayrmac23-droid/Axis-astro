@@ -4,7 +4,7 @@
    wheel close on the Sun as it stands now (Greenwich,
    /api/sky-now), the switch that turns it, and the birth form.
    Tapping another planet brings that one round. Below it, one
-   Sun between its two rulers, and where the numbers come from.
+   Sun between its two rulers.
    ============================================================ */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
@@ -44,13 +44,6 @@ function skyLabel(sky: SkyNowData): string {
 // A worked example, labelled as one: the Sun of a chart for 2 November 1987,
 // Chicago.
 const EXAMPLE = { id: 'sun', lon: 219.54, sunLon: 219.54, ayanamsa: 23.68 }
-
-const FACTS = [
-  ['Planets', 'VSOP87, checked against NASA’s JPL ephemeris.'],
-  ['Moon', 'ELP2000, within ten arcseconds of the JPL position.'],
-  ['Offset', 'Lahiri. The two zodiacs coincided around 285 CE and have drifted apart since.'],
-  ['Houses and nodes', 'Whole sign houses and the true node, in both charts.'],
-] as const
 
 export default function PreviewLanding({ onSubmit, loading, error, onRetry, resume }: PreviewLandingProps) {
   const [sky, setSky] = useState<SkyNowData | null>(null)
@@ -95,6 +88,8 @@ export default function PreviewLanding({ onSubmit, loading, error, onRetry, resu
         <div className={styles.say}>
           <h1 className={styles.headline}><span>You have two birth charts.</span> <span>They&rsquo;re both you.</span></h1>
           <p className={`t-standfirst ${styles.standfirst}`}>One is measured by the seasons, the other by the stars. AXIS reads how they live together in you.</p>
+          {/* The form is a screen further down on a phone, so the way to it is here. */}
+          <a href="#get-reading" className={styles.start}>Cast both charts</a>
           <div className={styles.wheel} ref={wheelRef}>
             {sky && <FrameShiftWheel data={sky} frame={frame} view="rise" focus={lit} selected={focus} onSelect={id => setFocus(id ?? 'sun')} />}
           </div>
@@ -127,6 +122,7 @@ export default function PreviewLanding({ onSubmit, loading, error, onRetry, resu
           <h2 className="t-section">One Sun, two readings.</h2>
           <p className="t-body">The planets sit where they sit. What moves is the ring behind them: TROPICAL counts from the March equinox, SIDEREAL from the fixed stars. So one Sun falls in two signs, and each says something true.</p>
           <p className="t-note">An example: someone born on 2 November 1987 in Chicago.</p>
+          <p><Link href="/method" className="ax-link">How it is worked out</Link></p>
         </div>
         <div className={styles.duo}>
           <div className={styles.account}>
@@ -143,19 +139,6 @@ export default function PreviewLanding({ onSubmit, loading, error, onRetry, resu
             <p className="t-together">You&rsquo;re the last to say yes and the last to leave.</p>
           </div>
         </div>
-      </section>
-
-      <section className={`${styles.band} ${styles.method}`}>
-        <div className={styles.lede}>
-          <h2 className="t-section">Where the numbers come from.</h2>
-          <p className={styles.links}>
-            <Link href="/sample" className="ax-link">See a sample chart</Link>
-            <Link href="/method" className="ax-link">How it is worked out</Link>
-          </p>
-        </div>
-        <dl className={styles.facts}>
-          {FACTS.map(([t, d]) => <div key={t}><dt className="t-label">{t}</dt><dd className="t-body">{d}</dd></div>)}
-        </dl>
       </section>
     </>
   )

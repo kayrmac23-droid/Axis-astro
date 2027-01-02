@@ -183,6 +183,7 @@ export default function Home() {
           selected={selected}
           onSelect={setSelected}
           readingReady={readingReady}
+          form={lastFormData}
           onCastAnother={() => {
             capture('new_chart')
             setChartData(null); setDisplayLocation(''); setError(null)

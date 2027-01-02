@@ -7,11 +7,14 @@
 // two bodies, that the passage being read is about (lib/reading-focus.ts), and
 // takes the zodiac of the part they are in.
 //
-// With the letter on (lib/letter-flag.ts) the page has two tabs (DOCTRINE.md:
+// With the letter on (lib/letter-flag.ts) the page has four tabs (DOCTRINE.md:
 // READING AND CHART): CHART opens first, where the zodiac turns once; READING
 // is the main reading, one entry per planet across both charts, or the letter's
-// three parts where that is switched off. With the letter off, the placements
-// and the section reading are one column.
+// three parts where that is switched off; TIMELINE is the dasha periods;
+// COMPATIBILITY reads this chart with one other person's. The last two have
+// instruments of their own, so the wheel stands aside for them. With the letter
+// off, the placements and the section reading are one column.
+import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import ReadingPanel from '@/components/ReadingPanel'
 import ReadingErrorBoundary from '@/components/ReadingErrorBoundary'
@@ -19,6 +22,7 @@ import LetterPanel from '@/components/LetterPanel'
 import MainReadingPanel from '@/components/MainReadingPanel'
 import BodyEntryPanel from '@/components/BodyEntryPanel'
 import DashaTimeline from '@/components/DashaTimeline'
+import Compatibility from '@/components/Compatibility'
 import FrameShiftWheel from '@/components/FrameShiftWheel'
 import DossierHeader, { Provenance } from '@/components/DossierHeader'
 import FrameControl from '@/components/FrameControl'
@@ -31,7 +35,7 @@ import { MAIN_BODY_NAME, type MainBody } from '@/lib/main-reading/bodies'
 import styles from './DossierView.module.css'
 
 type Frame = 'tropical' | 'sidereal'
-type Tab = 'chart' | 'reading'
+type Tab = 'chart' | 'reading' | 'timeline' | 'compatibility'
 
 // The zodiac turns once, this long after the chart arrives. The wheel itself
 // makes the turn instant under prefers-reduced-motion.
@@ -49,6 +53,8 @@ interface Props {
   selected: string | null
   onSelect: (id: string | null) => void
   readingReady: boolean
+  /** The birth details as they were entered: person A of a compatibility reading. */
+  form?: Record<string, string> | null
   onCastAnother: () => void
   /** lib/letter-flag.ts letterEnabled(), passed in so a test can set it. */
   letter: boolean
@@ -60,13 +66,15 @@ const NOWHERE: readonly string[] = []
 
 export default function DossierView({
   chartData, rootRef, title, castLine, ayanamsa, rows, frame, onFrameChange,
-  selected, onSelect, readingReady, onCastAnother, letter, mainReading = false,
+  selected, onSelect, readingReady, form, onCastAnother, letter, mainReading = false,
 }: Props) {
   const b = chartData.birthData
   const [tab, setTab] = useState<Tab>('chart')
   // The letter is requested the first time READING opens, and stays mounted
   // after, so the saved copy carries it and a return visit costs nothing.
   const [opened, setOpened] = useState(false)
+  // Mounted on first opening and kept, so a pair already read is still there.
+  const [paired, setPaired] = useState(false)
   // The letter's progress while it is written, shown on the READING tab so a
   // reader back on CHART can see it moving. null when finished or stopped.
   const [letterProgress, setLetterProgress] = useState<number | null>(null)
@@ -112,6 +120,7 @@ export default function DossierView({
 
   const show = (next: Tab) => {
     setTab(next)
+    if (next === 'compatibility') setPaired(true)
     if (next === 'reading') {
       clearTimeout(turned.current)
       partRef.current = null
@@ -132,7 +141,9 @@ export default function DossierView({
 
   const tabs: { id: Tab; label: string }[] = [
     { id: 'chart', label: 'Chart' },
-    { id: 'reading', label: letterProgress === null ? 'Reading' : `Reading, ${Math.round(letterProgress * 100)}% written` },
+    { id: 'reading', label: letterProgress === null ? 'Reading' : `Reading ${Math.round(letterProgress * 100)}%` },
+    { id: 'timeline', label: 'Timeline' },
+    ...(form ? [{ id: 'compatibility' as const, label: 'Compatibility' }] : []),
   ]
 
   const entryRow = rows.find(r => r.id === entryId)
@@ -161,7 +172,7 @@ export default function DossierView({
   return (
     <div className={styles.results} ref={rootRef}>
       {letter && (
-        <div className={styles.tabs} role="tablist" aria-label="Your chart and your reading">
+        <div className={styles.tabs} role="tablist" aria-label="Your chart">
           {tabs.map(t => (
             <button
               key={t.id}
@@ -178,7 +189,7 @@ export default function DossierView({
         </div>
       )}
 
-      <div className={styles.read}>
+      <div className={styles.read} data-tab={letter ? tab : undefined}>
         <div className={styles.slot} data-band={letter && tab === 'reading'}>
           <div className={styles.sky} ref={skyRef} data-following={following}>
             <FrameControl
@@ -218,13 +229,20 @@ export default function DossierView({
                 <button type="button" className={styles.open} onClick={() => show('reading')}>Open your reading</button>
                 {placements}
                 <BodyEntryPanel birthData={b} rowId={entryId} name={entryRow?.name ?? ''} strip={strip} />
-                <DashaTimeline chartData={chartData} />
               </div>
               {opened && (
                 <div id="pane-reading" role="tabpanel" aria-labelledby="tab-reading" className={styles.pane} data-hidden={tab !== 'reading'}>
                   <ReadingErrorBoundary>
                     <Reading birthData={b} onSeeRotation={replayRotation} rows={rows} onProgress={setLetterProgress} />
                   </ReadingErrorBoundary>
+                </div>
+              )}
+              <div id="pane-timeline" role="tabpanel" aria-labelledby="tab-timeline" className={styles.pane} data-hidden={tab !== 'timeline'}>
+                <DashaTimeline chartData={chartData} />
+              </div>
+              {paired && form && (
+                <div id="pane-compatibility" role="tabpanel" aria-labelledby="tab-compatibility" className={styles.pane} data-hidden={tab !== 'compatibility'}>
+                  <Compatibility you={form} />
                 </div>
               )}
             </>
@@ -239,10 +257,12 @@ export default function DossierView({
             </>
           )}
 
-          <div className={styles.actions}>
+          {/* A compatibility reading has its own row. */}
+          {tab !== 'compatibility' && <div className={styles.actions}>
             <button type="button" className={styles.action} onClick={() => window.print()}>Save as PDF</button>
             <button type="button" className={styles.action} onClick={onCastAnother}>Cast another chart</button>
-          </div>
+            {!letter && <Link href="/synastry" className="ax-link">Read it with someone else&rsquo;s</Link>}
+          </div>}
         </div>
       </div>
     </div>

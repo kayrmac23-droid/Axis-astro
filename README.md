@@ -2,7 +2,7 @@
 
 > **Canonical for:** what AXIS is, methodology, calculation accuracy, design tokens, setup and deployment basics. **Lives elsewhere:** architecture, core libs, the reading pipeline (models, quality gate, cost) and tests → [`CLAUDE.md`](CLAUDE.md); product law → [`DOCTRINE.md`](DOCTRINE.md); design direction → [`DESIGN.md`](DESIGN.md). If this file and `CLAUDE.md` disagree about code, `CLAUDE.md` and the code win. Fix this file, don't follow it.
 
-> *Two zodiacs, two accounts of one person, each read in its own technique. AXIS holds both open and never merges them.*
+> *Two zodiacs, one person, one reading. AXIS reads how both charts live together in you, and neither cancels the other.*
 
 Live: [axis-astro.vercel.app](https://axis-astro.vercel.app)
 
@@ -12,7 +12,7 @@ Live: [axis-astro.vercel.app](https://axis-astro.vercel.app)
 
 Western astrology measures the zodiac from the seasons (Tropical). Vedic astrology measures it from the stars (Sidereal). The two are about 24° apart, so most of a person's planets sit in a different sign in each, and each system gives its own account of that person.
 
-AXIS casts both charts in full from one birth, reads each in its own technique, and reads how the two accounts live side by side in one person. It never merges, averages or ranks them. Most astrology apps pick one system. AXIS keeps both, because the difference between them is the point.
+AXIS casts both charts in full from one birth, each in its own technique, and brings them together in one reading of how they live and interact in one person. Where they disagree, both stay true. It never averages them or picks a winner. Most astrology apps pick one system. AXIS uses both, because how they work together in one person is the point.
 
 - **Tropical** — read with Western technique and an eye for psychology: what drives a person, how they relate, how they think, what they protect. It uses dignities, aspects by degree and Whole Sign houses.
 - **Sidereal** — read with Vedic (Jyotish) technique only: sign status, house lordship, graha drishti and same-sign conjunction, nakshatras, and the dasha period in effect. It uses no Western aspects, and does not read Uranus, Neptune or Pluto.
@@ -20,7 +20,7 @@ AXIS casts both charts in full from one birth, reads each in its own technique, 
 
 Readings are long, and written in plain words for the person they are about, who does not need to know either system. The technique is there for anyone who wants to check it: the Chart tab shows every placement in both zodiacs. There is no daily horoscope.
 
-A natal reading has **one entry for each planet**, from the rising sign to the North node. Each heading gives the planet's Tropical and Sidereal signs, and the entry says what the two placements do together in the person, never one chart and then the other. The results page has two tabs: **Chart** (the frame-shift wheel, the both-frames readout, and a Tropical and a Sidereal entry for any body you tap, where the technique is shown) and **Reading**, where the wheel follows the reader from planet to planet.
+A natal reading has **one entry for each planet**, from the rising sign to the North node. Each heading gives the planet's Tropical and Sidereal signs, and the entry says what the two placements do together in the person, never one chart and then the other. The results page has four tabs: **Chart** (the frame-shift wheel, the both-frames readout, and a Tropical and a Sidereal entry for any body you tap, where the technique is shown), **Reading**, where the wheel follows the reader from planet to planet, **Timeline** (the Sidereal periods) and **Compatibility** (this chart with one other person's).
 
 Readings are continuous prose: no bullet points, no generic affirmations and no predictions.
 
@@ -40,13 +40,20 @@ Readings are continuous prose: no bullet points, no generic affirmations and no 
 - The Divergence is the name for how the two charts differ in one life, and what the main reading is about. It is no longer a third part.
 - The copper zodiac wheel is the one metal object on every page. The birth form is on the home page. Type and colours change with it.
 
-**Decided on 28 December, not written into DOCTRINE**
+**Ruled on 2 January 2027**
+
+- Tropical and Sidereal merge in the reading: one account of one person, on how the two interact. Neither cancels the other.
+- The home page has Log in at the top right and Method at the bottom. It has no Compatibility link, and there is no Sample page.
+- Signed in, the whole site is the reader's own: chart, saved reading, timeline and compatibility, in tabs.
+
+**Decided in December, not written into DOCTRINE**
 
 - There are no love, money or work sections, for one person or for two.
 - Each full account has its own tab.
 - The reading is not short.
 - There will be a monthly reading, and email.
-- The sample has its own page and is not a full reading.
+- Accounts use an email and a password. Signing in brings a reader back to their own chart.
+- Part of the main reading can be paid. Which part is still open.
 
 | | Before | Ruled |
 |---|---|---|
@@ -56,7 +63,7 @@ Readings are continuous prose: no bullet points, no generic affirmations and no 
 | Technique | In the Chart tab | In each entry's heading and as the reason inside its sentences, and in the Chart tab |
 | Paid | Nothing | The two full accounts, at least |
 
-**What does not change.** The two zodiacs are never merged, averaged or ranked. The main reading never says what the two charts add up to. That meeting is AXIS's own interpretation: each account comes from its tradition's technique, but neither tradition has a technique for reading one zodiac against the other, and the product should say so.
+**What does not change.** Neither chart cancels the other. The main reading brings both together and never averages or ranks them, and never says what the two charts add up to. That meeting is AXIS's own interpretation: each account comes from its tradition's technique, but neither tradition has a technique for reading one zodiac against the other, and the product should say so.
 
 **The build.** The main reading is in the code (`src/lib/main-reading/`) and is what the Reading tab shows. `NEXT_PUBLIC_AXIS_MAIN_READING=false` puts the three-part letter back. Draft pull request [#333](https://github.com/kayrmac23-droid/Axis-astro/pull/333) was an earlier version, written as scenes with a character for each account; this one replaces it.
 
@@ -74,7 +81,7 @@ Readings are continuous prose: no bullet points, no generic affirmations and no 
 - **What is free and what is paid.** How much of the main reading is free, the prices, and how long a buyer keeps access.
 - **Compatibility.** It keeps its own order (Tropical, Sidereal, then The Divergence) until Kay rules on it.
 - **The monthly reading.** What it is computed from in each zodiac. DOCTRINE (*DASHA TIMELINE*) requires a ruling before any Tropical timing technique is used, and no reading may forecast events.
-- **Accounts.** How people sign in, what is stored and for how long, and the privacy page that has to say so.
+- **Accounts.** What is stored and for how long, and the privacy page that has to say so.
 - **The look.** The points `DESIGN.md` lists under *Open for Kay*.
 
 ---
@@ -167,7 +174,7 @@ Per-file architecture, every core lib and component, the reading pipeline and th
 
 ```
 src/
-├── app/            — pages: / (main app), /method, /sample, /synastry, /privacy; globals.css holds the design tokens
+├── app/            — pages: / (main app), /method, /login, /synastry, /privacy; globals.css holds the design tokens
 │   └── api/        — calculate · synastry · geocode · timezone · letter (the natal reading) · entry (Chart-tab entries) · reading (the section pipeline: synastry, and the natal fallback)
 ├── components/     — the dossier (DossierView with its Chart and Reading tabs: DossierHeader, FrameControl, FrameShiftWheel, ReadoutRail, BodyEntryPanel, LetterPanel; ReadingPanel for the section pipeline), BirthForm, synastry panels, site chrome, landing/
 └── lib/            — calculation engine, interpretation engine, prompts, letter/ (plan, write, critique, revise, cache), entries/, quality gate, cache, reading thread
@@ -305,7 +312,7 @@ This section describes what is hardened now and what requires distributed infras
 - [x] Synastry reading — inter-aspects + midpoint composite chart for two people
 - [ ] Swiss Ephemeris for Pluto (requires dedicated compute layer outside Vercel)
 - [ ] Monetisation gate — the cut and its server-side enforcement exist behind `AXIS_PAYWALL_ENABLED` (off; `src/lib/paywall.ts`). Checkout, durable storage, re-access, deletion and export are not built
-- [x] Dasha timeline view — the Sidereal Vimshottari periods in the Chart tab, lords and months only (DOCTRINE.md: DASHA TIMELINE)
+- [x] Dasha timeline view — the Sidereal Vimshottari periods in the Timeline tab, lords and months only (DOCTRINE.md: DASHA TIMELINE)
 - [x] One-document reading — the letter, with Chart and Reading tabs and per-body entries
 - [ ] Save / share reading — persistent URL for generated readings. Today the last chart is kept in the browser for 30 days and Save as PDF prints the results; there is no server-side saved reading or share link
 - [ ] The main reading drawn from both charts, and the two separate accounts (ratified 29 December 2026; see *Where AXIS is going*)

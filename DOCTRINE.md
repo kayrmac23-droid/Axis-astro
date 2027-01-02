@@ -2,9 +2,13 @@
 
 > **Canonical for:** product law, meaning what the product, its copy and its prompts may say or do. Every section above the *SUPERSEDED / NON-BINDING DRAFTS* appendix at the bottom is binding. Nothing in that appendix is. Only Kay ratifies law; agents may draft, but a draft stays in the appendix until she ratifies it. **Lives elsewhere:** how the code implements this → `CLAUDE.md`; overview and methodology → `README.md`.
 
-The product thesis: the divergence between Tropical and Sidereal **is the deliverable**.
-It is never resolved, merged, averaged, or closed. The reading shows what it is like to live
-with it. Every line of copy serves that thesis.
+The product thesis (Kay, 2 January 2027: "sidereal and tropical do merge now"): Tropical and
+Sidereal **come together in one reading about one person, and that reading is the deliverable**.
+It describes how the two interact in the person. Neither cancels the other: where they disagree,
+both stay true, and the reading shows what it is like to live with both. It never averages them
+or picks a winner. Every line of copy serves that thesis.
+
+*This replaces "the divergence is the deliverable … never resolved, merged, averaged, or closed".*
 
 ## THE LAW (claim-level)
 
@@ -16,9 +20,9 @@ copy containing none of the banned words can still fail it — "the complete pic
 "one truth", "the full story of who you are", "discover your truth" all fail THE LAW
 while passing any grep.
 
-**One life, two charts (ratified 29 December 2026).** The main reading draws on both charts
-to describe how one person experiences life. That does not breach THE LAW: the person is one,
-and the charts stay two. Where the charts disagree, the disagreement stays in the reading as a
+**One life, two charts (ratified 29 December 2026, amended 2 January 2027).** The main reading
+merges both charts into one account of how one person experiences life. That does not breach THE
+LAW: the person is one, and each chart keeps its own positions and technique. Where the charts disagree, the disagreement stays in the reading as a
 contradiction the person lives with. The reading never picks a side, never averages the two,
 and never says the charts agree in the end or add up to who the reader really is.
 
@@ -29,6 +33,10 @@ relationship (the relationship between the Tropical and Sidereal charts):
 
 > synthesis · synthesize · integrate · integration · merge · reconcile · resolve ·
 > unify · blend · harmonize · bridge · "both truths meet"
+
+Amended 2 January 2027: saying that the two charts merge, combine or come together **in the
+reading, or in the person**, passes. It fails if it says one cancels the other, or that both come
+down to one answer.
 
 A hit means: audit the sentence against THE LAW. It does not automatically fail — "the
 tension resolves nothing" passes; "the two charts reconcile" fails. A clean grep does
@@ -117,8 +125,11 @@ camera on the wheel before adding anything new.
   moves to what they are reading about. Nothing fades or slides in on scroll. Under
   `prefers-reduced-motion` the wheel goes straight to its place.
 - **Home page.** It leads with the headline, and AXIS signs it at a smaller size. The whole wheel
-  shows, clear of the birth form, which is on the page. The faint copper rings in the
-  ground behind it stay (Kay, December 2026).
+  shows, clear of the birth form, which is on the page. At most three thin copper rings stand
+  close around it and none runs behind the words (Kay, 2 January 2027; replaces the December
+  ruling that the rings in the ground stay). The header holds
+  AXIS and Log in, at the top right. Method is linked lower down and in the footer, never in the
+  header. Compatibility is not linked, and there is no Sample page.
 
 Status: implemented (`src/app/globals.css`, `lib/sky/`, `lib/reading-focus.ts`).
 
@@ -361,7 +372,7 @@ Kay's ruling of 29 December 2026. It becomes law when Kay merges the pull reques
 5. **Specific enough to be wrong.** Every entry carries at least one claim a different chart would contradict, and rests on more than the two signs.
 6. **One plan from both charts**, made before any prose is written. It decides what each pair does together, and gives a pattern that several planets share to one of them. The writer receives the plan, a short brief and examples, never the rubric.
 
-THE LAW is unchanged. "What the two do together" describes the person. The charts stay two.
+"What the two do together" describes the person. Each chart keeps its own positions and technique (THE LAW, *One life, two charts*).
 
 Status: implemented; the default reading (Kay, 30 December 2026). Not measured against the model.
 
@@ -369,8 +380,8 @@ Status: implemented; the default reading (Kay, 30 December 2026). Not measured a
 
 ## READING AND CHART (ratified December 2026)
 
-The results page has two tabs. Chart holds the frame-shift wheel and readout, unchanged (FRAME-SHIFT WHEEL 1, 3, 5, 6). Selecting a body opens its entry in both frames side by side, where technique may be shown. Reading holds the main reading (THE READING AS ONE DOCUMENT). The Tropical account and the Sidereal account each have their own place, open after payment (amended 29 December 2026). The results page opens on Chart, where the wheel turns once, with a link to the Reading. This replaces FRAME-SHIFT WHEEL 2 and restates FRAME-SHIFT WHEEL 4 for this layout.
-Status: the two tabs are implemented, and the main reading. The two separate accounts are not.
+The results page has four tabs: Chart, Reading, Timeline and Compatibility (amended 2 January 2027; previously Chart and Reading). Timeline holds the dasha timeline. Compatibility reads this chart with one other person's, whose details are all it asks for. Chart holds the frame-shift wheel and readout, unchanged (FRAME-SHIFT WHEEL 1, 3, 5, 6). Selecting a body opens its entry in both frames side by side, where technique may be shown. Reading holds the main reading (THE READING AS ONE DOCUMENT). The Tropical account and the Sidereal account each have their own place, open after payment (amended 29 December 2026). The results page opens on Chart, where the wheel turns once, with a link to the Reading. This replaces FRAME-SHIFT WHEEL 2 and restates FRAME-SHIFT WHEEL 4 for this layout.
+Status: the four tabs are implemented, and the main reading. The two separate accounts are not.
 
 ---
 
@@ -412,9 +423,9 @@ Kay's rulings on the three questions the 2026-12 prompt audit left open (PR #283
 
 ## DASHA TIMELINE (ratified December 2026)
 
-Ratified by Kay on 18 December 2026. The Chart tab carries a Vimshottari dasha timeline: the Sidereal frame's chapters laid out in time.
+Ratified by Kay on 18 December 2026. The results page carries a Vimshottari dasha timeline: the Sidereal frame's chapters laid out in time.
 
-1. **Where.** The Chart tab only, below the body entries. The current period's dates appear once in prose, in the Sidereal account (NO SHOWN WORKING). The timeline adds nothing to the main reading.
+1. **Where.** Its own tab, Timeline (amended 2 January 2027; previously the Chart tab, below the body entries). The current period's dates appear once in prose, in the Sidereal account (NO SHOWN WORKING). The timeline adds nothing to the main reading.
 2. **What it shows.** The nine mahadashas from birth, each with its lord and its start and end month, and the antardashas of the mahadasha in effect. The period in effect is marked as now. Past, current and future periods are all shown. Nothing finer than the antardasha is shown: the data cannot carry it. Above the tables the same periods are drawn on two copper rulers cut in years, with today on the live line (31 December 2026).
 3. **Data, not prose.** No period carries interpretive text, past, present or future. A future period is a lord and two dates, never what it will bring (FRAME TECHNIQUE 4: no events, no forecasts). No model call is made for the timeline.
 4. **Precision.** Months, never days. A boundary within 60 days of today is marked "in transition", as the reading's dasha context is. One line states that the boundaries move about nine days for each arcminute of the Moon.

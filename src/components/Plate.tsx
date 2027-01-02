@@ -1,5 +1,5 @@
 'use client'
-// The turned-copper plate the home page's wheel is set in. Decoration: hidden
+// The thin rings around the home page's wheel, and the grain of its ground. Decoration: hidden
 // from assistive tech and from the saved copy, and --plate-strength: 0 removes it.
 import { useEffect, useRef, type RefObject } from 'react'
 import { drawPlate, grainTile } from '@/lib/sky/plate'
@@ -24,7 +24,7 @@ export default function Plate({ wheel }: { wheel: RefObject<HTMLElement | null> 
       if (strength <= 0) return
       c.setTransform(d, 0, 0, d, 0, 0)
       const o = rise(at.clientWidth, at.clientHeight), p = box.getBoundingClientRect(), q = at.getBoundingClientRect()
-      drawPlate(c, w, h, { X: o.X + q.left - p.left, Y: o.Y + q.top - p.top, radius: o.R, strength, rgb: rgb(cs.getPropertyValue('--copper').trim() || '#cb6a43').join() })
+      drawPlate(c, { X: o.X + q.left - p.left, Y: o.Y + q.top - p.top, radius: o.R, strength, rgb: rgb(cs.getPropertyValue('--copper').trim() || '#cb6a43').join() })
     }
     const ro = new ResizeObserver(draw)
     ro.observe(box); ro.observe(at)

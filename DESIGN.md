@@ -76,7 +76,7 @@ components:
 
 AXIS is not a conventional horoscope app. It is for people who take astrology seriously enough to care about method, where the numbers come from, and careful interpretation.
 
-The central idea must be visible in the interface: **Tropical and Sidereal are two distinct charts of one person, and the divergence between them is the product.** Never visually collapse them into a single answer, a blended identity or a resolved truth.
+The central idea must be visible in the interface: **Tropical and Sidereal come together in one reading about one person, and that reading is the product** (Kay, 2 January 2027). Lead with the two together. Both signs stay visible at the same size, and neither is shown as the answer.
 
 The feeling is **a copper instrument in a night sky**. One thing on every page is made of metal: the zodiac wheel. Everything else is dark ground, one serif and thin lines, so the wheel stays the only object. When a page needs more interest, move the camera on the wheel before adding anything new.
 
@@ -93,7 +93,7 @@ The feeling is **a copper instrument in a night sky**. One thing on every page i
 
 ### Product doctrine that design must preserve
 
-- Tropical and Sidereal never merge, reconcile or resolve into one truth.
+- Tropical and Sidereal merge in the reading. Neither cancels the other: where they disagree, both stay true.
 - **The Divergence** names how the two charts differ in one life. It is what the main reading is about. It is not a part, a panel, a tab or a toggle state of its own.
 - "Offset" is geometric only: the live Lahiri angular quantity.
 - One frame-shift wheel, never two functional wheels side by side.
@@ -108,7 +108,7 @@ The feeling is **a copper instrument in a night sky**. One thing on every page i
 Doctrine is unsettled or silent on these. Do not settle them in a build.
 
 1. **The two violets.** `changed` and `otherPerson` are the same hue at slightly different lightness, and a two-person reading shows both.
-2. **Where the two accounts live.** READING AND CHART gives the results page two tabs, and each account "its own place" without naming it.
+2. **Where the two accounts live.** READING AND CHART gives the results page its tabs, and each account "its own place" without naming it.
 3. **How much of the main reading is free, and how long it is** (THE READING AS ONE DOCUMENT 9).
 
 ## Colors
@@ -149,7 +149,7 @@ Most of a screen is void, light text and thin neutral lines. Each accent has one
 
 - The sky is real: catalogue stars in their true places, the real Milky Way, and NASA photographs of the planets (`public/sky/`, built by `scripts/build-sky-assets.py`, credited on /method). Nothing in it is invented to fill space.
 - Stars are sparse and low in contrast behind text. Grain disappears at a glance.
-- No copper arcs, orbits or other metal in the background: the wheel is the only object. The one exception is the copper rings turned around the home page's wheel (`--plate-strength`). They are meant to be seen, and they fall dark behind the letters.
+- No copper arcs, orbits or other metal in the background: the wheel is the only object. The one exception is three thin rings close around the home page's wheel (`PLATE_REACH`, `--plate-strength`). None runs behind the words.
 - No readable constellation names or strong silhouettes behind text.
 
 ## Typography
@@ -192,7 +192,7 @@ Anything the reader needs to understand or act on is at least 12px with adequate
 
 ### Results page
 
-Two tabs. It opens on Chart, where the wheel turns once, with a link to the Reading.
+Four tabs: Chart, Reading, Timeline and Compatibility. It opens on Chart, where the wheel turns once, with a link to the Reading.
 
 **Chart**
 
@@ -200,7 +200,10 @@ Two tabs. It opens on Chart, where the wheel turns once, with a link to the Read
 2. **The wheel,** with the Tropical/Sidereal toggle close to it and the offset always visible. Switching turns the ring by the live Lahiri ayanamsa; it never swaps the page.
 3. **The readout:** every body with its Tropical position, its Sidereal position and whether the sign changes, in every toggle state.
 4. **Body entries:** selecting a body opens its Tropical and Sidereal entries side by side, under one strip of sky with the body between its two rulers. This is where technique may be shown in full.
-5. **The dasha timeline,** below the entries, labelled as a Sidereal technique: two copper rulers cut in years, long periods above and short ones below, today on the live line, then the dates in tables.
+
+**Timeline**
+
+- The dasha periods on their copper rulers, then in tables, labelled as a Sidereal technique. The wheel stands aside here and in Compatibility.
 
 **Reading**
 
@@ -219,14 +222,9 @@ Two tabs. It opens on Chart, where the wheel turns once, with a link to the Read
 - Measurement diagrams and source notes are welcome. Tables are precise, flat and legible.
 - It explains a method. It is not a marketing benefits page.
 
-### Sample
-
-- It looks like the real reading, not a promotional mock-up.
-- No invented testimonials, ratings, usage numbers or social proof.
-
 ### Compatibility
 
-The page and its link are called Compatibility, never "Two people".
+It is called Compatibility, never "Two people". It is a tab of the reader's own chart, with their details already in. `/synastry` takes two people and is not linked from the home page.
 
 - No hearts, no romance-app motifs, no compatibility score.
 - Both frames' links between the charts are shown, never one frame's alone.
@@ -262,7 +260,7 @@ Movement answers the reader.
 ### Site header
 
 - Sparse and thin, on opaque void: a translucent header lets scrolled content show through the wordmark and the links.
-- AXIS at left with its descriptor. Navigation in Newsreader, sentence case.
+- AXIS at left with its descriptor, Log in at right as the outlined button. Nothing else: Method and Privacy are in the footer.
 - One neutral hairline below it. No filled bar.
 
 ### Buttons and links
@@ -361,7 +359,7 @@ Movement answers the reader.
 - Don't put a second metal object on a page.
 - Don't set reading prose in Tropical and Sidereal columns. Only the evidence and the Chart tab's entries sit side by side.
 - Don't label the main reading Synthesis, Integration, The Gap, Combined Reading, Unified Reading, Complete Picture or Final Truth.
-- Don't imply that the two systems resolve into one complete answer.
+- Don't imply that one chart wins, or that the two average out to one answer.
 - Don't invent testimonials, star ratings, user counts or reviews.
 - Don't show a compatibility score or an "X% match".
 - Don't reintroduce named sign-boundary cusps.

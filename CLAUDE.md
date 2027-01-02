@@ -47,9 +47,9 @@ Grep `process.env` to confirm. Integer vars go through `intEnv` (`lib/env.ts`), 
 
 Next.js 16 App Router, TypeScript. Vercel, auto-deploys from `main`.
 
-**Data flow:** `BirthForm` → `/api/geocode` + `/api/timezone` → `/api/calculate` → `DualChartData` → `DossierView`. Letter on: a CHART tab (wheel + `ReadoutRail` + `BodyEntryPanel` → `/api/entry`) and a READING tab (`MainReadingPanel` → `/api/letter`, one request). Letter off: the stacked dossier (`ReadingPanel` → `/api/reading`, one request per section, sequential). Synastry: two births → `/api/synastry` → `SynastryAspectsPanel` + `SynastryReadingPanel`.
+**Data flow:** `BirthForm` → `/api/geocode` + `/api/timezone` → `/api/calculate` → `DualChartData` → `DossierView`. Letter on: a CHART tab (wheel + `ReadoutRail` + `BodyEntryPanel` → `/api/entry`), READING (`MainReadingPanel` → `/api/letter`, one request), TIMELINE, COMPATIBILITY. Letter off: the stacked dossier (`ReadingPanel` → `/api/reading`, one request per section, sequential). Synastry (`Compatibility.tsx`): two births → `/api/synastry` → `SynastryAspectsPanel` + `SynastryReadingPanel`.
 
-Page routes: `/` (main app), `/method`, `/sample`, `/synastry`, `/privacy`.
+Page routes: `/` (main app), `/method`, `/synastry`, `/login`, `/privacy`.
 
 **Sections** (the section pipeline: the natal fallback, and synastry). Tropical: overview (The Shape of Your Chart, from the computed CHART SHAPE block), sun, moon, ascendant, mercury, venus, mars, jupiter_saturn, rahu_ketu · Sidereal: lagna, sun, moon, mercury, venus, mars, jupiter_saturn, rahu_ketu · Synthesis (The Divergence): agree, diverge, tension, closing · Synastry: luminaries, venus_mars, outer_planets, composite_chart, central_dynamic, navigation. A natal reading is 21 sections, read in that order (`NATAL_SECTION_ORDER`); the free tier (`FREE_SECTIONS`) is overview, sun, moon, ascendant.
 
@@ -119,7 +119,7 @@ One greppable line each: `[AXIS_USAGE]` (every model call: tokens, cache, stop r
 
 ## The letter (`/api/letter`, `lib/letter/`)
 
-**DOCTRINE has retired this order (A9)** for the main reading, below; it shows only with `NEXT_PUBLIC_AXIS_MAIN_READING=false`. Three parts (`tropical`, `sidereal`, `divergence`), up to about 7,500 words, each part's target set by its chart (`lib/letter/length.ts`, ±10%), one request per part in that order. A missing prior part is a 409.
+**Retired (A9)** for the main reading, below; shows only with `NEXT_PUBLIC_AXIS_MAIN_READING=false`. Three parts (`tropical`, `sidereal`, `divergence`), up to about 7,500 words, each part's target set by its chart (`lib/letter/length.ts`, ±10%), one request per part in that order. A missing prior part is a 409.
 
 - **Plan** (`plan.ts`): Tropical and Sidereal each get one call (`medium`) returning 3–4 themes, evidence and an aspect ledger. Its context is the frame's facts minus the section pipeline's stock glosses (`context-filter.ts`), plus sect for Tropical (`sect.ts`). `validatePlan` rejects evidence not in it; a moderate or wide aspect may go unused (owner `none`). Cached 30 days. Divergence: `buildDivergencePlan`.
 - **Writer** (`write.ts`): `MODEL`, adaptive thinking, effort `medium` and its own headroom (`LETTER_WRITER_EFFORT`, `LETTER_THINKING_HEADROOM_TOKENS`), streamed. System: `LETTER_STYLE_BRIEF` (≤600 words, **positive instruction only**) and two worked examples. User (tags, task last): `<earlier_part>` (one cached block each), `<reader>`, `<plan>` + `<chart_facts>` (sect, Tropical) or `<divergence_evidence>`, `<task>`. No birth time: no angle, house or ruler in the facts. **Never `SHARED_RULES` or the rubric** (tested). Prompt rule 2 applies.
@@ -130,7 +130,7 @@ One greppable line each: `[AXIS_USAGE]` (every model call: tokens, cache, stop r
 
 ## The main reading (`lib/main-reading/`)
 
-The natal reading (DOCTRINE: THE MAIN READING, PLANET BY PLANET). `/api/letter` with `part: "main"`: one entry per body in `MAIN_BODIES`, on what its two placements do together. About 3,000 words, two calls, no earlier part, outside the paywall. **Unmeasured.**
+The natal reading: **Tropical and Sidereal merge in one account of one person; neither cancels the other** (DOCTRINE). `/api/letter` with `part: "main"`: one entry per body in `MAIN_BODIES`. About 3,000 words, two calls, no earlier part, outside the paywall. **Unmeasured.**
 
 - `facts.ts` (both charts, each fact with an id, no stock gloss) → `plan.ts` (validated against those ids, one retry, cached) → `write.ts` (streamed; `MAIN_BRIEF`, four examples, the plan without its `test`) → `check.ts` in `after()`: anything outside `LOG_ONLY` keeps the text out of the cache.
 - Headings come from the chart (`mainHeading`), never the model. No birth time: no rising sign, no houses, no body with an unfixed sign.
@@ -181,7 +181,7 @@ The section pipeline's `SHARED_RULES` (cached) is a persona, THE VOICE, five num
 ## React components
 
 - **`BirthForm.tsx`**: native date and time inputs, place lookup, `birthTimeUnknown`; checks in `lib/birth-form.ts`.
-- **`DossierView.tsx`**: one sticky wheel beside `DossierHeader`, `ReadoutRail` and the reading. Letter on, Chart opens first and the zodiac turns once (`ROTATION_DELAY_MS`); Reading mounts its panel the first time it opens and **keeps it mounted**, so the print carries it. Selecting a body opens `BodyEntryPanel`.
+- **`DossierView.tsx`**: one sticky wheel. Letter on, Chart is first and the zodiac turns once (`ROTATION_DELAY_MS`); Reading mounts on first opening and **stays mounted**, so the print carries it. Timeline and Compatibility hide the wheel. Selecting a body opens `BodyEntryPanel`.
 - **The wheel follows the reading**, whichever is on. Each passage carries `data-bodies` (`lib/sky/bodies-in-text.ts`) inside a `data-part`; `useReadingPlace` (`lib/reading-focus.ts`) reports the one at the reading line and `DossierView` aims the camera: one body close up, two with the line between them only if they are in aspect, none holds still. The ring turns on entering a part, never in The Divergence. **A new passage type needs `data-bodies`, or the wheel skips it.**
 - **`MainReadingPanel.tsx`**; **`LetterPanel.tsx`** (three parts, stopping at the first failure). Both fetch through `lib/letter-fetch.ts`: one retry, `PART_TIMEOUT_MS` above the route's `maxDuration`. Reader marks: `lib/letter-marks.ts`, only with analytics on.
 - **`ReadingPanel.tsx`** (letter off): sequential fetch per section with one retry; `SECTION_TIMEOUT_MS` must stay above the route's `maxDuration`. Stacked in reading order. **PART 2 is always in the DOM and collapsed with CSS**, never `hidden` or a conditional render: Save as PDF is `window.print()`, and anything absent from the DOM is absent from it.

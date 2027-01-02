@@ -5,7 +5,7 @@ import TodayOffset from './TodayOffset'
 import styles from './SiteFooter.module.css'
 
 const LINKS = [
-  ['/method', 'Method'], ['/sample', 'Sample'], ['/synastry', 'Compatibility'], ['/privacy', 'Privacy'],
+  ['/method', 'Method'], ['/privacy', 'Privacy'],
 ] as const
 
 export default function SiteFooter() {
