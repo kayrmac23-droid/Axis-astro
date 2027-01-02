@@ -2,7 +2,7 @@
 
 > **Canonical for:** what AXIS is, methodology, calculation accuracy, design tokens, setup and deployment basics. **Lives elsewhere:** architecture, core libs, the reading pipeline (models, quality gate, cost) and tests → [`CLAUDE.md`](CLAUDE.md); product law → [`DOCTRINE.md`](DOCTRINE.md); design direction → [`DESIGN.md`](DESIGN.md). If this file and `CLAUDE.md` disagree about code, `CLAUDE.md` and the code win. Fix this file, don't follow it.
 
-> *Two zodiacs, two accounts of one person, each read in its own technique. AXIS holds both open and never merges them.*
+> *Two zodiacs, one person, one reading. AXIS reads how both charts live together in you, and neither cancels the other.*
 
 Live: [axis-astro.vercel.app](https://axis-astro.vercel.app)
 
@@ -12,7 +12,7 @@ Live: [axis-astro.vercel.app](https://axis-astro.vercel.app)
 
 Western astrology measures the zodiac from the seasons (Tropical). Vedic astrology measures it from the stars (Sidereal). The two are about 24° apart, so most of a person's planets sit in a different sign in each, and each system gives its own account of that person.
 
-AXIS casts both charts in full from one birth, reads each in its own technique, and reads how the two accounts live side by side in one person. It never merges, averages or ranks them. Most astrology apps pick one system. AXIS keeps both, because the difference between them is the point.
+AXIS casts both charts in full from one birth, each in its own technique, and brings them together in one reading of how they live and interact in one person. Where they disagree, both stay true. It never averages them or picks a winner. Most astrology apps pick one system. AXIS uses both, because how they work together in one person is the point. That one reading is built but switched off: today the site still shows an earlier version in three parts (see *Where AXIS is going*).
 
 - **Tropical** — read with Western technique and an eye for psychology: what drives a person, how they relate, how they think, what they protect. It uses dignities, aspects by degree and Whole Sign houses.
 - **Sidereal** — read with Vedic (Jyotish) technique only: sign status, house lordship, graha drishti and same-sign conjunction, nakshatras, and the dasha period in effect. It uses no Western aspects, and does not read Uranus, Neptune or Pluto.
@@ -40,6 +40,10 @@ Readings are continuous prose: no bullet points, no generic affirmations and no 
 - The Divergence is the name for how the two charts differ in one life, and what the main reading is about. It is no longer a third part.
 - The copper zodiac wheel is the one metal object on every page. The birth form is on the home page. Type and colours change with it.
 
+**Ruled on 2 January 2027**
+
+- Tropical and Sidereal merge in the reading: one account of one person, on how the two interact. Neither cancels the other.
+
 **Decided on 28 December, not written into DOCTRINE**
 
 - There are no love, money or work sections, for one person or for two.
@@ -57,7 +61,7 @@ Readings are continuous prose: no bullet points, no generic affirmations and no 
 | Paid | Nothing | The two full accounts, at least |
 | The look | Stellar wheel, Cormorant Garamond, mono labels | Copper wheel, Newsreader, sentence case |
 
-**What does not change.** The two zodiacs are never merged, averaged or ranked. The main reading never says what the two charts add up to. That meeting is AXIS's own interpretation: each account comes from its tradition's technique, but neither tradition has a technique for reading one zodiac against the other, and the product should say so.
+**What does not change.** Neither chart cancels the other. The main reading brings both together and never averages or ranks them, and never says what the two charts add up to. That meeting is AXIS's own interpretation: each account comes from its tradition's technique, but neither tradition has a technique for reading one zodiac against the other, and the product should say so.
 
 **The build.** The main reading is in the code (`src/lib/main-reading/`) behind `NEXT_PUBLIC_AXIS_MAIN_READING`, which is off. Draft pull request [#333](https://github.com/kayrmac23-droid/Axis-astro/pull/333) was an earlier version, written as scenes with a character for each account; this one replaces it.
 

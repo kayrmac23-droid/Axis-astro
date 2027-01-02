@@ -16,6 +16,12 @@ How to interpret astrology for Kay and for AXIS using both systems simultaneousl
 
 **Source of truth.** For anything touching AXIS, the rules that ship are in `src/lib/prompts.ts` (`SHARED_RULES`, the Sidereal and Divergence system prompts), scored offline by `src/lib/reading-quality-gate.ts` (a measuring tool, not on the live path). If this skill and the repo disagree, **the repo wins**; update this skill to match. This skill lives in the repo at `.claude/skills/tropical-sidereal-framework/`: change it in the same PR as any prompt change it describes, so the two are reviewed together. The language rules (self-frame, shadow coverage, no rescue moves) live in the `axis-output-quality` skill and apply here too.
 
+## The Direction Now (Kay, 2 January 2027)
+
+**Tropical and Sidereal merge in the reading.** The main reading is one account of one person, and every entry says how the two placements interact in that person. Neither cancels the other: where they disagree, both stay true of the person. It never averages them or picks a winner, and it never describes one chart and then the other. Its standard is `src/lib/main-reading/` and DOCTRINE (*THE MAIN READING, PLANET BY PLANET*).
+
+The side-by-side method in the rest of this skill is for the older section pipeline, and for the separate Tropical and Sidereal accounts. Don't use it for the main reading, and don't tell Kay the two are never merged.
+
 ## The Law: Two Maps, Held Side by Side
 
 The Tropical and Sidereal charts are two maps of one person, drawn on different coordinates. They are held simultaneously. Neither came first, neither is built on, inside or around the other, and neither is deeper, truer or more real.

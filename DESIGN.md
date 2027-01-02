@@ -76,7 +76,7 @@ components:
 
 AXIS is not a conventional horoscope app. It is for people who take astrology seriously enough to care about method, where the numbers come from, and careful interpretation.
 
-The central idea must be visible in the interface: **Tropical and Sidereal are two distinct charts of one person, and the divergence between them is the product.** Never visually collapse them into a single answer, a blended identity or a resolved truth.
+The central idea must be visible in the interface: **Tropical and Sidereal come together in one reading about one person, and that reading is the product** (Kay, 2 January 2027). Lead with the two together. Both signs stay visible at the same size, and neither is shown as the answer.
 
 The feeling is **a copper instrument in a night sky**. One thing on every page is made of metal: the zodiac wheel. Everything else is dark ground, one serif and thin lines, so the wheel stays the only object. When a page needs more interest, move the camera on the wheel before adding anything new.
 
@@ -93,7 +93,7 @@ The feeling is **a copper instrument in a night sky**. One thing on every page i
 
 ### Product doctrine that design must preserve
 
-- Tropical and Sidereal never merge, reconcile or resolve into one truth.
+- Tropical and Sidereal merge in the reading. Neither cancels the other: where they disagree, both stay true.
 - **The Divergence** names how the two charts differ in one life. It is what the main reading is about. It is not a part, a panel, a tab or a toggle state of its own.
 - "Offset" is geometric only: the live Lahiri angular quantity.
 - One frame-shift wheel, never two functional wheels side by side.
@@ -358,7 +358,7 @@ Movement answers the reader.
 - Don't put a second metal object on a page.
 - Don't set reading prose in Tropical and Sidereal columns. Only the evidence and the Chart tab's entries sit side by side.
 - Don't label the main reading Synthesis, Integration, The Gap, Combined Reading, Unified Reading, Complete Picture or Final Truth.
-- Don't imply that the two systems resolve into one complete answer.
+- Don't imply that one chart wins, or that the two average out to one answer.
 - Don't invent testimonials, star ratings, user counts or reviews.
 - Don't show a compatibility score or an "X% match".
 - Don't reintroduce named sign-boundary cusps.
