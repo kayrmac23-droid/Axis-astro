@@ -42,20 +42,10 @@ export function paywallEnabled(): boolean {
 }
 
 /**
- * Synastry comes with the subscription. No subscription exists, so it is locked
- * for everyone. It does not follow AXIS_PAYWALL_ENABLED, and there is no flag
- * that opens it: the subscription's entitlement check replaces this body when
- * it is built.
+ * True when this section must not be served. Synastry is a separate product
+ * with no tier ruling yet and is never locked here.
  */
-export function synastryLocked(): boolean {
-  return true
-}
-
-export const SYNASTRY_LOCKED_MESSAGE = 'Synastry comes with the AXIS subscription, which is not open yet.'
-
-/** True when this section must not be served. */
 export function sectionLocked(section: string, planetSection: string): boolean {
-  if (section === 'synastry') return synastryLocked()
   if (!paywallEnabled()) return false
   if (!(section in NATAL_SECTION_ORDER)) return false
   return !isFreeSection(section, planetSection)
