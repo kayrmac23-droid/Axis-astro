@@ -119,7 +119,7 @@ One greppable line each: `[AXIS_USAGE]` (every model call: tokens, cache, stop r
 
 ## The letter (`/api/letter`, `lib/letter/`)
 
-The natal reading when `AXIS_LETTER` is on. **DOCTRINE has retired this order (A9)** for the main reading, below. Three parts (`tropical`, `sidereal`, `divergence`), up to about 7,500 words, each part's target set by its chart (`lib/letter/length.ts`, ±10%), one request per part in that order. A missing prior part is a 409.
+The natal reading when `AXIS_LETTER` is on. **Retired by DOCTRINE (A9)** for the main reading, below. Three parts (`tropical`, `sidereal`, `divergence`), up to about 7,500 words, each part's target set by its chart (`lib/letter/length.ts`, ±10%), one request per part in that order. A missing prior part is a 409.
 
 - **Plan** (`plan.ts`): Tropical and Sidereal each get one call (`medium`) returning 3–4 themes, evidence and an aspect ledger. Its context is the frame's facts minus the section pipeline's stock glosses (`context-filter.ts`), plus sect for Tropical (`sect.ts`). `validatePlan` rejects evidence not in it; a moderate or wide aspect may go unused (owner `none`). Cached 30 days. Divergence: `buildDivergencePlan`.
 - **Writer** (`write.ts`): `MODEL`, adaptive thinking, effort `medium` and its own headroom (`LETTER_WRITER_EFFORT`, `LETTER_THINKING_HEADROOM_TOKENS`), streamed. System: `LETTER_STYLE_BRIEF` (≤600 words, **positive instruction only**) and two worked examples. User (tags, task last): `<earlier_part>` (one cached block each), `<reader>`, `<plan>` + `<chart_facts>` (sect, Tropical) or `<divergence_evidence>`, `<task>`. No birth time: no angle, house or ruler in the facts. **Never `SHARED_RULES` or the rubric** (tested). Prompt rule 2 applies.
@@ -130,7 +130,7 @@ The natal reading when `AXIS_LETTER` is on. **DOCTRINE has retired this order (A
 
 ## The main reading (`lib/main-reading/`)
 
-DOCTRINE: THE MAIN READING, PLANET BY PLANET. `/api/letter` with `part: "main"`: one entry per body in `MAIN_BODIES`, on what its two placements do together. About 3,000 words, two calls, no earlier part, outside the paywall. **Unmeasured against the model.**
+**Tropical and Sidereal merge in one account of one person; neither cancels the other** (DOCTRINE). `/api/letter` with `part: "main"`: one entry per body in `MAIN_BODIES`. About 3,000 words, two calls, no earlier part, outside the paywall. **Unmeasured against the model.**
 
 - `facts.ts` (both charts, each fact with an id, no stock gloss) → `plan.ts` (validated against those ids, one retry, cached) → `write.ts` (streamed; `MAIN_BRIEF`, four examples, the plan without its `test`) → `check.ts` in `after()`: anything outside `LOG_ONLY` keeps the text out of the cache.
 - Headings come from the chart (`mainHeading`), never the model. No birth time: no rising sign, no houses, no body with an unfixed sign.
