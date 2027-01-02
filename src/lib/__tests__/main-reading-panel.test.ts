@@ -24,17 +24,20 @@ const view = (chart: DualChartData, over: Partial<MainReadingViewProps> = {}) =>
   rows: buildReadoutRows(chart), timeKnown: chart.birthData.birthTimeUnknown !== true,
   text: '', status: 'streaming', onRetry: () => {}, onSeeRotation: () => {}, ...over,
 }))
-const headings = (html: string) => Array.from(html.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)).map(m => m[1])
+/** The words between the tags, one space apart. */
+const words = (html: string) => html.split('<').map(piece => piece.slice(piece.indexOf('>') + 1).trim()).filter(Boolean).join(' ')
+/** Each heading as it reads aloud: "Moon : TROPICAL Cancer SIDEREAL Gemini". */
+const headings = (html: string) => html.split('<h2').slice(1).map(h => words(h.slice(h.indexOf('>') + 1, h.indexOf('</h2>'))))
 /** The markup between one planet's heading and the next. */
-const entry = (html: string, name: string) => html.split(/<h2/).find(s => s.includes(`>${name}:`)) ?? ''
+const entry = (html: string, name: string) => html.split(/<h2/).find(s => s.includes(`>${name}<`)) ?? ''
 
 describe('MainReadingView', () => {
   it('shows all nine headings, from the chart, before any prose', () => {
     expect(headings(view(known))).toEqual([
-      'Rising sign: Taurus (Tropical), Aries (Sidereal)',
-      'Sun: Pisces (Tropical), Pisces (Sidereal)',
-      'Moon: Cancer (Tropical), Gemini (Sidereal)',
-      ...mainReadingFacts(known).slice(3).map(b => expect.stringMatching(new RegExp(`: ${b.signs.tropical} \\(Tropical\\), ${b.signs.sidereal} \\(Sidereal\\)$`))),
+      'Rising sign : TROPICAL Taurus SIDEREAL Aries',
+      'Sun : TROPICAL Pisces SIDEREAL Pisces',
+      'Moon : TROPICAL Cancer SIDEREAL Gemini',
+      ...mainReadingFacts(known).slice(3).map(b => expect.stringMatching(new RegExp(`: TROPICAL ${b.signs.tropical} SIDEREAL ${b.signs.sidereal}$`))),
     ])
   })
   it('puts prose under its own planet, whatever heading the writer used', () => {
@@ -47,7 +50,7 @@ describe('MainReadingView', () => {
     const fixed = [10, 11, 12, 13, 14, 15, 16].map(untimed).find(c => !c.signUncertain?.length)!
     const html = view(fixed)
     expect(headings(html)).toHaveLength(8)
-    expect(html).not.toContain('Rising sign:')
+    expect(html).not.toContain('>Rising sign<')
     expect(html).toContain('Your birth time is unknown, so this reading leaves out the rising sign and the houses.')
     expect(html).not.toContain('left out too')
     expect(view(known)).not.toContain('Your birth time is unknown')
@@ -64,18 +67,24 @@ describe('MainReadingView', () => {
     const html = view(known, { text, status: 'failed', error: 'The connection dropped.' })
     expect(html).toContain('You arrive early.')
     expect(html).toContain('You keep promises.')
-    expect(html).toContain('RETRY')
+    expect(html).toContain('Try again')
     expect(html).toContain('The connection dropped.')
     expect(html).not.toContain('AXIS_STREAM_ERROR')
   })
   it('ends on the way back to the chart, once done', () => {
-    expect(view(known, { text: '## Sun\n\nYou wait.', status: 'done' })).toContain('SEE THE ROTATION')
-    expect(view(known)).not.toContain('SEE THE ROTATION')
+    expect(view(known, { text: '## Sun\n\nYou wait.', status: 'done' })).toContain('Watch the zodiac turn again')
+    expect(view(known)).not.toContain('Watch the zodiac turn again')
+  })
+  it('tells the wheel what each written passage is about, and nothing for a heading still waiting', () => {
+    const html = view(known, { text: '## Moon\n\nYou keep in touch.\n\nUranus sits opposite your Moon, so you go quiet.', status: 'done' })
+    expect(html).toContain('data-part="main"')
+    expect(Array.from(entry(html, 'Moon').matchAll(/data-bodies="([^"]*)"/g)).map(m => m[1]).filter(b => b.startsWith('moon'))).toEqual(['moon', 'moon', 'moon,uranus'])   // the heading, then each paragraph
+    expect(view(known)).not.toContain('data-bodies')
   })
   it('offers a mark under each finished paragraph where marks are on', () => {
     const text = '## Sun\n\nYou wait.\n\nYou finish.'
-    expect((view(known, { text, status: 'done', marks: {}, onMark: () => {} }).match(/THAT(?:'|&#x27;)S ME/g) ?? []).length).toBe(2)
-    expect(view(known, { text, status: 'done' })).not.toMatch(/THAT(?:'|&#x27;)S ME/)
+    expect((view(known, { text, status: 'done', marks: {}, onMark: () => {} }).match(/That’s me/g) ?? []).length).toBe(2)
+    expect(view(known, { text, status: 'done' })).not.toMatch(/That’s me/)
   })
 })
 

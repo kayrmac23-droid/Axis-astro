@@ -767,3 +767,7 @@ The staged scene left the section prompts in v10.57. It never left the letter's.
 - **A second attempt keeps the first one's finished entries.** It used to wipe the page.
 
 **Not known until real readings are read:** how long the prose takes to start, whether the examples hold the scenes off, and whether nine entries repeat each other. Read `[AXIS_MAIN_CHECK]` and `[AXIS_LEN] section=letter/main`, and let Kay judge the voice.
+
+## 2026-12-30 — the main reading becomes the default
+
+Kay, on opening the new look and finding the old order: "Why is it still producing a tropical, sidereal then divergence?" The flag is now a way back (`NEXT_PUBLIC_AXIS_MAIN_READING=false`) and not a way in. No prompt, fact or check changed, so `MAIN_READING_VERSION` stays. Still unmeasured against the model: the first real readings are read on the preview of the pull request that makes this change.

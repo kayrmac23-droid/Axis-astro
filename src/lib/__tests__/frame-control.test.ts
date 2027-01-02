@@ -1,4 +1,4 @@
-// The Δ chip is labelled LAHIRI OFFSET and DOCTRINE (FRAME-SHIFT WHEEL 3) calls
+// The offset is labelled Lahiri offset and DOCTRINE (FRAME-SHIFT WHEEL 3) calls
 // it persistent. It is the chart's own offset in either frame, never the angle
 // the wheel happens to be at: that read 0°00′ in the Tropical frame and every
 // value in between while the wheel turned.
@@ -20,11 +20,11 @@ const dossier = (frame: 'tropical' | 'sidereal') => renderToStaticMarkup(createE
   readingReady: false, onCastAnother: () => {}, letter: true,
 }))
 
-describe('the LAHIRI OFFSET chip', () => {
+describe('the Lahiri offset', () => {
   for (const frame of ['tropical', 'sidereal'] as const) {
     it(`shows the chart's offset, and only that, in the ${frame} frame`, () => {
       // React separates adjacent text with an empty comment in server markup.
-      expect(dossier(frame).split('<!-- -->').join('')).toContain(`Δ ${dms(chart.ayanamsa)} · LAHIRI OFFSET<`)
+      expect(dossier(frame).split('<!-- -->').join('')).toContain(`Lahiri offset <span class="t-degree">${dms(chart.ayanamsa)}<`)
     })
   }
 })

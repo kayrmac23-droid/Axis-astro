@@ -1,17 +1,16 @@
 'use client'
 /* ============================================================
-   ReadoutRail — the dossier's READOUT panel: every body in BOTH
-   frames in every toggle state (DOCTRINE.md: CO-VISIBILITY),
-   the selected body's detail block, and the flip count.
+   ReadoutRail — the placements: every body in BOTH frames in
+   every toggle state (DOCTRINE.md: CO-VISIBILITY), whether its
+   sign changes, and the count.
 
-   Selection is controlled by the page so the wheel and the table
-   stay one selection, not two.
-
-   Design: AXIS_Standalone, dossier view.
+   Selection is controlled by the page so the wheel and the
+   table stay one selection, not two.
    ============================================================ */
 import { useMemo } from 'react'
+import Glyph from './Glyph'
 import {
-  SIGN_NAMES, dms, norm, countBodies, countUnfixed, unfixedNote, posStr, deltaStr, ascendantMarginView,
+  countBodies, countUnfixed, unfixedNote, posStr, deltaStr, houseStr, ascendantMarginView,
   type ReadoutRow,
 } from '@/lib/readout'
 import type { AscendantMargin } from '@/lib/ascendant-margin'
@@ -30,133 +29,86 @@ interface ReadoutRailProps {
   ascendantMargin?: AscendantMargin
 }
 
+/** One frame's position: the degree, then house and condition beneath it. */
+export function Position({ row, frame, className = '' }: { row: ReadoutRow; frame: 'tropical' | 'sidereal'; className?: string }) {
+  const t = frame === 'tropical'
+  const house = t ? row.tHouse : row.sHouse
+  const under = [
+    house != null && houseStr(house),
+    t ? row.tDignity : row.sDignity,
+    !t && row.nakshatra && `${row.nakshatra}${row.nakPada != null ? `, pada ${row.nakPada}` : ''}`,
+  ].filter(Boolean)
+  return (
+    <>
+      <span className={`t-degree ${className}`}>{posStr(row, frame)}</span>
+      {under.length > 0 && <small>{under.join(' · ')}</small>}
+    </>
+  )
+}
+
 export default function ReadoutRail({ rows, frame, ayanamsa, selected, onSelect, polarAscendant, ascendantMargin }: ReadoutRailProps) {
-  const sel = selected ? rows.find(r => r.id === selected) ?? null : null
-  const flipCount = useMemo(() => rows.filter(r => r.flip && !r.isAngle).length, [rows])
-  const bodyCount = useMemo(() => countBodies(rows), [rows])
-  const unfixed = useMemo(() => countUnfixed(rows), [rows])
+  const changed = rows.filter(r => r.flip && !r.isAngle).length
   const margin = useMemo(() => ascendantMarginView(ascendantMargin), [ascendantMargin])
   const tightNotes = margin?.flatMap(f => f.notes) ?? []
 
-  const pos = (r: ReadoutRow, f: 'tropical' | 'sidereal') => {
-    const house = f === 'tropical' ? r.tHouse : r.sHouse
-    return posStr(r, f) + (house != null ? ` · H${house}` : '')
-  }
-  const names = (r: [number, number]) => `${SIGN_NAMES[r[0]]} OR ${SIGN_NAMES[r[1]]}`.toUpperCase()
-
-  const verdict = sel
-    ? sel.tRange || sel.sRange
-      ? `SIGN TURNS ON THE BIRTH TIME · ${sel.tRange ? `T ${names(sel.tRange)}` : ''}${sel.tRange && sel.sRange ? ' · ' : ''}${sel.sRange ? `S ${names(sel.sRange)}` : ''}`
-      : sel.flip
-      ? `SHIFTS · ${SIGN_NAMES[sel.tSign].toUpperCase()} → ${SIGN_NAMES[sel.sSign].toUpperCase()}`
-      : `HOLDS ${SIGN_NAMES[sel.tSign].toUpperCase()} · MARGIN ${dms(Math.abs((norm(sel.tLon) % 30) - ayanamsa))}`
-    : 'SELECT A BODY ON THE WHEEL OR IN THE TABLE'
-
-  const dignities = sel
-    ? [sel.tDignity && `T · ${sel.tDignity.toUpperCase()}`, sel.sDignity && `S · ${sel.sDignity.toUpperCase()}`]
-      .filter(Boolean).join('  ')
-    : ''
-
   return (
-    <div className={styles.rail}>
-      <div className={styles.head}>
-        <span className={styles.headTitle}>READOUT</span>
-        <span className={styles.headNote}>BOTH FRAMES · ALWAYS</span>
-      </div>
+    <section aria-labelledby="placements" className={styles.placements}>
+      <h2 id="placements" className="t-chapter">Placements</h2>
+      <p className={`t-note ${styles.count}`}>
+        {changed} of {countBodies(rows)} placements change sign between the two charts.{unfixedNote(countUnfixed(rows))}
+        <span className={styles.screenOnly}> Choose one to see its aspects.</span>
+      </p>
 
-      <div className={styles.tableScroll}>
-        <table className={styles.table} data-frame={frame}>
-          <thead>
-            <tr>
-              <th>BODY</th>
-              <th className={styles.thT}>TROPICAL</th>
-              <th className={styles.thS}>SIDEREAL</th>
-              <th className={styles.thD}>Δ</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(r => (
-              <tr
-                key={r.id}
-                className={`${styles.row} ${selected === r.id ? styles.rowSel : ''}`}
-                onClick={() => onSelect(selected === r.id ? null : r.id)}
-                tabIndex={0}
-                aria-selected={selected === r.id}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    onSelect(selected === r.id ? null : r.id)
-                  }
-                }}
-              >
-                <td className={styles.body}>
-                  {r.glyph && <span className={styles.glyph}>{r.glyph} </span>}{r.name}
-                  {r.retro && <span className={styles.retro}>℞</span>}
+      {/* Laid out as a grid, which drops the native table roles, so they are
+          given back by hand. */}
+      <table className={styles.table} role="table" data-frame={frame}>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader"><span className="sr-only">Placement</span></th>
+            <th role="columnheader" className="t-chart">TROPICAL</th>
+            <th role="columnheader" className="t-chart">SIDEREAL</th>
+            <th role="columnheader"><span className="sr-only">Change of sign</span></th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {rows.map(r => {
+            const on = selected === r.id
+            return (
+              // The button is the control; the row only widens its reach.
+              <tr key={r.id} role="row" className={styles.row} data-on={on} onClick={() => onSelect(on ? null : r.id)}>
+                <td role="rowheader">
+                  <button type="button" className={styles.name} aria-pressed={on}>
+                    <Glyph name={r.id} size={21} />
+                    <span>{r.name}{r.retro && <small> retrograde</small>}</span>
+                  </button>
                 </td>
-                <td className={styles.ct}>
-                  {posStr(r, 'tropical')}
-                  {r.tHouse != null && <span className={styles.house}> H{r.tHouse}</span>}
-                  {r.tDignity && <span className={styles.dignity}>{r.tDignity}</span>}
-                </td>
-                <td className={styles.cs}>
-                  {posStr(r, 'sidereal')}
-                  {r.sHouse != null && <span className={styles.house}> H{r.sHouse}</span>}
-                  {r.sDignity && <span className={styles.dignity}>{r.sDignity}</span>}
-                  {r.nakshatra && (
-                    <span className={styles.nak}>
-                      {r.nakshatra}{r.nakPada != null ? ` · pada ${r.nakPada}` : ''}
-                    </span>
-                  )}
-                </td>
-                <td className={`${styles.delta} ${r.flip ? styles.flip : styles.hold}`}>
-                  {deltaStr(r, ayanamsa)}
-                </td>
+                <td role="cell"><Position row={r} frame="tropical" /></td>
+                <td role="cell"><Position row={r} frame="sidereal" className={r.flip ? styles.changed : ''} /></td>
+                <td role="cell" className={styles.delta}>{deltaStr(r, ayanamsa)}</td>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            )
+          })}
+        </tbody>
+      </table>
 
-      <div className={styles.detail}>
-        <div>
-          <div className={styles.selName}>
-            ● {sel ? `${sel.glyph ? sel.glyph + ' ' : ''}${sel.name}` : 'NONE SELECTED'}
-          </div>
-          <div className={styles.selPos}>
-            TROPICAL&nbsp; {sel ? pos(sel, 'tropical') : '—'}<br />
-            SIDEREAL&nbsp; {sel ? pos(sel, 'sidereal') : '—'}
-          </div>
-          <div className={sel ? (sel.flip ? styles.verdictFlip : styles.verdictHold) : styles.verdictNone}>
-            {verdict}
-          </div>
+      {(polarAscendant || margin) && (
+        <div className={`t-note ${styles.foot}`}>
+          {polarAscendant && <p>At this latitude the Ascendant is taken as the point rising on the eastern horizon.</p>}
+          {margin && (
+            <div data-testid="asc-margin">
+              <p>How close the Ascendant is to its next sign:</p>
+              {margin.map(f => (
+                <p key={f.frame}>
+                  <span className="t-chart">{f.frame.toUpperCase()}</span>{' '}
+                  <span className={f.before.tight ? styles.tight : undefined}>{f.before.label}</span>;{' '}
+                  <span className={f.after.tight ? styles.tight : undefined}>{f.after.label}</span>.
+                </p>
+              ))}
+              {tightNotes.length > 0 && <p className={styles.tight}>{tightNotes.join('. ')}. If your time is rounded, check it.</p>}
+            </div>
+          )}
         </div>
-        <div className={styles.selMeta}>
-          {sel?.nakshatra
-            ? `${sel.nakshatra.toUpperCase()}${sel.nakPada != null ? ` · PADA ${sel.nakPada}` : ''}`
-            : ''}
-          <br />{dignities}
-        </div>
-      </div>
-
-      <div className={styles.foot}>
-        {/* An instruction to click: a saved copy has nothing to select. */}
-        <span className={styles.screenOnly}>SELECT A BODY TO ISOLATE ITS ASPECTS · </span>{flipCount} OF {bodyCount} BODIES CHANGE SIGN BETWEEN FRAMES{unfixedNote(unfixed)}
-        {polarAscendant && <><br />POLAR LATITUDE · THE ASCENDANT IS TAKEN AS THE EASTERN HORIZON POINT</>}
-        {margin && (
-          <span data-testid="asc-margin">
-            <br />ASC CHANGES SIGN ·{' '}
-            {margin.map((f, i) => (
-              <span key={f.frame}>
-                {i > 0 && ' · '}{f.frame === 'tropical' ? 'T' : 'S'}{' '}
-                <span className={f.before.tight ? styles.marginTight : undefined}>{f.before.label}</span>
-                {' / '}
-                <span className={f.after.tight ? styles.marginTight : undefined}>{f.after.label}</span>
-              </span>
-            ))}
-            {tightNotes.length > 0 && <><br /><span className={styles.marginTight}>{tightNotes.join(' · ')}</span></>}
-          </span>
-        )}
-      </div>
-    </div>
+      )}
+    </section>
   )
 }

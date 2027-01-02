@@ -2,7 +2,7 @@
 
 > **Canonical for:** commands, architecture, API routes, core libs, the reading pipeline (models, gate, cost), tests, deployment — **as they are now**. **Lives elsewhere:** product law → `DOCTRINE.md` (binding; rulings it marks *not implemented* are ahead of this code); overview, methodology and accuracy → `README.md`; why each rule exists → `docs/PIPELINE-HISTORY.md`. See *Docs map*.
 
-**Keep this file to current state** (`claude-md-size.test.ts` fails above 30 KB): it is loaded into every agent session. State what the code does and the constraint an editor must not break, in a sentence or two. How a rule was arrived at, eval numbers and version narrative go in `docs/PIPELINE-HISTORY.md` (append a dated entry) or a comment beside the code. Do not restate the prompt version here (`READING_PROMPT_VERSION`, `lib/reading-cache.ts`).
+**Keep this file to current state** (`claude-md-size.test.ts` fails above 30 KB): it is loaded into every agent session. State what the code does and the constraint an editor must not break, in a sentence or two. How a rule was arrived at, eval numbers and version narrative go in `docs/PIPELINE-HISTORY.md` (append a dated entry) or a comment beside the code.
 
 ## Commands
 
@@ -32,7 +32,7 @@ Grep `process.env` to confirm. Integer vars go through `intEnv` (`lib/env.ts`), 
 | `ANTHROPIC_API_KEY` | Required. Placeholder values from the docs are rejected as missing. |
 | `UPSTASH_REDIS_REST_URL`/`_TOKEN` or `KV_REST_API_URL`/`_TOKEN` | Cache, rate limits, reading thread. In-memory / no-op fallback when absent. |
 | `AXIS_LETTER=true` / `NEXT_PUBLIC_AXIS_LETTER=true` | The letter. The first turns on `/api/letter` and `/api/entry` (404 otherwise); the second gives the results page its Chart and Reading tabs. **Set both or neither**; the public one is inlined at build time. Off = the section pipeline. |
-| `NEXT_PUBLIC_AXIS_MAIN_READING=true` | With both letter flags on, READING is the main reading. Read by the page and `/api/letter`. |
+| `NEXT_PUBLIC_AXIS_MAIN_READING=false` | Puts the letter's three parts back. Otherwise, with the letter flags on, READING is the main reading. |
 | `AXIS_LETTER_RUBRIC=true` / `AXIS_LETTER_REVISE=true` | Add one evaluator call, or one rewrite, per part after delivery. Both off by default. |
 | `AXIS_READINGS_ENABLED=false` | Kill switch for all AI reading generation. |
 | `AXIS_PAYWALL_ENABLED=true` | Locks every natal section after `FREE_SECTIONS` (`lib/paywall.ts`). Off by default. **No purchase path exists**, so nothing unlocks them. |
@@ -47,7 +47,7 @@ Grep `process.env` to confirm. Integer vars go through `intEnv` (`lib/env.ts`), 
 
 Next.js 16 App Router, TypeScript. Vercel, auto-deploys from `main`.
 
-**Data flow:** `BirthForm` → `/api/geocode` + `/api/timezone` → `/api/calculate` → `DualChartData` → `DossierView`. Letter on: a CHART tab (`FrameShiftWheel` + `ReadoutRail` + `BodyEntryPanel` → `/api/entry`) and a READING tab (`LetterPanel` → `/api/letter`, three parts, sequential). Letter off: the stacked dossier (`ReadingPanel` → `/api/reading`, one request per section, sequential). Synastry: two births → `/api/synastry` → `SynastryAspectsPanel` + `SynastryReadingPanel`.
+**Data flow:** `BirthForm` → `/api/geocode` + `/api/timezone` → `/api/calculate` → `DualChartData` → `DossierView`. Letter on: a CHART tab (wheel + `ReadoutRail` + `BodyEntryPanel` → `/api/entry`) and a READING tab (`MainReadingPanel` → `/api/letter`, one request). Letter off: the stacked dossier (`ReadingPanel` → `/api/reading`, one request per section, sequential). Synastry: two births → `/api/synastry` → `SynastryAspectsPanel` + `SynastryReadingPanel`.
 
 Page routes: `/` (main app), `/method`, `/guides`, `/sample`, `/synastry`, `/privacy`.
 
@@ -57,7 +57,7 @@ Page routes: `/` (main app), `/method`, `/guides`, `/sample`, `/synastry`, `/pri
 
 - **`/api/calculate`** (`maxDuration=30`): validates birth data, 30/60s, DST-accurate offset via `Intl.DateTimeFormat`. Pluto comes from JPL Horizons only for births outside 1885–2099 (`plutoNeedsJpl`; inside that span local Meeus agrees with DE440 to ~2″), 5s timeout, Meeus fallback. Returns `DualChartData` with `plutoSource`.
 - **`/api/synastry`** (`maxDuration=30`): 20/60s. Two natal charts, inter-aspects, midpoint composite.
-- **`/api/geocode`**: two upstreams, both cached 30 days. `mode=suggest` is type-ahead via Photon (`lib/place-suggest.ts`), 90/60s per IP, debounced in `BirthForm`. The default is Nominatim, 30/60s per IP plus one app-wide 1 req/s gate, reached only on Enter or the SEARCH button: **Nominatim forbids autocomplete, so type-ahead must never be routed to it.**
+- **`/api/geocode`**: two upstreams, both cached 30 days. `mode=suggest` is type-ahead via Photon (`lib/place-suggest.ts`), 90/60s per IP, debounced in `BirthForm`. The default is Nominatim, 30/60s per IP plus one app-wide 1 req/s gate, reached only on Enter, the search link or submit: **Nominatim forbids autocomplete, so type-ahead must never be routed to it.**
 - **`/api/timezone`**: `tz-lookup`, offline. 60/60s.
 - **`/api/sky-now`** (GET): the landing wheel's sky, cast for Greenwich on the hour, CDN-cached 1h.
 - **`/api/reading`** (`maxDuration=120`): see *The reading pipeline*.
@@ -119,7 +119,7 @@ One greppable line each: `[AXIS_USAGE]` (every model call: tokens, cache, stop r
 
 ## The letter (`/api/letter`, `lib/letter/`)
 
-The natal reading when `AXIS_LETTER` is on. **DOCTRINE has retired this order (A9)** for the main reading, below. Three parts (`tropical`, `sidereal`, `divergence`), up to about 7,500 words, each part's target set by its chart (`lib/letter/length.ts`, ±10%), one request per part in that order. A missing prior part is a 409.
+**DOCTRINE has retired this order (A9)** for the main reading, below; it shows only with `NEXT_PUBLIC_AXIS_MAIN_READING=false`. Three parts (`tropical`, `sidereal`, `divergence`), up to about 7,500 words, each part's target set by its chart (`lib/letter/length.ts`, ±10%), one request per part in that order. A missing prior part is a 409.
 
 - **Plan** (`plan.ts`): Tropical and Sidereal each get one call (`medium`) returning 3–4 themes, evidence and an aspect ledger. Its context is the frame's facts minus the section pipeline's stock glosses (`context-filter.ts`), plus sect for Tropical (`sect.ts`). `validatePlan` rejects evidence not in it; a moderate or wide aspect may go unused (owner `none`). Cached 30 days. Divergence: `buildDivergencePlan`.
 - **Writer** (`write.ts`): `MODEL`, adaptive thinking, effort `medium` and its own headroom (`LETTER_WRITER_EFFORT`, `LETTER_THINKING_HEADROOM_TOKENS`), streamed. System: `LETTER_STYLE_BRIEF` (≤600 words, **positive instruction only**) and two worked examples. User (tags, task last): `<earlier_part>` (one cached block each), `<reader>`, `<plan>` + `<chart_facts>` (sect, Tropical) or `<divergence_evidence>`, `<task>`. No birth time: no angle, house or ruler in the facts. **Never `SHARED_RULES` or the rubric** (tested). Prompt rule 2 applies.
@@ -130,7 +130,7 @@ The natal reading when `AXIS_LETTER` is on. **DOCTRINE has retired this order (A
 
 ## The main reading (`lib/main-reading/`)
 
-DOCTRINE: THE MAIN READING, PLANET BY PLANET. `/api/letter` with `part: "main"`: one entry per body in `MAIN_BODIES`, on what its two placements do together. About 3,000 words, two calls, no earlier part, outside the paywall. **Unmeasured against the model.**
+The natal reading (DOCTRINE: THE MAIN READING, PLANET BY PLANET). `/api/letter` with `part: "main"`: one entry per body in `MAIN_BODIES`, on what its two placements do together. About 3,000 words, two calls, no earlier part, outside the paywall. **Unmeasured.**
 
 - `facts.ts` (both charts, each fact with an id, no stock gloss) → `plan.ts` (validated against those ids, one retry, cached) → `write.ts` (streamed; `MAIN_BRIEF`, four examples, the plan without its `test`) → `check.ts` in `after()`: anything outside `LOG_ONLY` keeps the text out of the cache.
 - Headings come from the chart (`mainHeading`), never the model. No birth time: no rising sign, no houses, no body with an unfixed sign.
@@ -140,7 +140,7 @@ DOCTRINE: THE MAIN READING, PLANET BY PLANET. `/api/letter` with `part: "main"`:
 
 The section pipeline's `SHARED_RULES` (cached) is a persona, THE VOICE, five numbered PRIORITIES, then eight PARTs: 1 THE SCENE REQUIREMENT (with `SCENE_EXEMPLAR` inside `<worked_example>`), 2 EVIDENCE, 3 HONESTY, 4 VOICE, 5 PROSE FAILURE MODES, 6 ONE CONTINUOUS READING, 7 DEPTH AND LENGTH, 8 FORMATTING, then the AXIS INTERPRETIVE STANCES appendix. Precedence follows the PRIORITY numbers, not the PART numbers. Frame prompts (`TROPICAL_`/`SIDEREAL_`/`SYNTHESIS_`/`SYNASTRY_SYSTEM_PROMPT`) carry only what is specific to the frame.
 
-**Rules for editing prompts.** Each was learned by breaking it (`docs/PIPELINE-HISTORY.md`).
+**Rules for editing prompts** (reasons: `docs/PIPELINE-HISTORY.md`).
 
 1. **Bump `READING_PROMPT_VERSION`** after any change to prompt text or context format. `SYNASTRY_PROMPT_REVISION` invalidates synastry rows only.
 2. **The prompt must not demonstrate what it bans.** Example outranks rule on this model. Rule prose is written in the register it requires (second person, present tense) and does not use the capped antithesis construction or a `BANNED_META_PHRASINGS` collocation — in the frame prompts, section instructions and scene clauses as well as `SHARED_RULES`. Tests enforce it.
@@ -180,12 +180,14 @@ The section pipeline's `SHARED_RULES` (cached) is a persona, THE VOICE, five num
 
 ## React components
 
-- **`BirthForm.tsx`**: geocode search, `birthTimeUnknown`; checks in `lib/birth-form.ts`.
-- **`DossierView.tsx`** (`app/page.tsx` renders it): `DossierHeader` → `FrameControl` → `FrameShiftWheel` + `ReadoutRail` → the reading → actions row; frame and selection are page state. Letter on, CHART opens first and the zodiac turns once (`ROTATION_DELAY_MS`); READING mounts `LetterPanel` (or `MainReadingPanel`) the first time it opens and **keeps it mounted**, so the print carries it. Selecting a body opens `BodyEntryPanel`.
-- **`LetterPanel.tsx`**: the three parts in order, one retry each, stopping at the first failure; a quota or fatal sentinel ends the run (`lib/letter-fetch.ts`; `PART_TIMEOUT_MS` stays above the route's `maxDuration`). The Divergence ends with a link back to the chart. Done paragraphs carry THAT'S ME / NOT ME marks (`lib/letter-marks.ts`) when analytics is on.
-- **`ReadingPanel.tsx`** (letter off): sequential fetch per section with one retry; `SECTION_TIMEOUT_MS` must stay above the route's `maxDuration`. The prose is **stacked in reading order** (PART 1 Tropical, PART 2 Sidereal, collapsed by default, PART 3 The Divergence). **PART 2 is always in the DOM and collapsed with CSS**, never `hidden` or a conditional render: SAVE DOSSIER · PDF is `window.print()`, and anything absent from the DOM is absent from it.
-- **`FrameShiftWheel.tsx`**, **`ReadoutRail.tsx`**: the instrument and the both-frames readout; no angles or houses with an unknown birth time. Close glyphs are fanned apart (`lib/wheel-layout.ts`); the pointer line marks the true longitude.
-- **Print** (SAVE DOSSIER · PDF, DOCTRINE *PRINT SURFACE*): `globals.css` `@media print` keeps the screen theme, backgrounds forced. Wheel paint is inline-CSS tokens via `mk()`, never SVG attributes (`var()` there is unreliable). Verify by rendering a PDF.
+- **`BirthForm.tsx`**: native date and time inputs, place lookup, `birthTimeUnknown`; checks in `lib/birth-form.ts`.
+- **`DossierView.tsx`**: one sticky wheel beside `DossierHeader`, `ReadoutRail` and the reading. Letter on, Chart opens first and the zodiac turns once (`ROTATION_DELAY_MS`); Reading mounts its panel the first time it opens and **keeps it mounted**, so the print carries it. Selecting a body opens `BodyEntryPanel`.
+- **The wheel follows the reading**, whichever is on. Each passage carries `data-bodies` (`lib/sky/bodies-in-text.ts`) inside a `data-part`; `useReadingPlace` (`lib/reading-focus.ts`) reports the one at the reading line and `DossierView` aims the camera: one body close up, two with the line between them only if they are in aspect, none holds still. The ring turns on entering a part, never in The Divergence. **A new passage type needs `data-bodies`, or the wheel skips it.**
+- **`MainReadingPanel.tsx`**; **`LetterPanel.tsx`** (three parts, stopping at the first failure). Both fetch through `lib/letter-fetch.ts`: one retry, `PART_TIMEOUT_MS` above the route's `maxDuration`. Reader marks: `lib/letter-marks.ts`, only with analytics on.
+- **`ReadingPanel.tsx`** (letter off): sequential fetch per section with one retry; `SECTION_TIMEOUT_MS` must stay above the route's `maxDuration`. Stacked in reading order. **PART 2 is always in the DOM and collapsed with CSS**, never `hidden` or a conditional render: Save as PDF is `window.print()`, and anything absent from the DOM is absent from it.
+- **`FrameShiftWheel.tsx`** wraps the canvas engine (`lib/sky/`: `chart.ts` data and aspects, `engine.ts` camera and drawing). `ReadoutRail` is its keyboard and screen-reader equivalent. No angles or houses with an unknown birth time.
+- **Print** (DOCTRINE *PRINT SURFACE*): the screen theme, backgrounds forced; `beforeprint` pulls the camera back to the whole wheel. Paper is phone-width, so **phone rules that fix or restack go under `@media screen and`**. Check a PDF.
+- Also: the synastry panels, site chrome and landing (`landing/`).
 
 ## Tests
 
@@ -195,11 +197,11 @@ The SDK is mocked. Files worth knowing before you edit:
 |---|---|
 | Prompts | `reading-review-fixes`, `prompt-self-consistency`, `prompts-length-wiring`, `divergence-prompts`, `scene-expectation`, `chart-shape` |
 | The gate (offline) | `reading-quality-gate` (incl. *scale reachability*), `gate-for-cache` (its own file so the SDK mock cannot leak) |
-| The letter | `letter-write`, `letter-brief`, `letter-critique`, `letter-route-revise`, `letter-tense-repair`, `letter-dossier-view`, `letter-rollback` (the flag off restores the stacked dossier), `entry-route` |
+| The letter | `letter-write`, `letter-brief`, `letter-critique`, `letter-route-revise`, `letter-tense-repair`, `letter-dossier-view`, `letter-rollback` (flag off: the section reading), `entry-route` |
 | The main reading | `main-reading-*` |
 | The route | `reading-route-budget`, `-quota`, `-thread`, `-preflight`, `eval-harness-parity`, `paywall` |
 | Scans | `reading-rule-scan`, `reading-fact-check`, `reading-preflight`, `audit-2026-12-*` — false-positive controls are first-class cases |
-| Calculation | `astro-calc` (pinned to JPL reference values), `pluto-source`, `interpretation-engine`, `synastry-calc`, `tz`, `readout` |
+| Calculation | `astro-calc` (pinned to JPL reference values), `pluto-source`, `interpretation-engine`, `synastry-calc`, `tz`, `readout`, `wheel-follows-reading` |
 | Security / limits | `security-hardening`, `api-routes`, `route-rate-limiter`, `place-suggest` |
 
 Fixtures that include prose must contain a second-person sentence, or `register-drift` fires on every one.
@@ -219,7 +221,7 @@ One fact, one home.
 | `DOCTRINE.md` | Product law. Binding sections end at its *SUPERSEDED / NON-BINDING DRAFTS* appendix; only Kay ratifies law |
 | `README.md` | What AXIS is, methodology, accuracy, design tokens, setup |
 | `AUDIT.md`, `BENCHMARK.md`, `docs/PROMPT-REVIEW-*.md` | Dated snapshots |
-| `DESIGN.md` | Design direction: the look ratified 29 December 2026 (not built; `globals.css` holds the live one) |
+| `DESIGN.md` | Design direction |
 
 `AGENTS.md` is a stub, never a symlink or a copy. `next dev` appends its `nextjs-agent-rules` block there; discard that change.
 

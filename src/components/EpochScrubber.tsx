@@ -2,8 +2,7 @@
 /* ============================================================
    EpochScrubber — the Lahiri offset against the year, moved here
    from the landing hero when the hero took the real frame-shift
-   wheel (DOCTRINE: FRAME-SHIFT WHEEL 7). Drives its own EPOCH /
-   OFFSET readout from the same formula as the chart, the dossier
+   wheel (DOCTRINE: FRAME-SHIFT WHEEL 7). Works it out from the same formula as the chart, the dossier
    and the footer (lib/ayanamsa.ts).
    ============================================================ */
 import { useEffect, useState } from 'react'
@@ -41,29 +40,17 @@ export default function EpochScrubber() {
     return () => clearTimeout(id)
   }, [])
   const offsetStr = dms(offsetFor(epoch, today))
-  const epochPct = ((epoch - EPOCH_MIN) / (EPOCH_MAX - EPOCH_MIN)) * 100
 
   return (
     <div className={styles.root}>
-      <div className={styles.epoch}>
-        <span className={styles.eLab}>285 CE</span>
-        <div className={styles.track}>
-          <div className={styles.trackBase} />
-          <div className={styles.trackFill} style={{ width: `${epochPct}%` }} />
-          <input
-            type="range" min={EPOCH_MIN} max={EPOCH_MAX} step={1} value={epoch}
-            onChange={e => setEpoch(parseInt(e.target.value, 10))}
-            aria-label="Epoch year"
-            className={styles.slider}
-          />
-          <div className={styles.knob} style={{ left: `calc(${epochPct}% - 6px)` }} />
-        </div>
-        <span className={styles.eLab}>2100 CE</span>
-      </div>
-      <div className={styles.epochRead}>
-        <span>EPOCH <b>{epoch} CE</b></span>
-        <span>OFFSET <b className={styles.epochOffset}>{offsetStr}</b></span>
-      </div>
+      <p className={styles.read}>In {epoch} the offset {epoch > today.y ? 'will be' : epoch === today.y ? 'is' : 'was'} <span className="t-degree">{offsetStr}</span></p>
+      <input
+        type="range" min={EPOCH_MIN} max={EPOCH_MAX} step={1} value={epoch}
+        onChange={e => setEpoch(parseInt(e.target.value, 10))}
+        aria-label="Year" aria-valuetext={`${epoch}, offset ${offsetStr}`}
+        className={styles.slider}
+      />
+      <p className={styles.ends}><span>285</span><span>2100</span></p>
     </div>
   )
 }

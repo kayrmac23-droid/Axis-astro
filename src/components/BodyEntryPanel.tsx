@@ -81,22 +81,22 @@ export default function BodyEntryPanel({ birthData, rowId, name }: Props) {
 
   return (
     <section className={styles.entry} aria-label={`${name} entry`} aria-live="polite">
-      <div className={styles.head}>{`// ${name} · TWO ACCOUNTS`}</div>
+      <h2 className="t-chapter">{name}, in both charts</h2>
       {state.status === 'loading' && (
-        <p className={styles.reading}>READING THE CHART<span className={styles.cursor} aria-hidden="true" /></p>
+        <p className="t-note">Writing about your {name}<span className={styles.cursor} aria-hidden="true" /></p>
       )}
       {state.status === 'failed' && (
         <div className={styles.failed} role="alert">
-          <span>{state.message}</span>
-          {state.retry && <button type="button" className={styles.retry} onClick={() => { setResults(prev => { const next = { ...prev }; delete next[body]; return next }); setAttempt(n => n + 1) }}>RETRY</button>}
+          <span>{state.message}</span>{' '}
+          {state.retry && <button type="button" className="ax-link" onClick={() => { setResults(prev => { const next = { ...prev }; delete next[body]; return next }); setAttempt(n => n + 1) }}>Try again</button>}
         </div>
       )}
       {state.status === 'done' && (
         <div className={styles.cols}>
           {(['tropical', 'sidereal'] as const).map(f => (
             <div key={f} className={styles.col} data-frame={f}>
-              <div className={styles.label}>{f.toUpperCase()}</div>
-              {state.entry[f].split(/\n{2,}/).map((p, i) => <p key={i} className={styles.para}>{p}</p>)}
+              <h3 className="t-chart">{f.toUpperCase()}</h3>
+              {state.entry[f].split(/\n{2,}/).map((p, i) => <p key={i} className="t-body">{p}</p>)}
             </div>
           ))}
         </div>
