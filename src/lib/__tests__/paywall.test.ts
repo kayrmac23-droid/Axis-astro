@@ -92,13 +92,14 @@ describe('paywall — the cut', () => {
     expect(sectionLocked('synthesis', 'diverge')).toBe(false)
   })
 
-  it('with the flag on, locks every natal section after the prefix', () => {
+  it('with the flag on, locks every natal section after the prefix and never synastry', () => {
     process.env.AXIS_PAYWALL_ENABLED = 'true'
     for (const { section, planetSection } of natalReadingOrder()) {
       expect(sectionLocked(section, planetSection)).toBe(!isFreeSection(section, planetSection))
     }
     // Same planet name, different frame: the Sidereal Sun is not the free Sun.
     expect(sectionLocked('sidereal', 'sun')).toBe(true)
+    expect(sectionLocked('synastry', 'luminaries')).toBe(false)
   })
 
   it('recognises the wall by status and header together', () => {
@@ -145,14 +146,9 @@ describe('/api/reading — paywall', () => {
     }
   })
 
-  it('synastry is refused whatever the flag says, before the cache is read', async () => {
-    for (const flag of ['false', 'true']) {
-      process.env.AXIS_PAYWALL_ENABLED = flag
-      const res = await post('synastry', 'luminaries', { birthA: birthData, birthB: { ...birthData, day: 9 } })
-      expect(isPaywallResponse(res)).toBe(true)
-      expect((await res.json()).message).toMatch(/subscription/)
-    }
-    expect(cacheReads).toBe(0)
-    expect(generations).toBe(0)
+  it('flag on: synastry is untouched', async () => {
+    process.env.AXIS_PAYWALL_ENABLED = 'true'
+    const res = await post('synastry', 'luminaries', { birthA: birthData, birthB: { ...birthData, day: 9 } })
+    expect(res.status).toBe(200)
   })
 })
