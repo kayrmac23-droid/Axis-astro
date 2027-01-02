@@ -12,7 +12,9 @@
 
 .say { flex: 1; width: 47%; padding: clamp(28px, 6vh, 64px) 0 30px var(--gutter); }
 .headline, .standfirst, .turn { position: relative; z-index: 2; }
-.start { composes: ax-btn ax-btn-solid from global; display: none; }
+.start { composes: ax-btn ax-btn-solid from global; }
+/* Two classes: .ax-btn sets display too, and loads later. The form is already in view here. */
+.say .start { display: none; }
 .headline { font-size: clamp(40px, 4.72vw, 76px); line-height: 1.0; letter-spacing: -0.02em; font-weight: 400; color: var(--text-heading); }
 .headline span { display: block; }
 .standfirst { margin-top: 20px; max-width: 22em; text-wrap: balance; }
@@ -28,7 +30,7 @@
   .say { width: auto; padding: 20px 0 0; }
   .headline { padding: 0 18px; font-size: min(11.6vw, 96px); line-height: 1.02; }
   .standfirst { margin: 14px 0 0; padding: 0 18px; max-width: 23em; text-wrap: pretty; }
-  .start { position: relative; z-index: 2; display: flex; max-width: 420px; margin: 20px 18px 0; text-decoration: none; }
+  .say .start { position: relative; z-index: 2; display: flex; max-width: 420px; margin: 20px 18px 0; text-decoration: none; }
   /* Lifted under the words by RISE_LIFT, so the ring stands close under them. */
   /* Kept taller than w / 1.2, which is what makes rise() arch it. */
   .wheel { position: relative; inset: auto; height: calc(40px + 84vw); margin-top: -14px; }
