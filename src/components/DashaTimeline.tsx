@@ -1,5 +1,5 @@
 'use client'
-// DashaTimeline — the Chart tab's Vimshottari timeline (DOCTRINE.md: DASHA
+// DashaTimeline — the Timeline tab: the Vimshottari periods (DOCTRINE.md: DASHA
 // TIMELINE). Data only: each period is a lord and two months, past, current and
 // future, and no period carries prose. Headed as a Sidereal technique and shown
 // in every frame-toggle state; it hides nothing Tropical, and no Tropical

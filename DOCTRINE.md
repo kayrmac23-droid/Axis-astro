@@ -117,8 +117,10 @@ camera on the wheel before adding anything new.
   moves to what they are reading about. Nothing fades or slides in on scroll. Under
   `prefers-reduced-motion` the wheel goes straight to its place.
 - **Home page.** It leads with the headline, and AXIS signs it at a smaller size. The whole wheel
-  shows, clear of the birth form, which is on the page. The faint copper rings in the
-  ground behind it stay (Kay, December 2026).
+  shows, clear of the birth form, which is on the page. At most three thin copper rings stand
+  close around it and none runs behind the words (Kay, 2 January 2027; replaces the December
+  ruling that the rings in the ground stay). The page links to Method, and to sign-in once
+  accounts exist. It does not link to Compatibility, and there is no Sample page.
 
 Status: implemented (`src/app/globals.css`, `lib/sky/`, `lib/reading-focus.ts`).
 
@@ -369,8 +371,8 @@ Status: implemented; the default reading (Kay, 30 December 2026). Not measured a
 
 ## READING AND CHART (ratified December 2026)
 
-The results page has two tabs. Chart holds the frame-shift wheel and readout, unchanged (FRAME-SHIFT WHEEL 1, 3, 5, 6). Selecting a body opens its entry in both frames side by side, where technique may be shown. Reading holds the main reading (THE READING AS ONE DOCUMENT). The Tropical account and the Sidereal account each have their own place, open after payment (amended 29 December 2026). The results page opens on Chart, where the wheel turns once, with a link to the Reading. This replaces FRAME-SHIFT WHEEL 2 and restates FRAME-SHIFT WHEEL 4 for this layout.
-Status: the two tabs are implemented, and the main reading. The two separate accounts are not.
+The results page has four tabs: Chart, Reading, Timeline and Compatibility (amended 2 January 2027; previously Chart and Reading). Timeline holds the dasha timeline. Compatibility reads this chart with one other person's, whose details are all it asks for. Chart holds the frame-shift wheel and readout, unchanged (FRAME-SHIFT WHEEL 1, 3, 5, 6). Selecting a body opens its entry in both frames side by side, where technique may be shown. Reading holds the main reading (THE READING AS ONE DOCUMENT). The Tropical account and the Sidereal account each have their own place, open after payment (amended 29 December 2026). The results page opens on Chart, where the wheel turns once, with a link to the Reading. This replaces FRAME-SHIFT WHEEL 2 and restates FRAME-SHIFT WHEEL 4 for this layout.
+Status: the four tabs are implemented, and the main reading. The two separate accounts are not.
 
 ---
 
@@ -412,9 +414,9 @@ Kay's rulings on the three questions the 2026-12 prompt audit left open (PR #283
 
 ## DASHA TIMELINE (ratified December 2026)
 
-Ratified by Kay on 18 December 2026. The Chart tab carries a Vimshottari dasha timeline: the Sidereal frame's chapters laid out in time.
+Ratified by Kay on 18 December 2026. The results page carries a Vimshottari dasha timeline: the Sidereal frame's chapters laid out in time.
 
-1. **Where.** The Chart tab only, below the body entries. The current period's dates appear once in prose, in the Sidereal account (NO SHOWN WORKING). The timeline adds nothing to the main reading.
+1. **Where.** Its own tab, Timeline (amended 2 January 2027; previously the Chart tab, below the body entries). The current period's dates appear once in prose, in the Sidereal account (NO SHOWN WORKING). The timeline adds nothing to the main reading.
 2. **What it shows.** The nine mahadashas from birth, each with its lord and its start and end month, and the antardashas of the mahadasha in effect. The period in effect is marked as now. Past, current and future periods are all shown. Nothing finer than the antardasha is shown: the data cannot carry it. Above the tables the same periods are drawn on two copper rulers cut in years, with today on the live line (31 December 2026).
 3. **Data, not prose.** No period carries interpretive text, past, present or future. A future period is a lord and two dates, never what it will bring (FRAME TECHNIQUE 4: no events, no forecasts). No model call is made for the timeline.
 4. **Precision.** Months, never days. A boundary within 60 days of today is marked "in transition", as the reading's dasha context is. One line states that the boundaries move about nine days for each arcminute of the Moon.

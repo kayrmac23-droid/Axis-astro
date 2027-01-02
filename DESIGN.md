@@ -108,7 +108,7 @@ The feeling is **a copper instrument in a night sky**. One thing on every page i
 Doctrine is unsettled or silent on these. Do not settle them in a build.
 
 1. **The two violets.** `changed` and `otherPerson` are the same hue at slightly different lightness, and a two-person reading shows both.
-2. **Where the two accounts live.** READING AND CHART gives the results page two tabs, and each account "its own place" without naming it.
+2. **Where the two accounts live.** READING AND CHART gives the results page its tabs, and each account "its own place" without naming it.
 3. **How much of the main reading is free, and how long it is** (THE READING AS ONE DOCUMENT 9).
 
 ## Colors
@@ -149,7 +149,7 @@ Most of a screen is void, light text and thin neutral lines. Each accent has one
 
 - The sky is real: catalogue stars in their true places, the real Milky Way, and NASA photographs of the planets (`public/sky/`, built by `scripts/build-sky-assets.py`, credited on /method). Nothing in it is invented to fill space.
 - Stars are sparse and low in contrast behind text. Grain disappears at a glance.
-- No copper arcs, orbits or other metal in the background: the wheel is the only object. The one exception is the copper rings turned around the home page's wheel (`--plate-strength`). They are meant to be seen, and they fall dark behind the letters.
+- No copper arcs, orbits or other metal in the background: the wheel is the only object. The one exception is three thin rings close around the home page's wheel (`PLATE_REACH`, `--plate-strength`). None runs behind the words.
 - No readable constellation names or strong silhouettes behind text.
 
 ## Typography
@@ -192,7 +192,7 @@ Anything the reader needs to understand or act on is at least 12px with adequate
 
 ### Results page
 
-Two tabs. It opens on Chart, where the wheel turns once, with a link to the Reading.
+Four tabs: Chart, Reading, Timeline and Compatibility. It opens on Chart, where the wheel turns once, with a link to the Reading.
 
 **Chart**
 
@@ -200,7 +200,10 @@ Two tabs. It opens on Chart, where the wheel turns once, with a link to the Read
 2. **The wheel,** with the Tropical/Sidereal toggle close to it and the offset always visible. Switching turns the ring by the live Lahiri ayanamsa; it never swaps the page.
 3. **The readout:** every body with its Tropical position, its Sidereal position and whether the sign changes, in every toggle state.
 4. **Body entries:** selecting a body opens its Tropical and Sidereal entries side by side, under one strip of sky with the body between its two rulers. This is where technique may be shown in full.
-5. **The dasha timeline,** below the entries, labelled as a Sidereal technique: two copper rulers cut in years, long periods above and short ones below, today on the live line, then the dates in tables.
+
+**Timeline**
+
+- The dasha periods on their copper rulers, then in tables, labelled as a Sidereal technique. The wheel stands aside here and in Compatibility.
 
 **Reading**
 
@@ -219,14 +222,9 @@ Two tabs. It opens on Chart, where the wheel turns once, with a link to the Read
 - Measurement diagrams and source notes are welcome. Tables are precise, flat and legible.
 - It explains a method. It is not a marketing benefits page.
 
-### Sample
-
-- It looks like the real reading, not a promotional mock-up.
-- No invented testimonials, ratings, usage numbers or social proof.
-
 ### Compatibility
 
-The page and its link are called Compatibility, never "Two people".
+It is called Compatibility, never "Two people". It is a tab of the reader's own chart, with their details already in. `/synastry` takes two people and is not linked from the home page.
 
 - No hearts, no romance-app motifs, no compatibility score.
 - Both frames' links between the charts are shown, never one frame's alone.

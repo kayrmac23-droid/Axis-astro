@@ -12,7 +12,9 @@ const chart = calculateDualChart({
   timezone: 10, birthTimeUnknown: false,
 } as never)
 
-function render(letter: boolean, readingReady = false) {
+const FORM = { year: '1999', month: '7', day: '23', latitude: '-37.65', longitude: '145.02' }
+
+function render(letter: boolean, readingReady = false, form?: Record<string, string>) {
   return renderToStaticMarkup(createElement(DossierView, {
     chartData: chart,
     rootRef: createRef<HTMLDivElement>() as never,
@@ -21,7 +23,7 @@ function render(letter: boolean, readingReady = false) {
     frame: 'tropical', onFrameChange: () => {},
     selected: null, onSelect: () => {},
     readingReady, onCastAnother: () => {},
-    letter,
+    letter, form,
   }))
 }
 
@@ -38,6 +40,9 @@ describe('DossierView, flag off', () => {
     expect(html).toContain('Frame-shift chart wheel')
     expect(html).toContain('Cast another chart')
     expect(html).toContain('Save as PDF')
+  })
+  it('links to Compatibility, which has no tab here', () => {
+    expect(html).toContain('href="/synastry"')
   })
   it('mounts the section reading, not the letter, once ready', () => {
     expect(render(false, true).length).toBeGreaterThan(html.length)
@@ -58,6 +63,12 @@ describe('DossierView, flag on', () => {
   })
   it('does not request the letter until READING is opened', () => {
     expect(html).not.toContain('id="pane-reading"')
+  })
+  it('offers Compatibility only where it has the details to read from', () => {
+    expect(html).not.toContain('id="tab-compatibility"')
+    const known = render(true, true, FORM)
+    expect(known).toContain('id="tab-compatibility"')
+    expect(known).not.toContain('id="pane-compatibility"')
   })
 })
 

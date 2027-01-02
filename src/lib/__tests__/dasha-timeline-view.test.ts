@@ -1,4 +1,4 @@
-// DOCTRINE.md: DASHA TIMELINE — the rendered Chart-tab timeline.
+// DOCTRINE.md: DASHA TIMELINE — the rendered timeline.
 import { describe, it, expect } from 'vitest'
 import { createElement, createRef } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -39,7 +39,7 @@ describe('DashaTimeline — DOCTRINE.md: DASHA TIMELINE', () => {
     expect(u).not.toContain('Mahadasha')
   })
 
-  it('sits in the Chart tab, whichever frame is active', () => {
+  it('has its own tab, whichever frame is active', () => {
     for (const frame of ['tropical', 'sidereal'] as const) {
       const page = renderToStaticMarkup(createElement(DossierView, {
         chartData: chart, rootRef: createRef<HTMLDivElement>() as never,
@@ -47,8 +47,10 @@ describe('DashaTimeline — DOCTRINE.md: DASHA TIMELINE', () => {
         frame, onFrameChange: () => {}, selected: null, onSelect: () => {},
         readingReady: false, onCastAnother: () => {}, letter: true,
       }))
-      const chartPane = page.slice(page.indexOf('id="pane-chart"'))
-      expect(chartPane).toContain('Vimshottari periods')
+      const at = page.indexOf('id="pane-timeline"')
+      expect(at).toBeGreaterThan(0)
+      expect(page.slice(at)).toContain('Vimshottari periods')
+      expect(page.slice(page.indexOf('id="pane-chart"'), at)).not.toContain('Vimshottari periods')
     }
   })
 })

@@ -20,7 +20,7 @@ AXIS casts both charts in full from one birth, reads each in its own technique, 
 
 Readings are long, and written in plain words for the person they are about, who does not need to know either system. The technique is there for anyone who wants to check it: the Chart tab shows every placement in both zodiacs. There is no daily horoscope.
 
-A natal reading has **one entry for each planet**, from the rising sign to the North node. Each heading gives the planet's Tropical and Sidereal signs, and the entry says what the two placements do together in the person, never one chart and then the other. The results page has two tabs: **Chart** (the frame-shift wheel, the both-frames readout, and a Tropical and a Sidereal entry for any body you tap, where the technique is shown) and **Reading**, where the wheel follows the reader from planet to planet.
+A natal reading has **one entry for each planet**, from the rising sign to the North node. Each heading gives the planet's Tropical and Sidereal signs, and the entry says what the two placements do together in the person, never one chart and then the other. The results page has four tabs: **Chart** (the frame-shift wheel, the both-frames readout, and a Tropical and a Sidereal entry for any body you tap, where the technique is shown), **Reading**, where the wheel follows the reader from planet to planet, **Timeline** (the Sidereal periods) and **Compatibility** (this chart with one other person's).
 
 Readings are continuous prose: no bullet points, no generic affirmations and no predictions.
 
@@ -46,7 +46,6 @@ Readings are continuous prose: no bullet points, no generic affirmations and no 
 - Each full account has its own tab.
 - The reading is not short.
 - There will be a monthly reading, and email.
-- The sample has its own page and is not a full reading.
 
 | | Before | Ruled |
 |---|---|---|
@@ -167,7 +166,7 @@ Per-file architecture, every core lib and component, the reading pipeline and th
 
 ```
 src/
-├── app/            — pages: / (main app), /method, /sample, /synastry, /privacy; globals.css holds the design tokens
+├── app/            — pages: / (main app), /method, /synastry, /privacy; globals.css holds the design tokens
 │   └── api/        — calculate · synastry · geocode · timezone · letter (the natal reading) · entry (Chart-tab entries) · reading (the section pipeline: synastry, and the natal fallback)
 ├── components/     — the dossier (DossierView with its Chart and Reading tabs: DossierHeader, FrameControl, FrameShiftWheel, ReadoutRail, BodyEntryPanel, LetterPanel; ReadingPanel for the section pipeline), BirthForm, synastry panels, site chrome, landing/
 └── lib/            — calculation engine, interpretation engine, prompts, letter/ (plan, write, critique, revise, cache), entries/, quality gate, cache, reading thread
@@ -305,7 +304,7 @@ This section describes what is hardened now and what requires distributed infras
 - [x] Synastry reading — inter-aspects + midpoint composite chart for two people
 - [ ] Swiss Ephemeris for Pluto (requires dedicated compute layer outside Vercel)
 - [ ] Monetisation gate — the cut and its server-side enforcement exist behind `AXIS_PAYWALL_ENABLED` (off; `src/lib/paywall.ts`). Checkout, durable storage, re-access, deletion and export are not built
-- [x] Dasha timeline view — the Sidereal Vimshottari periods in the Chart tab, lords and months only (DOCTRINE.md: DASHA TIMELINE)
+- [x] Dasha timeline view — the Sidereal Vimshottari periods in the Timeline tab, lords and months only (DOCTRINE.md: DASHA TIMELINE)
 - [x] One-document reading — the letter, with Chart and Reading tabs and per-body entries
 - [ ] Save / share reading — persistent URL for generated readings. Today the last chart is kept in the browser for 30 days and Save as PDF prints the results; there is no server-side saved reading or share link
 - [ ] The main reading drawn from both charts, and the two separate accounts (ratified 29 December 2026; see *Where AXIS is going*)

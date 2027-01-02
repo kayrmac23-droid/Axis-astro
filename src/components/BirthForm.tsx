@@ -13,6 +13,8 @@ interface BirthFormProps {
   note?: string
   /** The secondary button, where the page already has a filled one. */
   quiet?: boolean
+  /** The details are somebody else's, so the form does not say "my" or "you". */
+  theirs?: boolean
 }
 
 interface GeoResult {
@@ -40,7 +42,7 @@ function offsetFor(tzName: string, year: number, month: number, day: number, hou
 }
 
 export default function BirthForm({
-  onSubmit, loading, submitLabel = 'Cast both charts', layout = 'stack', note, quiet = false,
+  onSubmit, loading, submitLabel = 'Cast both charts', layout = 'stack', note, quiet = false, theirs = false,
 }: BirthFormProps) {
   const [date, setDate] = useState('')
   const [time, setTime] = useState('')
@@ -164,9 +166,9 @@ export default function BirthForm({
     const timeWrong = timeUnknown ? null : birthTimeProblem(time, timeRef.current?.validity.badInput)
     if (timeWrong) return fail('time', timeWrong)
     if (!place) {
-      if (!query.trim()) return fail('place', 'Add the town or city you were born in.')
+      if (!query.trim()) return fail('place', `Add the town or city ${theirs ? 'they' : 'you'} were born in.`)
       if (!results.length && canSearch) void search()
-      return fail('place', 'Choose your town from the list, so the chart is cast for the right place.')
+      return fail('place', 'Choose the town from the list, so the chart is cast for the right place.')
     }
     setError(null)
     const d = parseBirthDate(date)!
@@ -204,7 +206,7 @@ export default function BirthForm({
         />
         <p className={styles.hint}>
           <button type="button" className="ax-link" aria-pressed={timeUnknown} onClick={() => { setTimeUnknown(u => !u); if (error?.field === 'time') setError(null) }}>
-            {timeUnknown ? 'I know my time' : 'I don’t know my time'}
+            {timeUnknown ? `I know ${theirs ? 'their' : 'my'} time` : `I don’t know ${theirs ? 'their' : 'my'} time`}
           </button>
         </p>
       </div>

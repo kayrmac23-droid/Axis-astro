@@ -54,7 +54,12 @@ const nextConfig = {
   },
   // Guides was folded away in January 2027: it repeated the Method.
   async redirects() {
-    return [{ source: '/guides', destination: '/method', permanent: true }]
+    return [
+      { source: '/guides', destination: '/method', permanent: true },
+      // Cut on 2 January 2027. Temporary: browsers keep a permanent one, and a
+      // sample may come back once the reading is paid for.
+      { source: '/sample', destination: '/', permanent: false },
+    ]
   },
   async headers() {
     return [

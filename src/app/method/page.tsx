@@ -78,7 +78,6 @@ export default function MethodPage() {
           <p className="t-body">AXIS is not a substitute for medical, psychological or crisis care. If you are in danger, contact your local emergency services.</p>
           <div className={styles.ctas}>
             <Link href="/#get-reading" className={styles.solid}>Cast both charts</Link>
-            <Link href="/sample" className="ax-link">See a sample chart</Link>
           </div>
         </div>
       </section>

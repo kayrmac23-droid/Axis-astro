@@ -47,9 +47,9 @@ Grep `process.env` to confirm. Integer vars go through `intEnv` (`lib/env.ts`), 
 
 Next.js 16 App Router, TypeScript. Vercel, auto-deploys from `main`.
 
-**Data flow:** `BirthForm` → `/api/geocode` + `/api/timezone` → `/api/calculate` → `DualChartData` → `DossierView`. Letter on: a CHART tab (wheel + `ReadoutRail` + `BodyEntryPanel` → `/api/entry`) and a READING tab (`MainReadingPanel` → `/api/letter`, one request). Letter off: the stacked dossier (`ReadingPanel` → `/api/reading`, one request per section, sequential). Synastry: two births → `/api/synastry` → `SynastryAspectsPanel` + `SynastryReadingPanel`.
+**Data flow:** `BirthForm` → `/api/geocode` + `/api/timezone` → `/api/calculate` → `DualChartData` → `DossierView`. Letter on: a CHART tab (wheel + `ReadoutRail` + `BodyEntryPanel` → `/api/entry`), READING (`MainReadingPanel` → `/api/letter`, one request), TIMELINE, COMPATIBILITY. Letter off: the stacked dossier (`ReadingPanel` → `/api/reading`, one request per section, sequential). Synastry (`Compatibility.tsx`): two births → `/api/synastry` → `SynastryAspectsPanel` + `SynastryReadingPanel`.
 
-Page routes: `/` (main app), `/method`, `/sample`, `/synastry`, `/privacy`.
+Page routes: `/` (main app), `/method`, `/synastry`, `/privacy`.
 
 **Sections** (the section pipeline: the natal fallback, and synastry). Tropical: overview (The Shape of Your Chart, from the computed CHART SHAPE block), sun, moon, ascendant, mercury, venus, mars, jupiter_saturn, rahu_ketu · Sidereal: lagna, sun, moon, mercury, venus, mars, jupiter_saturn, rahu_ketu · Synthesis (The Divergence): agree, diverge, tension, closing · Synastry: luminaries, venus_mars, outer_planets, composite_chart, central_dynamic, navigation. A natal reading is 21 sections, read in that order (`NATAL_SECTION_ORDER`); the free tier (`FREE_SECTIONS`) is overview, sun, moon, ascendant.
 
@@ -181,7 +181,7 @@ The section pipeline's `SHARED_RULES` (cached) is a persona, THE VOICE, five num
 ## React components
 
 - **`BirthForm.tsx`**: native date and time inputs, place lookup, `birthTimeUnknown`; checks in `lib/birth-form.ts`.
-- **`DossierView.tsx`**: one sticky wheel beside `DossierHeader`, `ReadoutRail` and the reading. Letter on, Chart opens first and the zodiac turns once (`ROTATION_DELAY_MS`); Reading mounts its panel the first time it opens and **keeps it mounted**, so the print carries it. Selecting a body opens `BodyEntryPanel`.
+- **`DossierView.tsx`**: one sticky wheel beside the words. Letter on, Chart is first and the zodiac turns once (`ROTATION_DELAY_MS`); Reading mounts on first opening and **stays mounted**, so the print carries it. Timeline and Compatibility hide the wheel. Selecting a body opens `BodyEntryPanel`.
 - **The wheel follows the reading**, whichever is on. Each passage carries `data-bodies` (`lib/sky/bodies-in-text.ts`) inside a `data-part`; `useReadingPlace` (`lib/reading-focus.ts`) reports the one at the reading line and `DossierView` aims the camera: one body close up, two with the line between them only if they are in aspect, none holds still. The ring turns on entering a part, never in The Divergence. **A new passage type needs `data-bodies`, or the wheel skips it.**
 - **`MainReadingPanel.tsx`**; **`LetterPanel.tsx`** (three parts, stopping at the first failure). Both fetch through `lib/letter-fetch.ts`: one retry, `PART_TIMEOUT_MS` above the route's `maxDuration`. Reader marks: `lib/letter-marks.ts`, only with analytics on.
 - **`ReadingPanel.tsx`** (letter off): sequential fetch per section with one retry; `SECTION_TIMEOUT_MS` must stay above the route's `maxDuration`. Stacked in reading order. **PART 2 is always in the DOM and collapsed with CSS**, never `hidden` or a conditional render: Save as PDF is `window.print()`, and anything absent from the DOM is absent from it.

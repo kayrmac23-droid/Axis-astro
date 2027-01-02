@@ -4,7 +4,7 @@
 
 /** Room kept above the ring for the plate's rings and the ring's own light, in
  *  the stacked layout. PreviewLanding.module.css lifts the box by the same. */
-export const RISE_LIFT = 150
+export const RISE_LIFT = 40
 
 export interface Rise { X: number; Y: number; R: number; side: 'top' | 'left' }
 

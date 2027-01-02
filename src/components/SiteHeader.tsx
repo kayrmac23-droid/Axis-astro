@@ -6,8 +6,6 @@ import styles from './SiteHeader.module.css'
 
 const NAV = [
   { href: '/method', label: 'Method' },
-  { href: '/sample', label: 'Sample' },
-  { href: '/synastry', label: 'Compatibility' },
 ]
 
 /** The layout renders this with no variant. The home page has two faces (the
