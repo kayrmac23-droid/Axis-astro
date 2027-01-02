@@ -21,7 +21,7 @@ import { getAnthropicKey, isAnthropicKeyConfigured, intEnv } from '@/lib/env'
 import { MODEL, THINKING, outputConfigFor, maxTokensFor } from '@/lib/reading-model-config'
 import { unknownTimeAngleNotice } from '@/lib/unknown-time-notice'
 import { emptyConcordanceNotice } from '@/lib/concordance-notice'
-import { sectionLocked, PAYWALL_HEADER, PAYWALL_STATUS } from '@/lib/paywall'
+import { sectionLocked, SYNASTRY_LOCKED_MESSAGE, PAYWALL_HEADER, PAYWALL_STATUS } from '@/lib/paywall'
 import {
   parseThreadId, loadPriorSections, storeThreadSection, priorDigest, type ThreadScope, type PriorSection,
 } from '@/lib/reading-thread'
@@ -196,14 +196,17 @@ const GENERATION_HARD_DEADLINE_MS = 112_000
       return NextResponse.json({ error: 'Invalid planetSection for this section' }, { status: 400 })
     }
 
-    // ── Paywall (off unless AXIS_PAYWALL_ENABLED=true) ─────────────────────────
+    // ── Paywall (natal: off unless AXIS_PAYWALL_ENABLED=true; synastry: always) ─
     // Ahead of the thread load and the cache check on purpose: the cache is
     // keyed on birth data, so a hit would otherwise hand a locked section to
     // anyone who sent the same birth data (DOCTRINE.md: cache-as-paywall).
     if (sectionLocked(section, planetSection)) {
       console.log(`[AXIS_PAYWALL] locked section=${section}/${planetSection}`)
       return NextResponse.json(
-        { error: 'PAYWALL', message: 'This section is part of the full dossier.' },
+        {
+          error: 'PAYWALL',
+          message: section === 'synastry' ? SYNASTRY_LOCKED_MESSAGE : 'This section is part of the full dossier.',
+        },
         { status: PAYWALL_STATUS, headers: { [PAYWALL_HEADER]: 'locked' } }
       )
     }

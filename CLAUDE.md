@@ -35,7 +35,7 @@ Grep `process.env` to confirm. Integer vars go through `intEnv` (`lib/env.ts`), 
 | `NEXT_PUBLIC_AXIS_MAIN_READING=true` | With both letter flags on, READING is the main reading. Read by the page and `/api/letter`. |
 | `AXIS_LETTER_RUBRIC=true` / `AXIS_LETTER_REVISE=true` | Add one evaluator call, or one rewrite, per part after delivery. Both off by default. |
 | `AXIS_READINGS_ENABLED=false` | Kill switch for all AI reading generation. |
-| `AXIS_PAYWALL_ENABLED=true` | Locks every natal section after `FREE_SECTIONS` (`lib/paywall.ts`). Off by default. **No purchase path exists**, so nothing unlocks them. |
+| `AXIS_PAYWALL_ENABLED=true` | Locks natal sections after `FREE_SECTIONS` (`lib/paywall.ts`). Off by default. **No purchase path exists**. |
 | `AXIS_PREFLIGHT_ENABLED=true` | Hot-path deterministic pre-flight. Off by default (it forces buffering). |
 | `AXIS_LEAN_RULES=true` | Swaps in `SHARED_RULES_LEAN`. **Experiment only**, never in production. |
 | `AXIS_DAILY_READING_CALL_CAP` / `AXIS_DAILY_SPEND_CEILING_USD` | Global daily model-call cap (default 2000, per Australia/Melbourne day, keyed by `VERCEL_ENV`) and dollar ceiling (whole USD, unset = off). |
@@ -47,7 +47,7 @@ Grep `process.env` to confirm. Integer vars go through `intEnv` (`lib/env.ts`), 
 
 Next.js 16 App Router, TypeScript. Vercel, auto-deploys from `main`.
 
-**Data flow:** `BirthForm` → `/api/geocode` + `/api/timezone` → `/api/calculate` → `DualChartData` → `DossierView`. Letter on: a CHART tab (`FrameShiftWheel` + `ReadoutRail` + `BodyEntryPanel` → `/api/entry`) and a READING tab (`LetterPanel` → `/api/letter`, three parts, sequential). Letter off: the stacked dossier (`ReadingPanel` → `/api/reading`, one request per section, sequential). Synastry: two births → `/api/synastry` → `SynastryAspectsPanel` + `SynastryReadingPanel`.
+**Data flow:** `BirthForm` → `/api/geocode` + `/api/timezone` → `/api/calculate` → `DualChartData` → `DossierView`. Letter on: a CHART tab (`FrameShiftWheel` + `ReadoutRail` + `BodyEntryPanel` → `/api/entry`) and a READING tab (`LetterPanel` → `/api/letter`, three parts, sequential). Letter off: the stacked dossier (`ReadingPanel` → `/api/reading`, one request per section, sequential). Synastry: a locked page; its panels are unmounted.
 
 Page routes: `/` (main app), `/method`, `/guides`, `/sample`, `/synastry`, `/privacy`.
 
@@ -56,7 +56,7 @@ Page routes: `/` (main app), `/method`, `/guides`, `/sample`, `/synastry`, `/pri
 ### API routes
 
 - **`/api/calculate`** (`maxDuration=30`): validates birth data, 30/60s, DST-accurate offset via `Intl.DateTimeFormat`. Pluto comes from JPL Horizons only for births outside 1885–2099 (`plutoNeedsJpl`; inside that span local Meeus agrees with DE440 to ~2″), 5s timeout, Meeus fallback. Returns `DualChartData` with `plutoSource`.
-- **`/api/synastry`** (`maxDuration=30`): 20/60s. Two natal charts, inter-aspects, midpoint composite.
+- **`/api/synastry`** (`maxDuration=30`): 20/60s. **Always 402**: `synastryLocked()`, no flag, until a subscription exists.
 - **`/api/geocode`**: two upstreams, both cached 30 days. `mode=suggest` is type-ahead via Photon (`lib/place-suggest.ts`), 90/60s per IP, debounced in `BirthForm`. The default is Nominatim, 30/60s per IP plus one app-wide 1 req/s gate, reached only on Enter or the SEARCH button: **Nominatim forbids autocomplete, so type-ahead must never be routed to it.**
 - **`/api/timezone`**: `tz-lookup`, offline. 60/60s.
 - **`/api/sky-now`** (GET): the landing wheel's sky, cast for Greenwich on the hour, CDN-cached 1h.

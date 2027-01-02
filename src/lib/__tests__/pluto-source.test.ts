@@ -18,6 +18,12 @@ vi.mock('@/lib/route-rate-limiter', async importOriginal => {
   const actual = await importOriginal<typeof import('@/lib/route-rate-limiter')>()
   return { ...actual, checkRateLimit: async () => ({ allowed: true, retryAfter: 0 }) }
 })
+// Synastry is locked for everyone (synastry-lock.test.ts); opened here so the
+// calculation behind the lock stays covered.
+vi.mock('@/lib/paywall', async importOriginal => ({
+  ...await importOriginal<typeof import('@/lib/paywall')>(),
+  synastryLocked: () => false,
+}))
 
 import { POST as calculatePOST } from '@/app/api/calculate/route'
 import { POST as synastryPOST } from '@/app/api/synastry/route'
