@@ -6,11 +6,12 @@
 // exactly as page.tsx rendered it before the flag existed. With it on, the page
 // has two tabs (DOCTRINE.md: READING AND CHART): CHART holds the wheel and the
 // readout, unchanged, and opens first, where the zodiac turns once; READING is
-// the letter. The frame toggle drives the wheel only.
+// the letter, or the main reading where that flag is on too. The frame toggle drives the wheel only.
 import { useEffect, useState, type RefObject } from 'react'
 import ReadingPanel from '@/components/ReadingPanel'
 import ReadingErrorBoundary from '@/components/ReadingErrorBoundary'
 import LetterPanel from '@/components/LetterPanel'
+import MainReadingPanel from '@/components/MainReadingPanel'
 import BodyEntryPanel from '@/components/BodyEntryPanel'
 import DashaTimeline from '@/components/DashaTimeline'
 import FrameShiftWheel from '@/components/FrameShiftWheel'
@@ -19,7 +20,6 @@ import FrameControl from '@/components/FrameControl'
 import ReadoutRail from '@/components/ReadoutRail'
 import type { DualChartData } from '@/lib/astro-calc'
 import type { ReadoutRow } from '@/lib/readout'
-import { dms } from '@/lib/readout'
 import { capture } from '@/lib/analytics'
 import styles from '@/app/page.module.css'
 import tabStyles from './DossierView.module.css'
@@ -42,15 +42,16 @@ interface Props {
   onFrameChange: (f: Frame) => void
   selected: string | null
   onSelect: (id: string | null) => void
-  deltaRef: RefObject<HTMLSpanElement>
   readingReady: boolean
   onCastAnother: () => void
   /** lib/letter-flag.ts letterEnabled(), passed in so a test can set it. */
   letter: boolean
+  /** mainReadingEnabled(): READING is the main reading in place of the letter's parts. */
+  mainReading?: boolean
 }
 
 export default function DossierView(p: Props) {
-  const { rootRef, deltaRef } = p
+  const { rootRef } = p
   // Chart-tab entries open on a tap, never on the Sun the cast selects for the
   // reader: an entry is a model call, and nobody has asked for it yet.
   const [entryId, setEntryId] = useState<string | null>(null)
@@ -75,8 +76,6 @@ export default function DossierView(p: Props) {
       frame={p.frame}
       onFrameChange={p.onFrameChange}
       ayanamsa={p.ayanamsa}
-      delta={dms(p.frame === 'sidereal' ? p.chartData.ayanamsa : 0)}
-      deltaRef={deltaRef}
     />
   )
   const wheel = (
@@ -85,7 +84,6 @@ export default function DossierView(p: Props) {
       frame={p.frame}
       selected={p.selected}
       onSelect={select}
-      deltaRef={deltaRef}
     />
   )
   const rail = (
@@ -145,6 +143,7 @@ export default function DossierView(p: Props) {
       wheel={wheel}
       rail={rail}
       actions={actions}
+      mainReading={p.mainReading === true}
     />
   )
 }
@@ -161,9 +160,10 @@ interface LetterProps {
   wheel: React.ReactNode
   rail: React.ReactNode
   actions: React.ReactNode
+  mainReading: boolean
 }
 
-function LetterDossier({ chartData, rootRef, onFrameChange, rows, entryId, header, frameControl, wheel, rail, actions }: LetterProps) {
+function LetterDossier({ chartData, rootRef, onFrameChange, rows, entryId, header, frameControl, wheel, rail, actions, mainReading }: LetterProps) {
   const [tab, setTab] = useState<Tab>('chart')
   // The letter is requested the first time READING opens, and stays mounted
   // after, so the printed dossier carries it and a return visit costs nothing.
@@ -199,6 +199,7 @@ function LetterDossier({ chartData, rootRef, onFrameChange, rows, entryId, heade
     setTimeout(() => onFrameChange('sidereal'), ROTATION_DELAY_MS)
   }
 
+  const Reading = mainReading ? MainReadingPanel : LetterPanel
   const readingLabel = letterProgress === null ? 'READING' : `READING · ${Math.round(letterProgress * 100)}%`
   const tabs: { id: Tab; label: string }[] = [{ id: 'chart', label: 'CHART' }, { id: 'reading', label: readingLabel }]
 
@@ -260,7 +261,7 @@ function LetterDossier({ chartData, rootRef, onFrameChange, rows, entryId, heade
           data-hidden={tab !== 'reading'}
         >
           <ReadingErrorBoundary>
-            <LetterPanel
+            <Reading
               birthData={chartData.birthData}
               onSeeRotation={replayRotation}
               rows={rows}

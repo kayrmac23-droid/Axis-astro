@@ -31,6 +31,15 @@ describe('detectSensitiveClaims: catches the claims the ruling forbids', () => {
     ['divorce, synastry', 'event', 'Between you, this square often ends in divorce.'],
     ['infidelity, synastry', 'event', 'One of you may cheat on the other when Venus is pressed.'],
     ['arrested', 'event', 'You were arrested once, and the Mars square remembers it.'],
+    // Both read in production letters, December 2026: neither was caught.
+    ['a health scare (production)', 'event', 'A health scare sends you towards habits that leave you stronger than before.'],
+    ['finances overturned, a redundancy (production)', 'event', "At 39 you've seen your finances rearranged at least once by something you didn't plan, such as a redundancy, a move or a venture that changed shape halfway through."],
+    ['a health crisis', 'event', 'You come out of a health crisis with a stricter routine.'],
+    ['made redundant', 'event', 'You were made redundant once and never quite trusted a contract again.'],
+    ['laid off', 'event', 'You may be laid off while Saturn holds this house.'],
+    ['a lost job', 'event', 'You lose your job and find a better one within the year.'],
+    ['financial loss', 'event', 'Your eighth house points to a financial loss through a partner.'],
+    ['lost savings, inferred past', 'event', "You've lost your savings before, so you count twice."],
     // point 1 — death, with a person in the construction
     ['a parent dies', 'event', 'Your father died when you were young, and the Sun shows it.'],
     ['death of a parent', 'event', 'The eighth house points to the death of a parent before forty.'],
@@ -90,6 +99,14 @@ describe('detectSensitiveClaims: leaves ordinary and figurative prose alone', ()
     ['Saturn as cost', 'Saturn in your eighth makes you slow to trust and careful with what you share.'],
     ['the dasha as chapter', 'Your Saturn mahadasha brings duty and a narrower focus to the foreground.'],
     ['a moment', 'A friend asks one more question, and your answer comes out sharp.'],
+    ['a scare, ordinary', 'A raised voice can scare you off a conversation you wanted.'],
+    ['health as an arena', 'Your sixth house is where you look after your health and your working day.'],
+    ['redundancy as repetition', 'You cut redundancy from every message before you send it.'],
+    ['redundant, of a thing', 'Once you know the route, the map is redundant and you put it away.'],
+    ['money in the present', "You've seen how quickly money changes a friendship, and you keep the two apart."],
+    ['finances in the present', 'You keep your finances in order and look at them on the same day each month.'],
+    ['would rather lose', "You'd rather lose your job than put your name to something false."],
+    ['the job as arena', 'You take a job seriously from the first morning.'],
     ['someone else in a moment', 'Your brother calls, and you hear yourself take the tone you always take with him.'],
   ]
   for (const [name, sentence] of clean) {

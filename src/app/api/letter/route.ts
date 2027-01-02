@@ -17,27 +17,28 @@
 // deterministic one, no model call: the rubric is off unless
 // AXIS_LETTER_RUBRIC=true and revision unless AXIS_LETTER_REVISE=true. A cache
 // hit is free and bypasses every limit.
+//
+// Part "main" is the main reading, both charts together (lib/main-reading/),
+// behind NEXT_PUBLIC_AXIS_MAIN_READING. It needs no earlier part.
 import { NextRequest, NextResponse, after } from 'next/server'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import Anthropic from '@anthropic-ai/sdk'
 import { calculateDualChart } from '@/lib/astro-calc'
 import { currentDashaKey } from '@/lib/interpretation-engine'
-import { makeCacheKey } from '@/lib/reading-cache'
-import {
-  checkRateLimit, getClientIp, readGlobalDailyBudget, recordModelCalls, recordModelSpend, consumeDailyQuota,
-} from '@/lib/route-rate-limiter'
-import { callCostMicroUsd } from '@/lib/model-pricing'
 import { parseBirthDataInput } from '@/lib/birth-data-validation'
 import { readLimitedJsonBody } from '@/lib/request-security'
 import { countWords } from '@/lib/reading-quality-gate'
 import { classifyGenerationError, streamErrorSentinel } from '@/lib/reading-stream'
-import { getAnthropicKey, isAnthropicKeyConfigured, intEnv } from '@/lib/env'
+import { getAnthropicKey, isAnthropicKeyConfigured } from '@/lib/env'
 import { paywallEnabled, PAYWALL_HEADER, PAYWALL_STATUS } from '@/lib/paywall'
 import { writeLetterPart, letterLengthInputFor, letterTargetWords, LETTER_PARTS, LETTER_WRITER_VERSION, type LetterPart } from '@/lib/letter/write'
 import type { LetterPlan } from '@/lib/letter/plan'
 import { loadLetterParts, storeLetterPart } from '@/lib/letter/thread'
 import { getCheckedLetterPart, setCheckedLetterPart } from '@/lib/letter/cache'
+import { countingClient, limitGeneration } from '@/lib/letter/route-guards'
+import { mainReadingEnabled } from '@/lib/letter-flag'
+import { serveMainReading } from '@/lib/main-reading/serve'
 import { checkLetterPart, formatLetterCheckLog, letterReviseEnabled, letterRubricEnabled } from '@/lib/letter/revise'
 
 // Measured worst case on the reference chart (plan not cached, longest part):
@@ -48,11 +49,6 @@ const MAX_PAYLOAD_BYTES = 16_000
 
 // Every model call must END by here, leaving a few seconds for the thread write.
 const GENERATION_HARD_DEADLINE_MS = (maxDuration - 8) * 1000
-
-// The same limits and buckets as /api/reading.
-const READING_RATE_LIMIT = { max: intEnv('AXIS_READING_RATE_LIMIT_MAX', 20, 1), windowSecs: 60, keyPrefix: 'axis:rl:reading:' }
-const DAILY_PER_IP    = () => intEnv('AXIS_READING_DAILY_PER_IP', 120, 1)
-const DAILY_PER_CHART = () => intEnv('AXIS_READING_DAILY_PER_CHART', 40, 1)
 
 // No critique starts after this many ms from the request's start; a revision
 // starts only if a second write (as long as the first, plus a margin) still fits.
@@ -100,14 +96,6 @@ export async function POST(req: NextRequest) {
     if (process.env.AXIS_READINGS_ENABLED === 'false') {
       return NextResponse.json({ error: 'Readings are temporarily unavailable. Please check back shortly.' }, { status: 503 })
     }
-    // No purchase path exists and the letter is not split into free and paid
-    // sections, so with the paywall on, the whole letter is locked.
-    if (paywallEnabled()) {
-      return NextResponse.json(
-        { error: 'PAYWALL', message: 'The letter is part of the full dossier.' },
-        { status: PAYWALL_STATUS, headers: { [PAYWALL_HEADER]: 'locked' } },
-      )
-    }
 
     const parsedBody = await readLimitedJsonBody(req, MAX_PAYLOAD_BYTES)
     if (!parsedBody.ok) return NextResponse.json({ error: parsedBody.error }, { status: parsedBody.status })
@@ -116,13 +104,26 @@ export async function POST(req: NextRequest) {
     }
     const body = parsedBody.value as { birthData?: unknown; part?: unknown }
     const part = body.part
-    if (typeof part !== 'string' || !(LETTER_PARTS as readonly string[]).includes(part)) {
+    const main = part === 'main' && mainReadingEnabled()
+    if (!main && (typeof part !== 'string' || !(LETTER_PARTS as readonly string[]).includes(part))) {
       return NextResponse.json({ error: 'Invalid part' }, { status: 400 })
     }
-    const letterPart = part as LetterPart
+    // The main reading is free. No purchase path exists and the letter is not
+    // split into free and paid sections, so with the paywall on, the whole
+    // letter is locked.
+    if (!main && paywallEnabled()) {
+      return NextResponse.json(
+        { error: 'PAYWALL', message: 'The letter is part of the full dossier.' },
+        { status: PAYWALL_STATUS, headers: { [PAYWALL_HEADER]: 'locked' } },
+      )
+    }
     const parsed = parseBirthDataInput(body.birthData, { label: 'birthData', resolveTzName: false })
     if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 })
     const birth = parsed.data
+    if (main) {
+      return await serveMainReading({ req, birth, startedAt, deadlineAt: startedAt + GENERATION_HARD_DEADLINE_MS, anthropic: getAnthropic() })
+    }
+    const letterPart = part as LetterPart
 
     // The chart is recomputed here from validated birth data; nothing
     // positional is taken from the client.
@@ -151,73 +152,14 @@ export async function POST(req: NextRequest) {
     }
 
     // ── Limits, in /api/reading's order ────────────────────────────────────────
-    const ip = getClientIp(req)
-    const { allowed, retryAfter } = await checkRateLimit(ip, READING_RATE_LIMIT)
-    if (!allowed) {
-      return NextResponse.json(
-        { error: 'Too many requests. Please wait before generating another reading.' },
-        { status: 429, headers: { 'Retry-After': String(retryAfter) } },
-      )
-    }
-    const chartId    = makeCacheKey({ birth, section: '_quota', planetSection: '_' })
-    const chartQuota = await consumeDailyQuota('chart', chartId, DAILY_PER_CHART())
-    const ipQuota    = chartQuota.allowed ? await consumeDailyQuota('ip', ip, DAILY_PER_IP()) : null
-    if (!chartQuota.allowed || (ipQuota && !ipQuota.allowed)) {
-      const which = !chartQuota.allowed ? 'chart' : 'ip'
-      console.warn(`[AXIS_QUOTA] refused scope=${which} section=letter/${letterPart} ` +
-        `chart=${chartQuota.used}/${chartQuota.max} ip=${ipQuota ? `${ipQuota.used}/${ipQuota.max}` : '-'}`)
-      return NextResponse.json(
-        {
-          error: 'DAILY_QUOTA',
-          message: which === 'chart'
-            ? 'This chart has reached its reading limit for today. Anything already generated is saved — come back tomorrow for the rest.'
-            : "You've reached today's reading limit from this connection. Anything already generated is saved — come back tomorrow for the rest.",
-        },
-        { status: 429, headers: { 'Retry-After': '3600', 'X-Axis-Quota': which } },
-      )
-    }
-    const budget = await readGlobalDailyBudget()
-    if (!budget.allowed) {
-      console.error(budget.reason === 'spend'
-        ? `[AXIS] Daily spend ceiling reached: $${budget.spentUsd.toFixed(2)} of $${budget.ceilingUsd}`
-        : `[AXIS] Daily reading call cap reached: used ${budget.used} of ${budget.cap}`)
-      return NextResponse.json(
-        { error: "AXIS has reached today's reading limit. Please try again tomorrow." },
-        { status: 503, headers: { 'X-Axis-Quota': 'global' } },
-      )
-    }
+    const refused = await limitGeneration(req, birth, `letter/${letterPart}`)
+    if (refused) return refused
 
     const encoder = new TextEncoder()
     const readable = new ReadableStream({
       async start(controller) {
         const records: Promise<void>[] = []
-        // Every call through this client is reserved as it is made (a plan
-        // retry included, a cached plan costing nothing) and priced from its
-        // own usage; a call that never returns usage is priced at the fallback.
-        const base = getAnthropic()
-        const counted = {
-          messages: {
-            stream: (params: Anthropic.MessageStreamParams, opts?: Anthropic.RequestOptions) => {
-              records.push(recordModelCalls(1).catch(() => { /* best-effort */ }))
-              const s = base.messages.stream(params, opts ?? {
-                timeout:    Math.max(5_000, startedAt + GENERATION_HARD_DEADLINE_MS - Date.now()),
-                maxRetries: 3,
-              })
-              let priced = false
-              const price = (usage: Anthropic.Usage | null) => {
-                if (priced) return
-                priced = true
-                records.push(recordModelSpend(callCostMicroUsd(params.model, usage)).catch(() => { /* best-effort */ }))
-              }
-              const finalMessage = s.finalMessage.bind(s)
-              s.finalMessage = async () => {
-                try { const m = await finalMessage(); price(m.usage); return m } catch (e) { price(null); throw e }
-              }
-              s.on('error', () => price(null))
-              return s
-            },
-          },
-        } as unknown as Anthropic
+        const counted = countingClient(getAnthropic(), startedAt + GENERATION_HARD_DEADLINE_MS, records)
 
         // What the cache keeps: critique, at most one revision, then the cache
         // write. Runs after the reader has the part; failures here cost the

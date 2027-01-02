@@ -62,7 +62,6 @@ export default function PreviewLanding({ onSubmit, loading, error, onRetry }: Pr
   const [sky, setSky] = useState<SkyNowData | null>(null)
   const [frame, setFrame] = useState<Frame>('tropical')
   const [selected, setSelected] = useState<string | null>(null)
-  const deltaRef = useRef<HTMLSpanElement>(null)
   const wheelRef = useRef<HTMLDivElement>(null)
   const touched = useRef(false)   // the visitor chose a frame: the opening shift stands down
 
@@ -130,8 +129,6 @@ export default function PreviewLanding({ onSubmit, loading, error, onRetry }: Pr
             frame={frame}
             onFrameChange={chooseFrame}
             ayanamsa={dms(skyOffset)}
-            delta={dms(frame === 'sidereal' ? skyOffset : 0)}
-            deltaRef={deltaRef}
           />
           {/* The box is sized by aspect-ratio, so nothing shifts while the sky
               loads and the wheel builds in the browser. */}
@@ -142,7 +139,6 @@ export default function PreviewLanding({ onSubmit, loading, error, onRetry }: Pr
                 frame={frame}
                 selected={selected}
                 onSelect={setSelected}
-                deltaRef={deltaRef}
                 treatment="stellar"
               />
             )}

@@ -16,6 +16,20 @@ Rules for the language and interpretive logic of AXIS reading output.
 
 **Source of truth.** These rules summarise what the product actually ships: `SHARED_RULES`, `SHADOW_RULES` and the system prompts in `src/lib/prompts.ts`, measured offline by the quality gate in `src/lib/reading-quality-gate.ts` (`npm run eval -- --gate`, `npm run rescore`). The gate is not on the live path: production caches the first pass, vetoed only by the deterministic truncation and doctrine scans, so where this skill says the gate "enforces" a rule, read "scores it in an eval". If this skill and the repo disagree, **the repo wins** — read the current prompt text before changing or judging output, and update this skill to match. This skill lives in the repo at `.claude/skills/axis-output-quality/`: change it in the same PR as any prompt change it describes, so the two are reviewed together. (An earlier version of this skill drifted from the prompts and told readers to do things the product had deliberately banned.)
 
+## The main reading (DOCTRINE: THE MAIN READING, PLANET BY PLANET, 29 December 2026)
+
+A third surface with its own prompts, in `src/lib/main-reading/`, behind `NEXT_PUBLIC_AXIS_MAIN_READING`. Most of this skill describes the section pipeline (`prompts.ts`) and does not apply to it. The brief (`brief.ts`) and the four examples (`examples.ts`) are its standard; read the examples first.
+
+- **One entry per planet, about the person.** Each paragraph makes one point: the evidence in a clause, from both charts wherever they pair, then what the reader does, feels and gets because both placements are true of them at once.
+- **Never one chart and then the other.** That is the fault Kay named first ("I don't want it to address the traits of each chart so much"). `check.ts` calls it `chart-by-chart`.
+- **The whole placement, never the signs alone:** the house, the planet's strength, the planet it answers to, its closest relationships.
+- **Planets, signs, houses and both charts may be named**, and a relationship in plain words ("Uranus sits opposite your Moon in the Tropical chart"). Orbs, motion, house meanings, nakshatras and periods may not.
+- **No scenes.** Daily life is a habit: what the reader does, how often, with what kind of person. No dialogue, no jump in time, nobody walking on.
+- **A sign held in both charts gets a short entry** built from what still differs. The match is never offered as confirmation.
+- **No introduction, no summary, no closing line.** An entry ends on the last useful thing there is to say.
+
+**Correction to the sections below:** "no staged scene" (v10.57) is true of the section prompts only. The letter's brief and examples (`src/lib/letter/`) still ask for scenes.
+
 ## What v10.67 changed (DOCTRINE: NO SHOWN WORKING, December 2026)
 
 Details are in `docs/PIPELINE-HISTORY.md` (2026-12-08).
@@ -114,7 +128,7 @@ Before stating any placement as fact, check whether another major placement cont
 2. **Ease → hidden strength.** A clause appended to a strength that adds reassurance but no astrological information. Test: if deleting the clause leaves the astrological claim intact, it was flattery.
 3. **Divergence → hierarchy.** See the Synthesis section below.
 
-**Temperament, in the present (DOCTRINE: SENSITIVE SUBJECTS, v10.70).** Read every placement through temperament, motive and how the reader lives with it now, whatever a house or planet traditionally governs. Describe the reader in the present; the people in their life appear as the reader meets them today, never as what they did or were. No event that befalls the reader or their people (illness, death, abuse, loss and the rest), no clinical label, no medical, psychological, legal or financial direction, no forecast of harm. The subject list lives only in `lib/sensitive-subjects-scan.ts`; the prompts state the rule in positive form (PART 3, TEMPERAMENT, IN THE PRESENT). A hit leaves a letter part uncached and earns a section one regeneration.
+**Temperament, in the present (DOCTRINE: SENSITIVE SUBJECTS, v10.70).** Read every placement through temperament, motive and how the reader lives with it now, whatever a house or planet traditionally governs. Describe the reader in the present; the people in their life appear as the reader meets them today, never as what they did or were. No event that befalls the reader or their people (illness, death, abuse, loss and the rest), no clinical label, no medical, psychological, legal or financial direction, no forecast of harm. The subject list lives only in `lib/sensitive-subjects-scan.ts`; the prompts state the rule in positive form (PART 3, TEMPERAMENT, IN THE PRESENT). A hit leaves a letter part uncached and earns a section one regeneration. *letter-writer-v11:* a house shows what the reader does there in an ordinary situation, never what happens to them there, and the reader's age sets a present-day moment, never a guess at what those years held.
 
 **Whole person, anchored to situations.** Give strengths, warmth and talent the same weight and precision as shadow; struggle is one colour, not the whole picture. Anchor every pattern to the condition that activates it, so the reader knows *when* it shows up, not only where the difficulty lives.
 

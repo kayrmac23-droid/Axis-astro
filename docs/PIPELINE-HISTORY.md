@@ -724,3 +724,46 @@ Note that `plan.candidates` is the full ranked list (up to 11 on random charts),
 ## 2026-12-22 — cached letters repaired by the old tense repair (`letter-writer-v10`)
 
 PR #326 fixed `repairFutureHabitual` (`lib/letter/tense-repair.ts`): an adverb between "you'll" and "be" left a bare "be" ("You'll still be checking" → "You still be checking", seen in the reference chart's letter on 2026-12-21). The repair runs on the stream, so the broken sentence went into the reader's text, the thread and the 30-day letter cache. The writer's inputs did not change. `LETTER_WRITER_VERSION` → v10 only so that `cache.ts` and `thread.ts` stop serving letters written before the fix. This costs one regeneration per chart that is read again: 3 writes. The plans are keyed on `LETTER_PROMPT_VERSION` and `READING_PROMPT_VERSION`, not the writer version, so they stay cached. THAT'S ME / NOT ME marks are keyed by writer version, so v9 and v10 marks are counted separately.
+
+## 2026-12-27 — two sensitive claims read in a production letter (`letter-writer-v11`; unmeasured against the model)
+
+A production letter (7,600 words, a test chart with a known time) carried two claims DOCTRINE: SENSITIVE SUBJECTS forbids, and the scan passed both, so both were cached for 30 days:
+- "A health scare sends you towards habits that leave you stronger than before." (point 1)
+- "At 39 you've seen your finances rearranged at least once by something you didn't plan, such as a redundancy, a move or a venture that changed shape halfway through." (points 1 and 4)
+
+**The scan** gains: health scare, crisis or emergency; medical emergency; financial loss, ruin, collapse, crisis or hardship; "a redundancy", made redundant, laid off; the loss of a job, savings, livelihood, income or home; and "you've seen your finances …ed". Each is a literal construction: "redundancy" as repetition, "you've seen how quickly money changes a friendship" and "you'd rather lose your job than…" pass, and are pinned as controls. **Measured:** the two sentences are the only hits in that letter; no new hit in the 20 rater-bench sections and the docs (79k words).
+
+**The brief** invited both. "Show what happens there through a situation from your reader's life" asks for an event in the house; it is now "show what your reader does there in an ordinary situation". "Set every moment in the life of a person your reader's age" was answered with a guess at what 39 years had held; it is now "in the present life of". 599 words. **Not measured:** no key in the session. On the first production letters read the `sensitive-subject` count in `[AXIS_LETTER_CHECK]`, and check that the house line has not brought topic glosses back (`working-leak`, the 2026-12-18 entry).
+
+**What this does not do.** The scan runs after delivery (DOCTRINE point 7), so a claim it catches is not cached or served again, but the first reader has already seen it. Only the brief works on that reader's letter.
+
+**Cost:** `LETTER_WRITER_VERSION` → v11 for the brief, which also drops the letters cached with these claims: 3 writes per chart read again. The plans stay cached.
+
+## 2026-12-29 — the main reading, planet by planet (`main-v1`, then `main-v2`; unmeasured against the model)
+
+Kay on the live letter: "It reads like a story and I want a reading." An audit of the prompts found that they ask for the story.
+
+- **The letter's brief** (`lib/letter/brief.ts`) tells the writer to open a theme on a moment and to "start a moment inside the action", to show what the reader does "in an ordinary situation", to show other people "as your reader meets them today", and to close a theme on its most specific line and the Sidereal part on a question.
+- **The letter's examples** (`lib/letter/examples.ts`) carry a friend's bad day that turns "by lunchtime", a partner's hard year, a period that "thinks in images", and a last line that is a question. This model follows examples over rules, so these weigh most.
+- **The combined reading on PR #333** goes further: each account gets a character, each chapter follows "what happens between them", and three hand-written chapters are sent as the model to copy.
+
+The staged scene left the section prompts in v10.57. It never left the letter's.
+
+**What was tried on paper first.** Themes, heaviest first, was picked and then turned down by Kay: a personality statement comes first and the astrology sits underneath. Planet by planet with one chart after the other was turned down next, because it repeats the two separate accounts: "I want it to name the placements of both but describe how they interact together and what the result is within the person." The first samples in that shape were "much too thin" and are now about three times as long; the examples set the length as much as the word counts do.
+
+**What was built** (`lib/main-reading/`, design in `docs/superpowers/specs/2026-12-29-main-reading-design.md`). Facts with ids from both charts, one plan validated against them, one streamed writing call, and deterministic checks after delivery. Two calls, against the letter's five.
+
+- **Signs alone are not enough.** The Sidereal sign is always the Tropical one or the sign before, so a planet has only 24 possible pairs. The validator asks each entry for at least two facts beyond the signs and one point resting on both charts.
+- **`chart-by-chart`** has one counter-example, the Moon sample Kay turned down. **`staged-scene`** finds every story-style chapter it was given from PR #333 and nothing in the 20 rater-bench sections or the four examples. Quoted speech counts from three words, on a capital or after a verb of saying: the bench quotes a thought ("has this settled into balance yet"), which is a habit.
+- **The plan's cache row is text, not JSON.** Upstash parses a stored JSON object back into an object and `getCachedReading` returns only strings, so a bare JSON row is never read back. The letter's plan (`lib/letter/plan.ts`) is stored as bare JSON and has this fault: with Redis on, its plans are paid for again on every retry. Confirmed against the client with a stub server; not fixed here.
+
+**`main-v2`, the same day, from a review before any reading was written:**
+
+- **The checks refused ordinary prose.** A refused reading is paid for again on every visit, and `staged-scene` refused "Days later you're still going over what you said" and a line Kay had already read and accepted. One time jump or one friend is how a habit is told, so those now count only when a paragraph has two. Speech and a set still count alone. `matching-house` refused "so you check a message twice", because its word list read the result; it now uses the letter's test alone.
+- **`agreement-as-proof` is new.** "It's in both charts, so it's doubly strong in you" passed every check. DOCTRINE rules that a shared sign or house adds no certainty, and the brief now says what to do with one.
+- **A sign given to the wrong chart** ("Gemini in the Tropical chart" for a Cancer Moon) is now `wrong-placement`.
+- **The plan's small slips are mended in code.** A spare id that belongs to another planet, or to a relationship already used, is dropped where the point stands without it. The retry costs a whole second plan. A point with no evidence is now a fault: it used to pass, be cached for 30 days and crash the writer. A Tropical-only point is never left beside a Sidereal-only one, since each point becomes a paragraph and `chart-by-chart` would refuse the pair.
+- **The deadline now ends a stream** (`lib/letter/route-guards.ts`, so the letter too). The SDK's timeout stops counting once the response headers arrive. With under 150 seconds left after a slow plan, writing does not start: the plan is kept and the browser's retry has the full time.
+- **A second attempt keeps the first one's finished entries.** It used to wipe the page.
+
+**Not known until real readings are read:** how long the prose takes to start, whether the examples hold the scenes off, and whether nine entries repeat each other. Read `[AXIS_MAIN_CHECK]` and `[AXIS_LEN] section=letter/main`, and let Kay judge the voice.

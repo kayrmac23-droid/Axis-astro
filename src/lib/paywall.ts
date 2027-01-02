@@ -42,10 +42,10 @@ export function paywallEnabled(): boolean {
 }
 
 /**
- * Synastry comes with the subscription and nothing else (Kay's ruling, 22
- * December 2026). No subscription exists, so it is locked for everyone. It does
- * not follow AXIS_PAYWALL_ENABLED, and there is no flag that opens it: the
- * subscription's entitlement check replaces this body when it is built.
+ * Synastry comes with the subscription. No subscription exists, so it is locked
+ * for everyone. It does not follow AXIS_PAYWALL_ENABLED, and there is no flag
+ * that opens it: the subscription's entitlement check replaces this body when
+ * it is built.
  */
 export function synastryLocked(): boolean {
   return true

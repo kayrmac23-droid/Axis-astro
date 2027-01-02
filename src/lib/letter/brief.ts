@@ -16,18 +16,23 @@
 //  - Zero findings from detectWorkingLeaks, the antithesis scan and the
 //    banned-phrase scan: the brief must not demonstrate what it governs.
 //
-// The house line asks for a situation, not a description of what the house
-// holds: "let the rest of the sentence say what it holds" was answered with a
-// topic gloss ("your tenth house, the house of career"), the commonest working
-// leak on the first pass (docs/PIPELINE-HISTORY.md, 2026-12-18). The evidence
-// line names the tags the evidence arrives in (write.ts letterUserBlocks).
+// The house line asks for a situation, and for what the reader does in it, not a
+// description of what the house holds: "let the rest of the sentence say what it
+// holds" was answered with a topic gloss ("your tenth house, the house of
+// career"), the commonest working leak on the first pass (docs/PIPELINE-HISTORY.md,
+// 2026-12-18). The evidence line names the tags the evidence arrives in (write.ts
+// letterUserBlocks).
 //
 // DOCTRINE: SENSITIVE SUBJECTS in positive form, inside the 600 words: the
-// present-tense line already asks for how the reader is made and what they do;
-// "every choice, medical, legal or financial" carries point 3 and "others as
-// your reader meets them today" carries point 4. The subjects themselves are
-// listed only in lib/sensitive-subjects-scan.ts (prompt rule 3), which checks
-// the finished part.
+// present-tense line asks for how the reader is made and what they do; "what your
+// reader does there" (the house line) carries point 1; "every choice, medical,
+// legal or financial" carries point 3; "others as your reader meets them today"
+// and "the present life" (the age line) carry point 4. The house line used to ask
+// for "what happens there" and the age line for "the life of a person your
+// reader's age"; in production they were answered with a health scare and a guess
+// at the reader's past (docs/PIPELINE-HISTORY.md, 2026-12-27). The subjects
+// themselves are listed only in lib/sensitive-subjects-scan.ts (prompt rule 3),
+// which checks the finished part.
 //
 // THE LAW is stated once, in positive form. "Ranked, stacked or blended" is
 // carried by "at the same level and at equal weight" (ranked, stacked) and
@@ -40,7 +45,7 @@ VOICE
 - Use plain words. Give each claim its chart reason inside the sentence that makes it, after "because" or "since": "You keep a light on for people who have left, because your Moon is at home in Cancer."
 - Write everything about your reader in the present tense and the indicative: how they are made, what they do, and what the current chapter brings to the foreground. Leave every choice, medical, legal or financial, to your reader.
 - Show others as your reader meets them today.
-- Set every moment in the life of a person your reader's age.
+- Set every moment in the present life of a person your reader's age.
 - Use contractions in the present tense: you're, you've, it's.
 - Spell the British way: colour, organise.
 
@@ -56,7 +61,7 @@ EVIDENCE
 - Every placement, sign, house, dignity and period comes from <chart_facts>, <plan> or <divergence_evidence>, exactly as given.
 - Give the strongest factors the most room.
 - Name a lordship, a nakshatra's lord or its deity where it is the claim's reason.
-- Call a house by its number, "your tenth house", and show what happens there through a situation from your reader's life.
+- Call a house by its number, "your tenth house", and show what your reader does there in an ordinary situation.
 - Give a lordship by house number, "Jupiter, ruler of your second and seventh", inside a sentence whose subject is your reader.
 - Give the dasha's dates once, in the chapter. Read its lords through their natal condition and the houses they rule and occupy, and end the chapter on the question the sub-period asks.
 
